@@ -63,8 +63,8 @@ function cineFor(p,prev){
   const g=H.game,G=GAMES[g],PG=PLUG[g];
   if(PG&&PG.cine)return PG.cine(p,prev);
   const all=cineCast(H.roster.map(r=>r.pid));
-  if(p==="cards")return ["intro",g==="glitch"?{eyebrow:"Case "+H.round+" · Johnson Detective Agency",title:H.meta.title,sub:"Somebody in this room has the wrong story.",who:all}
-    :{eyebrow:"Mission "+H.round+" · Top secret",title:H.meta.title,sub:"Everybody in this room wants something.",who:all}];
+  if(p==="cards")return ["intro",g==="glitch"?{eyebrow:"Case "+H.round+" · Johnson Detective Agency",title:H.meta.title,sub:"Somebody in this room has the wrong story.",who:all,saheb:"think",where:["Neo Memphis","1947, the second time around"]}
+    :{eyebrow:"Mission "+H.round+" · Top secret",title:H.meta.title,sub:"Everybody in this room wants something. Saheb already knows what.",who:all,saheb:"idle",where:["Bahama Station","High orbit, 2099"]}];
   if(p==="talk")return ["act",{title:g==="glitch"?"Into the hot seat":"Work the room"}];
   if((p==="vote"||p==="final")&&prev!==p)return ["act",{title:g==="glitch"?"Who’s tweakin’?":"Lock in your vote",cue:"danger"}];
   if(p==="result"){const rv=H.reveal||{};
@@ -457,6 +457,7 @@ let leaveArmed=0;
 function confirmLeave(){const now=Date.now();if(now-leaveArmed<3000)return true;leaveArmed=now;setTag("Tap the logo again to leave");return false}
 document.querySelectorAll("[data-host]").forEach(b=>b.onclick=()=>{setGame(b.dataset.host);mode="host";setTag(GAMES[curGame].name);if(H){H.game=curGame;H.phase="lobby";H.epoch=Date.now();broadcast()}openSetup()});
 document.querySelectorAll("[data-local]").forEach(b=>b.onclick=()=>{setGame(b.dataset.local);mode="local";setTag(GAMES[curGame].name);openSetup()});
+if($("leagueBtn"))$("leagueBtn").onclick=()=>watchLeague();
 $("goJoin").onclick=()=>openJoin("");
 /* ---------- star ratings (one per device; rating again changes it) ---------- */
 const RATE={sum:null,loading:false,err:""};
@@ -1087,7 +1088,12 @@ function joinCard(){
 function chipsFor(list,isOk){const c=el("div",{class:"chips"});list.forEach(r=>{const ok=isOk(r);const fresh=H&&H.fresh&&H.fresh[r.pid]&&Date.now()-H.fresh[r.pid]<1600;c.append(el("span",{class:"chip"+(ok?" ok":"")+(fresh?" pop":"")+(AV?" face":"")},AV?avEl(r.av,ok?"idle":"think","sm",r.name):null,el("span",{text:r.name}),el("span",{class:"tick",text:ok?"✓":"…"})))});return c}
 function errLine(){return H.err?el("p",{class:"status on-felt err",text:H.err}):el("span")}
 /* The voiced how-to: plays by itself the first time a TV opens each game, and any time from the lobby. */
+const LEAGUE=window.GN_LEAGUE||null;
+/* The opening film: once by itself on this TV, before the first story game, and any time from the home screen. */
+function watchLeague(then){window.__gnAnnTalking=true;Music.sync();if(!LEAGUE||!LEAGUE.play({sound:FX.isOn(),onEnd:()=>{window.__gnAnnTalking=false;Music.sync();if(then)then()}})){window.__gnAnnTalking=false;Music.sync()}}
 function watchTut(g,first){
+  if(LEAGUE&&LEAGUE.playing())return;
+  if(first&&LEAGUE&&window.GN_WORLD&&GN_WORLD.has(g)&&H&&mode==="host"&&H.phase==="lobby"&&H.game===g&&!store.get("leagueSeen",0)){store.set("leagueSeen",1);return watchLeague(()=>watchTut(H&&H.game,true))}
   if(!H||mode!=="host"||H.phase!=="lobby"||H.game!==g||!TUT.has(g)||TUT.playing())return;
   const seen=store.get("tutSeen",{});if(first&&seen[g])return;seen[g]=1;store.set("tutSeen",seen);
   window.__gnAnnTalking=true;Music.sync();
@@ -1216,7 +1222,7 @@ function renderHostOdd(main,side){
     const rv=H.reveal;const oddNames=rv.odd.map(nameOf);
     main.append(el("p",{class:"verdict "+(rv.caught?"win":"lose"),text:rv.caught?(copy?"Parrot caught!":"Caught tweakin’!"):(copy?oddNames.join(" and ")+" got away!":"Nobody caught who was tweakin’!")}));
     main.append(el("p",{class:"reveal-line",text:rv.caughtId?"Most votes: "+nameOf(rv.caughtId)+". The "+(copy?"Parrot":"one tweakin’")+" was "+oddNames.join(" and ")+".":"No clear vote. "+oddNames.join(" and ")+" "+(oddNames.length>1?"were":"was")+" "+(copy?"the Parrot":"tweakin’")+"."}));
-    main.append(revealDetails(H.game,rv,nameOf));
+    main.append(revealDetails(H.game,rv,nameOf),window.GN_LEAGUE&&GN_LEAGUE.lesson(H.game,H.round)||"");
     const sb2=scoreboard();sb2.append(el("p",{class:"sub",style:"font-size:.82rem",text:"Correct vote: +"+(copy?2:3)+". Not caught: +4 to the "+(copy?"Parrot":"one tweakin’")+"."}));main.append(sb2);
     resultFooter(main);
     side.append(el("div",{class:"panel"},el("h3",{text:"The votes"}),tallyBars(true,rv.odd)),joinCard());return;
@@ -1286,7 +1292,7 @@ function renderHostAgenda(main,side){
           el("div",{style:"font-size:.82rem;color:var(--muted)",text:"First pick: "+(r.first!=null?rv.options[r.first]:"none")+" · Final: "+(r.final!=null?rv.options[r.final]:"none")+(sw?" (switched)":"")})),
         el("span",{class:"pts",text:r.done?"+3":""})));
     });
-    main.append(el("div",{class:"panel"},el("h3",{text:"Everyone's secret agenda"}),ul));
+    main.append(el("div",{class:"panel"},el("h3",{text:"Everyone's secret agenda"}),ul),window.GN_LEAGUE&&GN_LEAGUE.lesson("agenda",H.round)||"");
     const sb2=scoreboard();sb2.append(el("p",{class:"sub",style:"font-size:.82rem",text:"Every agenda that came true: +3."}));main.append(sb2);
     resultFooter(main);
     side.append(el("div",{class:"tv-prompt"},el("p",{class:"eyebrow",text:rv.title}),el("p",{class:"prompt",text:"Final votes"}),optionsGrid(rv.options,rv.counts,rv.chosen)));

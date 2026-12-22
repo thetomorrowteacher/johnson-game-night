@@ -117,6 +117,13 @@ function make(){
       r.userData.legs.forEach((l,k)=>{l.rotation.z=(k?1:-1)*.7});
       g.userData={body:b,legs,arms:r.userData.arms,weapon:r.userData.weapon,head:n,horse:1};return g;
     },
+    /* Saheb, the family cat */
+    saheb(){const g=new T.Group(),b=grp(g);const c="#f7f3ea",u="#e2d8c8";const legs=[],arms=[];put(b,ball(.24),c,0,.4,-.04,{s:[.95,.95,1.5]});put(b,ball(.17),u,0,.35,.12,{s:[.8,.9,1.1]});
+      const h=grp(b,0,.66,.34);put(h,ball(.2),c,0,0,0,{s:[1.12,.95,.95]});put(h,ball(.09,0),u,0,-.06,.15,{s:[1.2,.8,.8]});[-1,1].forEach(s=>{put(h,cone(.08,.2,4),c,.12*s,.2,-.02,{r:[0,0,-.18*s]});put(h,ball(.05,0),glow("#f2d64b"),.085*s,.03,.17);put(h,boxG(.016,.07,.02),glow("#15130e"),.085*s,.03,.22)});
+      put(b,ring(.15,.03),"#E8762C",0,.53,.27,{r:[1.1,0,0]});put(b,ball(.04,0),GOLD,0,.46,.4);
+      [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([s,f])=>{const l=grp(b,.12*s,.3,.22*f-.02);put(l,boxG(.09,.3,.1),c,0,-.14,0);legs.push(l)});
+      const t=grp(b,0,.5,-.36);put(t,cyl(.04,.05,.42,6),c,0,.17,-.08,{r:[-.45,0,0]});put(t,cyl(.035,.04,.26,6),c,0,.45,-.1,{r:[.35,0,0]});
+      g.userData={body:b,legs,arms,head:h,horse:1};return g},
     /* monsters */
     goblin:()=>person({skin:"#6fa03a",cloth:"#7a4a22",ears:1,eye:"#ffe14a",weapon:"club",scale:.82}),
     skeleton:()=>person({skin:"#efe8d2",cloth:"#d8cfb4",sleeve:"#efe8d2",pants:"#efe8d2",eye:"#ff5a3c",weapon:"sword",shield:.8,belt:"#5b4327"}),
@@ -138,7 +145,7 @@ function make(){
       let p=grp(b,0,1.1,-1.4);for(let k=0;k<5;k++){put(p,cyl(.34-.06*k,.28-.055*k,.55,7),c,0,0,-.2,{r:[Math.PI/2,0,0]});put(p,cone(.1,.24,4),GOLD,0,.32-.04*k,-.2);const nx=grp(p,0,-.03,-.46);nx.rotation.y=.2;p=nx}
       g.userData={body:b,legs,arms,wings:1,head:n,jaw};return g}
   };
-  const TALL={lusca:3.6,dragon:3.5,pharaoh:2.9,guardian:2.35,N:2.15,K:2.05,Q:1.95,R:1.85,B:1.95,P:1.45,slime:1.05,crab:1.25,scarab:1.05,spider:1.2,chick:2};
+  const TALL={saheb:1.05,lusca:3.6,dragon:3.5,pharaoh:2.9,guardian:2.35,N:2.15,K:2.05,Q:1.95,R:1.85,B:1.95,P:1.45,slime:1.05,crab:1.25,scarab:1.05,spider:1.2,chick:2};
 
   /* ---------- tweens ---------- */
   const tweens=new Set();
@@ -237,11 +244,11 @@ function make(){
     lair(){sky("#120303","#4a120a",11,29);light("#ffb59a","#3a0f08",1.05,"#ffb080",1.9,-5,12,6);floor("#4a3230");patches(18,"#3d2927",9);for(let i=0;i<9;i++){const a=rand()*6.3,d=5.2+rand()*4;const x=Math.cos(a)*d,z=Math.sin(a)*d;if(!front(x,z))put(world,cyl(.5+rand()*.7,.5+rand()*.7,.03,8),glow("#ff6a1f"),x,.03,z,{flat:1})}around(20,8,12,(x,z,s)=>put(world,cone(1*s,4*s,5),"#33201f",x,1.9*s,z),front);[-1,1].forEach(s=>{const g=grp(world,4.6*s,0,-4.4);for(let i=0;i<30;i++)put(g,cyl(.16,.16,.07,8),GOLD,(rand()-.5)*2,.05+rand()*.55,(rand()-.5)*1.4,{r:[rand(),0,rand()]});put(g,boxG(.8,.5,.5),WOOD,0,.4,.3);torch(3*s,-4.6)});lamp("#ff6a1f",0,2,-5,60,18);lamp("#f6c21c",5,2,-3,16)},
     tavern(){sky("#1a0f08","#3a2412",11,28);light("#ffe2b8","#3a2412",1.35,"#ffd9a0",1.9,-4,11,7);floor("#6b4526");for(let i=-8;i<=8;i++)put(world,boxG(.05,.02,15),"#573619",i*1.05,.012,0,{flat:1});put(world,boxG(18,6,.5),"#4a2f1a",0,3,-6.4);[-1,1].forEach(s=>{put(world,cyl(.8,.8,.12,12),WOOD,4.4*s,.85,-2.6);put(world,cyl(.12,.2,.8,6),WOOD,4.4*s,.4,-2.6);put(world,cyl(.1,.09,.24,7),GOLD,4.2*s,1.03,-2.5);put(world,cyl(.55,.6,1.1,10),"#8a5a2c",6.4*s,.55,-4.6);torch(2.7*s,-5.6,null,2.4)});put(world,boxG(2.4,2,.6),"#6d6a62",0,1,-6);put(world,cone(.5,1,6),glow("#ff8a2b"),0,.7,-5.6,{flat:1});lamp("#ff9a3b",0,2,-4.4,50,16)}
   };
-  function set(name){clearWorld();clearCast();(SETS[name]||SETS.cave)();shot0([0,4.9,10.6],[0,1,-.7])}
+  function set(name){onBoard=false;clearWorld();clearCast();(SETS[name]||SETS.cave)();shot0([0,4.9,10.6],[0,1,-.7])}
 
   /* The Check Yaself battlefield. Tile (r,c) sits at x=(r-3.5), z=(c-3.5): the two teams face each other left and right. */
   function board(colors){
-    clearWorld();clearCast();sky("#13284f","#c9764f",24,60);light("#ffe9d0","#3a4a3a",1.45,"#ffd9a8",2.6,-5,13,8);
+    onBoard=true;    clearWorld();clearCast();sky("#13284f","#c9764f",24,60);light("#ffe9d0","#3a4a3a",1.45,"#ffd9a8",2.6,-5,13,8);
     const ground=put(world,cyl(26,26,.4,40),"#48743c",0,-.62,0,{flat:1});ground.receiveShadow=true;
     put(world,boxG(9,.6,9),"#5a4a38",0,-.32,0);
     for(let r=0;r<8;r++)for(let c=0;c<8;c++){const q=put(world,boxG(.97,.14,.97),(r+c)%2?"#d9c79c":"#7d8f5a",r-3.5,-.06+rand()*.02,c-3.5);q.castShadow=false;q.receiveShadow=true}
@@ -265,7 +272,7 @@ function make(){
   function shot0(p,l){base=[p,l];foc=null;if(!reduce)pos.set(p[0]+2.5,p[1]+3,p[2]+4);else pos.set(...p);look.set(...l)}
   /* Lean the camera toward a spot for a moment. */
   function focus(x,z,ms,amt){foc={x,z,until:clock+(ms||1500),amt:amt==null?.38:amt}}
-  let clock=0,last=0,w=0,h=0,slow=0,frames=0;
+  let onBoard=false,clock=0,last=0,w=0,h=0,slow=0,frames=0;
   function size(){const a=box.clientWidth,b=box.clientHeight;if(a&&b&&(a!==w||b!==h)){w=a;h=b;renderer.setSize(a,b,false);cam.aspect=a/b;cam.updateProjectionMatrix()}}
   function step(dt){
     clock+=dt;const t=clock/1000;
@@ -282,7 +289,10 @@ function make(){
     });
     for(let i=bits.length-1;i>=0;i--){const b=bits[i];b.t+=dt;const d=dt/1000;b.v[1]-=9*d;b.q.position.x+=b.v[0]*d;b.q.position.y+=b.v[1]*d;b.q.position.z+=b.v[2]*d;b.q.scale.setScalar(Math.max(.01,1-b.t/750));if(b.t>750){cast.remove(b.q);bits.splice(i,1)}}
     if(!reduce){torches.forEach((f,i)=>{f.scale.set(1,1+Math.sin(t*9+i*2)*.18,1)});drift.forEach((b,i)=>{b.position.y+=dt*.0006;b.position.x+=Math.sin(t+i)*.002;if(b.position.y>6.5)b.position.y=0});chests.forEach(g=>{g.rotation.y=Math.sin(t*1.6)*.4;g.position.y=.05+Math.abs(Math.sin(t*2))*.08})}
-    const [bp,bl]=base;wantP.set(...bp);wantL.set(...bl);if(!reduce)wantP.x+=Math.sin(t*.13)*1.3;
+    const [bp,bl]=base;wantP.set(...bp);wantL.set(...bl);
+    /* A wide TV panel can sit closer: as near as the cast allows. */
+    if(!onBoard){let m=3;actors.forEach(A=>{m=Math.max(m,Math.abs(A.root.position.x))});v3.copy(wantP).sub(wantL).multiplyScalar(Math.min(1.15,Math.max(.52,(m+1.3)/(4*cam.aspect))));wantP.copy(wantL).add(v3)}
+    if(!reduce)wantP.x+=Math.sin(t*.13)*1.3;
     if(foc){if(clock>foc.until)foc=null;else if(!reduce){v3.set(foc.x,.8,foc.z);wantL.lerp(v3,foc.amt);wantP.lerp(v3,foc.amt*.62)}}
     const e=1-Math.pow(.12,dt/1000);pos.lerp(wantP,e);look.lerp(wantL,e);cam.position.copy(pos);
     if(shake>.01&&!reduce){cam.position.x+=(Math.random()-.5)*shake*.5;cam.position.y+=(Math.random()-.5)*shake*.5}shake*=Math.pow(.02,dt/1000);

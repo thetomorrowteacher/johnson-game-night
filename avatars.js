@@ -7,10 +7,10 @@ window.GN_AV=(function(){
 const ART={};
 const INK="#15130e";
 const LIST=[
-  {id:"ennis",name:"Ennis",c:"#F5C518",skin:"#7a4a2a",hair:"mark"},
-  {id:"coral",name:"Coral",c:"#C8211A",skin:"#8a5532",hair:"mark"},
-  {id:"essence",name:"Esse",c:"#2E9B2E",skin:"#84502e",hair:"mark"},
-  {id:"eden",name:"Eden",c:"#3F8FD8",skin:"#7d4c2b",hair:"mark"},
+  {id:"ennis",name:"Ennis",role:"Founder",c:"#F5C518",skin:"#7a4a2a",hair:"mark"},
+  {id:"coral",name:"Coral",role:"Founder",c:"#C8211A",skin:"#8a5532",hair:"mark"},
+  {id:"essence",name:"Esse",role:"Game maker",c:"#2E9B2E",skin:"#84502e",hair:"mark"},
+  {id:"eden",name:"Eden",role:"Baller",c:"#3F8FD8",skin:"#7d4c2b",hair:"mark"},
   {id:"smooth",name:"Smooth",c:"#7a3fb0",skin:"#5a3520",hair:"shades"},
   {id:"auntie",name:"Auntie",c:"#e0662a",skin:"#8d5a34",hair:"wrap"},
   {id:"unc",name:"Unc",c:"#6f7f3a",skin:"#6b4226",hair:"beard"},
@@ -23,7 +23,7 @@ const LIST=[
 const by={};LIST.forEach(a=>by[a.id]=a);
 const GUESTS=LIST.slice(4);
 /* Saheb, the family cat, lives in the game world: shows up in scenes, nobody plays as Saheb. */
-const SAHEB={id:"saheb",name:"Saheb",c:"#E8762C",skin:"#4b4650",hair:"cat"};
+const SAHEB={id:"saheb",name:"Saheb",c:"#E8762C",skin:"#fbf8f1",hair:"cat"};
 const POSE={idle:["a",0],talk:["a",1],point:["a",2],think:["a",3],win:["b",0],lose:["b",1],power:["b",2],hit:["b",3]};
 /* Same face every time for someone who never picked: family names get their own, everyone else gets a guest. */
 function guess(name){const n=String(name||"").trim().toLowerCase();if(by[n])return n;if(n==="esse")return "essence";const g=GUESTS;let h=7;for(const ch of n)h=(h*31+ch.charCodeAt(0))>>>0;return g[h%g.length].id}
@@ -82,7 +82,7 @@ function arms(a,m){
 }
 /* Saheb drawn in the same nine moods as everyone else. */
 function cat(a,m){
-  const F=a.skin,L="#8f8894",o=`stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"`;
+  const F=a.skin,L="#e6dccd",o=`stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"`;
   const up=m==="win"||m==="power",flat=m==="lose"||m==="hit";
   const ear=(s)=>flat?`<path d="M${50+s*16} 34L${50+s*46} 34L${50+s*30} 52Z" fill="${F}" ${o}/>`:`<path d="M${50+s*8} 28L${50+s*34} 2L${50+s*35} 44Z" fill="${F}" ${o}/><path d="M${50+s*17} 24L${50+s*30} 11L${50+s*31} 32Z" fill="#e59aa0"/>`;
   const eye=x=>{
@@ -96,7 +96,7 @@ function cat(a,m){
   const open=m==="win"||m==="talk"||m==="point"||m==="shock"||m==="power";
   return `<svg viewBox="-8 -4 116 124" aria-hidden="true"><path d="M84 118Q112 112 104 84Q102 74 94 78" fill="none" stroke="${INK}" stroke-width="15" stroke-linecap="round"/><path d="M84 118Q112 112 104 84Q102 74 94 78" fill="none" stroke="${F}" stroke-width="8.500" stroke-linecap="round"/>`+
     `<path d="M18 122Q16 90 38 84H62Q84 90 82 122Z" fill="${F}" ${o}/><path d="M36 122Q34 100 50 98T64 122Z" fill="${L}"/>${ear(-1)}${ear(1)}`+
-    `<path d="M14 54Q14 24 50 24T86 54Q86 84 50 84T14 54Z" fill="${F}" ${o}/><path d="M43 26L46 37M50 25V38M57 26L54 37" stroke="${INK}" stroke-width="3.6" stroke-linecap="round" opacity=".55"/>`+
+    `<path d="M14 54Q14 24 50 24T86 54Q86 84 50 84T14 54Z" fill="${F}" ${o}/>`+
     `<ellipse cx="50" cy="69" rx="19" ry="12" fill="${L}"/>${eye(33)}${eye(67)}<path d="M45 61H55L50 67Z" fill="#e59aa0" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>`+
     (open?`<path d="M41 70H59Q58 82 50 82T41 70Z" fill="#5a120e" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/><path d="M43.500 71L46 75.500L48.500 71M51.500 71L54 75.500L56.500 71" fill="#fff"/>`:flat?`<path d="M42 77Q50 70 58 77" fill="none" stroke="${INK}" stroke-width="2.8" stroke-linecap="round"/>`:`<path d="M41 71Q46 77 50 70Q54 77 59 71" fill="none" stroke="${INK}" stroke-width="2.8" stroke-linecap="round"/>`)+
     `<path d="M30 66L6 62M30 71L6 73M70 66L94 62M70 71L94 73" stroke="${INK}" stroke-width="1.800" stroke-linecap="round"/>`+
@@ -122,7 +122,7 @@ const color=(id,name)=>by[norm(id,name)].c;
 function picker(cur,onPick){
   const box=document.createElement("div");box.className="av-pick";box.setAttribute("role","group");box.setAttribute("aria-label","Pick your character");
   const paint=()=>[...box.children].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.av===cur)));
-  LIST.forEach(a=>{const b=document.createElement("button");b.type="button";b.dataset.av=a.id;b.append(el(a.id,"idle"),document.createTextNode(a.name));b.onclick=()=>{cur=a.id;paint();onPick(a.id)};box.append(b)});
+  LIST.forEach(a=>{const b=document.createElement("button");b.type="button";b.dataset.av=a.id;b.append(el(a.id,"idle"),document.createTextNode(a.name));if(a.role){const r=document.createElement("small");r.textContent=a.role;b.append(r)}b.onclick=()=>{cur=a.id;paint();onPick(a.id)};box.append(b)});
   paint();box.set=id=>{cur=id;paint()};return box;
 }
 return {LIST,ART,el,color,norm,guess,picker};

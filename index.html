@@ -882,12 +882,35 @@ button.uc{cursor:pointer;transition:transform .12s ease}
       <p class="hub-presents">presents</p>
       <h1 class="hub-title">Family Game Night</h1>
       <p class="sub">Pick a game for the TV, then everyone joins on their own phone.</p>
+      <button class="btn-chalk btn-small" id="leagueBtn" type="button">Watch how it started</button>
       <p class="top-line" id="topLine" hidden></p>
     </div>
     <button class="fs-hero" id="fsHero" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Go full screen</span><small>or press F</small></button>
     <button class="join-hero" id="goJoin"><b>Join a game</b><span>Got a PIN from the TV? Tap here and type it in.</span></button>
     <h2 class="shelf-label">Tonight's games</h2>
     <div class="shelf">
+      <article class="game-tile" data-game="dnd">
+        <div class="game-art parallax" data-parallax aria-hidden="true">
+          <img class="parallax-img" src="art-dnd.jpg" alt="" width="1200" height="700" decoding="async">
+          <span class="art-tag">Roll for it</span>
+        </div>
+        <div class="game-body">
+          <h3 class="game-name">Dungeons <span>&amp; Johnsons</span></h3>
+          <p class="game-desc">One story, one team. Pick a hero, vote on the plan, roll the 20-sided die and take on the boss together, or find out why the boss is so mad. 2 to 30 players, about 15 minutes.</p>
+          <div class="row"><button data-host="dnd">Host on the TV</button></div>
+        </div>
+      </article>
+      <article class="game-tile" data-game="chess">
+        <div class="game-art parallax" data-parallax aria-hidden="true">
+          <img class="parallax-img" src="art-chess.jpg" alt="" width="1200" height="700" decoding="async">
+          <span class="art-tag">Two crowns, one board</span>
+        </div>
+        <div class="game-body">
+          <h3 class="game-name">Check <span>Yaself</span></h3>
+          <p class="game-desc">Chess with no turns. Every phone is a live piece on one big battlefield. Move, fight, level up, use your power and knock out the other team’s King. 2 to 30 players.</p>
+          <div class="row"><button data-host="chess">Host on the TV</button></div>
+        </div>
+      </article>
       <article class="game-tile" data-game="flaugin">
         <div class="game-art parallax" data-parallax aria-hidden="true">
           <img class="parallax-img" src="flaudjer-cat.jpg" alt="" width="1200" height="940" loading="eager" decoding="async">
@@ -1212,6 +1235,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <script src="fx.js?v=202612221430"></script>
 <script src="avatars.js?v=202612221430"></script>
 <script src="world.js?v=202612221430"></script>
+<script src="league.js?v=202612221430"></script>
 <script src="score.js?v=202612221430"></script>
 <script src="tutorials.js?v=202612221430"></script>
 <script src="content.js?v=202612221430"></script>
@@ -1221,6 +1245,9 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <script src="games/spades.js?v=202612221430"></script>
 <script src="games/stack.js?v=202612221430"></script>
 <script src="games/locked.js?v=202612221430"></script>
+<script src="games/stage3d.js?v=202612221430"></script>
+<script src="games/dnd-stories.js?v=202612221430"></script>
+<script src="games/dnd.js?v=202612221430"></script>
 <script src="games/floor.js?v=202612221430"></script>
 <script src="games/ladder-words.js?v=202612221430"></script>
 <script src="games/ladder.js?v=202612221430"></script>

@@ -67,8 +67,27 @@ let box=null,t=0,after=null,t2=0;
 const CUE={intro:"intro",act:"transition",reveal:"danger",win:"win",lose:"lose",power:"power",reward:"reward"};
 const LEN={intro:5200,act:1900,reveal:4600,win:5600,lose:4600,power:2000,reward:2200};
 const mk=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
-/* o: {game,title,sub,eyebrow,who:[{av,name}],mood,ms,cue,done} */
+/* o: {game,title,sub,eyebrow,who:[{av,name}],mood,ms,cue,done,where,saheb: the mood of the family cat, who strolls in from the side} */
+/* The Johnsons travel through space and time: every story game is a stop on the trip. `where` is [place, when]. */
+const CADDY=`<svg viewBox="0 0 640 230" aria-hidden="true"><g stroke="#15130e" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><path d="M34 118L12 62L78 104Z" fill="#c8211a"/><path d="M34 118Q250 92 330 96L560 108Q622 116 622 146Q622 172 588 174H56Q18 172 20 142Q20 124 34 118Z" fill="#c8211a"/><path d="M36 140H612" stroke="#f6c21c" stroke-width="9"/><path d="M392 96L430 40H446L424 97" fill="none" stroke="#dfe7ee" stroke-width="8"/><path d="M596 128H622V148H596Z" fill="#fff6c9"/><path d="M24 128H44V150H24Z" fill="#ff9a2e"/><ellipse cx="150" cy="184" rx="62" ry="17" fill="#2b3138"/><ellipse cx="492" cy="184" rx="62" ry="17" fill="#2b3138"/><ellipse cx="150" cy="190" rx="44" ry="9" fill="#7cffcf"/><ellipse cx="492" cy="190" rx="44" ry="9" fill="#7cffcf"/></g></svg>`;
+function sky(){const s=mk("div","warp-sky");for(let i=0;i<28;i++){const st=mk("i");st.style.cssText=`--a:${(i*137.5%360).toFixed(1)}deg;animation-delay:-${(i*.37%1.1).toFixed(2)}s`;s.append(st)}return s}
+/* The family car, with whoever is riding, and Saheb losing the fight with the hood. */
+function car(who){
+  const AV=window.GN_AV,c=mk("div","warp-car"),riders=mk("div","warp-riders"),body=mk("div","warp-body");body.innerHTML=CADDY;c.append(riders,body);
+  if(AV){(who||[]).slice(0,5).forEach((p,i)=>riders.append(AV.el(p.av,["win","shock","talk","idle","point"][i%5],"lg",p.name)));const s=AV.el("saheb","shock","lg");s.classList.add("warp-cat");c.append(s)}
+  return c;
+}
+function warp(o,next){
+  const ms=show("warp",{game:o.game,eyebrow:"Next stop",title:o.where[0],sub:o.where[1],who:[],cue:"transition",sound:o.sound,ms:3000,done:next});
+  if(!box)return ms;
+  const w=box.querySelector(".cine-world");if(w)w.remove();
+  box.prepend(sky());box.querySelector(".cine-mid").prepend(car(o.who));return ms;
+}
 function play(kind,o){
+  o=o||{};if(kind==="intro"&&o.where&&!reduce)return warp(o,()=>show(kind,o))+(o.ms||LEN.intro);
+  return show(kind,o);
+}
+function show(kind,o){
   o=o||{};stop(true);
   const AV=window.GN_AV,S=window.GN_SCORE;
   box=mk("div","cine k-"+kind+(o.game?" g-"+o.game:""));box.setAttribute("role","status");
@@ -82,6 +101,7 @@ function play(kind,o){
   const h=mk("p","cine-title");String(o.title||"").split(" ").forEach((w,i)=>{const s=mk("span","",w);s.style.setProperty("--i",i);h.append(s," ")});words.append(h);
   if(o.sub)words.append(mk("p","cine-sub",o.sub));
   mid.append(words);box.append(mid);
+  if(o.saheb&&AV){const c=mk("div","cine-cat");c.append(AV.el("saheb",o.saheb,"xl"));box.append(c)}
   document.body.append(box);
   let ms=o.ms||LEN[kind]||3000;if(reduce)ms=Math.min(ms,2600);
   const cue=o.cue===undefined?CUE[kind]:o.cue;if(cue&&o.sound!==false&&S&&S.has(o.game))S.cue(o.game,cue);
@@ -94,5 +114,5 @@ function stop(quiet){
   if(f&&quiet!==true)f();
 }
 document.addEventListener("keydown",e=>{if(box&&(e.key===" "||e.key==="Enter"||e.key==="Escape")){e.preventDefault();e.stopPropagation();stop()}},true);
-return {play,stop,playing:()=>!!box};
+return {play,stop,car,sky,playing:()=>!!box};
 })();

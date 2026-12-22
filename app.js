@@ -174,7 +174,7 @@ async function api(body){
   const h=store.get("host",null);if(h&&h.srv!==SRV)store.del("host");
   Object.keys(localStorage).forEach(k=>{if(k.indexOf("flaudjer:me:")===0){const v=JSON.parse(localStorage.getItem(k)||"null");if(!v||v.srv!==SRV)localStorage.removeItem(k)}});
 }catch(e){}})();
-const FAMILY=["Ennis","Coral","Essence","Eden"];
+const FAMILY=["Ennis","Coral","Esse","Eden"];
 let players=store.get("players",FAMILY);
 /* Anyone still on the old example names gets the family's names instead. */
 if(JSON.stringify(players)===JSON.stringify(["Mom","Dad","Maya","Leo"])){players=FAMILY.slice();store.set("players",players)}

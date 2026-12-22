@@ -9,7 +9,7 @@ const INK="#15130e";
 const LIST=[
   {id:"ennis",name:"Ennis",c:"#F5C518",skin:"#7a4a2a",hair:"mark"},
   {id:"coral",name:"Coral",c:"#C8211A",skin:"#8a5532",hair:"mark"},
-  {id:"essence",name:"Essence",c:"#2E9B2E",skin:"#84502e",hair:"mark"},
+  {id:"essence",name:"Esse",c:"#2E9B2E",skin:"#84502e",hair:"mark"},
   {id:"eden",name:"Eden",c:"#3F8FD8",skin:"#7d4c2b",hair:"mark"},
   {id:"smooth",name:"Smooth",c:"#7a3fb0",skin:"#5a3520",hair:"shades"},
   {id:"auntie",name:"Auntie",c:"#e0662a",skin:"#8d5a34",hair:"wrap"},
@@ -21,9 +21,12 @@ const LIST=[
   {id:"queen",name:"Queen",c:"#a8204c",skin:"#8a5532",hair:"crown"}
 ];
 const by={};LIST.forEach(a=>by[a.id]=a);
+const GUESTS=LIST.slice(4);
+/* Saheb, the family cat, lives in the game world: shows up in scenes, nobody plays as Saheb. */
+const SAHEB={id:"saheb",name:"Saheb",c:"#E8762C",skin:"#4b4650",hair:"cat"};
 const POSE={idle:["a",0],talk:["a",1],point:["a",2],think:["a",3],win:["b",0],lose:["b",1],power:["b",2],hit:["b",3]};
 /* Same face every time for someone who never picked: family names get their own, everyone else gets a guest. */
-function guess(name){const n=String(name||"").trim().toLowerCase();if(by[n])return n;const g=LIST.slice(4);let h=7;for(const ch of n)h=(h*31+ch.charCodeAt(0))>>>0;return g[h%g.length].id}
+function guess(name){const n=String(name||"").trim().toLowerCase();if(by[n])return n;if(n==="esse")return "essence";const g=GUESTS;let h=7;for(const ch of n)h=(h*31+ch.charCodeAt(0))>>>0;return g[h%g.length].id}
 const norm=(id,name)=>by[id]?id:guess(name);
 
 function hairBack(a){
@@ -77,7 +80,30 @@ function arms(a,m){
   if(m==="think")return s("M76 112L64 88")+h(61,80);
   return "";
 }
+/* Saheb drawn in the same nine moods as everyone else. */
+function cat(a,m){
+  const F=a.skin,L="#8f8894",o=`stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"`;
+  const up=m==="win"||m==="power",flat=m==="lose"||m==="hit";
+  const ear=(s)=>flat?`<path d="M${50+s*16} 34L${50+s*46} 34L${50+s*30} 52Z" fill="${F}" ${o}/>`:`<path d="M${50+s*8} 28L${50+s*34} 2L${50+s*35} 44Z" fill="${F}" ${o}/><path d="M${50+s*17} 24L${50+s*30} 11L${50+s*31} 32Z" fill="#e59aa0"/>`;
+  const eye=x=>{
+    if(m==="win")return `<path d="M${x-9} 52Q${x} 42 ${x+9} 52" fill="none" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/>`;
+    if(m==="hit")return `<path d="M${x-6} 44L${x+6} 54M${x+6} 44L${x-6} 54" stroke="${INK}" stroke-width="3.4" stroke-linecap="round"/>`;
+    const big=m==="shock"||m==="power";
+    return `<ellipse cx="${x}" cy="50" rx="9" ry="${big?10:7}" fill="#f2d64b" stroke="${INK}" stroke-width="2.6"/><ellipse cx="${x+(m==="think"?3:0)}" cy="${m==="think"?47:50}" rx="${big?4.6:2.2}" ry="${big?7:5.6}" fill="${INK}"/>`+(big?"":`<path d="M${x-11} ${m==="lose"?48:45}H${x+11}" stroke="${INK}" stroke-width="4.6" stroke-linecap="round"/>`);
+  };
+  const paw=(d,x,y)=>`<path d="${d}" fill="none" stroke="${INK}" stroke-width="18" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${F}" stroke-width="12" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="8" fill="${L}" stroke="${INK}" stroke-width="3"/>`;
+  const arm=up?paw("M26 104L10 72",8,64)+paw("M74 104L90 72",92,64):m==="point"?paw("M76 104L95 88",99,84):m==="think"?paw("M74 114L62 92",59,84):"";
+  const open=m==="win"||m==="talk"||m==="point"||m==="shock"||m==="power";
+  return `<svg viewBox="-8 -4 116 124" aria-hidden="true"><path d="M84 118Q112 112 104 84Q102 74 94 78" fill="none" stroke="${INK}" stroke-width="15" stroke-linecap="round"/><path d="M84 118Q112 112 104 84Q102 74 94 78" fill="none" stroke="${F}" stroke-width="8.500" stroke-linecap="round"/>`+
+    `<path d="M18 122Q16 90 38 84H62Q84 90 82 122Z" fill="${F}" ${o}/><path d="M36 122Q34 100 50 98T64 122Z" fill="${L}"/>${ear(-1)}${ear(1)}`+
+    `<path d="M14 54Q14 24 50 24T86 54Q86 84 50 84T14 54Z" fill="${F}" ${o}/><path d="M43 26L46 37M50 25V38M57 26L54 37" stroke="${INK}" stroke-width="3.6" stroke-linecap="round" opacity=".55"/>`+
+    `<ellipse cx="50" cy="69" rx="19" ry="12" fill="${L}"/>${eye(33)}${eye(67)}<path d="M45 61H55L50 67Z" fill="#e59aa0" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>`+
+    (open?`<path d="M41 70H59Q58 82 50 82T41 70Z" fill="#5a120e" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/><path d="M43.500 71L46 75.500L48.500 71M51.500 71L54 75.500L56.500 71" fill="#fff"/>`:flat?`<path d="M42 77Q50 70 58 77" fill="none" stroke="${INK}" stroke-width="2.8" stroke-linecap="round"/>`:`<path d="M41 71Q46 77 50 70Q54 77 59 71" fill="none" stroke="${INK}" stroke-width="2.8" stroke-linecap="round"/>`)+
+    `<path d="M30 66L6 62M30 71L6 73M70 66L94 62M70 71L94 73" stroke="${INK}" stroke-width="1.800" stroke-linecap="round"/>`+
+    `<path d="M28 88Q50 100 72 88L71 95Q50 107 29 95Z" fill="${a.c}" ${o}/><circle cx="50" cy="103" r="6.500" fill="#f6c21c" stroke="${INK}" stroke-width="2.600"/>${arm}</svg>`;
+}
 function draw(a,m){
+  if(a.hair==="cat")return cat(a,m);
   const letter=a.hair==="mark"?`<text x="50" y="116" text-anchor="middle" font-family="'Bowlby One','Arial Black',sans-serif" font-size="21" fill="${INK}">${a.name[0]}</text>`:"";
   return `<svg viewBox="-8 -4 116 124" aria-hidden="true">${hairBack(a)}<path d="M8 122Q8 92 36 88H64Q92 92 92 122Z" fill="${a.c}" stroke="${INK}" stroke-width="3.500"/><path d="M40 76H60V90Q50 99 40 90Z" fill="${a.skin}" stroke="${INK}" stroke-width="3"/>${letter}`+
     `<ellipse cx="24.500" cy="52" rx="5" ry="7" fill="${a.skin}" stroke="${INK}" stroke-width="3"/><ellipse cx="75.500" cy="52" rx="5" ry="7" fill="${a.skin}" stroke="${INK}" stroke-width="3"/>`+
@@ -86,7 +112,7 @@ function draw(a,m){
 }
 /* el(id, mood, size class): an avatar element. Moods: idle talk point think win lose power hit shock */
 function el(id,mood,cls,name){
-  const a=by[norm(id,name)],m=mood||"idle";const s=document.createElement("span");s.className="av"+(cls?" "+cls:"");s.style.setProperty("--ac",a.c);
+  const a=id==="saheb"?SAHEB:by[norm(id,name)],m=mood||"idle";const s=document.createElement("span");s.className="av"+(cls?" "+cls:"");s.style.setProperty("--ac",a.c);
   if(ART[a.id]){const [sheet,i]=POSE[m]||POSE.idle;s.classList.add("art");s.style.backgroundImage=`url(avatars/${a.id}-${sheet}.png)`;s.style.backgroundPosition=(i*100/3)+"% 0"}
   else s.innerHTML=draw(a,m);
   return s;

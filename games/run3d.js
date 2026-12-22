@@ -90,7 +90,7 @@ function make(){
     const tag=document.createElement("div");tag.className="rb-tag";tag.style.setProperty("--c",info.color);tag.textContent=info.name;tags.append(tag);
     return {g,lean,m,full,doll,bub,sh,dot,tag,info,z:(i%4)*.12-.1,sq:0,mood:"",last:null};
   }
-  function dress(q){const p=pic(q.info.av,"idle");if(!p.ok||q.dressed)return;q.dressed=1;q.m.map=p.tex;q.m.needsUpdate=true;const c=p.cut;q.torso=new T.Mesh(quad(0,HIP-.03,1,1,.5),q.m);q.legs=[[0,c],[c,1]].map(([a,b])=>{const h=grp(q.doll,(a+b)/2-.5,HIP,-.01);const l=new T.Mesh(quad(a,0,b,HIP,(a+b)/2),q.m);l.position.y=-HIP;h.add(l);return h});q.doll.add(q.torso);q.asp=p.asp}
+  function dress(q){const p=pic(q.info.av,"idle");if(!p.ok||q.dressed)return;q.dressed=1;q.m.map=p.tex;q.m.needsUpdate=true;const c=p.cut,wide=g=>g.scale(p.asp,1,1);q.torso=new T.Mesh(wide(quad(0,HIP-.03,1,1,.5)),q.m);q.legs=[[0,c],[c,1]].map(([a,b])=>{const h=grp(q.doll,((a+b)/2-.5)*p.asp,HIP,-.01);const l=new T.Mesh(wide(quad(a,0,b,HIP,(a+b)/2)),q.m);l.position.y=-HIP;h.add(l);return h});q.doll.add(q.torso);q.asp=p.asp}
   const actors=grp(scene),H=1.95;
   function pose(q,p,S,dt,ground){
     const t=S.t,st=p.st;q.g.visible=q.dot.visible=st!=="bench";q.tag.hidden=st==="bench";if(st==="bench")return;dress(q);
@@ -98,7 +98,7 @@ function make(){
     const mood=st==="bub"?"shock":p.cd>0&&p.cd0-p.cd<.32?"power":S.won?"win":air&&p.vy>2?"win":"";
     const pc=mood&&pic(q.info.av,mood),useFull=!!(pc&&pc.ok);q.full.visible=useFull;q.doll.visible=!useFull;
     if(useFull){if(q.mood!==mood){q.mood=mood;q.full.material.map=pc.tex;q.full.material.needsUpdate=true}q.full.scale.set(H*pc.asp*(q.info.fam?1:.98),H,1);q.full.position.y=H/2}
-    q.doll.scale.set(H*(q.asp||.5),H,1);
+    q.doll.scale.setScalar(H);
     if(q.legs){const s=Math.sin(p.run*2.300)*(run?.62:0);const k=air?.35:0;q.legs[0].rotation.z=s+k;q.legs[1].rotation.z=-s-k*.4}
     if(q.wasOn===false&&p.on)q.sq=1;q.wasOn=!!p.on;q.sq=Math.max(0,q.sq-dt*6);
     const bob=run?Math.abs(Math.sin(p.run*2.300))*.1:0,sq=q.sq*.16-(air?clamp(p.vy*.006,-.08,.08):0);

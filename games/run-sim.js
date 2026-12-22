@@ -53,7 +53,7 @@ function make(o){
   function spot(p){const f=front();const s=f?f.safe:p.safe;return s}
   function swap(outP,inP){const s=outP.st==="on"&&outP.on&&outP.on.k==="ground"?[outP.x,outP.y]:spot(outP);outP.st="bench";outP.on=null;S.order.splice(S.order.indexOf(outP.pid),1);S.order.push(outP.pid);inP.sj=inP.in.j;inP.sp=inP.in.p;drop(inP,s[0],s[1]);ev("tag",s[0],s[1],inP.pid)}
   function breakBot(b,p,how){b.dead=1;if(p&&how!=="shield")p.bops++;ev("break",b.x,b.y+.5,p&&p.pid)}
-  function hitBoss(p,x,y){const b=S.boss;if(!b||!b.open||b.hp<=0||p.bossCd>0)return false;p.bossCd=.5;p.bops++;b.hp--;b.flash=.2;S.shake=.35;ev("bosshit",x,y,p.pid);if(b.hp<=0){b.mode="dead";b.open=0;b.t=0;S.won=S.t;S.balls=[];S.bots.forEach(q=>{if(q.k==="scrap"&&!q.dead)breakBot(q)});ev("bossdown",ARENA.x-3,4)}return true}
+  function hitBoss(p,x,y){const b=S.boss;if(!b||!b.open||b.hp<=0||p.bossCd>0)return false;p.bossCd=.5;p.bops++;b.hp--;b.flash=.2;S.shake=.35;ev("bosshit",x,y,p.pid);if(b.hp<=0){b.mode="dead";b.open=0;b.t=0;S.won=S.t;S.balls=[];S.bots.forEach(q=>{if(q.k==="scrap"&&!q.dead)breakBot(q)});ev("bossdown",ARENA.x-3,4)}else if(--b.take<=0)go("think");return true}
   /* where the boss can be hit right now */
   const weak=()=>{const b=S.boss;if(!b||!b.open)return null;return b.mode==="stuck"?{x:b.cx,y:0,r:1.45,h:2.1}:{x:ARENA.b-2.4,y:.4,r:1.7,h:2.3}};
 
@@ -113,7 +113,7 @@ function make(o){
     if(S.pull&&p.x>ARENA.teeth){p.vx=-12;hurt(p,false)}
   }
   function bubble(p,dt){
-    p.bt+=dt;const f=front(),tx=f?f.x-1.5:S.cam.x-3,ty=(f?f.y:S.cam.y)+3.4,k=Math.min(1,dt*1.5);p.x+=(tx-p.x)*k;p.y+=(ty-p.y)*k+Math.sin(S.t*3+p.x)*.006;
+    p.bt+=dt;const f=front(),n=up().filter(q=>q.st==="bub").indexOf(p),tx=(f?f.x-1.2:S.cam.x-2.5)-n*1.35,ty=(f?f.y:S.cam.y)+3.4-(n%2)*.7,k=Math.min(1,dt*1.5);p.x+=(tx-p.x)*k;p.y+=(ty-p.y)*k+Math.sin(S.t*3+p.x)*.006;
     if(p.bt>.5)for(const q of on())if(Math.hypot(q.x-p.x,q.y+.6-p.y-.6)<1.35){q.saves++;ev("save",p.x,p.y,q.pid);return drop(p,p.x,p.y)}
     const b=bench();if(b.length&&p.bt>1.4)return swap(p,b[0]);
     if(on().length?p.bt>4.5:(S.chill||up().length<2)&&p.bt>1.2){const s=spot(p);ev("pop",s[0],s[1],p.pid);drop(p,s[0],s[1])}
@@ -146,7 +146,7 @@ function make(o){
     if(Math.abs(f.x-cat.x)>24){cat.x=f.x-8;cat.y=f.y}
     const back=f.x-1.700*f.face;if(!near(cat.x,back,.5)||!near(cat.y,f.on?f.y:cat.y,.3))goTo(back,f.on?f.y:cat.y,near(cat.x,back,6)?7.4:14);
   }
-  function go(mode){const b=S.boss;b.mode=mode;b.t=0;b.open=mode==="stuck"||mode==="hot"?1:0;S.pull=0}
+  function go(mode){const b=S.boss;b.mode=mode;b.t=0;b.open=mode==="stuck"||mode==="hot"?1:0;b.take=Math.ceil(b.max*(mode==="hot"?.4:.25));S.pull=0}   // take: the most one opening can cost the boss, so every crew sees the whole fight
   function boss(dt){
     const b=S.boss,ps=on();b.t+=dt;b.flash=Math.max(0,(b.flash||0)-dt);const q=b.hp<=b.max/2?1:0,fast=q?.72:1;
     if(b.mode==="dead"){if(b.t>4&&!S.done){S.done=true;ev("done",b.cx,2)}return}
@@ -195,7 +195,7 @@ function make(o){
     if(S.boss){c.hw+=(13.500-c.hw)*dt*2;c.x+=(252.500-c.x)*Math.min(1,dt*2.500);c.y+=(1-c.y)*dt*3}
     else if(ps.length){
       const a=Math.min(...ps.map(p=>p.x)),b=Math.max(...ps.map(p=>p.x)),hw=clamp((b-a)/2+7,12,16.500);c.hw+=(hw-c.hw)*Math.min(1,dt*2);
-      const want=Math.max((a+b)/2+2.500,b-c.hw+4);c.x+=(want-c.x)*Math.min(1,dt*3.500);const y=ps.filter(p=>p.on||p.y<c.y-1).map(p=>p.y);if(y.length)c.y+=(clamp(y.reduce((q,v)=>q+v,0)/y.length,-1,8)-c.y)*Math.min(1,dt*2.600);
+      const want=Math.max((a+b)/2+2.500,b-c.hw+4);c.x+=(want-c.x)*Math.min(1,dt*3.500);const y=ps.filter(p=>p.on||p.y<c.y-1||p.y>c.y+3).map(p=>p.on||p.y<c.y?p.y:p.y-1);if(y.length)c.y+=(clamp((y.reduce((q,v)=>q+v,0)/y.length+Math.max(...y))/2,-1,8)-c.y)*Math.min(1,dt*3.600);
       ps.forEach(p=>{if(p.x<c.x-c.hw-1.200&&ps.length>1)hurt(p,true)});
     }
   }

@@ -88,7 +88,7 @@ function pub(){const x=X();if(!x)return null;return {order:x.order,power:x.power
 function hud(){
   const x=X();if(!ui||!ui.bar||!ui.bar.isConnected||!S)return;const f=S.front(),end=S.ARENA.a,b=S.boss;
   ui.zone.textContent=b?"Scrap Daddy":["The loading dock","The crusher wall","The long gap","The junk train","The last stretch"][S.gate];
-  ui.tip.textContent=b?(b.mode==="stuck"?"The claw is stuck. Jump on it!":b.mode==="hot"?"Scrap Daddy is dizzy. Get that head!":b.mode==="pull"?"Run left! Don't get pulled in.":b.mode==="roll"?"Jump the scrap.":b.mode==="aim"||b.mode==="slam"?"Watch the red circle.":"Stay moving."):["Jump on the orange bots. Red spiky ones need a power.","Stand on Sahab to bounce up the wall.","Sahab's a hoverboard now. Everybody on.","Those belts push you. Push back.","Something big is up ahead."][S.gate];
+  ui.tip.textContent=b?(b.mode==="stuck"?"The claw is stuck. Jump on it!":b.mode==="hot"?"Scrap Daddy is dizzy. Get that head!":b.mode==="pull"?"Run left! Don't get pulled in.":b.mode==="roll"?"Jump the scrap.":b.mode==="aim"||b.mode==="slam"?"Watch the red circle.":"Stay moving."):["Jump on the orange bots. Red spiky ones need a power.","Stand on Sahab to bounce up the wall.",f&&f.x>146?"Ride the lift, then watch that spinning arm.":"Sahab's a hoverboard now. Everybody on.","Those belts push you. Push back.","Something big is up ahead."][S.gate];
   ui.bar.hidden=!!b;ui.boss.hidden=!b;
   if(b)ui.hp.style.width=Math.max(0,b.hp/b.max*100)+"%";else{if(f)ui.fill.style.width=Math.min(100,Math.max(0,f.x/end*100))+"%"}
   const tot=S.order.reduce((a,p)=>a+S.players[p].rec,0);ui.tot.textContent=tot+(tot===1?" record":" records")+" · "+clock(S.t);
@@ -116,7 +116,7 @@ function renderHost(main,side){
   if(ph==="result"){
     const r=rank(x);
     main.append(el("p",{class:"verdict win",text:x.clear?"The crew ran it back!":"Good run, crew"}),el("p",{class:"sub",text:x.clear?"Out of the yard in "+clock(x.time)+" with "+sum(x,"rec")+" records.":"You got "+sum(x,"rec")+" records and made it to gate "+(x.gate||0)+"."}));
-    if(x.won)main.append(el("p",{class:"rb-prize"},el("b",{text:"New power: Magnet Pull"}),document.createTextNode(" From now on, records near you fly right to you.")));
+    if(x.won)main.append(el("p",{class:"rb-prize"},el("b",{text:"New power: Magnet Pull."}),document.createTextNode(" From now on, records near you fly right to you.")));
     main.append(el("div",{class:"bk-faces"},...r.slice(0,6).map(p=>K.pic(p,"win","xl full"))));
     const sb=K.scoreboard();sb.append(el("p",{class:"sub",style:"font-size:.82rem",text:"Finish the run: +3 for everybody. Most records: +2. Most rescues: +1. Most bots: +1."}));main.append(sb);K.resultFooter(main);
     const ul=el("ul",{class:"turn-log"});r.forEach(p=>ul.append(el("li",{class:"k-got"},el("span",{class:"bk-row"},K.pic(p,"idle","sm"),K.nameOf(p)),el("b",{text:x.rec[p]+" · "+x.bops[p]+" · "+x.saves[p]}))));
@@ -188,7 +188,7 @@ window.GN_PLUGINS[ID]={
   cine(p){
     const x=X();if(!x)return null;
     if(p==="gear")return ["intro",{eyebrow:"The ship needs parts",title:"Run It Back",sub:"A scrapyard floating in Saturn's rings. Get in, grab the records, get out.",who:K.cineCast(x.order),sahab:"run",where:["The Ring Yard","Saturn, 2164"],by:"trip",ms:4800}];
-    if(p==="result")return ["win",{eyebrow:x.clear?"Out of the yard in "+clock(x.time):"Back to the ship",title:x.clear?"The crew ran it back!":"Good run, crew",who:K.cineCast(rank(x).slice(0,6)),sahab:"win"}];
+    if(p==="result")return ["win",{eyebrow:x.clear?"Out of the yard in "+clock(x.time):"Back to the ship",title:x.clear?"We ran it back!":"Good run, crew",who:K.cineCast(rank(x).slice(0,6)),sahab:"win"}];
     return null;
   },
   music(ph){return ph==="run"?["tense",.13]:["party",.3]},

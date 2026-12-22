@@ -110,7 +110,7 @@ function make(){
     return {g,b,fl,bub,cat,scr,info,mood:"idle",spin:0,lean:0};
   }
   /* sparks and dust, one shared pool */
-  const PN=260,pp=new Float32Array(PN*3),pc=new Float32Array(PN*3),pl=[];const pg=new T.BufferGeometry();pg.setAttribute("position",new T.BufferAttribute(pp,3));pg.setAttribute("color",new T.BufferAttribute(pc,3));const pm=new T.Points(pg,new T.PointsMaterial({size:.42,vertexColors:true,transparent:true}));pm.frustumCulled=false;scene.add(pm);for(let i=0;i<PN;i++)pp[i*3+1]=-999;
+  const PN=260,pp=new Float32Array(PN*3),pc=new Float32Array(PN*3),pl=[];const pg=new T.BufferGeometry();pg.setAttribute("position",new T.BufferAttribute(pp,3));pg.setAttribute("color",new T.BufferAttribute(pc,3));const pm=new T.Points(pg,Object.assign(new T.PointsMaterial({size:.42,vertexColors:true,transparent:true,alphaTest:.3,map:tex(32,32,g=>{g.fillStyle="#fff";g.beginPath();g.arc(16,16,14,0,7);g.fill()})}),{onBeforeCompile(sh){sh.vertexShader=sh.vertexShader.replace("#include <logdepthbuf_vertex>","gl_PointSize=min(gl_PointSize,22.0);\n#include <logdepthbuf_vertex>")}}));pm.frustumCulled=false;scene.add(pm);for(let i=0;i<PN;i++)pp[i*3+1]=-999;
   function spark(p,cols,n,v){for(let i=0;i<n;i++){const k=pl.length<PN?pl.length:Math.floor(Math.random()*PN);pl[k]={x:p[0],y:p[1],z:p[2],a:(Math.random()-.5)*v,b:Math.random()*v*.8,c:(Math.random()-.5)*v,t:.35+Math.random()*.45,q:cols[i%cols.length]}}}
   function burst(S,id,cols,n,v){const q=S.ships[id];if(q&&!reduce)spark(RC.at(tr,q.s+1,q.d,.8).p,cols,n,v)}
 

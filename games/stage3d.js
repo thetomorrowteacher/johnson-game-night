@@ -117,8 +117,8 @@ function make(){
       r.userData.legs.forEach((l,k)=>{l.rotation.z=(k?1:-1)*.7});
       g.userData={body:b,legs,arms:r.userData.arms,weapon:r.userData.weapon,head:n,horse:1};return g;
     },
-    /* Saheb, the family cat */
-    saheb(){const g=new T.Group(),b=grp(g);const c="#f7f3ea",u="#e2d8c8";const legs=[],arms=[];put(b,ball(.24),c,0,.4,-.04,{s:[.95,.95,1.5]});put(b,ball(.17),u,0,.35,.12,{s:[.8,.9,1.1]});
+    /* Sahab, the family cat */
+    sahab(){const g=new T.Group(),b=grp(g);const c="#f7f3ea",u="#e2d8c8";const legs=[],arms=[];put(b,ball(.24),c,0,.4,-.04,{s:[.95,.95,1.5]});put(b,ball(.17),u,0,.35,.12,{s:[.8,.9,1.1]});
       const h=grp(b,0,.66,.34);put(h,ball(.2),c,0,0,0,{s:[1.12,.95,.95]});put(h,ball(.09,0),u,0,-.06,.15,{s:[1.2,.8,.8]});[-1,1].forEach(s=>{put(h,cone(.08,.2,4),c,.12*s,.2,-.02,{r:[0,0,-.18*s]});put(h,ball(.05,0),glow("#f2d64b"),.085*s,.03,.17);put(h,boxG(.016,.07,.02),glow("#15130e"),.085*s,.03,.22)});
       put(b,ring(.15,.03),"#E8762C",0,.53,.27,{r:[1.1,0,0]});put(b,ball(.04,0),GOLD,0,.46,.4);
       [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([s,f])=>{const l=grp(b,.12*s,.3,.22*f-.02);put(l,boxG(.09,.3,.1),c,0,-.14,0);legs.push(l)});
@@ -145,7 +145,7 @@ function make(){
       let p=grp(b,0,1.1,-1.4);for(let k=0;k<5;k++){put(p,cyl(.34-.06*k,.28-.055*k,.55,7),c,0,0,-.2,{r:[Math.PI/2,0,0]});put(p,cone(.1,.24,4),GOLD,0,.32-.04*k,-.2);const nx=grp(p,0,-.03,-.46);nx.rotation.y=.2;p=nx}
       g.userData={body:b,legs,arms,wings:1,head:n,jaw};return g}
   };
-  const TALL={saheb:1.05,lusca:3.6,dragon:3.5,pharaoh:2.9,guardian:2.35,N:2.15,K:2.05,Q:1.95,R:1.85,B:1.95,P:1.45,slime:1.05,crab:1.25,scarab:1.05,spider:1.2,chick:2};
+  const TALL={sahab:1.05,lusca:3.6,dragon:3.5,pharaoh:2.9,guardian:2.35,N:2.15,K:2.05,Q:1.95,R:1.85,B:1.95,P:1.45,slime:1.05,crab:1.25,scarab:1.05,spider:1.2,chick:2};
 
   /* ---------- tweens ---------- */
   const tweens=new Set();

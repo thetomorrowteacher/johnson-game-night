@@ -165,6 +165,7 @@ function renderHost(main,side){
     const ul=el("ul",{class:"turn-log"});
     h.roster.forEach(r=>ul.append(el("li",{class:x.roles[r.pid]==="opp"?"k-buzz":"k-got"},el("span",{text:r.name+(x.alive.includes(r.pid)?"":" (out)")}),el("b",{text:roleName(x.roles[r.pid])}))));
     main.append(el("div",{class:"panel"},el("h3",{text:"Everyone's role"}),ul));
+    main.append(window.GN_LEAGUE&&GN_LEAGUE.lesson("mafia",K.H.round)||"");
     const sb=K.scoreboard();sb.append(el("p",{class:"sub",style:"font-size:.82rem",text:"Everyone on the winning side: +3, even if they got snatched or voted out."}));main.append(sb);
     K.resultFooter(main);side.append(K.joinCard());
   }

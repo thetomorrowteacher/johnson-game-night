@@ -1,15 +1,16 @@
 /* Player avatars. Everyone picks one on their phone; it follows them through the lobby, turns, votes, reveals and cut scenes.
-   The drawn ones below are stand-ins in the family's colors. When the family's own character art is ready, save the sheets in
-   avatars/ and add the name to ART (for example ART={ennis:1}); each sheet is four poses side by side on a clear background:
-     <id>-a.png  idle, talk, point, think      <id>-b.png  win, lose, power, hit */
+   The family and Sahab use their own character art. ART says what is in avatars/ for each one:
+     1  one picture, <id>.webp, and the mood is shown by how it moves (story.css, .av.art)
+     2  two sheets, four poses side by side on a clear background: <id>-a.webp idle, talk, point, think and <id>-b.webp win, lose, power, hit
+   Guests are drawn below. */
 window.GN_AV=(function(){
 "use strict";
-const ART={};
+const ART={ennis:1,coral:1,essence:1,eden:1,sahab:1};
 const INK="#15130e";
 const LIST=[
   {id:"ennis",name:"Ennis",role:"Founder",c:"#F5C518",skin:"#7a4a2a",hair:"mark"},
   {id:"coral",name:"Coral",role:"Founder",c:"#C8211A",skin:"#8a5532",hair:"mark"},
-  {id:"essence",name:"Esse",role:"Game maker",c:"#2E9B2E",skin:"#84502e",hair:"mark"},
+  {id:"essence",name:"Esse",role:"Pilot",c:"#2E9B2E",skin:"#84502e",hair:"mark"},
   {id:"eden",name:"Eden",role:"Baller",c:"#3F8FD8",skin:"#7d4c2b",hair:"mark"},
   {id:"smooth",name:"Smooth",c:"#7a3fb0",skin:"#5a3520",hair:"shades"},
   {id:"auntie",name:"Auntie",c:"#e0662a",skin:"#8d5a34",hair:"wrap"},
@@ -22,8 +23,8 @@ const LIST=[
 ];
 const by={};LIST.forEach(a=>by[a.id]=a);
 const GUESTS=LIST.slice(4);
-/* Saheb, the family cat, lives in the game world: shows up in scenes, nobody plays as Saheb. */
-const SAHEB={id:"saheb",name:"Saheb",c:"#E8762C",skin:"#fbf8f1",hair:"cat"};
+/* Sahab, the family cat, lives in the game world: shows up in scenes, nobody plays as Sahab. */
+const SAHAB={id:"sahab",name:"Sahab",c:"#E8762C",skin:"#fbf8f1",hair:"cat"};
 const POSE={idle:["a",0],talk:["a",1],point:["a",2],think:["a",3],win:["b",0],lose:["b",1],power:["b",2],hit:["b",3]};
 /* Same face every time for someone who never picked: family names get their own, everyone else gets a guest. */
 function guess(name){const n=String(name||"").trim().toLowerCase();if(by[n])return n;if(n==="esse")return "essence";const g=GUESTS;let h=7;for(const ch of n)h=(h*31+ch.charCodeAt(0))>>>0;return g[h%g.length].id}
@@ -80,7 +81,7 @@ function arms(a,m){
   if(m==="think")return s("M76 112L64 88")+h(61,80);
   return "";
 }
-/* Saheb drawn in the same nine moods as everyone else. */
+/* Sahab drawn in the same nine moods as everyone else. */
 function cat(a,m){
   const F=a.skin,L="#e6dccd",o=`stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"`;
   const up=m==="win"||m==="power",flat=m==="lose"||m==="hit";
@@ -112,8 +113,9 @@ function draw(a,m){
 }
 /* el(id, mood, size class): an avatar element. Moods: idle talk point think win lose power hit shock */
 function el(id,mood,cls,name){
-  const a=id==="saheb"?SAHEB:by[norm(id,name)],m=mood||"idle";const s=document.createElement("span");s.className="av"+(cls?" "+cls:"");s.style.setProperty("--ac",a.c);
-  if(ART[a.id]){const [sheet,i]=POSE[m]||POSE.idle;s.classList.add("art");s.style.backgroundImage=`url(avatars/${a.id}-${sheet}.png)`;s.style.backgroundPosition=(i*100/3)+"% 0"}
+  const a=id==="sahab"?SAHAB:by[norm(id,name)],m=mood||"idle";const s=document.createElement("span");s.className="av"+(cls?" "+cls:"");s.style.setProperty("--ac",a.c);
+  if(ART[a.id]===1){s.classList.add("art","m-"+m);if(a===SAHAB)s.classList.add("cat");const i=document.createElement("img");i.src=`avatars/${a.id}.webp`;i.alt="";i.draggable=false;s.append(i)}
+  else if(ART[a.id]){const [sheet,i]=POSE[m]||POSE.idle;s.classList.add("sheet");s.style.backgroundImage=`url(avatars/${a.id}-${sheet}.webp)`;s.style.backgroundPosition=(i*100/3)+"% 0"}
   else s.innerHTML=draw(a,m);
   return s;
 }

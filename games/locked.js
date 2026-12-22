@@ -6,8 +6,8 @@
 const ID="escape";
 /* type: digits | word | colors (R Y G B). clues are split across the phones. */
 const ROOMS={
-kitchen:{name:"Big Mama's Kitchen",where:["Big Mama's Kitchen","One Sunday in 1978"],emoji:"🍗",story:"Big Mama locked the cookout food in her kitchen and went to church. The guests get here soon. Get the plates out before time runs out!",
- beats:[["The pantry is open","But Big Mama moved the gravy. She knew y'all were coming. Saheb is asleep in the empty bowl.","idle"],["Gravy secured","Somebody's phone is ringing. It's Big Mama. Church let out EARLY."],["The mac is out","Her car just turned onto the street. Nobody panic."],["The secret was love","That's her key in the front door. Back door, now!"]],
+kitchen:{name:"Big Mama's Moon Kitchen",where:["Big Mama's Moon Kitchen","Sunday dinner, 2088"],emoji:"🍗",story:"Big Mama locked the cookout food in her kitchen and went to church in the next crater. The guests get here soon. Get the plates out before time runs out!",
+ beats:[["The pantry is open","But Big Mama moved the gravy. She knew y'all were coming. Sahab is asleep in the empty bowl.","idle"],["Gravy secured","Somebody's phone is ringing. It's Big Mama. Church let out EARLY."],["The mac is out","Her car just turned onto the street. Nobody panic."],["The secret was love","That's her key in the front door. Back door, now!"]],
  last:"Everybody grab a plate and push!",win:"Every plate made it to the cookout. Big Mama saw the whole thing, and she's smiling.",lose:"Big Mama is standing in the doorway with her purse. Somebody start explaining.",puzzles:[
  {title:"The Pantry Padlock",type:"digits",len:3,scene:"A padlock with 3 numbers hangs on the pantry door. A sticky note says: “Count it up, baby.”",
   clues:["First number: how many legs does a chicken have?","Second number: how many sides does a stop sign have? Then take away 3.","Third number: days in a week, minus the weekend days."],answer:"255",hints:["Each phone has a different number. Say yours out loud.","Put them in order: first, second, third."]},
@@ -20,8 +20,8 @@ kitchen:{name:"Big Mama's Kitchen",where:["Big Mama's Kitchen","One Sunday in 19
  {title:"The Back Door",type:"colors",len:4,scene:"The back door has 4 buttons: Red, Gold, Green and Blue. Press them in the right order to get out with the plates!",
   clues:["Green is pressed first.","Red is pressed right after Green.","Blue is NOT pressed last.","Gold comes somewhere after Blue."],answer:"GRBY",hints:["Green, then Red…","Only two spots are left. Blue can't be last."]}
 ]},
-studio:{name:"The Memphis Studio",where:["Soulsville, Memphis","A hot night in 1968"],emoji:"🎙️",story:"The master tape for the family album is locked in a Memphis recording studio. The label shows up in a few minutes. Get the tape out!",
- beats:[["You're in","The lights are still warm. Somebody was just here."],["That's the sound","The board lit up and played eight seconds of Granddaddy's voice. Saheb stepped on Play.","talk"],["The safe popped","The label just texted: “We're outside.”"],["It was on the desk","Footsteps on the stairs. The vault is right there!"]],
+studio:{name:"Soulsville Station",where:["Soulsville Station","Orbiting Saturn, 2121"],emoji:"🎙️",story:"The master tape for the family album is locked in a recording studio orbiting Saturn. The label shows up in a few minutes. Get the tape out!",
+ beats:[["You're in","The lights are still warm. Somebody was just here."],["That's the sound","The board lit up and played eight seconds of Granddaddy's voice. Sahab stepped on Play.","talk"],["The safe popped","The label just texted: “We're outside.”"],["It was on the desk","Footsteps on the stairs. The vault is right there!"]],
  last:"Everybody pull the vault door!",win:"Granddaddy's song belongs to the family again. Press play.",lose:"The label drove off with the tape. Y'all can still take it back.",puzzles:[
  {title:"Studio Door Keypad",type:"digits",len:4,scene:"The studio door has a 4-digit keypad. Somebody taped clues around the building.",
   clues:["1st digit: the number of strings on a regular guitar.","2nd digit: half of the 1st digit.","3rd digit: the 1st digit minus the 2nd digit, minus 3.","4th digit: how many letters are in MEMPHIS."],answer:"6307",hints:["A regular guitar has 6 strings.","6, 3, 0, …"]},
@@ -35,7 +35,7 @@ studio:{name:"The Memphis Studio",where:["Soulsville, Memphis","A hot night in 1
   clues:["Green is first.","Blue is either first or last.","Gold comes right before Red.","Every color is used once."],answer:"GYRB",hints:["Green is first, so where does Blue go?","Green … … Blue."]}
 ]},
 nassau:{name:"Nassau Treasure",where:["Nassau Harbour","1718, one hour before high tide"],emoji:"🏝️",story:"A pirate buried treasure on a beach in Nassau, and the tide is coming in. Crack the locks and dig it up before the water does!",
- beats:[["X marks the spot","The water just touched the first palm tree."],["The gate swings open","The parrot is telling the whole island y'all are here. Saheb is having a word with the parrot.","point"],["The tide is turning","You hear drums. A parade is coming down the beach, and it's blocking the way."],["The band parts for you","The water is at your ankles. There's the chest!"]],
+ beats:[["X marks the spot","The water just touched the first palm tree."],["The gate swings open","The parrot is telling the whole island y'all are here. Sahab is having a word with the parrot.","point"],["The tide is turning","You hear drums. A parade is coming down the beach, and it's blocking the way."],["The band parts for you","The water is at your ankles. There's the chest!"]],
  last:"Everybody lift the chest!",win:"The chest is out, the tide is in, and the whole beach is dancing.",lose:"The tide took the chest back. It'll wash up again. It always does.",puzzles:[
  {title:"Map Coordinates",type:"digits",len:4,scene:"The treasure map has a 4-digit spot number. The clues are split up between your phones.",
   clues:["1st digit: 🐚🐚🐚🐚🐚🐚🐚 How many shells?","2nd digit: 🌴🌴🌴 How many palm trees?","3rd digit: how many letters are in BAHAMAS?","4th digit: 🦩🦩 How many flamingos, times 4?"],answer:"7378",hints:["Count the emojis carefully.","7, 3, 7, …"]},
@@ -56,7 +56,7 @@ const X=()=>K.H&&K.H.ext;
 const norm=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
 
 function cfgRows(box,c,set,segRow){
-  box.append(segRow("Room",[["kitchen","🍗 Big Mama's Kitchen"],["studio","🎙️ Memphis Studio"],["nassau","🏝️ Nassau Treasure"],["next","Next one"]],c.room,set("room")));
+  box.append(segRow("Room",[["kitchen","🍗 Big Mama's Kitchen"],["studio","🎙️ Soulsville Station"],["nassau","🏝️ Nassau Treasure"],["next","Next one"]],c.room,set("room")));
   box.append(segRow("Time",[[480,"8 min"],[720,"12 min"],[900,"15 min"],[1200,"20 min"]],c.time,set("time")));
   box.append(segRow("Each hint costs",[[0,"Free"],[30,"30 sec"],[60,"1 min"]],c.hint,set("hint")));
 }
@@ -98,7 +98,7 @@ function solve(pid,skipped){
     x.lastAt=x.at;K.broadcast();K.renderHost();return;
   }
   if(quick)x.freeze++;
-  scene("reward",{eyebrow:(skipped?"Lock "+(x.idx+1)+" skipped":"Lock "+(x.idx+1)+" open")+(quick?" · You earned a time freeze":""),title:b?b[0]:"It's open!",sub:b?b[1]:"",who,mood:quick?"power":"win",ms:4200,cue:"reward",saheb:b&&b[2]});
+  scene("reward",{eyebrow:(skipped?"Lock "+(x.idx+1)+" skipped":"Lock "+(x.idx+1)+" open")+(quick?" · You earned a time freeze":""),title:b?b[0]:"It's open!",sub:b?b[1]:"",who,mood:quick?"power":"win",ms:4200,cue:"reward",sahab:b&&b[2]});
   x.idx++;K.broadcast();K.renderHost();
 }
 /* The last move: everybody holds at once. If a phone is asleep, most of the room is enough after a while. */
@@ -276,7 +276,7 @@ window.GN_PLUGINS[ID]={
     const x=X();if(!x)return null;const R=ROOMS[x.room],all=K.cineCast(K.H.roster.map(r=>r.pid));
     if(phase==="intro")return ["intro",{eyebrow:"Locked In · "+R.puzzles.length+" locks · "+K.fmt(x.total),title:R.name,sub:R.story,who:all,ms:6800,where:R.where}];
     if(phase==="solve")return ["act",{title:"The clock is running",cue:"danger"}];
-    if(phase==="result")return x.won?["win",{eyebrow:R.name,title:"You're out!",sub:R.win,who:all,saheb:"win"}]:["lose",{eyebrow:R.name,title:"Locked in",sub:R.lose,who:all}];
+    if(phase==="result")return x.won?["win",{eyebrow:R.name,title:"You're out!",sub:R.win,who:all,sahab:"win"}]:["lose",{eyebrow:R.name,title:"Locked in",sub:R.lose,who:all}];
     return null;
   },
   score(ph){const x=X();if(ph==="intro")return "quiet";if(ph==="result")return "after";if(!x)return "main";const l=leftOf(x);return x.last||l<60?"peak":l<x.total/2?"tension":"main"},

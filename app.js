@@ -1097,7 +1097,7 @@ function watchTut(g,first){
   if(!H||mode!=="host"||H.phase!=="lobby"||H.game!==g||!TUT.has(g)||TUT.playing())return;
   const seen=store.get("tutSeen",{});if(first&&seen[g])return;seen[g]=1;store.set("tutSeen",seen);
   window.__gnAnnTalking=true;Music.sync();
-  TUT.play(g,{code:H.code,sound:FX.isOn(),fx:FX,onEnd:()=>{window.__gnAnnTalking=false;Music.sync()}});
+  TUT.play(g,{code:H.code,sound:FX.isOn(),fx:n=>FX.play(n),onEnd:()=>{window.__gnAnnTalking=false;Music.sync()}});
 }
 function gameSwitcher(){
   const row=el("div",{class:"switcher",role:"group","aria-label":"Choose a game"});

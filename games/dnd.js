@@ -316,10 +316,9 @@ const LV={hp:["Tougher","+6 max HP"],dmg:["Stronger","+2 damage every hit"],sp:[
 function renderEnd(main,side,x,ST){
   const el=K.el;main.append(el("p",{class:"verdict "+(x.won?"win":"lose"),text:x.won?(x.ending==="mercy"?"Y'all made a friend.":"Y'all did it!"):"The adventure ends here… tonight."}),el("p",{class:"reveal-line",text:x.text}),
     el("p",{class:"reveal-line cat"},cat(x.won?"win":"idle","sm"),el("span",{text:x.won?ST.saheb:"Saheb is already at the trailhead, waiting for you to try again."})));
-  main.append(window.GN_LEAGUE&&GN_LEAGUE.lesson("dnd",x.story)||"");
   const ul=el("ul",{class:"turn-log"});list(x).slice().sort((a,b)=>score(b)-score(a)).forEach(h=>ul.append(el("li",{class:x.quest[h.pid]?"k-got":""},el("span",{},K.pic(h.pid,x.won?"win":"lose","sm"),document.createTextNode(" "+h.name+" the "+CLASSES[h.cls].name+(h.pid===x.mvp?" · MVP":""))),el("b",{text:QUESTS[x.quests[h.pid]][0]+(x.quest[h.pid]?" ✓":" ✗")}))));
   main.append(el("div",{class:"panel"},el("h3",{text:"Secret quests"}),ul));
-  const sb=K.scoreboard();sb.append(el("p",{class:"sub",style:"font-size:.82rem",text:"Win: +3 each. Loss: +1 each. MVP: +2. Secret quest: +2."}));side.append(sb);K.resultFooter(main);
+  const sb=K.scoreboard();sb.append(el("p",{class:"sub",style:"font-size:.82rem",text:"Win: +3 each. Loss: +1 each. MVP: +2. Secret quest: +2."}));side.append(sb,window.GN_LEAGUE&&GN_LEAGUE.lesson("dnd",x.story)||"");K.resultFooter(main);
 }
 function tick(){
   const h=K&&K.H;if(!h||h.game!==ID||h.phase!=="battle"||K.mode!=="host")return;const t=document.getElementById("rpgTimer");if(!t)return;const s=K.cfg(ID).time;

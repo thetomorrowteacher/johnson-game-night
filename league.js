@@ -10,7 +10,7 @@ const CREW={
   eden:["Eden","Crew","Pro baller on the rise, singer, digital creator"],
   essence:["Esse","Crew","Artist, game developer, game strategist, digital designer, weightlifter"]
 };
-const cut=[4.6,9,16.2,20.4,28,32.6,38.6];
+const cut=[5.35,9.45,16.7,21.65,29.4,33.45,38.8];
 const SAY=["In a universe right next door to ours, two teachers asked one big question.",
   "What if the classroom was all of space, and all of time?",
   "So they built a flying car, called the whole family, and started the "+NAME+".",

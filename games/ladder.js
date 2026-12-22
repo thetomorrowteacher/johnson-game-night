@@ -239,6 +239,7 @@ window.GN_PLUGINS[ID]={
   defaults:{len:4,count:3,time:180,mode:"solo"},
   startPhase:"climb",cardPhases:["climb","reveal","result"],
   init(core){K=core;setInterval(tick,200);window.__ladderHost=()=>K.H},
+  auto(ph){return ph==="reveal"?{secs:14,label:"Next up",go:next}:null},
   cfgRows,deal,pub,onAct,renderHost,renderPlayer,
   scene(phase){
     const x=K&&K.H?pub():(K&&K.P&&K.P.state&&K.P.state.ext);if(!x)return null;

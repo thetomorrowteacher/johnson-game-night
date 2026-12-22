@@ -52,6 +52,10 @@ Each newer game is a plugin in `games/` that registers on `window.GN_PLUGINS`; `
 - **Run the Block** (`floor`): like the TV show The Floor. Everyone owns a square and a category on the TV; the randomizer picks a challenger who duels a neighbor on chess clocks (multiple choice on phones, pass costs 3 seconds); the winner takes the loser's squares.
 - **Switch It** (`ladder`): a word ladder race. Go from the START word to the GOAL word (like SHOE → FORK) by changing one letter at a time, and every step has to be a real word. Players race on their phones solo or as Team Red vs Team Green; the TV shows the race and gold match meters, never the words, until the reveal shows everyone's ladder next to the shortest one. 191 checked puzzles of 3, 4 and 5 letters.
 - **Locked In** (`escape`): team escape room against the clock. Every phone gets different secret clues. Rooms: Big Mama's Kitchen, the Memphis Studio, Nassau Treasure.
+- **Dungeons & Johnsons** (`dnd`): a team storyline adventure in the spirit of tabletop role-playing. Three stories, six heroes, votes, big-die rolls and fights on a 3D stage. Stories live in `games/dnd-stories.js`.
+- **Check Yaself** (`chess`): chess as a live role-playing battle. Every phone is one or more pieces, nobody waits for a turn (or pick Take turns), pieces fight, level up and use powers.
+
+The first five games to get their own world (`dnd`, `chess`, `glitch`, `escape`, `agenda`) share four helpers: `avatars.js` (the family and Saheb), `world.js` (backdrops and cut scenes), `league.js` (the League of Space and Time Travel Education Corps opening film and the "Brought back to Earth" facts) and `score.js` (one connected score: intro, scenes, transitions, tension, win, reward). `games/stage3d.js` draws the 3D stage and falls back to a flat view without WebGL. Tutorials are in `tutorials.js`, with voice clips in `voice/`.
 
 The server function source lives in `supabase/functions/gamenight/index.ts` (actions: create, join, touch, deal, dealCards, setCards, card, reveal, ratings, rate).
 

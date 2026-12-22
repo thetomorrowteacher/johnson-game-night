@@ -30,6 +30,7 @@ const Trans=(function(){
   return {play,busy:()=>Date.now()<busyUntil};
 })();
 function sceneFor(game,phase,round){
+  if(story(game)&&mode==="host")return null;
   const PG=(window.GN_PLUGINS||{})[game];if(PG&&PG.scene){const r=PG.scene(phase,round);if(r!==undefined)return r}
   const G=GAMES[game]||{name:"Game Night"};
   if(phase==="cards")return ["Round "+round,G.name];
@@ -43,6 +44,34 @@ function sceneFor(game,phase,round){
   return null;
 }
 let booted=false;
+/* The five story games have their own world, cut scenes and connected score (world.js, avatars.js, score.js). */
+const WORLD=window.GN_WORLD||{set(){},get(){return null},has(){return false}};
+const CINE=window.GN_CINE||{play(){return 0},stop(){},playing(){return false}};
+const SCORE=window.GN_SCORE||{go(){},cue(){return 0},stop(){},has(){return false},unlock(){},volume(){}};
+const AV=window.GN_AV||null;
+const TUT=window.GN_TUT||{play(){},stop(){},has(){return false},playing(){return false}};
+function story(g){return WORLD.has(g)}
+function avEl(av,mood,cls,name){return AV?AV.el(av,mood,cls,name):null}
+function avOf(pid){const r=(H&&(H.roster.find(x=>x.pid===pid)||phones().find(x=>x.pid===pid)))||(P&&P.state&&(P.state.roster||[]).find(x=>x.pid===pid));return r?{av:r.av,name:r.name}:{av:null,name:"Someone"}}
+function pic(pid,mood,cls){const a=avOf(pid);return avEl(a.av,mood,cls,a.name)}
+/* Sound cue in the game's own key, or the regular effect when the game has no score of its own. */
+function cue(name,fallback){if(!FX.isOn())return 0;if(H&&mode==="host"&&SCORE.has(H.game))return SCORE.cue(H.game,name);if(fallback)FX.play(fallback);return 0}
+function cineCast(ids){return ids.map(id=>avOf(id))}
+function playCine(kind,o){return CINE.play(kind,Object.assign({game:H&&H.game,sound:FX.isOn()},o))}
+/* Which cut scene plays when a phase starts. Games in games/*.js can bring their own with cine(phase, before). */
+function cineFor(p,prev){
+  const g=H.game,G=GAMES[g],PG=PLUG[g];
+  if(PG&&PG.cine)return PG.cine(p,prev);
+  const all=cineCast(H.roster.map(r=>r.pid));
+  if(p==="cards")return ["intro",g==="glitch"?{eyebrow:"Case "+H.round+" · Johnson Detective Agency",title:H.meta.title,sub:"Somebody in this room has the wrong story.",who:all,saheb:"think",where:["Neo Memphis","1947, the second time around"]}
+    :{eyebrow:"Mission "+H.round+" · Top secret",title:H.meta.title,sub:"Everybody in this room wants something. Saheb already knows what.",who:all,saheb:"idle",where:["Bahama Station","High orbit, 2099"]}];
+  if(p==="talk")return ["act",{title:g==="glitch"?"Into the hot seat":"Work the room"}];
+  if((p==="vote"||p==="final")&&prev!==p)return ["act",{title:g==="glitch"?"Who’s tweakin’?":"Lock in your vote",cue:"danger"}];
+  if(p==="result"){const rv=H.reveal||{};
+    if(g==="glitch")return ["reveal",{eyebrow:"The one who was tweakin’…",title:rv.odd.map(nameOf).join(" and "),sub:rv.caught?"The family saw right through it.":"And nobody caught it!",who:cineCast(rv.odd),mood:rv.caught?"hit":"win",cue:rv.caught?"win":"lose"}];
+    return ["reveal",{eyebrow:"The votes are in",title:rv.chosen!=null?rv.options[rv.chosen]:"Nobody agrees",sub:"Now, who made that happen?",who:cineCast(rv.rows.filter(x=>x.done).map(x=>x.pid)),mood:"think",cue:"win"}]}
+  return null;
+}
 /* Background mood for each moment of a game (see bg.js). */
 function moodFor(game,phase){
   if(phase==="night")return "night";
@@ -96,6 +125,7 @@ const store={
 const $=id=>document.getElementById(id);
 const VIEWS=["vHome","vSetup","vPass","vClues","vVote","vGuess","vResult","vHost","vJoin","vPlayer"];
 function show(id){const was=VIEWS.find(v=>!$(v).hidden);
+  if(id!=="vHost"&&id!=="vPlayer"){WORLD.set((id==="vPass"||id==="vClues"||id==="vVote"||id==="vResult")&&typeof game!=="undefined"&&game?game.type:null);CINE.stop(true);TUT.stop()}
   setMood(id==="vPass"?"hype":id==="vVote"||id==="vGuess"?"tense":id==="vResult"?"party":id==="vHost"&&typeof H!=="undefined"&&H?moodFor(H.game,H.phase):"calm");if(booted&&was&&was!==id&&!Trans.busy()&&["vHome","vSetup","vJoin","vHost","vPlayer"].includes(id))Trans.play();VIEWS.forEach(v=>{$(v).hidden=v!==id});document.body.classList.toggle("at-home",id==="vHome");window.scrollTo(0,0);if(was!==id&&id!=="vHost"&&id!=="vPlayer")animIn($(id));if(typeof Music!=="undefined")Music.sync()}
 function el(tag,attrs,...kids){const e=document.createElement(tag);if(attrs)for(const k in attrs){const v=attrs[k];if(v==null)continue;if(k==="class")e.className=v;else if(k==="text")e.textContent=v;else if(k.startsWith("on"))e[k]=v;else e.setAttribute(k,v)}kids.forEach(c=>c!=null&&e.append(c));return e}
 function rnd(n){try{const u=new Uint32Array(1);crypto.getRandomValues(u);return u[0]%n}catch(e){return Math.floor(Math.random()*n)}}
@@ -144,7 +174,7 @@ async function api(body){
   const h=store.get("host",null);if(h&&h.srv!==SRV)store.del("host");
   Object.keys(localStorage).forEach(k=>{if(k.indexOf("flaudjer:me:")===0){const v=JSON.parse(localStorage.getItem(k)||"null");if(!v||v.srv!==SRV)localStorage.removeItem(k)}});
 }catch(e){}})();
-const FAMILY=["Ennis","Coral","Essence","Eden"];
+const FAMILY=["Ennis","Coral","Esse","Eden"];
 let players=store.get("players",FAMILY);
 /* Anyone still on the old example names gets the family's names instead. */
 if(JSON.stringify(players)===JSON.stringify(["Mom","Dad","Maya","Leo"])){players=FAMILY.slice();store.set("players",players)}
@@ -161,23 +191,32 @@ function poolFor(pid){const p=PACKS[pid];const seen=used[pid]||[];let pool=p.wor
 function markUsed(pid,w){used[pid]=(used[pid]||[]).concat(w);store.set("used",used)}
 function setGame(g){curGame=g;store.set("game",g)}
 /* ---------- round clock ----------
-   Cards: study time (TV rooms). Talking: a 10-second countdown, then one turn per player (optional),
-   then open talk (optional). Every stretch advances by itself and every stretch can be skipped. */
+   Cards: study time (TV rooms). Talking: a short countdown, then one turn per player or one question per fact
+   (both optional), then open talk (optional). Voting: a vote clock. Every stretch advances by itself. */
+const VOTE_SECS=45;
 function buildSeq(g,phase,order){
   const c=cfg(g),q=[];
   if(phase==="cards"){if(c.study>0)q.push({k:"study",secs:c.study});return q}
   if(phase==="clues"||phase==="talk"||phase==="play"){
-    q.push({k:"count",secs:10});
-    if(phase!=="play"&&c.turn>0)(order||[]).forEach(w=>q.push({k:"turn",who:w,secs:c.turn}));
+    q.push({k:"count",secs:3});
+    if(g==="glitch"&&phase!=="play"&&c.ask>0)askList(order||[],phase==="talk"&&H&&H.meta?H.meta.labels.length:5).forEach(a=>q.push({k:"ask",who:a.who,fact:a.fact,secs:c.ask}));
+    else if(phase!=="play"&&c.turn>0)(order||[]).forEach(w=>q.push({k:"turn",who:w,secs:c.turn}));
     if(c.timer>0)q.push({k:"open",secs:c.timer});
   }
+  if(phase==="vote"||phase==="final")q.push({k:"vote",secs:VOTE_SECS});
   return q;
+}
+/* Tweakin: one hot-seat question per detail in the file. Everybody answers at least once (up to 10 questions). */
+function askList(order,facts){
+  const n=order.length;if(!n||!facts)return [];
+  const total=Math.min(10,Math.max(facts,n));const f=shuffle(Array.from({length:facts},(_,i)=>i));
+  return Array.from({length:total},(_,i)=>({who:order[i%n],fact:f[i%facts]}));
 }
 function newClock(seq){const C={seq,i:-1,endsAt:0,lastSec:null,done:!seq.length};if(seq.length)clockGo(C,0);return C}
 function clockGo(C,i){C.i=i;C.lastSec=null;const g=C.seq[i];if(!g){C.done=true;C.endsAt=0;return false}C.endsAt=Date.now()+g.secs*1000;return true}
 function clockSeg(C){return C&&!C.done?C.seq[C.i]:null}
-function turnInfo(C){if(!C)return [0,0];const turns=C.seq.filter(x=>x.k==="turn");const no=C.seq.slice(0,C.i+1).filter(x=>x.k==="turn").length;return [no,turns.length]}
-function nextSpeaker(C){if(!C)return null;for(let j=C.i+1;j<C.seq.length;j++)if(C.seq[j].k==="turn")return C.seq[j].who;return null}
+function turnInfo(C){if(!C)return [0,0];const T=x=>x.k==="turn"||x.k==="ask";const turns=C.seq.filter(T);const no=C.seq.slice(0,C.i+1).filter(T).length;return [no,turns.length]}
+function nextSpeaker(C){if(!C)return null;for(let j=C.i+1;j<C.seq.length;j++)if(C.seq[j].k==="turn"||C.seq[j].k==="ask")return C.seq[j].who;return null}
 /* Sounds for each second. loud=false on a host that's on another screen. Returns true when the stretch has run out. */
 function clockTick(C,loud){
   const g=clockSeg(C);if(!g)return false;
@@ -186,7 +225,7 @@ function clockTick(C,loud){
     if(loud){
       const last=C.i===C.seq.length-1;
       if(g.k==="count"){if(sec>0&&sec<=3)ANN.count(sec);else if(sec>3)FX.play("tick");else if(sec<=0){ANN.say("go");if(!Music.sting("go"))FX.play("whoosh")}}
-      else if(g.k==="study"||g.k==="turn"){if(sec>0&&sec<=5)FX.play("tick");else if(sec<=0){if(last){FX.play("buzzer");ANN.line("timeout")}else FX.play("vote")}}
+      else if(g.k==="study"||g.k==="turn"||g.k==="ask"||g.k==="vote"){if(sec>0&&sec<=5)FX.play("tick");else if(sec<=0){if(last){FX.play("buzzer");ANN.line("timeout")}else FX.play("vote")}}
       else if(g.k==="open"){if(sec===10&&g.secs>=30)ANN.line("hurry");else if(sec>0&&sec<=3)ANN.count(sec);else if(sec>0&&sec<10)FX.play("tick");else if(sec<=0){FX.play("buzzer");ANN.line("timeout")}}
     }
   }
@@ -197,10 +236,12 @@ function clockTitle(g,game,nameFn,me){
   if(g.k==="study")return game==="agenda"?"Study your agenda":game==="glitch"?"Study your case file":"Study your card";
   if(g.k==="count")return "Get ready…";
   if(g.k==="turn")return g.who===me?"Your turn!":nameFn(g.who)+"'s turn";
+  if(g.k==="ask")return g.who===me?"You're in the hot seat!":nameFn(g.who)+" is in the hot seat";
+  if(g.k==="vote")return "Vote now";
   return game==="flaugin"?"Talk it over":game==="glitch"?"Open investigation":game==="rules"?"Time left":"Open debate";
 }
 /* Per-game settings, saved on this device. timer: seconds (0 = off). count: odd players when 6+ play. */
-const CFG_DEFAULTS={flaugin:{study:30,turn:0,timer:120,count:1,clown:false},copycat:{study:30,turn:60,timer:60,count:1},glitch:{study:30,turn:0,timer:180,count:1,details:2},agenda:{study:30,turn:60,timer:120},rules:{timer:0,kind:"word",guesses:2}};
+const CFG_DEFAULTS={flaugin:{study:15,turn:0,timer:90,count:1,clown:false},copycat:{study:15,turn:30,timer:60,count:1},glitch:{study:20,ask:20,timer:60,count:1,details:2},agenda:{study:20,turn:30,timer:90},rules:{timer:0,kind:"word",guesses:2}};
 /* ---------- PLUGINS: games in games/*.js ---------- */
 const PLUG=window.GN_PLUGINS||{};
 Object.keys(PLUG).forEach(id=>{GAMES[id]=PLUG[id].config;if(PLUG[id].defaults)CFG_DEFAULTS[id]=PLUG[id].defaults});
@@ -233,7 +274,7 @@ function buildGlitch(ids,oddIdx){
   const glitched=c.facts.map((f,i)=>[f[0],changed.includes(i)?f[2]:f[1]]);
   const cards={};
   ids.forEach(id=>{cards[id]={kind:"glitch",title:c.title,facts:odd.includes(id)?glitched:truth}});
-  return {meta:{title:c.title,scene:c.scene},cards,secret:{odd,changed,truth,glitched}};
+  return {meta:{title:c.title,scene:c.scene,labels:truth.map(f=>f[0])},cards,secret:{odd,changed,truth,glitched}};
 }
 function agendaText(a,options,nameOf){
   const o=options[a.opt];
@@ -263,7 +304,24 @@ function buildAgenda(ids,nameOf){
     a.text=agendaText(a,s.options,nameOf);agendas[id]=a;
     cards[id]={kind:"agenda",label:"Your secret agenda",text:a.text,hint:"Keep it secret. It scores 3 points if it comes true."};
   });
-  return {meta:{title:s.title,question:s.question,options:s.options},cards,secret:{agendas}};
+  return {meta:{title:s.title,question:s.question,options:s.options},cards,secret:{agendas,leaks:buildLeaks(Object.values(agendas),s.options)}};
+}
+/* Things the TV lets slip during the debate. True every time, and never who. */
+function buildLeaks(list,options){
+  const say=a=>{const o=options[a.opt];return a.type==="win"?"Somebody here needs "+o+" to win.":a.type==="not"?"Somebody here is trying to stop "+o+".":a.type==="zero"?"Somebody here wants "+o+" to get zero votes.":a.type==="switch"?"Somebody here just wants people to change their minds.":a.type==="match"?"Somebody here is copying another person’s vote.":"Somebody here wants the crowd favorite to lose."};
+  const seen=new Set();return shuffle(list).map(say).filter(t=>!seen.has(t)&&seen.add(t)).slice(0,3);
+}
+function leakTick(){
+  if(!H||H.game!=="agenda"||H.phase!=="talk"||!H.secret||!H.secret.leaks||CINE.playing())return;
+  const n=H.secret.leaks.length,total=H.clock?H.clock.seq.reduce((t,q)=>t+(q.k==="turn"||q.k==="open"?q.secs:0),0):0;
+  const every=Math.max(14,Math.min(45,(total||90)/(n+1)))*1000,want=Math.min(n,Math.floor((Date.now()-H.epoch)/every));
+  if(want>H.leakN){H.leakN=want;H.leakAt=Date.now();cue("danger","reject");Music.sync();broadcast();renderHost()}
+}
+function leanCounts(){const c=H.meta&&H.meta.options?H.meta.options.map(()=>0):[];Object.values(H.lean).forEach(o=>{if(c[o]!=null)c[o]++});return c}
+function leakPanel(list,fresh){return list.length?el("div",{class:"leaks"},el("p",{class:"eyebrow",text:"Intercepted"}),...list.map((t,i)=>el("p",{class:"leak"+(fresh&&i===list.length-1?" new":""),text:t}))):null}
+function leanMeter(options,counts,total){
+  const box=el("div",{class:"lean"});
+  options.forEach((o,i)=>box.append(el("div",{class:"lean-row"},el("span",{text:o}),el("i",null,el("u",{style:"width:"+(total?counts[i]/total*100:0)+"%"})),el("b",{text:String(counts[i])}))));return box;
 }
 function scoreAgendas(agendas,first,final,ids,options){
   const counts=options.map(()=>0);ids.forEach(id=>{if(final[id]!=null)counts[final[id]]++});
@@ -351,7 +409,7 @@ function award(sc,outcome,ids,fibIds,votedId){
 }
 function verdictText(outcome,fibText,votedName){
   if(outcome==="clowned")return ["Trolled!","lose","You voted out "+votedName+", the Troll. That's exactly what they wanted."];
-  return outcome==="escaped"?[fibText+" got away!","lose","You voted out "+votedName+", who knew the word."]:
+  return outcome==="escaped"?[fibText+" got away!","lose",votedName?"You voted out "+votedName+", who knew the word.":"The vote was split, so nobody got voted out."]:
     outcome==="stole"?[votedName+" guessed it!","lose","Caught, but the Flauger still figured out the word."]:
     ["The family wins!","win","Flauger caught and the word stayed safe."];
 }
@@ -399,6 +457,7 @@ let leaveArmed=0;
 function confirmLeave(){const now=Date.now();if(now-leaveArmed<3000)return true;leaveArmed=now;setTag("Tap the logo again to leave");return false}
 document.querySelectorAll("[data-host]").forEach(b=>b.onclick=()=>{setGame(b.dataset.host);mode="host";setTag(GAMES[curGame].name);if(H){H.game=curGame;H.phase="lobby";H.epoch=Date.now();broadcast()}openSetup()});
 document.querySelectorAll("[data-local]").forEach(b=>b.onclick=()=>{setGame(b.dataset.local);mode="local";setTag(GAMES[curGame].name);openSetup()});
+if($("leagueBtn"))$("leagueBtn").onclick=()=>watchLeague();
 $("goJoin").onclick=()=>openJoin("");
 /* ---------- star ratings (one per device; rating again changes it) ---------- */
 const RATE={sum:null,loading:false,err:""};
@@ -507,12 +566,13 @@ function renderCfg(){
   const box=$("cfgRows");if(!box)return;box.textContent="";
   const g=curGame,c=cfg(g),G=GAMES[g];const set=(k)=>v=>setCfg(g,k,v);
   if(PLUG[g]){if(PLUG[g].cfgRows)PLUG[g].cfgRows(box,c,set,segRow);return}
-  const timerOpts=g==="rules"?[[0,"None"],[120,"2 min"],[180,"3 min"],[300,"5 min"]]:[[0,"Off"],[60,"1 min"],[90,"1½"],[120,"2 min"],[180,"3 min"],[300,"5 min"]];
+  const timerOpts=g==="rules"?[[0,"None"],[120,"2 min"],[180,"3 min"],[300,"5 min"]]:[[0,"Off"],[30,"30 sec"],[60,"1 min"],[90,"1½"],[120,"2 min"],[180,"3 min"],[300,"5 min"]];
   if(g!=="rules"){
-    box.append(segRow("Card study time",[[0,"Off"],[15,"15 sec"],[30,"30 sec"],[45,"45 sec"],[60,"1 min"]],c.study,set("study"),mode==="local"?"Used in TV rooms. With one phone, each person reads as they pass.":"Phones get this long to study their cards, then the round starts by itself."));
-    box.append(segRow("Each player's turn",[[0,"Off"],[30,"30 sec"],[60,"1 min"],[90,"1½ min"],[120,"2 min"]],c.turn,set("turn"),"Everyone gets their own turn to talk or plead their case, in a random order. The clock moves to the next player by itself."));
+    box.append(segRow("Card study time",[[0,"No limit"],[10,"10 sec"],[15,"15 sec"],[20,"20 sec"],[30,"30 sec"],[45,"45 sec"]],c.study,set("study"),mode==="local"?"Used in TV rooms. With one phone, each person reads as they pass.":"The round starts sooner once everybody has looked."));
+    if(g==="glitch")box.append(segRow("Hot seat questions",[[0,"Off"],[15,"15 sec"],[20,"20 sec"],[30,"30 sec"],[45,"45 sec"]],c.ask,set("ask"),"The TV asks one person at a time what their file says. Everybody else taps if it matches theirs. Off means you ask your own questions."));
+    else box.append(segRow("Each player's turn",[[0,"Off"],[20,"20 sec"],[30,"30 sec"],[60,"1 min"],[90,"1½ min"]],c.turn,set("turn"),"Everyone gets their own turn to talk or plead their case, in a random order. The clock moves to the next player by itself."));
   }
-  box.append(segRow(g==="rules"?"Round time limit":c.turn>0&&g!=="rules"?"Open talk after the turns":(g==="copycat"||g==="agenda"?"Debate timer":g==="glitch"?"Investigation timer":"Talk timer"),timerOpts,c.timer,set("timer"),g==="rules"?"A 10-second countdown opens the gate.":"A 10-second countdown starts the talking. Every timer has a Skip button."));
+  box.append(segRow(g==="rules"?"Round time limit":(c.turn>0||c.ask>0)&&g!=="rules"?"Open talk after that":(g==="copycat"||g==="agenda"?"Debate timer":g==="glitch"?"Investigation timer":"Talk timer"),timerOpts,c.timer,set("timer"),g==="rules"?"When time runs out, the rule is revealed.":"When time runs out, voting starts by itself. Everybody can also tap “Ready to vote” on their phone."));
   if(G.seg){
     const few=mode==="local"&&players.length<6;
     box.append(segRow(G.seg,[[1,"One"],[2,"Two",few]],few?1:c.count,set("count"),mode==="local"?(few?"Two unlocks at 6 players.":""):"Two only kicks in when 6 or more phones join."));
@@ -586,15 +646,16 @@ function localClockRender(){
   $("timerTitle").textContent=clockTitle(g,game.type,w=>w);
   const left=g?Math.max(0,(LC.endsAt-Date.now())/1000):0;
   $("timer").textContent=fmt(left);$("timer").classList.toggle("hurry",!!g&&left>0&&left<=10&&g.k!=="count");
+  if(g&&g.k==="ask"){$("timerHead").textContent="Question "+no+" of "+n;$("timerTitle").textContent=g.who+", what does your file say for “"+game.built.meta.labels[g.fact]+"”?"}
   const nx=nextSpeaker(LC);$("timerNext").textContent=g?(nx?"Up next: "+nx:""):"Time to vote!";
   $("timerBtn").hidden=$("timerReset").hidden=!g;
-  $("timerBtn").textContent=!g?"":g.k==="count"?"Skip countdown":g.k==="turn"?(nx?"Next player":"End turns"):"Skip timer";
-  $("orderList").querySelectorAll("li").forEach(li=>li.classList.toggle("now",!!g&&g.k==="turn"&&li.textContent===g.who));
+  $("timerBtn").textContent=!g?"":g.k==="count"?"Skip countdown":g.k==="turn"?(nx?"Next player":"End turns"):g.k==="ask"?"Next question":"Skip timer";
+  $("orderList").querySelectorAll("li").forEach(li=>li.classList.toggle("now",!!g&&(g.k==="turn"||g.k==="ask")&&li.textContent===g.who));
 }
 function localClockStart(order){
   resetTimer();LC=newClock(buildSeq(game.type,"clues",order));localClockRender();
   tInt=setInterval(()=>{if(!LC||$("vClues").hidden)return;
-    if(clockTick(LC,true)){clockGo(LC,LC.i+1);const g=clockSeg(LC);if(g&&g.k==="turn")FX.play("pop");if(!g){clearInterval(tInt);tInt=null}}
+    if(clockTick(LC,true)){clockGo(LC,LC.i+1);const g=clockSeg(LC);if(g&&(g.k==="turn"||g.k==="ask"))FX.play("pop");if(!g){clearInterval(tInt);tInt=null;if(LC.seq.length>1){$("toVote").click();return}}}
     localClockRender()},250);
 }
 $("timerBtn").onclick=()=>{if(!LC)return;FX.play("swoosh");clockGo(LC,LC.i+1);if(LC.done){clearInterval(tInt);tInt=null}localClockRender()};
@@ -605,7 +666,7 @@ function showClues(){
   const tp=$("talkPrompt");tp.textContent="";
   if(game.type==="flaugin"){$("talkTitle").textContent="Clue round";$("talkSub").textContent="One word each, in this order. Not too obvious, not too vague.";tp.hidden=true}
   else if(game.type==="copycat"){$("talkTitle").textContent="Debate time";$("talkSub").textContent="Everyone weighs in, in this order, then talk freely. Sneak in your mission!";tp.hidden=false;tp.append(el("h3",{text:"The topic"}),el("p",{class:"prompt",text:game.built.meta.prompt}))}
-  else{$("talkTitle").textContent="Investigate";$("talkSub").textContent="Take turns asking each other questions about the case. Don’t read your file out loud!";tp.hidden=false;tp.append(el("h3",{text:"The case"}),el("p",{class:"prompt",text:game.built.meta.title}),el("p",{class:"scene",text:game.built.meta.scene}))}
+  else{$("talkTitle").textContent="Investigate";$("talkSub").textContent="The hot seat goes around. Say what YOUR file says. If it sounds wrong, somebody’s tweakin’.";tp.hidden=false;tp.append(el("h3",{text:"The case"}),el("p",{class:"prompt",text:game.built.meta.title}),el("p",{class:"scene",text:game.built.meta.scene}))}
   show("vClues");{const sc=sceneFor(game.type,game.type==="flaugin"?"clues":"talk");Trans.play(sc[0],sc[1],{quiet:true})}localClockStart(order);FX.play("whoosh");ANN.say("ready");
 }
 $("toVote").onclick=()=>{resetTimer();showVote();Music.sync();if(!Music.sting("vote"))FX.play("pop")};
@@ -644,7 +705,7 @@ function finishLocal(outcome){
 function finishLocalOdd(v){
   const oddNames=game.fibIdx.map(i=>players[i]);const caught=game.fibIdx.includes(v);
   const copy=game.type==="copycat";
-  if(caught)players.forEach((n,i)=>{if(!game.fibIdx.includes(i))scores[n]=(scores[n]||0)+2});
+  if(caught)players.forEach((n,i)=>{if(!game.fibIdx.includes(i))scores[n]=(scores[n]||0)+(copy?2:3)});
   else oddNames.forEach(n=>scores[n]=(scores[n]||0)+4);
   store.set("scores",scores);
   $("resTitle").className="verdict "+(caught?"win":"lose");
@@ -652,7 +713,7 @@ function finishLocalOdd(v){
   $("resLine").textContent=caught?"You voted for "+players[v]+". Nice detective work.":"You voted for "+players[v]+", but the "+(copy?"Parrot":"one tweakin’")+" was "+oddNames.join(" and ")+".";
   const rv=Object.assign({},game.built.secret,{odd:game.fibIdx.map(String)});
   $("resDetails").textContent="";$("resDetails").append(revealDetails(game.type,rv,id=>players[+id]));
-  $("resNote").textContent="Caught: +2 to everyone else. Got away: +4 to the "+(copy?"Parrot":"one tweakin’")+".";
+  $("resNote").textContent="Caught: +"+(copy?2:3)+" to everyone else. Got away: +4 to the "+(copy?"Parrot":"one tweakin’")+".";
   renderScoreTable($("scoreBody"),players.map(n=>[n,scores[n]||0]),true);show("vResult");drumThen(caught,$("resTitle"));
 }
 /* drumroll, then the verdict lands with a fanfare (and confetti) or a sad trombone */
@@ -680,6 +741,7 @@ function channelFor(code,key){
   return sb.channel("flaudjer-"+code.toLowerCase(),{config:{broadcast:{self:false},presence:{key}}});
 }
 function leaveLive(){
+  TUT.stop();CINE.stop(true);WORLD.set(null);
   clearInterval(hostBeat);clearInterval(hostTick);clearInterval(hostKeep);clearInterval(pTimer);
   if(ch){try{sb.removeChannel(ch)}catch(e){}ch=null}
   H=null;P=null;$("conn").hidden=true;
@@ -701,7 +763,7 @@ async function openRoom(){
 }
 function freshRound(){
   Object.assign(H,{ready:{},votes:{},voted:null,outcome:"",tally:null,tie:false,showWord:false,endsAt:0,word:"",fib:[],clown:null,hasClown:false,ext:null,
-    meta:null,secret:null,first:{},final:{},log:[],solved:[],guesses:{},tryAt:{},rp:{},reveal:null,err:""});
+    meta:null,secret:null,first:{},final:{},log:[],solved:[],guesses:{},tryAt:{},rp:{},reveal:null,err:"",rv:{},checks:{},lean:{},leakN:0,leakAt:0,tries:0,allAt:0,autoKey:"",hold:false,revealing:false});
 }
 function resumeRoom(h){
   keepAwake();document.body.classList.add("tv");
@@ -712,10 +774,23 @@ function resumeRoom(h){
   ch=channelFor(H.code,"host");
   ch.on("presence",{event:"sync"},()=>{noteJoins();renderHost()})
     .on("presence",{event:"join"},()=>broadcast())
+    .on("broadcast",{event:"voteready"},({payload})=>{   // "I'm ready to vote"
+      const p=payload||{};if(!H||!inRoster(p.pid)||p.round!==H.round||(H.phase!=="talk"&&H.phase!=="clues")||H.rv[p.pid])return;
+      H.rv[p.pid]=true;FX.play("pop");broadcast();renderHost();
+    })
+    .on("broadcast",{event:"check"},({payload})=>{   // Tweakin: "matches my file" or "not in my file"
+      const p=payload||{};const g=H&&clockSeg(H.clock);
+      if(!g||g.k!=="ask"||p.i!==H.clock.i||p.round!==H.round||p.pid===g.who||!inRoster(p.pid))return;
+      const c=H.checks[p.i]=H.checks[p.i]||{};const had=p.pid in c;c[p.pid]=!!p.ok;if(!had)FX.play("vote");broadcast();renderHost();
+    })
+    .on("broadcast",{event:"lean"},({payload})=>{   // Secret Agenda: where people say they're leaning
+      const p=payload||{},o=Number(p.o);if(!H||H.game!=="agenda"||H.phase!=="talk"||p.round!==H.round||!inRoster(p.pid)||!(o>=0&&o<4))return;
+      if(H.lean[p.pid]!==o){H.lean[p.pid]=o;FX.play("vote");broadcast();renderHost()}
+    })
     .on("broadcast",{event:"hello"},()=>broadcast())
     .on("broadcast",{event:"skip"},({payload})=>{   // the player whose turn it is tapped "I'm done"
       const p=payload||{};const g=H&&clockSeg(H.clock);
-      if(g&&g.k==="turn"&&g.who===p.pid&&p.i===H.clock.i)hostClockNext(true);
+      if(g&&(g.k==="turn"||g.k==="ask")&&g.who===p.pid&&p.i===H.clock.i)hostClockNext(true);
     })
     .on("broadcast",{event:"ready"},({payload})=>{
       const p=payload||{};if(!H||!inRoster(p.pid)||p.round!==H.round)return;
@@ -740,8 +815,8 @@ function resumeRoom(h){
     });
   clearInterval(hostBeat);hostBeat=setInterval(broadcast,4000);
   clearInterval(hostKeep);hostKeep=setInterval(()=>{if(H)api({action:"touch",code:H.code,hostToken:H.hostToken}).catch(()=>{})},10*60*1000);
-  clearInterval(hostTick);hostTick=setInterval(hostClockTick,250);
-  mode="host";setTag(GAMES[H.game].name+" · Room "+H.code);show("vHost");renderHost();
+  clearInterval(hostTick);hostTick=setInterval(()=>{hostClockTick();hostAuto();leakTick()},250);
+  mode="host";setTag(GAMES[H.game].name+" · Room "+H.code);show("vHost");renderHost();setTimeout(()=>watchTut(H&&H.game,true),900);
 }
 function hostClockTick(){
   if(!H||!H.clock)return;
@@ -754,27 +829,71 @@ function hostClockTick(){
 function hostClockNext(skipped){
   if(!H||!H.clock)return;
   if(skipped)FX.play("swoosh");
-  if(H.phase==="cards"){const nx=H.game==="flaugin"?"clues":"talk";if(H.clock.i>=H.clock.seq.length-1)return setPhase(nx)}
-  const ok=clockGo(H.clock,H.clock.i+1);H.endsAt=H.clock.endsAt;
-  if(ok){const g=clockSeg(H.clock);if(g.k==="turn"&&mode==="host"){FX.play("pop")}}
-  if(H.phase==="cards"&&H.clock.done)return setPhase(H.game==="flaugin"?"clues":"talk");
-  broadcast();renderHost();
+  const last=H.clock.i>=H.clock.seq.length-1,seg=clockSeg(H.clock);
+  if(last&&seg&&seg.k!=="count")return phaseTimeUp();
+  const ok=clockGo(H.clock,H.clock.i+1);H.endsAt=H.clock.endsAt;H.allAt=0;
+  if(ok){const g=clockSeg(H.clock);if((g.k==="turn"||g.k==="ask")&&mode==="host")cue("hit","pop")}
+  Music.sync();broadcast();renderHost();
+}
+/* ---------- the round runs itself ----------
+   Time up, or everybody on their phone is done: go to the next screen. The big button still works as "go now". */
+function phaseTimeUp(){
+  if(H.phase==="cards")return setPhase(H.game==="flaugin"?"clues":"talk");
+  if(H.phase==="clues"||H.phase==="talk")return startVote();
+  if(H.phase==="vote")return hostReveal(H.tries>0);
+  if(H.phase==="final")return agendaReveal(H.tries>0);
+  if(H.phase==="play"&&H.game==="rules")return rulesReveal();
+}
+function startVote(){H.voteRound++;H.votes={};H.final={};H.tries=0;H.tie=false;H.endsAt=0;setPhase(H.game==="agenda"?"final":"vote")}
+/* Phones that dropped off never hold up the table; at least half the round has to be in. */
+function allIn(ids,done){const on=new Set(phones().map(p=>p.pid));const n=ids.filter(done).length;return n>0&&n>=Math.ceil(ids.length/2)&&ids.every(id=>done(id)||!on.has(id))}
+function autoStep(){
+  const ids=H.roster.map(r=>r.pid),ph=H.phase;
+  if(PLUG[H.game])return PLUG[H.game].auto?PLUG[H.game].auto(ph):null;
+  if(H.tie&&(ph==="vote"||ph==="final"))return {secs:5,label:"Voting again",go:hostRevote};
+  if(ph==="cards"){const ag=H.game==="agenda";
+    return {all:allIn(ids,id=>ag?H.first[id]!=null:H.ready[id]),wait:H.game==="glitch"?4000:2000,label:"Starting",go:()=>setPhase(H.game==="flaugin"?"clues":"talk")}}
+  if(ph==="clues"||ph==="talk"){const g=clockSeg(H.clock);
+    if(g&&g.k==="ask"){const c=H.checks[H.clock.i]||{};const o=ids.filter(id=>id!==g.who);return {all:allIn(o,id=>id in c),wait:2200,go:()=>hostClockNext(true)}}
+    return {all:allIn(ids,id=>H.rv[id]),wait:900,go:startVote}}
+  if(ph==="vote")return {all:allIn(ids,id=>H.votes[id]),wait:1300,label:"Revealing",go:()=>hostReveal(H.tries>0)};
+  if(ph==="final")return {all:allIn(ids,id=>H.final[id]!=null),wait:1300,label:"Revealing",go:()=>agendaReveal(H.tries>0)};
+  if(ph==="play"&&H.game==="rules")return {all:allIn(ids,id=>H.solved.includes(id)||(H.guesses[id]||0)>=(H.maxGuesses||2)),wait:2500,label:"Revealing",go:rulesReveal};
+  return null;
+}
+function hostAuto(){
+  if(!H||mode!=="host"||$("vHost").hidden||H.revealing||dealing||TUT.playing())return;
+  const key=[H.epoch,H.phase,H.voteRound,H.clock?H.clock.i:0,H.tie].join("|");
+  if(key!==H.autoKey){H.autoKey=key;H.autoAt=Date.now();H.allAt=0;H.hold=false}
+  const a=autoStep(),bar=$("autoBar");
+  if(!a||H.hold){if(bar&&!a)bar.remove();return}
+  const now=Date.now();if(a.all){if(!H.allAt)H.allAt=now}else H.allAt=0;
+  let at=a.secs?H.autoAt+a.secs*1000:0,from=H.autoAt;
+  if(H.allAt){const t=H.allAt+(a.wait||1500);if(!at||t<at){at=t;from=H.allAt}}
+  if(!at){if(bar)bar.remove();return}
+  if(now>=at){H.hold=true;if(bar)bar.remove();a.go();return}
+  if(a.label&&!(a.secs>30&&at-now>10000&&!H.allAt)){
+    const b=bar||el("div",{id:"autoBar",class:"auto-bar"},el("i"),el("span"),el("button",{type:"button",class:"btn-small btn-chalk",text:"Hold on",onclick:()=>{H.hold=true;const x=$("autoBar");if(x)x.remove()}}));
+    if(!bar)$("hostMain").append(b);
+    b.children[0].style.width=Math.min(100,(now-from)/(at-from)*100)+"%";
+    b.children[1].textContent=a.label+" in "+Math.max(1,Math.ceil((at-now)/1000));
+  }
 }
 function clockPublic(){
   const C=H.clock;if(!C||!C.seq.length)return null;const g=clockSeg(C);const [no,n]=turnInfo(C);
-  return {i:C.i,k:g?g.k:"done",who:g&&g.who||null,turnNo:no,turnN:n,next:nextSpeaker(C)};
+  return {i:C.i,k:g?g.k:"done",who:g&&g.who||null,fact:g&&g.fact!=null?g.fact:null,turnNo:no,turnN:n,next:nextSpeaker(C)};
 }
 function clockPanel(){
   const C=H.clock;if(!C||!C.seq.length)return null;
   const g=clockSeg(C);const [no,n]=turnInfo(C);
-  const p=el("div",{class:"panel clock-panel"+(g&&g.k==="turn"?" turn":"")},el("h3",{text:g&&g.k==="turn"?"Turn "+no+" of "+n:g&&g.k==="count"?"Starting in":"Timer"}));
+  const p=el("div",{class:"panel clock-panel"+(g&&(g.k==="turn"||g.k==="ask")?" turn":"")},el("h3",{text:g&&g.k==="turn"?"Turn "+no+" of "+n:g&&g.k==="ask"?"Question "+no+" of "+n:g&&g.k==="count"?"Starting in":"Timer"}));
   p.append(el("p",{class:"clock-title",text:clockTitle(g,H.game,nameOf)}));
   p.append(el("div",{class:"timer",id:"hostTimer",text:g?fmt(Math.max(0,(C.endsAt-Date.now())/1000)):"0:00"}));
   const nx=nextSpeaker(C);
-  if(g&&nx&&g.k!=="study")p.append(el("p",{class:"sub",style:"margin:0",text:"Up next: "+nameOf(nx)}));
+  if(g&&nx&&g.k!=="study"&&g.k!=="ask")p.append(el("p",{class:"sub",style:"margin:0",text:"Up next: "+nameOf(nx)}));
   if(!g)p.append(el("p",{class:"sub",style:"margin:0",text:H.game==="rules"?"Reveal the rule when you're ready.":"Vote when you're ready."}));
   if(g){
-    const skipText=g.k==="study"?"Skip, start now":g.k==="count"?"Skip countdown":g.k==="turn"?(nx?"Next player":"End turns"):"Skip timer";
+    const skipText=g.k==="study"?"Skip, start now":g.k==="count"?"Skip countdown":g.k==="turn"?(nx?"Next player":"End turns"):g.k==="ask"?"Next question":g.k==="vote"?"Reveal now":H.phase==="play"?"Reveal the rule":"Vote now";
     p.append(el("div",{class:"row"},el("button",{class:"btn-felt",text:skipText,onclick:()=>hostClockNext(true)}),
       el("button",{class:"btn-ghost",text:"+30 sec",onclick:()=>{C.endsAt=Math.max(Date.now(),C.endsAt)+30000;H.endsAt=C.endsAt;C.lastSec=null;broadcast();renderHost()}})));
   }
@@ -782,7 +901,7 @@ function clockPanel(){
 }
 function orderList(){
   const g=clockSeg(H.clock);const ol=el("ol",{class:"order"});
-  H.order.forEach(pid=>ol.append(el("li",{class:g&&g.k==="turn"&&g.who===pid?"now":null,text:nameOf(pid)})));
+  H.order.forEach(pid=>ol.append(el("li",{class:g&&(g.k==="turn"||g.k==="ask")&&g.who===pid?"now":null,text:nameOf(pid)})));
   return ol;
 }
 const add=(box,...kids)=>kids.forEach(k=>{if(k)box.append(k)});
@@ -792,7 +911,7 @@ function phones(){
   const seen={};const out=[];
   Object.values(ch.presenceState()).flat().forEach(m=>{
     if(!m||m.host||typeof m.pid!=="string"||typeof m.name!=="string"||seen[m.pid])return;
-    seen[m.pid]=1;out.push({pid:m.pid,name:m.name.slice(0,14)});
+    seen[m.pid]=1;out.push({pid:m.pid,name:m.name.slice(0,14),av:AV?AV.norm(m.av,m.name):null});
   });
   return out;
 }
@@ -800,9 +919,10 @@ function inRoster(pid){return !!H&&H.roster.some(r=>r.pid===pid)}
 function nameOf(pid){const r=H&&H.roster.find(x=>x.pid===pid);return r?r.name:(H&&H.names[pid])||"Someone"}
 function publicState(){
   const showSecret=H.phase==="result"||(H.phase==="guess"&&H.showWord);
-  return {code:H.code,game:H.game,epoch:H.epoch,phase:H.phase,round:H.round,roster:H.roster,order:H.order,voteRound:H.voteRound,
+  return {code:H.code,game:H.game,epoch:H.epoch,phase:H.phase,round:H.round,roster:H.roster,order:H.order,voteRound:H.voteRound,rv:Object.keys(H.rv),again:H.tries>0,checks:H.game==="glitch"&&H.clock?Object.fromEntries(Object.entries(H.checks).map(([i,c])=>[i,{y:Object.values(c).filter(Boolean).length,n:Object.values(c).filter(v=>!v).length,by:Object.keys(c)}])):null,
     ready:Object.keys(H.ready),voted:Object.keys(H.votes),votedOut:H.voted,outcome:H.outcome,endsAt:H.endsAt,clock:clockPublic(),showWord:H.showWord,
     word:H.game==="flaugin"&&showSecret?H.word:null,fib:H.game==="flaugin"&&H.phase==="result"?H.fib:null,clown:H.game==="flaugin"&&H.phase==="result"?H.clown:null,hasClown:H.game==="flaugin"&&!!H.hasClown,
+    leaks:H.game==="agenda"&&H.secret&&H.secret.leaks?H.secret.leaks.slice(0,H.leakN):null,lean:H.game==="agenda"&&H.phase==="talk"?leanCounts():null,
     meta:H.meta,firstIn:Object.keys(H.first),finalIn:Object.keys(H.final),
     log:H.game==="rules"?H.log.slice(-12):null,solved:H.solved,guesses:H.guesses,maxGuesses:H.maxGuesses||2,
     reveal:H.phase==="result"?H.reveal:null,
@@ -810,13 +930,14 @@ function publicState(){
     scores:H.roster.map(r=>[r.pid,H.scores[r.pid]||0])};
 }
 function broadcast(){if(ch&&H)ch.send({type:"broadcast",event:"state",payload:publicState()}).catch(()=>{})}
-function setPhase(p){const prev=H.phase;H.phase=p;H.epoch=Date.now();H.lastSec=null;H.clock=newClock(buildSeq(H.game,p,H.order));H.endsAt=H.clock.endsAt;broadcast();renderHost();saveHost();Music.sync();if(mode==="host")phaseFx(p,prev)}
+function setPhase(p){const prev=H.phase;H.phase=p;H.epoch=Math.max(Date.now(),(H.epoch||0)+1);H.rv={};if(p==="talk")H.checks={};H.lastSec=null;H.clock=newClock(buildSeq(H.game,p,H.order));H.endsAt=H.clock.endsAt;broadcast();renderHost();saveHost();Music.sync();if(mode==="host")phaseFx(p,prev)}
 function noteJoins(){
   if(!H)return;let any=false;
   phones().forEach(p=>{if(!H.known.has(p.pid)){H.known.add(p.pid);if(H.knownInit){H.fresh[p.pid]=Date.now();any=true}}});
   H.knownInit=true;if(any&&mode==="host")FX.play("join");
 }
 function hostWon(){
+  if(H.reveal&&H.reveal.won===false)return false;
   if(H.game==="flaugin")return H.outcome==="caught"||H.phase==="guess";
   if(H.game==="copycat"||H.game==="glitch")return !!(H.reveal&&H.reveal.caught);
   if(H.game==="rules")return !!(H.reveal&&H.reveal.solved.length);
@@ -824,6 +945,14 @@ function hostWon(){
 }
 function phaseFx(p,prev){
   setMood(moodFor(H.game,p));
+  TUT.stop();
+  if(story(H.game)){
+    const c=p==="lobby"?null:cineFor(p,prev);
+    if(c)playCine(c[0],c[1]);else if(p!=="lobby"&&p!==prev)cue("transition");
+    ANN.clear();
+    if(p==="result"){const win=hostWon();setTimeout(()=>{if(win)FX.confetti()},c?Math.min(2400,(c[1].ms||3000)*.5):900)}
+    return;
+  }
   if(p!==prev||p==="cards"||p==="play"){const sc=sceneFor(H.game,p,H.round);if(sc&&!(p==="lobby"&&!prev))Trans.play(sc[0],sc[1],{long:p==="result",quiet:p==="result"})}
   if(p==="cards"){if(!Music.sting("deal"))FX.play("deal");ANN.round(H.round)}
   else if(p==="play"){if(!Music.sting("deal"))FX.play("deal");ANN.round(H.round)}
@@ -840,7 +969,7 @@ function phaseFx(p,prev){
 let dealing=false;
 function buildRoster(){
   const seen={};
-  return phones().slice(0,30).map(p=>{let n=p.name||"Player";const k=n.toLowerCase();seen[k]=(seen[k]||0)+1;if(seen[k]>1)n=n+" "+seen[k];return {pid:p.pid,name:n}});
+  return phones().slice(0,30).map(p=>{let n=p.name||"Player";const k=n.toLowerCase();seen[k]=(seen[k]||0)+1;if(seen[k]>1)n=n+" "+seen[k];return {pid:p.pid,name:n,av:p.av}});
 }
 /* Same fairness on the TV, across every game tonight. */
 function oddWeights(ids){
@@ -889,9 +1018,10 @@ async function hostDeal(){
 }
 function tally(){const c={};Object.values(H.votes).forEach(t=>{c[t]=(c[t]||0)+1});return c}
 async function hostReveal(force){
+  if(H.revealing)return;
   const c=tally();const max=Math.max(0,...Object.values(c));const top=Object.keys(c).filter(k=>c[k]===max);
   H.tally=c;
-  if(!force&&(max===0||top.length>1)){H.tie=true;if(max>0){FX.play("tie");ANN.line("tie")}renderHost();return}
+  if(!force&&(max===0||top.length>1)){H.tie=true;H.clock=null;H.endsAt=0;if(max>0){FX.play("tie");ANN.line("tie")}broadcast();renderHost();return}
   H.tie=false;
   if(H.game==="copycat"||H.game==="glitch"){
     const odd=H.secret.odd;const caughtId=max>0&&top.length===1?top[0]:null;
@@ -903,14 +1033,15 @@ async function hostReveal(force){
     H.reveal=Object.assign({caughtId,caught:!!caughtId&&odd.includes(caughtId),rp,tally:c},H.secret,H.meta);
     return setPhase("result");
   }
-  H.voted=top[0];
+  H.voted=max>0&&top.length===1?top[0]:null;H.revealing=true;
   try{const r=await api({action:"reveal",code:H.code,hostToken:H.hostToken});H.word=r.word;H.fib=r.fib;H.clown=r.clown||null;markUsed(H.packId,r.word);noteOdd(r.fib)}
-  catch(e){H.err=e.message;renderHost();return}
+  catch(e){H.err=e.message;H.hold=true;renderHost();return}
+  finally{H.revealing=false}
   H.err="";
   if(H.clown&&H.voted===H.clown)return hostFinish("clowned");
   if(H.fib.includes(H.voted))setPhase("guess");else hostFinish("escaped");
 }
-function hostRevote(){H.voteRound++;H.votes={};H.tally=null;H.tie=false;setPhase("vote")}
+function hostRevote(){H.voteRound++;H.votes={};H.final={};H.tally=null;H.tie=false;H.tries++;setPhase(H.game==="agenda"?"final":"vote")}
 function hostFinish(outcome){
   H.outcome=outcome;award(H.scores,outcome,H.roster.map(r=>r.pid),H.fib,H.voted);setPhase("result");
 }
@@ -918,7 +1049,7 @@ function hostFinish(outcome){
 function agendaReveal(force){
   const ids=H.roster.map(r=>r.pid);
   const s=scoreAgendas(H.secret.agendas,H.first,H.final,ids,H.meta.options);
-  if(!force&&s.chosen==null){H.tie=true;H.tally=s.counts;if(Math.max(...s.counts)>0){FX.play("tie");ANN.line("tie")}renderHost();return}
+  if(!force&&s.chosen==null){H.tie=true;H.clock=null;H.endsAt=0;H.tally=s.counts;if(Math.max(...s.counts)>0){FX.play("tie");ANN.line("tie")}broadcast();renderHost();return}
   H.tie=false;const rp={};
   ids.forEach(id=>{if(s.results[id]){rp[id]=3;H.scores[id]=(H.scores[id]||0)+3}});
   H.reveal={chosen:s.chosen,counts:s.counts,firstCounts:s.firstCounts,rp,
@@ -954,11 +1085,23 @@ function joinCard(){
   return el("div",{class:"join-card"},el("span",{class:"lbl",text:"Join on your phone"}),el("div",{class:"pin","aria-label":H.code},...H.code.split("").map((c,i)=>el("span",{style:"animation-delay:"+(i*0.08)+"s",text:c}))),qr,
     el("p",{class:"sub",style:"margin:0"},document.createTextNode("Scan the code, or go to "),el("span",{class:"join-url",text:SITE.replace(/^https?:\/\//,"").replace(/\/$/,"")}),document.createTextNode(" and enter the PIN.")));
 }
-function chipsFor(list,isOk){const c=el("div",{class:"chips"});list.forEach(r=>{const ok=isOk(r);const fresh=H&&H.fresh&&H.fresh[r.pid]&&Date.now()-H.fresh[r.pid]<1600;c.append(el("span",{class:"chip"+(ok?" ok":"")+(fresh?" pop":"")},el("span",{class:"tick",text:ok?"✓":"…"}),el("span",{text:r.name})))});return c}
+function chipsFor(list,isOk){const c=el("div",{class:"chips"});list.forEach(r=>{const ok=isOk(r);const fresh=H&&H.fresh&&H.fresh[r.pid]&&Date.now()-H.fresh[r.pid]<1600;c.append(el("span",{class:"chip"+(ok?" ok":"")+(fresh?" pop":"")+(AV?" face":"")},AV?avEl(r.av,ok?"idle":"think","sm",r.name):null,el("span",{text:r.name}),el("span",{class:"tick",text:ok?"✓":"…"})))});return c}
 function errLine(){return H.err?el("p",{class:"status on-felt err",text:H.err}):el("span")}
+/* The voiced how-to: plays by itself the first time a TV opens each game, and any time from the lobby. */
+const LEAGUE=window.GN_LEAGUE||null;
+/* The opening film: once by itself on this TV, before the first story game, and any time from the home screen. */
+function watchLeague(then){window.__gnAnnTalking=true;Music.sync();if(!LEAGUE||!LEAGUE.play({sound:FX.isOn(),onEnd:()=>{window.__gnAnnTalking=false;Music.sync();if(then)then()}})){window.__gnAnnTalking=false;Music.sync()}}
+function watchTut(g,first){
+  if(LEAGUE&&LEAGUE.playing())return;
+  if(first&&LEAGUE&&window.GN_WORLD&&GN_WORLD.has(g)&&H&&mode==="host"&&H.phase==="lobby"&&H.game===g&&!store.get("leagueSeen",0)){store.set("leagueSeen",1);return watchLeague(()=>watchTut(H&&H.game,true))}
+  if(!H||mode!=="host"||H.phase!=="lobby"||H.game!==g||!TUT.has(g)||TUT.playing())return;
+  const seen=store.get("tutSeen",{});if(first&&seen[g])return;seen[g]=1;store.set("tutSeen",seen);
+  window.__gnAnnTalking=true;Music.sync();
+  TUT.play(g,{code:H.code,sound:FX.isOn(),fx:n=>FX.play(n),onEnd:()=>{window.__gnAnnTalking=false;Music.sync()}});
+}
 function gameSwitcher(){
   const row=el("div",{class:"switcher",role:"group","aria-label":"Choose a game"});
-  Object.keys(GAMES).forEach(g=>row.append(el("button",{type:"button","aria-pressed":String(H.game===g),text:GAMES[g].name,onclick:()=>{if(H.game!==g)Trans.play(GAMES[g].name,"Up next");setGame(g);H.game=g;H.phase="lobby";H.epoch=Date.now();setTag(GAMES[g].name+" · Room "+H.code);broadcast();renderHost()}})));
+  Object.keys(GAMES).forEach(g=>row.append(el("button",{type:"button","aria-pressed":String(H.game===g),text:GAMES[g].name,onclick:()=>{if(H.game!==g)Trans.play(GAMES[g].name,"Up next");setGame(g);H.game=g;H.phase="lobby";H.epoch=Date.now();setTag(GAMES[g].name+" · Room "+H.code);broadcast();renderHost();Music.sync();setTimeout(()=>watchTut(g,true),1700)}})));
   return row;
 }
 function scoreboard(){
@@ -978,6 +1121,8 @@ function optionsGrid(options,counts,winner){
   options.forEach((o,i)=>g.append(el("div",{class:"opt"+(winner===i?" win":"")},document.createTextNode(o),counts?el("small",{text:counts[i]+(counts[i]===1?" vote":" votes")}):null)));
   return g;
 }
+/* "Ready to vote" taps while everybody talks. */
+function readyPanel(){const n=Object.keys(H.rv).length;return el("div",{class:"panel"},el("h3",{text:"Ready to vote · "+n+" of "+H.roster.length}),chipsFor(H.roster,r=>H.rv[r.pid]))}
 let lastHostEpoch=0;
 function renderHost(){
   if(!H||mode!=="host")return;
@@ -989,6 +1134,7 @@ function renderHost(){
     document.querySelectorAll("#hostMain > .verdict, #hostMain > .big-msg").forEach(v=>{v.classList.add("big-in");v.style.animationDelay=Math.max(0,850-since)+"ms"});
 }
 function renderHostInner(){
+  WORLD.set(H.game);
   const main=$("hostMain"),side=$("hostSide");main.textContent="";side.textContent="";
   const ph=phones();const G=GAMES[H.game];
   if(H.phase==="lobby"){
@@ -996,6 +1142,7 @@ function renderHostInner(){
     main.append(el("div",{class:"panel"},el("h3",{text:"Players in · "+ph.length}),ph.length?chipsFor(ph,()=>true):el("p",{class:"sub",text:"Waiting for the first player…"})));
     const go=el("button",{class:"btn-big",text:dealing?"Dealing…":ph.length<G.min?"Need "+(G.min-ph.length)+" more to start":(H.game==="rules"?"Open the gate":"Deal the cards"),onclick:hostDeal});go.disabled=ph.length<G.min||dealing;
     main.append(go,errLine(),el("p",{class:"sub",text:"Game"}),gameSwitcher(),el("div",{class:"row"},
+      TUT.has(H.game)?el("button",{class:"btn-chalk btn-small",text:"Watch how to play",onclick:()=>watchTut(H.game)}):null,
       el("button",{class:"btn-chalk btn-small",text:"Game settings",onclick:()=>{openSetup()}}),
       el("button",{class:"btn-chalk btn-small",text:"Close room",onclick:closeRoom})));
     side.append(joinCard());return;
@@ -1018,7 +1165,7 @@ function renderHostFlaugin(main,side){
     main.append(el("p",{class:"big-msg",text:"One word each, in this order."}));
     main.append(el("div",{class:"panel"},el("h3",{text:"Speaking order"}),orderList()));
     if(H.hasClown)main.append(el("p",{class:"sub",text:"🧌 There's a Troll this round. Careful who you vote out!"}));
-    main.append(el("button",{class:"btn-big",text:"Time to vote",onclick:()=>{H.voteRound++;H.votes={};H.endsAt=0;setPhase("vote")}}));
+    main.append(readyPanel(),el("button",{class:"btn-big",text:"Vote now",onclick:startVote}));
     add(side,clockPanel());
     if(H.hint)side.append(el("div",{class:"panel"},el("h3",{text:"Pack"}),el("p",{style:"margin:0;font-size:1.2rem;font-weight:800",text:PACKS[H.packId].name})));
     return;
@@ -1032,7 +1179,7 @@ function renderHostFlaugin(main,side){
     main.append(p);side.append(el("div",{class:"panel"},el("h3",{text:"The votes"}),tallyBars(false)));return;
   }
   if(H.phase==="result"){
-    const fibNames=H.fib.map(nameOf);const [t,cls,line]=verdictText(H.outcome,fibNames.join(" and "),nameOf(H.voted));
+    const fibNames=H.fib.map(nameOf);const [t,cls,line]=verdictText(H.outcome,fibNames.join(" and "),H.voted?nameOf(H.voted):null);
     main.append(el("p",{class:"verdict "+cls,text:t}));
     const l=el("p",{class:"reveal-line",text:line+" The word was "});l.append(el("b",{text:H.word}),document.createTextNode(". "+(fibNames.length>1?"The Flaugers: ":"The Flauger: ")+fibNames.join(" and ")+"."+(H.clown?" The Troll: "+nameOf(H.clown)+".":"")));main.append(l);
     const sb2=scoreboard();sb2.append(el("p",{class:"sub",style:"font-size:.82rem",text:"Flauger escapes: +2. Caught but guesses the word: +1. Caught and misses: +1 to everyone else."+(H.clown?" Troll voted out: +3 to the Troll, +2 to the Flauger.":"")}));main.append(sb2);
@@ -1045,27 +1192,28 @@ function renderVote(main,side,title){
   main.append(el("p",{class:"big-msg",text:title}));
   main.append(el("div",{class:"panel"},el("h3",{text:"Votes in · "+n+" of "+H.roster.length}),chipsFor(H.roster,r=>H.votes[r.pid])));
   if(H.tie){
-    const anyway=H.game!=="flaugin"?el("button",{class:"btn-ghost",text:"Reveal anyway",onclick:()=>hostReveal(true)}):null;
-    side.append(el("div",{class:"panel"},el("h3",{text:n?"It's a tie!":"No votes yet"}),tallyBars(false),el("p",{class:"sub",text:"Talk it out, then vote again."}),el("div",{class:"row"},el("button",{class:"btn-felt",text:"Vote again",onclick:hostRevote}),anyway)));
+    const anyway=el("button",{class:"btn-ghost",text:"Reveal anyway",onclick:()=>hostReveal(true)});
+    side.append(el("div",{class:"panel"},el("h3",{text:n?"It's a tie!":"No votes yet"}),tallyBars(false),el("p",{class:"sub",text:"One more vote. If it\u2019s still split, we reveal anyway."}),el("div",{class:"row"},el("button",{class:"btn-felt",text:"Vote again",onclick:hostRevote}),anyway)));
   }
-  const rv=el("button",{class:"btn-big",text:n===H.roster.length?"Everyone voted. Reveal!":"Reveal votes",onclick:()=>hostReveal(false)});rv.disabled=n===0;
-  main.append(rv,errLine());
+  const rv=el("button",{class:"btn-big",text:n===H.roster.length?"Everyone voted. Reveal!":"Reveal votes",onclick:()=>hostReveal(H.tries>0)});rv.disabled=n===0||H.revealing;
+  if(!H.tie)main.append(rv);main.append(errLine());add(side,clockPanel());
 }
 function renderHostOdd(main,side){
   const copy=H.game==="copycat";
   const prompt=()=>copy?promptCard("Debate topic",H.meta.prompt):promptCard("The case",H.meta.title,H.meta.scene);
   if(H.phase==="cards"){
     const n=H.roster.filter(r=>H.ready[r.pid]).length;
-    main.append(el("p",{class:"big-msg",text:copy?"Check your secret mission.":"Read your case file."}),el("p",{class:"sub",text:"Press and hold your card on your phone. Don't let anyone see!"}));
+    main.append(el("p",{class:"big-msg",text:copy?"Check your secret mission.":"Read your case file."}),el("p",{class:"sub",text:copy?"Press and hold your card on your phone. Don't let anyone see!":"Everybody's phone has the same case file, except somebody's has details that are off. They don't know it's them!"}));
     main.append(el("div",{class:"panel"},el("h3",{text:"Ready · "+n+" of "+H.roster.length}),chipsFor(H.roster,r=>H.ready[r.pid])));
     main.append(el("button",{class:"btn-big",text:n===H.roster.length?(copy?"Everyone's ready. Start the debate":"Everyone's ready. Start investigating"):(copy?"Start the debate":"Start investigating"),onclick:()=>{H.endsAt=0;setPhase("talk")}}));
     add(side,clockPanel(),prompt(),joinCard());return;
   }
   if(H.phase==="talk"){
+    if(!copy&&cfg("glitch").ask>0)return renderHotSeat(main,side,prompt);
     main.append(prompt());
-    if(copy||cfg(H.game).turn>0)main.append(el("div",{class:"panel"},el("h3",{text:copy?"Everyone weighs in, in this order":"Turn order"}),orderList()));
+    if(copy)main.append(el("div",{class:"panel"},el("h3",{text:copy?"Everyone weighs in, in this order":"Turn order"}),orderList()));
     if(!copy)main.append(el("div",{class:"panel"},el("h3",{text:"How to investigate"}),el("p",{style:"margin:0",text:"Ask each other questions like “What time did it happen?” Answer honestly from your own file. One file has some wrong details, and nobody knows whose."})));
-    main.append(el("button",{class:"btn-big",text:"Time to vote",onclick:()=>{H.voteRound++;H.votes={};H.endsAt=0;setPhase("vote")}}));
+    main.append(readyPanel(),el("button",{class:"btn-big",text:"Vote now",onclick:startVote}));
     add(side,clockPanel());
     return;
   }
@@ -1074,11 +1222,29 @@ function renderHostOdd(main,side){
     const rv=H.reveal;const oddNames=rv.odd.map(nameOf);
     main.append(el("p",{class:"verdict "+(rv.caught?"win":"lose"),text:rv.caught?(copy?"Parrot caught!":"Caught tweakin’!"):(copy?oddNames.join(" and ")+" got away!":"Nobody caught who was tweakin’!")}));
     main.append(el("p",{class:"reveal-line",text:rv.caughtId?"Most votes: "+nameOf(rv.caughtId)+". The "+(copy?"Parrot":"one tweakin’")+" was "+oddNames.join(" and ")+".":"No clear vote. "+oddNames.join(" and ")+" "+(oddNames.length>1?"were":"was")+" "+(copy?"the Parrot":"tweakin’")+"."}));
-    main.append(revealDetails(H.game,rv,nameOf));
+    main.append(revealDetails(H.game,rv,nameOf),window.GN_LEAGUE&&GN_LEAGUE.lesson(H.game,H.round)||"");
     const sb2=scoreboard();sb2.append(el("p",{class:"sub",style:"font-size:.82rem",text:"Correct vote: +"+(copy?2:3)+". Not caught: +4 to the "+(copy?"Parrot":"one tweakin’")+"."}));main.append(sb2);
     resultFooter(main);
     side.append(el("div",{class:"panel"},el("h3",{text:"The votes"}),tallyBars(true,rv.odd)),joinCard());return;
   }
+}
+/* Tweakin: the TV puts one person at a time in the hot seat and keeps the evidence board. */
+function renderHotSeat(main,side,prompt){
+  const m=H.meta,g=clockSeg(H.clock),C=H.clock;
+  if(g&&g.k==="ask"){
+    const c=H.checks[C.i]||{},v=Object.values(c),yes=v.filter(Boolean).length,no=v.length-yes;
+    main.append(el("div",{class:"hot-seat"},el("p",{class:"eyebrow",text:"In the hot seat"}),pic(g.who,"talk","xl"),el("p",{class:"hot-name",text:nameOf(g.who)}),
+      el("p",{class:"hot-q"},document.createTextNode("What does your file say for "),el("b",{text:m.labels[g.fact]}),document.createTextNode("?")),
+      el("div",{class:"hot-tally"},el("span",{class:"yes",text:"✓ "+yes+" match"}),el("span",{class:"no",text:"✗ "+no+" don’t"}))));
+    main.append(el("p",{class:"sub",text:nameOf(g.who)+", say it out loud. Everybody else, tap if your file agrees."}));
+  }else main.append(prompt(),el("p",{class:"big-msg",text:g&&g.k==="count"?"Hot seat questions coming up.":"So who’s tweakin’? Talk it out."}));
+  const ul=el("ul",{class:"evidence"});
+  C.seq.forEach((q,i)=>{if(q.k!=="ask")return;const c=H.checks[i]||{},v=Object.values(c),no=v.filter(x=>!x).length,done=C.done||C.i>i;
+    ul.append(el("li",{class:(g===q?"now ":"")+(done&&no?"off":done?"ok":"")},el("b",{text:m.labels[q.fact]}),el("span",{text:nameOf(q.who)}),el("em",{text:done?(no?"✗ "+no+" said that’s not in their file":v.length?"✓ Everybody agreed":"No answers"):g===q?"Now":""})))});
+  main.append(el("div",{class:"panel evidence-panel"},el("h3",{text:"Evidence board"}),ul));
+  if(!g||g.k==="open")main.append(readyPanel());
+  main.append(el("button",{class:g&&g.k==="ask"?"btn-chalk btn-small":"btn-big",text:"Vote now",onclick:startVote}));
+  add(side,clockPanel());if(g&&g.k==="ask")side.append(prompt());
 }
 function renderHostAgenda(main,side){
   const m=H.meta;
@@ -1091,9 +1257,13 @@ function renderHostAgenda(main,side){
     add(side,clockPanel(),prompt(),joinCard());return;
   }
   if(H.phase==="talk"){
-    main.append(prompt(),el("div",{class:"panel"},el("h3",{text:"Debate and negotiate"}),el("p",{style:"margin:0",text:"Make your case. Make deals. Change minds. Just don't reveal your agenda!"})));
-    if(cfg("agenda").turn>0)main.append(el("div",{class:"panel"},el("h3",{text:"Everyone pleads their case, in this order"}),orderList()));
-    main.append(el("button",{class:"btn-big",text:"Final vote",onclick:()=>{H.voteRound++;H.final={};H.endsAt=0;setPhase("final")}}));
+    const lc=leanCounts(),ln=Object.keys(H.lean).length,g=clockSeg(H.clock);
+    if(g&&g.k==="turn")main.append(el("div",{class:"floor-now"},pic(g.who,"point","lg"),el("div",null,el("p",{class:"eyebrow",text:"On the mic"}),el("p",{class:"hot-name",text:nameOf(g.who)}))));
+    add(main,el("div",{class:"tv-prompt"},el("p",{class:"eyebrow",text:m.title}),el("p",{class:"prompt",text:m.question})),
+      el("div",{class:"panel"},el("h3",{text:"Which way the room is leaning · "+ln+" of "+H.roster.length}),leanMeter(m.options,lc,H.roster.length),el("p",{class:"sub",text:"Tap your phone to lean. Nobody sees who, and nobody said you had to be honest."})),
+      leakPanel(H.secret.leaks.slice(0,H.leakN),Date.now()-H.leakAt<4000));
+    if(cfg("agenda").turn>0)main.append(el("div",{class:"panel"},el("h3",{text:"Speaking order"}),orderList()));
+    main.append(readyPanel(),el("button",{class:"btn-big",text:"Final vote now",onclick:startVote}));
     add(side,clockPanel());
     return;
   }
@@ -1104,24 +1274,25 @@ function renderHostAgenda(main,side){
     if(H.tie){
       const mx=Math.max(...H.tally);const ties=mx>0?H.tally.map((c,i)=>c===mx?m.options[i]:null).filter(Boolean):[];
       side.append(el("div",{class:"panel"},el("h3",{text:ties.length?"Tie: "+ties.join(" vs "):"No votes yet"}),el("p",{class:"sub",text:"Vote again to break the tie, or reveal with no decision."}),
-        el("div",{class:"row"},el("button",{class:"btn-felt",text:"Vote again",onclick:()=>{H.voteRound++;H.final={};H.tie=false;setPhase("final")}}),el("button",{class:"btn-ghost",text:"No decision",onclick:()=>agendaReveal(true)}))));
+        el("div",{class:"row"},el("button",{class:"btn-felt",text:"Vote again",onclick:hostRevote}),el("button",{class:"btn-ghost",text:"No decision",onclick:()=>agendaReveal(true)}))));
     }
     side.prepend(prompt());
-    const rv=el("button",{class:"btn-big",text:n===H.roster.length?"Everyone voted. Reveal!":"Reveal the decision",onclick:()=>agendaReveal(false)});rv.disabled=n===0;
-    main.append(rv);return;
+    const rv=el("button",{class:"btn-big",text:n===H.roster.length?"Everyone voted. Reveal!":"Reveal the decision",onclick:()=>agendaReveal(H.tries>0)});rv.disabled=n===0;
+    if(!H.tie)main.append(rv);add(side,clockPanel());return;
   }
   if(H.phase==="result"){
     const rv=H.reveal;
     main.append(el("p",{class:"verdict win",text:rv.chosen!=null?"The family chose "+rv.options[rv.chosen]+"!":"No decision. It's a tie!"}));
     const ul=el("ul",{class:"agenda-list"});
-    rv.rows.forEach(r=>{
+    const since=Date.now()-H.epoch;
+    rv.rows.forEach((r,i)=>{
       const sw=r.first!=null&&r.final!=null&&r.first!==r.final;
-      ul.append(el("li",null,el("span",{class:r.done?"ok":"no",text:r.done?"✓":"✗"}),
+      ul.append(el("li",{class:"in-turn",style:"animation-delay:"+(4300+i*1100-since)+"ms"},pic(r.pid,r.done?"win":"lose","md"),el("span",{class:r.done?"ok":"no",text:r.done?"✓":"✗"}),
         el("div",null,el("span",{class:"who",text:nameOf(r.pid)+": "}),document.createTextNode(r.text),
           el("div",{style:"font-size:.82rem;color:var(--muted)",text:"First pick: "+(r.first!=null?rv.options[r.first]:"none")+" · Final: "+(r.final!=null?rv.options[r.final]:"none")+(sw?" (switched)":"")})),
         el("span",{class:"pts",text:r.done?"+3":""})));
     });
-    main.append(el("div",{class:"panel"},el("h3",{text:"Everyone's secret agenda"}),ul));
+    main.append(el("div",{class:"panel"},el("h3",{text:"Everyone's secret agenda"}),ul),window.GN_LEAGUE&&GN_LEAGUE.lesson("agenda",H.round)||"");
     const sb2=scoreboard();sb2.append(el("p",{class:"sub",style:"font-size:.82rem",text:"Every agenda that came true: +3."}));main.append(sb2);
     resultFooter(main);
     side.append(el("div",{class:"tv-prompt"},el("p",{class:"eyebrow",text:rv.title}),el("p",{class:"prompt",text:"Final votes"}),optionsGrid(rv.options,rv.counts,rv.chosen)));
@@ -1179,9 +1350,19 @@ function closeRoom(){
    PLAYER PHONE
    ===================================================================== */
 let P=null,pTimer=0;
+/* Your character: picked when you join, remembered on this phone. */
+function myAv(name){return AV?AV.norm(store.get("av",null),name||store.get("myName","")):null}
+let avBox=null;
+function avPicker(){
+  if(!AV)return;const f=$("joinForm");if(avBox)avBox.remove();
+  let chosen=!!store.get("av",null);
+  avBox=el("div",{class:"av-field"},el("h3",{text:"Your character"}));const p=AV.picker(myAv($("joinName").value),id=>{chosen=true;store.set("av",id);FX.play("pop")});avBox.append(p);
+  $("joinName").oninput=()=>{if(!chosen)p.set(AV.guess($("joinName").value))};
+  f.insertBefore(avBox,$("joinBtn"));
+}
 function openJoin(pin){
   mode="player";show("vJoin");
-  $("joinPin").value=pin||"";$("joinName").value=store.get("myName","");
+  $("joinPin").value=pin||"";$("joinName").value=store.get("myName","");avPicker();
   $("joinStatus").className="status";$("joinStatus").textContent="";$("joinBtn").disabled=false;
   setTimeout(()=>{(pin?$("joinName"):$("joinPin")).focus()},50);
 }
@@ -1210,7 +1391,7 @@ function startPlayer(pin,me){
     .on("broadcast",{event:"closed"},()=>{if(P){P.closed=true;renderPlayer()}})
     .on("presence",{event:"sync"},()=>{if(P&&!P.state)renderPlayer()})
     .subscribe(status=>{
-      if(status==="SUBSCRIBED"){setConn(true);ch.track({pid:me.pid,name:me.name});ch.send({type:"broadcast",event:"hello",payload:{pid:me.pid}}).catch(()=>{})}
+      if(status==="SUBSCRIBED"){setConn(true);ch.track({pid:me.pid,name:me.name,av:myAv(me.name)});ch.send({type:"broadcast",event:"hello",payload:{pid:me.pid}}).catch(()=>{})}
       else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED")setConn(false);
     });
   setTag("Room "+pin);show("vPlayer");renderPlayer();
@@ -1228,14 +1409,22 @@ function onState(s){
   if(inRound&&(PLUG[s.game]?(PLUG[s.game].cardPhases||[]).includes(s.phase):s.game!=="rules"&&CARD_PHASES.includes(s.phase))&&(!P.card||P.card.round!==s.round||P.card.game!==s.game)&&!P.fetching)fetchCard();
   // re-send anything the TV may have missed
   if(inRound&&P.peekedRound===s.round&&!(s.ready||[]).includes(P.pid))sendReady();
+  if(inRound&&P.vr===s.epoch&&(s.phase==="talk"||s.phase==="clues")&&!(s.rv||[]).includes(P.pid))sendVoteReady();
+  if(inRound&&P.chk&&s.clock&&s.clock.k==="ask"&&P.chk.i===s.clock.i&&P.chk.round===s.round&&!(((s.checks||{})[s.clock.i]||{}).by||[]).includes(P.pid))sendCheck();
   if(inRound&&s.phase==="vote"&&P.vote&&P.vote.r===s.voteRound&&!(s.voted||[]).includes(P.pid))sendVote();
   if(inRound&&s.game==="agenda"&&s.phase==="cards"&&P.first!=null&&!(s.firstIn||[]).includes(P.pid))sendPick("first",P.first);
   if(inRound&&s.game==="agenda"&&s.phase==="final"&&P.final&&P.final.r===s.voteRound&&!(s.finalIn||[]).includes(P.pid))sendPick("final",P.final.o);
   phoneFx(prev,s,inRound);
-  const changed=!prev||prev.epoch!==s.epoch||prev.phase!==s.phase||prev.showWord!==s.showWord||prev.endsAt!==s.endsAt||prev.round!==s.round||prev.game!==s.game
+  const changed=!prev||prev.epoch!==s.epoch||prev.phase!==s.phase||prev.showWord!==s.showWord||prev.endsAt!==s.endsAt||prev.round!==s.round||prev.game!==s.game||(prev.clock||{}).i!==(s.clock||{}).i||prev.voteRound!==s.voteRound
+    ||(!!s.rv&&s.rv.includes(P.pid)!==(prev.rv||[]).includes(P.pid))
     ||(s.game==="rules"&&JSON.stringify([s.log,s.solved,s.guesses])!==JSON.stringify([prev.log,prev.solved,prev.guesses]))
+    ||(s.game==="agenda"&&JSON.stringify([s.lean,s.leaks])!==JSON.stringify([prev.lean,prev.leaks]))
     ||(!!PLUG[s.game]&&JSON.stringify(s.ext)!==JSON.stringify(prev.ext));
-  if(changed)renderPlayer();
+  if(changed){
+    const PG=PLUG[s.game];
+    if(PG&&PG.update&&inRound&&prev&&prev.game===s.game&&prev.round===s.round&&prev.phase===s.phase&&prev.epoch===s.epoch&&PG.update(s,prev))return;
+    renderPlayer();
+  }
 }
 function phoneScored(s){
   if(s.game==="flaugin"){const fib=s.fib||[];const am=fib.includes(P.pid);return s.outcome==="clowned"?(am||s.votedOut===P.pid):s.outcome==="escaped"?am:s.outcome==="stole"?s.votedOut===P.pid:!am}
@@ -1270,16 +1459,23 @@ async function fetchCard(){
 function playerClock(s){
   const c=s.clock;if(!c)return null;
   const g=c.k==="done"?null:{k:c.k,who:c.who};
-  const box=el("div",{class:"panel clock-panel"+(c.k==="turn"&&c.who===P.pid?" mine":"")});
-  box.append(el("h3",{text:c.k==="turn"?"Turn "+c.turnNo+" of "+c.turnN:c.k==="count"?"Starting in":"Timer"}),el("p",{class:"clock-title",text:clockTitle(g,s.game,pid=>rosterName(s,pid),P.pid)}));
+  const box=el("div",{class:"panel clock-panel"+((c.k==="turn"||c.k==="ask")&&c.who===P.pid?" mine":"")});
+  box.append(el("h3",{text:c.k==="turn"?"Turn "+c.turnNo+" of "+c.turnN:c.k==="ask"?"Question "+c.turnNo+" of "+c.turnN:c.k==="count"?"Starting in":"Timer"}),el("p",{class:"clock-title",text:clockTitle(g,s.game,pid=>rosterName(s,pid),P.pid)}));
   if(g){const t=el("div",{class:"timer"});const upd=()=>{const left=(s.endsAt-Date.now())/1000;t.textContent=left>0?fmt(left):"0:00";t.classList.toggle("hurry",left>0&&left<=10&&c.k!=="count")};upd();clearInterval(pTimer);pTimer=setInterval(upd,500);box.append(t)}
   if(c.k==="turn"&&c.who===P.pid){
     if(!P.myTurnBuzz||P.myTurnBuzz!==s.epoch+":"+c.i){P.myTurnBuzz=s.epoch+":"+c.i;FX.vibrate([60,40,60])}
     box.append(el("button",{class:"btn-felt",text:"I'm done",onclick:()=>{if(ch)ch.send({type:"broadcast",event:"skip",payload:{pid:P.pid,i:c.i}}).catch(()=>{});FX.play("swoosh")}}));
-  }else if(c.next===P.pid&&c.k!=="study")box.append(el("p",{class:"sub",style:"margin:0",text:"You're up next!"}));
+  }else if(c.next===P.pid&&c.k!=="study"&&c.k!=="ask")box.append(el("p",{class:"sub",style:"margin:0",text:"You're up next!"}));
   return box;
 }
 function sendReady(){if(ch&&P.state)ch.send({type:"broadcast",event:"ready",payload:{pid:P.pid,round:P.state.round}}).catch(()=>{})}
+function sendVoteReady(){if(ch&&P.state)ch.send({type:"broadcast",event:"voteready",payload:{pid:P.pid,round:P.state.round}}).catch(()=>{})}
+function sendCheck(){if(ch&&P.chk)ch.send({type:"broadcast",event:"check",payload:{pid:P.pid,round:P.chk.round,i:P.chk.i,ok:P.chk.ok}}).catch(()=>{})}
+/* "Ready to vote": once everybody taps it, the vote opens by itself. */
+function voteReadyBtn(s){
+  const g=s.clock&&s.clock.k;if(g==="count"||g==="ask")return null;const on=P.vr===s.epoch||(s.rv||[]).includes(P.pid);
+  return el("button",{class:on?"btn-chalk":"btn-big",disabled:on?"":null,text:on?"Waiting on everybody else…":"I’m ready to vote",onclick:()=>{P.vr=s.epoch;sendVoteReady();FX.play("vote");FX.vibrate(20);renderPlayer()}});
+}
 function sendVote(){if(ch&&P.vote)ch.send({type:"broadcast",event:"vote",payload:{pid:P.pid,r:P.vote.r,target:P.vote.target}}).catch(()=>{})}
 function sendPick(kind,o){if(ch&&P.state)ch.send({type:"broadcast",event:"pick",payload:{pid:P.pid,round:P.state.round,kind,option:o,r:P.state.voteRound}}).catch(()=>{})}
 function rosterName(s,pid){const r=(s.roster||[]).find(x=>x.pid===pid);return r?r.name:"Someone"}
@@ -1292,13 +1488,14 @@ function renderPlayer(){
   if(key!==lastPlayerKey){lastPlayerKey=key;animIn($("vPlayer"))}
 }
 function renderPlayerInner(){
+  WORLD.set(P&&P.state&&!P.closed?P.state.game:null);
   const v=$("vPlayer");
   // keep a half-typed Rulebreakers entry across re-renders
   const draft=$("tryInput")?$("tryInput").value:"";const hadFocus=document.activeElement&&document.activeElement.id==="tryInput";
   const openDetails=!!(v.querySelector("details[open]"));
   v.textContent="";clearInterval(pTimer);
   const s=P.state;
-  const hello=el("p",{class:"sub",text:"You're "+P.name+" in room "+P.pin+"."});
+  const hello=el("div",{class:"me-card"},avEl(myAv(P.name),"idle","lg",P.name),el("p",{class:"sub",text:"You're "+P.name+" in room "+P.pin+"."}));
   const change=el("button",{class:"btn-chalk btn-small",style:"align-self:flex-start",text:"Leave this game",onclick:()=>{store.del("me:"+P.pin);store.del("lastRoom");leaveLive();openJoin("")}});
   if(P.closed){v.append(el("p",{class:"big-msg",text:"The host closed this room."}),el("p",{class:"sub",text:"Thanks for playing! Join a new room with a fresh PIN."}),change);return}
   if(!s){
@@ -1325,6 +1522,7 @@ function renderPlayerInner(){
   };
   const peekAgain=()=>el("details",{class:"panel"},el("summary",{style:"font-weight:800;cursor:pointer",text:s.game==="glitch"?"Look at my case file again":s.game==="flaugin"?"Peek at my card again":s.game==="agenda"?"Peek at my agenda again":"Peek at my mission again"}),el("div",{style:"display:flex;justify-content:center;padding-top:10px"},cardView()));
   const timer=()=>playerClock(s)||el("span");
+  if(s.game==="glitch"&&(s.phase==="cards"||s.phase==="talk"))return renderPlayerCase(v,s,timer);
   const promptPanel=()=>{
     const m=s.meta||{};
     if(s.game==="copycat")return el("div",{class:"panel prompt-panel"},el("h3",{text:"Debate topic"}),el("p",{class:"prompt",text:m.prompt}));
@@ -1341,22 +1539,29 @@ function renderPlayerInner(){
   if(s.phase==="clues"){
     const pos=s.order.indexOf(P.pid)+1;
     v.append(el("p",{class:"big-msg",text:pos===1?"You go first!":"You're #"+pos+" to give a clue."}));
+    add(v,voteReadyBtn(s));
     const ol=el("ol",{class:"order"});s.order.forEach(p=>ol.append(el("li",{class:(p===P.pid?"me":"")+(s.clock&&s.clock.k==="turn"&&s.clock.who===p?" now":"")||null,text:rosterName(s,p)})));
     v.append(timer(),el("div",{class:"panel"},el("h3",{text:"Speaking order"}),ol),peekAgain());
     return;
   }
   if(s.phase==="talk"){
     const head=s.game==="copycat"?"Debate time! Sneak in your mission.":s.game==="glitch"?"Investigate! Ask questions.":"Debate and make deals!";
-    v.append(el("p",{class:"big-msg",text:head}),timer(),promptPanel(),peekAgain());
+    v.append(el("p",{class:"big-msg",text:head}));add(v,voteReadyBtn(s));
+    if(s.game==="agenda"){
+      const c=s.lean||[],mine=P.lean&&P.lean.round===s.round?P.lean.o:null;const g=el("div",{class:"opt-btns lean-btns"});
+      s.meta.options.forEach((o,i)=>g.append(el("button",{type:"button","aria-pressed":String(mine===i),onclick:()=>{P.lean={round:s.round,o:i};ch.send({type:"broadcast",event:"lean",payload:{pid:P.pid,round:s.round,o:i}}).catch(()=>{});FX.play("vote");FX.vibrate(15);renderPlayer()}},el("span",{text:o}),el("b",{text:String(c[i]||0)}))));
+      v.append(el("div",{class:"panel"},el("h3",{text:"Which way are you leaning?"}),el("p",{class:"sub",text:s.meta.question+" You can bluff, and you can switch."}),g));
+      add(v,leakPanel(s.leaks||[],false));v.append(timer(),peekAgain());
+    }else v.append(timer(),promptPanel(),peekAgain());
     if(s.game==="agenda"&&P.first!=null)v.append(el("p",{class:"status on-felt",text:"Your secret first pick: "+s.meta.options[P.first]+"."}));
     return;
   }
   if(s.phase==="vote"){
     const mine=P.vote&&P.vote.r===s.voteRound?P.vote.target:null;
     const q=s.game==="flaugin"?"Who’s flaugin’?":s.game==="copycat"?"Who’s the Parrot?":"Who’s tweakin’?";
-    v.append(el("p",{class:"big-msg",text:q}),el("p",{class:"sub",text:mine?"Vote sent. Tap another name to change it.":"Tap one name. Votes stay secret until the reveal."}));
+    v.append(el("p",{class:"big-msg",text:q}),el("p",{class:"sub",text:mine?"Vote sent. The reveal starts when everybody’s in.":s.again?"It was a tie! One more vote.":"Tap one name. Votes stay secret until the reveal."}));add(v,playerClock(s));
     const g=el("div",{class:"vote-grid"});
-    s.roster.filter(r=>r.pid!==P.pid).forEach(r=>g.append(el("button",{type:"button",text:r.name,"aria-pressed":String(mine===r.pid),onclick:()=>{P.vote={r:s.voteRound,target:r.pid};sendVote();FX.play("vote");FX.vibrate(20);renderPlayer()}})));
+    s.roster.filter(r=>r.pid!==P.pid).forEach(r=>g.append(el("button",{type:"button","aria-pressed":String(mine===r.pid),onclick:()=>{P.vote={r:s.voteRound,target:r.pid};sendVote();FX.play("vote");FX.vibrate(20);renderPlayer()}},pic(r.pid,mine===r.pid?"shock":"idle","md"),el("span",{text:r.name}))));
     v.append(el("div",{class:"panel"},g));
     if(P.card&&P.card.isClown)v.append(el("p",{class:"status on-felt",text:"You’re the Troll. You want them to vote for YOU!"}));
     if(P.card&&(P.card.isFib||P.card.odd))v.append(el("p",{class:"status on-felt",text:s.game==="flaugin"?"You’re the Flauger. Vote for someone else to keep your cover.":"You’re the Parrot. Vote for someone else to keep your cover."}));
@@ -1364,7 +1569,7 @@ function renderPlayerInner(){
   }
   if(s.phase==="final"){
     const mine=P.final&&P.final.r===s.voteRound?P.final.o:null;
-    v.append(el("p",{class:"big-msg",text:"Final vote!"}),el("p",{class:"sub",text:mine!=null?"Vote sent. Tap another to change it.":s.meta.question}));
+    v.append(el("p",{class:"big-msg",text:"Final vote!"}),el("p",{class:"sub",text:mine!=null?"Vote sent. The reveal starts when everybody’s in.":s.again?"It was a tie! One more vote.":s.meta.question}));add(v,playerClock(s));
     const g=el("div",{class:"opt-btns"});
     s.meta.options.forEach((o,i)=>g.append(el("button",{type:"button",text:o,"aria-pressed":String(mine===i),onclick:()=>{P.final={r:s.voteRound,o:i};sendPick("final",i);FX.play("vote");FX.vibrate(20);renderPlayer()}})));
     v.append(el("div",{class:"panel"},g),peekAgain());
@@ -1380,7 +1585,7 @@ function renderPlayerInner(){
   if(s.phase==="result"){
     if(s.game==="flaugin"){
       const fibIds=s.fib||[];const fibNames=fibIds.map(p=>rosterName(s,p));
-      const [t]=verdictText(s.outcome,fibNames.join(" and "),rosterName(s,s.votedOut));
+      const [t]=verdictText(s.outcome,fibNames.join(" and "),s.votedOut?rosterName(s,s.votedOut):null);
       const amFib=fibIds.includes(P.pid);
       const scored=phoneScored(s);
       v.append(el("p",{class:"verdict "+(scored?"win":"lose"),text:scored?"You scored!":t}));
@@ -1401,6 +1606,39 @@ function renderPlayerInner(){
     v.append(myScore(s),el("p",{class:"sub",text:"The next round starts from the big screen."}));
     return;
   }
+}
+/* Tweakin on the phone: your case file stays open on screen, the hot-seat line lights up, and you tap whether it matches. */
+let fileHidden=false;
+function renderPlayerCase(v,s,timer){
+  const have=P.card&&P.card.round===s.round&&P.card.game===s.game;
+  if(!have){v.append(P.cardErr?el("div",{class:"panel"},el("p",{class:"status err",text:P.cardErr}),el("button",{class:"btn-felt",text:"Try again",onclick:fetchCard})):el("p",{class:"status on-felt",text:"Opening your case file…"}));return}
+  const c=s.clock||{},ask=s.phase==="talk"&&c.k==="ask",me=ask&&c.who===P.pid;
+  const file=()=>{
+    const ul=el("ul",{class:"facts"});P.card.facts.forEach((f,i)=>ul.append(el("li",{class:ask&&i===c.fact?"lit":null},el("b",{text:f[0]}),el("span",{text:fileHidden?"•••••":f[1]}))));
+    return el("div",{class:"panel case-file"},el("h3",{text:"Your case file"}),el("p",{class:"case-title",text:P.card.title}),ul,
+      el("button",{class:"btn-small btn-ghost",text:fileHidden?"Show my file":"Hide my file",onclick:()=>{fileHidden=!fileHidden;renderPlayer()}}));
+  };
+  if(s.phase==="cards"){
+    const ok=P.peekedRound===s.round;
+    v.append(el("p",{class:"big-msg",text:"Read your case file."}),el("p",{class:"sub",text:"One file has details that are off. It might be yours! Keep your screen to yourself."}),file(),
+      el("button",{class:ok?"btn-chalk":"btn-big",disabled:ok?"":null,text:ok?"Waiting on everybody else…":"Got it, I’m ready",onclick:()=>{P.peekedRound=s.round;sendReady();FX.play("vote");renderPlayer()}}),timer());
+    return;
+  }
+  if(ask){
+    const lab=s.meta.labels[c.fact];
+    if(me){
+      const key=s.epoch+":"+c.i;if(P.myTurnBuzz!==key){P.myTurnBuzz=key;FX.vibrate([60,40,60,40,120])}
+      v.append(el("div",{class:"hot-seat me"},el("p",{class:"eyebrow",text:"You’re in the hot seat"}),el("p",{class:"hot-q"},document.createTextNode("Say what your file says for "),el("b",{text:lab})),el("p",{class:"hot-a",text:P.card.facts[c.fact][1]})),
+        el("button",{class:"btn-felt",text:"I said it, next",onclick:()=>{ch.send({type:"broadcast",event:"skip",payload:{pid:P.pid,i:c.i}}).catch(()=>{});FX.play("swoosh")}}));
+    }else{
+      const mine=P.chk&&P.chk.i===c.i&&P.chk.round===s.round?P.chk.ok:null;
+      const tap=ok=>{P.chk={i:c.i,round:s.round,ok};sendCheck();FX.play(ok?"accept":"reject");FX.vibrate(ok?20:[40,30,40]);renderPlayer()};
+      v.append(el("div",{class:"hot-seat"},el("p",{class:"eyebrow",text:rosterName(s,c.who)+" is in the hot seat"}),el("p",{class:"hot-q"},el("b",{text:lab})),el("p",{class:"sub",text:"Does what they said match your file?"})),
+        el("div",{class:"match-btns"},el("button",{type:"button",class:"yes",text:"✓ Matches","aria-pressed":String(mine===true),onclick:()=>tap(true)}),el("button",{type:"button",class:"no",text:"✗ Not in my file","aria-pressed":String(mine===false),onclick:()=>tap(false)})));
+    }
+    v.append(file(),timer());return;
+  }
+  v.append(el("p",{class:"big-msg",text:c.k==="count"?"Get ready…":"Who’s tweakin’?"}));add(v,voteReadyBtn(s));v.append(timer(),file());
 }
 function renderAgendaPick(){
   const box=$("agendaPick");if(!box||!P||!P.state)return;const s=P.state;
@@ -1533,6 +1771,14 @@ var Music=(function(){
   let on=store.get("music",!touchy);       // default on for laptops/TVs, off for phones
   let unlocked=false,current=null,stingUntil=0;
   const vis=id=>!$(id).hidden;
+  /* Story games: one connected score. Which part of it fits this moment? */
+  function part(){
+    if(mode!=="host"||!H||vis("vSetup")||vis("vHome")||!SCORE.has(H.game))return null;
+    const g=H.game,ph=H.phase;if(ph==="lobby")return "quiet";if(ph==="result")return "after";
+    if(PLUG[g])return PLUG[g].score?PLUG[g].score(ph):"main";
+    if(ph==="cards")return "quiet";if(ph==="vote"||ph==="final")return "tension";
+    const c=clockSeg(H.clock);return g==="glitch"?(c&&c.k==="open"?"tension":"main"):(c&&c.k==="open"&&c.secs&&H.leakN>1?"tension":"main");
+  }
   function scene(){
     if(!on||mode==="player")return [null,0];
     if(mode==="host"&&H&&!vis("vSetup")&&!vis("vHome")){
@@ -1568,6 +1814,8 @@ var Music=(function(){
     btn.hidden=mode==="player";
     btn.setAttribute("aria-pressed",String(on));btn.title=on?"Turn music off (M)":"Turn music on (M)";
     let [track,vol]=unlocked?scene():[null,0];
+    const pt=unlocked?part():null;SCORE.volume(window.__gnAnnTalking?0.3:1);
+    if(pt){track=null;if(on)SCORE.go(H.game,pt);else SCORE.stop()}else SCORE.stop();
     const duck=(window.__gnAnnTalking?0.35:1)*(Date.now()<stingUntil?0.18:1);
     if(track!==current){
       if(track&&(track==="party"||track==="deal")&&decks[track])decks[track].currentTime=0;  // these start from the top each time
@@ -1582,11 +1830,11 @@ var Music=(function(){
     stingUntil=Date.now()+st[1]-600;sync();setTimeout(sync,st[1]-500);
     return true;
   }
-  function unlock(){if(unlocked)return;unlocked=true;sync()}
+  function unlock(){if(unlocked)return;unlocked=true;SCORE.unlock();sync()}
   ["pointerdown","keydown"].forEach(t=>document.addEventListener(t,unlock,{capture:true}));
   btn.addEventListener("click",()=>{on=!on;store.set("music",on);unlocked=true;sync()});
   document.addEventListener("keydown",e=>{if((e.key==="m"||e.key==="M")&&!e.metaKey&&!e.ctrlKey&&!e.altKey){const t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"))return;on=!on;store.set("music",on);unlocked=true;sync()}});
-  document.addEventListener("visibilitychange",()=>{if(document.hidden){Object.values(decks).forEach(a=>a.pause())}else sync()});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden){Object.values(decks).forEach(a=>a.pause());SCORE.stop()}else sync()});
   return {sync,sting};
 })();
 /* ---------- sound effects toggle, taps and unlock ---------- */
@@ -1628,6 +1876,7 @@ const CORE={
   addScores(map){Object.entries(map).forEach(([id,n])=>{if(n)H.scores[id]=(H.scores[id]||0)+n});saveHost()},
   card(){const s=P&&P.state;return P&&P.card&&s&&P.card.round===s.round&&P.card.game===s.game?P.card:null},
   cardErr(){return P&&P.cardErr},retryCard:()=>fetchCard(),
+  allIn,phones,pic,avEl,avOf,cue,playCine,cineCast,CINE,
   setCards:cards=>api({action:"setCards",code:H.code,hostToken:H.hostToken,game:H.game,round:H.round,cards})
 };
 Object.values(PLUG).forEach(g=>{if(g.init)g.init(CORE)});
@@ -1637,7 +1886,7 @@ Object.values(PLUG).forEach(g=>{if(g.init)g.init(CORE)});
   try{sessionStorage.setItem("gn:intro","1")}catch(e){}
   let done=false;
   const end=fast=>{if(done)return;done=true;box.classList.add("intro-out");setTimeout(()=>{document.documentElement.classList.remove("intro-on");box.remove()},fast?450:700)};
-  const len=FX.reduce?1800:4300;
+  const len=FX.reduce?1500:3000;
   const t=setTimeout(()=>end(false),len);
   const skip=()=>{clearTimeout(t);FX.play("whoosh");end(true)};
   box.addEventListener("click",skip);

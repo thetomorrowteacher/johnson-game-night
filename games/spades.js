@@ -193,6 +193,7 @@ window.GN_PLUGINS[ID]={
   defaults:{to:300,seats:"random"},
   startPhase:"bid",cardPhases:["bid","play","handEnd","result"],
   init(core){K=core},
+  auto(ph){return ph==="handEnd"?{secs:10,label:"Next hand",go:nextHand}:null},
   cfgRows,deal,pub,onAct,renderHost,renderPlayer,
   scene(phase,round){
     const x=K&&K.H?pub():(K&&K.P&&K.P.state&&K.P.state.ext);if(!x)return null;

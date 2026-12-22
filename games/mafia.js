@@ -18,7 +18,7 @@ function cfgRows(box,c,set,segRow){
   box.append(segRow("Opps",[[0,"Auto"],[1,"1"],[2,"2"],[3,"3"]],c.opps,set("opps"),"Auto: 1 Opp for up to 6 players, 2 for up to 10, then 3."));
   box.append(segRow("Big Mama",[[true,"On"],[false,"Off"]],c.mama,set("mama")));
   box.append(segRow("Nosy Neighbor",[[true,"On"],[false,"Off"]],c.nosy,set("nosy")));
-  box.append(segRow("Daytime talk",[[60,"1 min"],[120,"2 min"],[180,"3 min"],[300,"5 min"]],c.day,set("day"),"Then everyone votes on their phone."));
+  box.append(segRow("Daytime talk",[[60,"1 min"],[90,"1½ min"],[120,"2 min"],[180,"3 min"],[300,"5 min"]],c.day,set("day"),"Voting starts when time runs out, or when everybody taps “Ready to vote”."));
 }
 
 /* ---------- TV ---------- */
@@ -56,7 +56,7 @@ async function resolveNight(){
     K.setPhase("dawn");K.FX.play(x.lastOut?"lose":"win");
   }finally{x.resolving=false}
 }
-function startDay(){const x=X();x.endsAt=Date.now()+K.cfg(ID).day*1000+600;x.lastSec=null;K.setPhase("day");K.ANN.say("go")}
+function startDay(){const x=X();x.rv={};x.endsAt=Date.now()+K.cfg(ID).day*1000+600;x.lastSec=null;K.setPhase("day");K.ANN.say("go")}
 function startVote(){const x=X();x.endsAt=0;x.votes={};K.setPhase("vote");K.Music.sting("vote")||K.FX.play("pop")}
 function revealVote(){
   const x=X();const c={};Object.values(x.votes).forEach(t=>{c[t]=(c[t]||0)+1});
@@ -83,9 +83,9 @@ function onAct(p){
     if(role==="mama"&&t===x.lastSave)return;
     if(role==="nosy"&&t===p.pid)return;
     const had=p.pid in x.acts;x.acts[p.pid]=t;if(!had)K.FX.play("tick");
-    if(x.alive.every(id=>id in x.acts)&&!x.autoT)x.autoT=setTimeout(()=>{x.autoT=0;resolveNight()},1500);
     K.broadcast();K.renderHost();return;
   }
+  if(p.type==="rv"&&ph==="day"){if(!x.rv[p.pid]){x.rv[p.pid]=1;K.FX.play("pop");K.broadcast();K.renderHost()}return}
   if(p.type==="vote"&&ph==="vote"){
     const t=String(p.target);if(t!=="skip"&&(!x.alive.includes(t)||t===p.pid))return;
     const had=p.pid in x.votes;x.votes[p.pid]=t;if(!had)K.FX.play("vote");K.broadcast();K.renderHost();
@@ -103,7 +103,7 @@ function pub(){
   const x=X();if(!x)return null;const ph=K.H.phase;const done=ph==="result";
   return {alive:x.alive,night:x.night,story:x.story,lastOut:x.lastOut||null,lastSave:x.lastSave,endsAt:x.endsAt,
     nightDone:ph==="night"?Object.keys(x.acts).length:null,ready:Object.keys(x.ready),
-    voted:x.voted||null,votedRole:ph==="verdict"&&x.voted?x.roles[x.voted]:null,votesIn:ph==="vote"?Object.keys(x.votes):null,
+    voted:x.voted||null,votedRole:ph==="verdict"&&x.voted?x.roles[x.voted]:null,votesIn:ph==="vote"?Object.keys(x.votes):null,rv:ph==="day"?Object.keys(x.rv||{}):null,
     tally:ph==="verdict"?x.voteTally:null,winner:x.winner,roles:done?x.roles:null,outs:x.outs.map(o=>o.pid),cv:x.cv};
 }
 
@@ -141,6 +141,7 @@ function renderHost(main,side){
     main.append(el("p",{class:"eyebrow",text:"Day "+x.night}),el("p",{class:"big-msg",text:"Who's an Opp? Talk it out."}),
       el("div",{class:"timer",id:"oppTimer",text:K.fmt(Math.max(0,(x.endsAt-Date.now())/1000))}),
       el("button",{class:"btn-big",text:"Vote now",onclick:startVote}),el("button",{class:"btn-chalk btn-small",text:"+30 sec",onclick:()=>{x.endsAt+=30000;x.lastSec=null;K.broadcast()}}));
+    main.append(el("div",{class:"panel"},el("h3",{text:"Ready to vote · "+Object.keys(x.rv||{}).length+" of "+x.alive.length}),K.chipsFor(h.roster.filter(r=>x.alive.includes(r.pid)),r=>(x.rv||{})[r.pid])));
     side.append(people());return;
   }
   if(h.phase==="vote"){
@@ -227,7 +228,8 @@ function renderPlayer(v,s){
   if(s.phase==="dawn"){v.append(el("p",{class:"big-msg",text:"☀️ Wake up!"}),el("p",{class:"verdict "+(x.lastOut?"lose":"win"),text:x.story}),hideable(card));return}
   if(s.phase==="day"){
     const t=el("div",{class:"timer"});const upd=()=>{const left=(x.endsAt-Date.now())/1000;t.textContent=left>0?K.fmt(left):"Vote!"};upd();const iv=setInterval(()=>{if(!t.isConnected)return clearInterval(iv);upd()},400);
-    v.append(el("p",{class:"big-msg",text:"Who's an Opp? Talk it out."}),el("div",{class:"panel"},el("h3",{text:"Time left"}),t),hideable(card));return;
+    v.append(el("p",{class:"big-msg",text:"Who's an Opp? Talk it out."}),el("button",{class:(x.rv||[]).includes(me)?"btn-chalk":"btn-big",disabled:(x.rv||[]).includes(me)?"":null,text:(x.rv||[]).includes(me)?"Waiting on everybody else…":"I’m ready to vote",onclick:()=>{K.act("rv",{});K.FX.play("vote")}}),
+      el("div",{class:"panel"},el("h3",{text:"Time left"}),t),hideable(card));return;
   }
   if(s.phase==="vote"){
     const send=t=>{myPick=t;K.act("vote",{target:t});K.FX.play("vote");K.FX.vibrate(20);K.renderPlayer()};
@@ -246,9 +248,18 @@ window.GN_PLUGINS[ID]={
   config:{name:"Man Gone",min:5,local:false,seg:null,timer:0,timerLabel:"",
     sub:{host:"Open a room. Everyone gets a secret role on their phone."},
     rules:["Man Gone comes from the Bahamian saying “bush crack, man gone”: when trouble starts, you run.","Secret roles: the Opps, Big Mama, the Nosy Neighbor, and the Family.","Night: everyone taps their phone. The Opps pick someone to snatch, Big Mama keeps someone safe, and the Neighbor peeks to see if someone is an Opp.","Day: the TV says who got snatched. Talk it out, then vote someone out on your phone.","The Family wins when every Opp is out. The Opps win when they match the Family. Winners: +3 each."]},
-  defaults:{opps:0,mama:true,nosy:true,day:120},
+  defaults:{opps:0,mama:true,nosy:true,day:90},
   startPhase:"roles",cardPhases:["roles","night","dawn","day","vote","verdict","result"],
   init(core){K=core;setInterval(tick,250)},
+  auto(ph){
+    const x=X();if(!x)return null;
+    if(ph==="roles")return {secs:40,all:K.allIn(K.H.roster.map(r=>r.pid),p=>x.ready[p]),wait:2000,label:"Night falls",go:startNight};
+    if(ph==="night")return {secs:60,all:K.allIn(x.alive,p=>p in x.acts),wait:1500,go:resolveNight};
+    if(ph==="dawn")return {secs:8,label:"Talk starts",go:startDay};
+    if(ph==="day")return {all:K.allIn(x.alive,p=>(x.rv||{})[p]),wait:900,go:startVote};
+    if(ph==="vote")return {secs:45,all:K.allIn(x.alive,p=>p in x.votes),wait:1300,label:"Revealing",go:revealVote};
+    return ph==="verdict"?{secs:9,label:"Moving on",go:afterVerdict}:null;
+  },
   cfgRows,deal,pub,onAct,renderHost,renderPlayer,
   scene(phase){
     const x=K&&K.H?pub():(K&&K.P&&K.P.state&&K.P.state.ext);if(!x)return null;

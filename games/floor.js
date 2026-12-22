@@ -305,6 +305,10 @@ window.GN_PLUGINS[ID]={
   defaults:{clock:30,duels:0,freeze:1500},
   startPhase:"floor",cardPhases:["floor","duel","duelEnd","result"],
   init(core){K=core;setInterval(tick,100);window.__floorHost=()=>K.H},
+  auto(ph){
+    if(ph==="floor")return {secs:20,label:"Picking for them",go:()=>{const x=X(),nb=neighbors(x,x.challenger);if(nb.length)startDuel(nb[K.rnd(nb.length)])}};
+    return ph==="duelEnd"?{secs:12,label:"Back to the randomizer",go:()=>afterDuel(false)}:null;
+  },
   cfgRows,deal,pub,onAct,renderHost,renderPlayer,
   scene(phase){
     const x=K&&K.H?pub():(K&&K.P&&K.P.state&&K.P.state.ext);if(!x)return null;

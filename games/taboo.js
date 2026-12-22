@@ -266,6 +266,8 @@ window.GN_PLUGINS[ID]={
   defaults:{turn:60,laps:1,buzz:1,skip:0},
   startPhase:"ready",cardPhases:["ready","turn","turnEnd"],
   init(core){K=core;setInterval(tick,250)},
+  /* turns start and hand over by themselves */
+  auto(ph){return ph==="ready"?{secs:12,label:"Turn starts",go:startTurn}:ph==="turnEnd"?{secs:8,label:"Next up",go:nextTurn}:null},
   cfgRows,deal,pub,onAct,renderHost,renderPlayer,
   scene(phase){
     const x=K&&K.H?pub():(K&&K.P&&K.P.state&&K.P.state.ext);if(!x)return null;

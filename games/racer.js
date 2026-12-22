@@ -66,8 +66,10 @@ const cockpit=p=>X().many&&!!X().eye[p]&&!!wire&&wire.up(p);
 function layout(){
   const x=X(),crew=x.races[x.n].crew,big=x.many,need=big?[null,...crew.filter(p=>!cockpit(p))]:crew,key=need.join();if(key===paneKey&&ui.wall.childElementCount)return;paneKey=key;ui.wall.textContent="";
   const n=need.length,col=n===1?1:n<=4?2:n<=6?3:n<=8?4:3,row=Math.ceil(n/col);
-  panes=need.map((p,i)=>{const r=[i%col/col,Math.floor(i/col)/row,1/col,1/row],d=p?dash(p,inf[p].name):null,w=el("div",{class:"sr-pane"},d&&d.el);w.style.cssText=`left:${r[0]*100}%;top:${r[1]*100}%;width:${r[2]*100}%;height:${r[3]*100}%`;ui.wall.append(w);return {id:p,r,d}});
-  ui.map.el.className="sr-map"+(n===3?" spare":big?" cast":n===1?" solo":"");
+  panes=need.map((p,i)=>{const r=[i%col/col,Math.floor(i/col)/row,1/col,1/row],d=p?dash(p,inf[p].name):null,w=el("div",{class:"sr-pane"+(col>1&&i%col===col-1?" right":"")},d&&d.el);w.style.cssText=`left:${r[0]*100}%;top:${r[1]*100}%;width:${r[2]*100}%;height:${r[3]*100}%`;ui.wall.append(w);return {id:p,r,d}});
+  ui.map.el.className="sr-map"+(n===3&&!big?" spare":big?" cast":n===1?" solo":"");
+  /* if the TV has to show some people's windows as well, the broadcast keeps the first box and the map moves into it */
+  const mini=big&&n>1;ui.list.hidden=mini;ui.map.el.style.cssText=mini?`width:9%;left:8px;bottom:auto;top:${100/row}%;transform:translateY(calc(-100% - 8px))`:"";
 }
 const say=(id,t,ms)=>panes.forEach(p=>{if(p.d&&(!id||p.d.id===id))p.d.say(t,ms)}),bigAll=(t,ms)=>{say(null,t,ms);if(ui)ui.big.say(t,ms)};
 function loop(now){
@@ -145,16 +147,21 @@ function renderHost(main,side){
 const get=k=>{try{return localStorage.getItem("flaudjer:sr:"+k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem("flaudjer:sr:"+k,v)}catch(e){}};
 const canTilt="DeviceOrientationEvent" in window&&(navigator.maxTouchPoints||0)>0;
 let pad=null,line=null,lineRound=0,me={x:0,b:0,d:0,i:0},stat=null,sentAt=0,sentT="",late=0,way=get("way")||(canTilt?"tilt":"touch"),tiltAt=0,listening=false,note="",eye=null,eyeLoad=null,CS=null,cinf={},craf=0,clast=0,cmap=null;
-/* How far the phone is turned like a wheel, whichever way up it is held and whichever way the screen has flipped: gravity's pull along the screen's own left to right. */
-function tiltOf(beta,gamma,turn){const b=beta*Math.PI/180,g=gamma*Math.PI/180,a=turn*Math.PI/180,x=Math.cos(b)*Math.sin(g),y=-Math.sin(b);return Math.asin(Math.max(-1,Math.min(1,x*Math.cos(a)-y*Math.sin(a))))*180/Math.PI}
-function listen(){if(listening)return;listening=true;addEventListener("deviceorientation",e=>{if(e.beta==null||e.gamma==null)return;tiltAt=Date.now();if(way!=="tilt"||!pad||!pad.box.isConnected)return;const t=tiltOf(e.beta,e.gamma,(screen.orientation&&screen.orientation.angle)??window.orientation??0),m=Math.max(0,Math.abs(t)-2)/26;me.x=Math.sign(t)*Math.min(1,m**1.150);wheel()})}
+/* How far the phone is turned like a wheel. It works out by itself which way up the phone is held, so it doesn't matter if the screen flipped or its rotation is locked. */
+let hold=null;
+function tiltOf(beta,gamma,turn){
+  const r=Math.PI/180,x=Math.cos(beta*r)*Math.sin(gamma*r),y=-Math.sin(beta*r),m=Math.hypot(x,y),a=Math.atan2(x,-y)/r,off=q=>((a-q+540)%360)-180;/* gravity across the phone's face */
+  if(hold==null)hold=-turn;if(m>.6&&Math.abs(off(hold))>62)hold=Math.round(a/90)*90;
+  return Math.asin(Math.max(-1,Math.min(1,Math.sin(off(hold)*r)*m)))/r;
+}
+function listen(){if(listening)return;listening=true;addEventListener("deviceorientation",e=>{if(e.beta==null||e.gamma==null)return;tiltAt=Date.now();if(way!=="tilt"||!pad||!pad.box.isConnected)return;const t=tiltOf(e.beta,e.gamma,(screen.orientation&&screen.orientation.angle)??window.orientation??0),m=Math.max(0,Math.abs(t)-2)/26;me.x=Math.sign(t)*Math.min(1,m**1.15);wheel()})}
 async function choose(w){
   note="";if(w==="tilt"){listen();try{const D=window.DeviceOrientationEvent;if(D&&typeof D.requestPermission==="function"&&await D.requestPermission()!=="granted")throw 0;setTimeout(()=>{if(!tiltAt&&way==="tilt"){way="touch";note="This phone isn't sharing its tilt, so slide your thumb to steer.";if(pad)pad=null;K.renderPlayer()}},2000)}catch(e){w="touch";note="Tilt is off on this phone, so slide your thumb to steer."}}
   way=w;put("way",w);pad=null;K.act("gear");K.FX.play("pop");K.renderPlayer();
 }
 function connect(s){
   if(!window.GN_LINK||!GN_LINK.can||(line&&lineRound===s.round))return;if(line)line.stop();lineRound=s.round;
-  line=GN_LINK.phone(sig=>K.act("rtc",{s:sig}),m=>{let a;try{a=JSON.parse(m)}catch(e){return}if(a.n&&CS){CS.mirror(a.n);CS.fresh=performance.now()}else if(a.h){const w=stat;stat={place:a.h[0],lap:a.h[1],item:a.h[2]<0?null:IK[a.h[2]],fuel:a.h[3],burn:a.h[4]&1,spin:a.h[4]&2,cat:a.h[4]&8,end:a.h[5]};feel(w,stat);paint()}},()=>paint());line.start();
+  line=GN_LINK.phone(sig=>K.act("rtc",{s:sig}),m=>{let a;try{a=JSON.parse(m)}catch(e){return}if(a.n&&CS){CS.mirror(a.n);CS.fresh=performance.now()}else if(a.h){const w=stat;stat={place:a.h[0],lap:a.h[1],item:a.h[2]<0?null:IK[a.h[2]],fuel:a.h[3],burn:a.h[4]&1,spin:a.h[4]&2,cat:a.h[4]&8,end:a.h[5]};feel(w,stat);paint()}},()=>{const q=K.P&&K.P.state;if(q&&racing(q)&&q.ext.many)board3(q);paint()});line.start();
 }
 function feel(w,q){if(!w)return;if(!w.spin&&q.spin||!w.cat&&q.cat)K.FX.vibrate([60,40,60]);else if(!w.item&&q.item)K.FX.vibrate(30)}
 const word=()=>[me.x.toFixed(2),me.b,me.d,me.i].join("|");
@@ -177,17 +184,18 @@ addEventListener("keydown",e=>key(e,true));addEventListener("keyup",e=>key(e,fal
 function paint(){
   const s=K.P&&K.P.state,x=s&&s.ext;if(!pad||!x||!pad.box.isConnected)return;const q=(CS&&CS.ships[K.P.pid]&&CS.fresh?CS.ships[K.P.pid]:null)||(line&&line.up?stat:null);
   pad.head.textContent=q?nth(q.place)+(q.end?", done!":""):"You're in!";pad.line2.textContent=q?q.end?clock(q.end):"Lap "+Math.min(x.laps,Math.max(1,q.lap+1))+" of "+x.laps:"Slide through the bends to fill your boost.";
-  pad.item.classList.toggle("full",!!(q&&q.item));pad.item.firstChild.textContent=q?q.item?ITEMS[q.item].name:"No item yet":"Item";pad.fuel.style.width=(q?q.fuel*100:35)+"%";
+  pad.item.classList.toggle("full",!!(q&&q.item));pad.item.firstChild.textContent=q?q.item?ITEMS[q.item].name:"No item":"Item";pad.fuel.style.width=(q?q.fuel*100:35)+"%";
 }
 /* the phone as a cockpit */
 function wantEye(s){if(!s.ext.many||eyeLoad||!window.GN_RACE3D)return;eyeLoad=GN_RACE3D.load().then(v=>{eye=v;K.act("eye",{ok:v?1:0});K.renderPlayer()})}
 function board3(s){
-  const x=s.ext,k=s.round+"."+x.n;if(!eye||!x.grid||!pad)return;if(!CS||CS.key!==k){cinf={};x.grid.forEach(g=>{cinf[g[0]]={name:g[1],av:g[2],color:g[3]}});CS=RC.make({track:x.track,order:x.grid.map(g=>g[0]),cpu:{},laps:x.laps,chill:x.chill});CS.key=k;eye.start(CS,cinf);CS.dash=dash(K.P.pid,"");cmap=makeMap();K.act("eye",{ok:1})}
+  const x=s.ext,k=s.round+"."+x.n;if(!eye||!x.grid||!pad||!line||!line.up)return;if(!CS||CS.key!==k){cinf={};x.grid.forEach(g=>{cinf[g[0]]={name:g[1],av:g[2],color:g[3]}});CS=RC.make({track:x.track,order:x.grid.map(g=>g[0]),cpu:{},laps:x.laps,chill:x.chill});CS.key=k;eye.start(CS,cinf);CS.dash=dash(K.P.pid,"");cmap=makeMap();K.act("eye",{ok:1})}
   if(!pad.glass.contains(eye.el)){pad.glass.textContent="";pad.glass.append(eye.el,CS.dash.el,cmap.el);pad.box.classList.add("cock")}
   cancelAnimationFrame(craf);clast=performance.now();craf=requestAnimationFrame(cloop);
 }
 let paintAt=0;function cloop(now){
   if(!CS||!pad||!pad.box.isConnected||!K.P||!K.P.state||K.P.state.phase!=="race"){craf=0;return}craf=requestAnimationFrame(cloop);const dt=Math.min(.1,(now-clast)/1000);clast=now;if(document.hidden)return;
+  if(!line||!line.up){pad.glass.textContent="";pad.box.classList.remove("cock");CS.fresh=0;craf=0;paint();return}/* the TV has their window now */
   if(CS.fresh&&now-CS.fresh<1500){CS.t+=dt;CS.glide(dt)}eye.draw(CS,dt,[{id:K.P.pid,r:[0,0,1,1]}]);
   if(now-paintAt>140){paintAt=now;const q=CS.ships[K.P.pid],w=CS.was;CS.dash.set(q,CS.laps);if(w){feel(w,q);if(CS.go&&!w.go)CS.dash.say("GO!");else if(q.lap>w.lap&&q.lap<CS.laps&&q.lap>0)CS.dash.say(q.lap===CS.laps-1?"Last lap!":"Lap "+(q.lap+1),1200);if(q.end&&!w.end)CS.dash.say(nth(q.place)+"!",3000)}CS.was={spin:q.spin,cat:q.cat,item:q.item,lap:q.lap,end:q.end,go:CS.go};cmap.draw(CS,cinf,K.P.pid);paint()}
 }
@@ -213,7 +221,7 @@ window.GN_PLUGINS[ID]={
     sub:{host:"Open a room. The TV is the track, and your phone is the steering wheel."},
     rules:["Your ship goes on its own. Hold your phone sideways and tilt it to steer.","Hold Slide in a bend to fill your boost. Hold Boost to use it.","Drive through the question boxes for an item, then tap it to use it.","Watch out for hot grits, bass drops, and Sahab jumping on your windshield.","Up to four people split the TV. With five or more, your phone turns into your own cockpit.","First one over the line after the last lap wins."]},
   defaults:{track:"memphis",laps:"3",tough:"chill",fill:"on"},startPhase:"gear",cardPhases:[],
-  init(core){K=core;window.__srHost=()=>({H:K.H,S,view,wire,panes});window.__srPhone=()=>({CS,eye,me,way});window.__srTilt=tiltOf},
+  init(core){K=core;window.__srHost=()=>({H:K.H,S,view,wire,panes});window.__srPhone=()=>({CS,eye,me,way});window.__srTilt=(b,g,t,fresh)=>{if(fresh)hold=null;return tiltOf(b,g,t)}},
   auto(ph){const x=X();if(!x)return null;if(ph==="gear"){const on=x.order.filter(here);return {all:on.length>0&&on.every(p=>x.ready[p]),wait:2500,label:"Starting",go:begin}}if(ph==="between")return {all:true,wait:9000,label:"Next race",go:begin};return null},
   cfgRows,deal,pub,onAct,renderHost,renderPlayer,live,
   onTell(s){if(line)line.signal(s)},

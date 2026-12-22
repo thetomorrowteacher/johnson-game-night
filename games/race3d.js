@@ -104,7 +104,7 @@ function make(){
     put(b,G("Cone",1,1,4),c,0,0,-1.250,[-Math.PI/2,Math.PI/4,0],[1.150,2.900,.62]).rotation.set(-Math.PI/2,0,0);put(b,G("Box",1,1,1),c,0,0,.9,null,[1.500,.62,2]);put(b,G("Box",1,1,1),"#1a1432",0,-.28,.3,null,[1.700,.2,3.200]);put(b,G("Box",1,1,1),glow("#fff"),0,.33,-.35,null,[.16,.04,2.200]);
     put(b,G("Sphere",.62,12,8),new T.MeshLambertMaterial({color:"#8feaff",transparent:true,opacity:.5,emissive:"#2a90c0",emissiveIntensity:.5}),0,.36,.1,null,[.85,.8,1.200]);
     const w=[2.300,1.900,2.600,2.100][kind];[-1,1].forEach(q=>{put(b,G("Box",1,1,1),c,q*w*.5,-.05,.75,[0,q*-.35,q*(kind===2?.25:-.12)],[w*.75,.14,1.200]);put(b,G("Cylinder",.36,.42,2,8),"#4a4478",q*w*.72,0,1,[Math.PI/2,0,0]);put(b,G("Cylinder",.3,.3,.1,8),glow("#8ff4ff"),q*w*.72,0,2.020,[Math.PI/2,0,0]);put(b,G("Box",1,1,1),c,q*w*.72,.55,1.500,[-.35,0,q*-.12],[.12,kind===1?1.200:.9,.8]);put(b,G("Box",1,1,1),glow(c),q*w*.72,.38,.7,null,[.12,.04,1.300])});
-    const scr=put(b,G("Plane",1,1),new T.MeshBasicMaterial({map:face(info.av,"idle",c)}),0,1.020,1.900,[-.12,0,0],[1.350,1.350,1]);put(b,G("Box",1,1,1),"#1a1432",0,1,1.840,[-.12,0,0],[1.500,1.500,.08]);put(b,G("Plane",1,1),new T.MeshBasicMaterial({map:face(info.av,"idle",c)}),0,.62,-.150,[0,Math.PI,0],[.7,.7,1]);
+    const scr=put(b,G("Plane",1,1),new T.MeshBasicMaterial({map:face(info.av,"idle",c)}),0,1.020,1.900,[-.12,0,0],[1.350,1.350,1]);put(b,G("Box",1,1,1),"#1a1432",0,1,1.840,[-.12,0,0],[1.500,1.500,.08]);put(b,G("Plane",1,1),scr.material,0,1.020,1.780,[-.12,Math.PI,0],[1.350,1.350,1]);
     const fl=[-1,1].map(q=>put(b,G("Cone",.34,1,8),flameM,q*w*.72,0,2.600,[Math.PI/2,0,0]));
     const bub=put(g,G("Sphere",2.500,16,12),bubM,0,.4,0),sh=put(g,G("Plane",1,1),shadeM,0,-.62,.3,[-Math.PI/2,0,0],[4.600,5,1]),cat=new T.Sprite(new T.SpriteMaterial({map:catT,transparent:true}));cat.scale.set(1.700,1.700,1);cat.position.set(0,1.100,-1.100);g.add(cat);
     return {g,b,fl,bub,cat,scr,info,mood:"idle",spin:0,lean:0};
@@ -126,9 +126,12 @@ function make(){
     c.fov+=((fast&&!reduce?80:asp<.8?74:64)-c.fov)*Math.min(1,dt*4);cam.fov=c.fov;
   }
   /* trackside: wait up ahead, let them go by, then cut to the next spot */
+  /* is the line from here to there over the road, not through a building? */
+  function clear(s,d,h,to){const a=RC.at(tr,s,d,h).p,b=RC.at(tr,to,0,1).p;for(let i=1;i<6;i++){const f=i/6,c=RC.at(tr,s+(to-s)*f,0,0).p;if(Math.hypot(a[0]+(b[0]-a[0])*f-c[0],a[2]+(b[2]-a[2])*f-c[2])>tr.w)return false}return true}
+  function spot(s,q,t){const h=3+rnd(t)*4;for(const far of [36,28,21,15])for(const d of [q*(tr.w-1),-q*(tr.w-1),0])if(clear(s+far,d,h,s)&&clear(s+far,d,h,s+far+9))return {s:s+far,d,h};return {s:s+13,d:0,h:4.500}}
   function cast(S,dt){
-    const l=(S.rank().find(q=>!q.end)||S.rank()[0]);if(!shot||l.s-shot.s>26||shot.s-l.s>80||shot.id!==l.id&&S.t-shot.t>3)shot={s:l.s+34,q:(shot?-shot.q:1),id:l.id,t:S.t,h:3+rnd(S.t)*5};
-    const a=RC.at(tr,shot.s,shot.q*(tr.w+1),shot.h),b=RC.at(tr,l.s-3,l.d,1);cam.position.set(...a.p);cam.up.set(...a.u);cam.lookAt(...b.p);const far=Math.hypot(...a.p.map((v,i)=>v-b.p[i]));cam.fov=clamp(1200/far,26,72);
+    const l=(S.rank().find(q=>!q.end)||S.rank()[0]);if(!shot||l.s-shot.s>9||shot.s-l.s>60||shot.id!==l.id&&S.t-shot.t>3){const q=shot?-shot.q:1;shot=Object.assign(spot(l.s,q,S.t),{q,id:l.id,t:S.t})}
+    const a=RC.at(tr,shot.s,shot.d,shot.h),b=RC.at(tr,l.s-3,l.d,1);cam.position.set(...a.p);cam.up.set(...a.u);cam.lookAt(...b.p);const far=Math.hypot(...a.p.map((v,i)=>v-b.p[i]));cam.fov=clamp(1200/far,26,72);
   }
   function draw(S,dt,views){
     const t0=performance.now(),w=box.clientWidth,h=box.clientHeight;if(!w||!h||!tr)return;if(w!==W||h!==Hh){W=w;Hh=h;R.setSize(w,h,false)}const t=S.t;
@@ -143,7 +146,8 @@ function make(){
     while(hzM.length<S.hazards.length){const g=grp(world);put(g,G("Cylinder",1.350,1.500,.18,12),new T.MeshLambertMaterial({color:"#fff3d0",emissive:"#a89868",emissiveIntensity:.5}));put(g,G("Box",.6,.24,.6),glow("#ffd23a"),0,.2,0,[0,.5,0]);hzM.push(g)}
     hzM.forEach((g,i)=>{const z=S.hazards[i];g.visible=!!z;if(z)seat(g,tr,z.s,z.d,.1)});
     for(let i=0;i<PN;i++){const p=pl[i];if(!p||p.t<=0){pp[i*3+1]=-999;continue}p.t-=dt;p.b-=9*dt;p.x+=p.a*dt;p.y+=p.b*dt;p.z+=p.c*dt;pp[i*3]=p.x;pp[i*3+1]=p.y;pp[i*3+2]=p.z;C.set(p.q);pc[i*3]=C.r;pc[i*3+1]=C.g;pc[i*3+2]=C.b}pg.attributes.position.needsUpdate=pg.attributes.color.needsUpdate=true;
-    R.setScissorTest(true);views.forEach(v=>{const x=v.r[0]*w,y=v.r[1]*h,vw=v.r[2]*w,vh=v.r[3]*h;if(v.id)chase(S,v.id,dt,vw/vh);else cast(S,dt);cam.aspect=vw/vh;cam.updateProjectionMatrix();skyG.position.copy(cam.position);R.setViewport(x,h-y-vh,vw,vh);R.setScissor(x,h-y-vh,vw,vh);R.render(scene,cam)});
+    R.setScissorTest(true);views.forEach(v=>{const x=v.r[0]*w,y=v.r[1]*h,vw=v.r[2]*w,vh=v.r[3]*h;const me=v.id&&S.ships[v.id];S.order.forEach(id=>{const o=S.ships[id],m=ships[id];if(m)m.g.visible=!(me&&o!==me&&o.s-me.s<-2.400&&o.s-me.s>-11&&Math.abs(o.d-me.d)<2.800)});/* nobody on your bumper blocks your view */
+      if(v.id)chase(S,v.id,dt,vw/vh);else cast(S,dt);cam.aspect=vw/vh;cam.updateProjectionMatrix();skyG.position.copy(cam.position);R.setViewport(x,h-y-vh,vw,vh);R.setScissor(x,h-y-vh,vw,vh);R.render(scene,cam)});
     /* a slow screen gets fewer dots instead of a slow race */
     if(performance.now()-t0>24){if(++slow>40&&ratio>.6){ratio=Math.max(.6,ratio*.8);R.setPixelRatio(ratio);W=0;slow=0}}else slow=Math.max(0,slow-1);
   }

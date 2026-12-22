@@ -42,7 +42,9 @@ const SUITES={
   floor:{bpm:118,root:45,scale:MINOR,prog:[0,5,2,6],motif:[[0,0,3],[3,2,3],[6,4,2],[8,6,4],[12,4,4]],lead:"brass",chord:"strings",bass:"synth",swing:0,air:"city",spark:"siren",
     k:"x...x...x...x...",s:"....x.......x...",h:"..x...x...x...x.",x:["cow","x..x..x..x..x.x."]},
   ladder:{bpm:108,root:50,scale:DORIAN,prog:[0,4,3,0],motif:[[0,0,2],[2,2,2],[4,4,2],[6,6,2],[8,7,4]],lead:"chip",chord:"keys",bass:"synth",swing:.05,air:"grid",spark:"zap",
-    k:"x.....x.x.......",s:"....x.......x...",h:"x.x.x.x.x.x.x.xx",x:["tick8","x..x..x.x..x..x."]}
+    k:"x.....x.x.......",s:"....x.......x...",h:"x.x.x.x.x.x.x.xx",x:["tick8","x..x..x.x..x..x."]},
+  buckets:{bpm:94,root:41,scale:DORIAN,prog:[0,0,3,4],motif:[[0,4,2],[3,3,1],[4,4,2],[8,6,2],[10,4,2],[13,2,3]],lead:"brass",chord:"stab",bass:"808",swing:.14,air:"crowd",spark:"horn",
+    k:"x..x..x...x.x...",s:"....x.......x...",h:"x.xxx.xxx.xxx.xx",x:["line","....x.......x.x."]}
 };
 /* what plays in each kind of scene */
 const SCENES={
@@ -122,10 +124,12 @@ const AIRS={
   city(A){wash(A,"lowpass",260,.7,.3,.06,.4);wash(A,"bandpass",900,1,.03,.1,.6)},
   dream(A){wash(A,"bandpass",700,1.4,.08,.05,.8);drone(A,82,.03)},
   grill(A){wash(A,"highpass",4200,.5,.035,11,.9);wash(A,"bandpass",520,1.2,.06,.4,.5)},
+  crowd(A){wash(A,"bandpass",760,.7,.16,.07,.8);wash(A,"bandpass",1500,1.6,.05,.31,.9)},
   grid(A){drone(A,55,.05);wash(A,"highpass",6500,.4,.012)}
 };
 const rn=(a,b)=>a+Math.random()*(b-a);
 const SPARK={
+  horn(t,to){[233,294,349].forEach(f=>osc("sawtooth",f,t,.7,lp(1300,1,env(t,.03,.75,.035,to,.9))))},
   zap(t,to){for(let i=0;i<5;i++)osc("square",rn(180,2400),t+i*.045,.035,env(t+i*.045,.001,.04,.07,to,.5));hiss(t,.2,.08,"bandpass",3000,3,to,.4)},
   vent(t,to){hiss(t,.09,.4,"bandpass",420,9,to,.9);hiss(t+.16,.07,.28,"bandpass",300,11,to,.9);osc("triangle",92,t,.5,env(t,.003,.5,.22,to,.9));for(let i=0;i<4;i++)hiss(t+.7+i*.17,.05,.1,"bandpass",620+i*60,8,to,.9)},
   creak(t,to){const o=osc("sawtooth",70,t,.9,lp(700,8,env(t,.1,.9,.07,to,.8)));o.frequency.linearRampToValueAtTime(118,t+.5);o.frequency.linearRampToValueAtTime(84,t+.9)},

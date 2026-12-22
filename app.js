@@ -1645,6 +1645,8 @@ function renderPlayer(){
 function renderPlayerInner(){
   {const s=P&&P.state&&!P.closed?P.state:null;WORLD.set(s?s.game:null,s?worldVer(s.ext):null);FX.setGame(s?s.game:null)}
   const v=$("vPlayer");
+  /* a game with something held down on the phone refreshes it in place */
+  if(P&&P.state&&!P.closed&&PLUG[P.state.game]&&PLUG[P.state.game].live&&PLUG[P.state.game].live(v,P.state))return;
   // keep a half-typed Rulebreakers entry across re-renders
   const draft=$("tryInput")?$("tryInput").value:"";const hadFocus=document.activeElement&&document.activeElement.id==="tryInput";
   const openDetails=!!(v.querySelector("details[open]"));

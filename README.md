@@ -61,12 +61,13 @@ Each newer game is a plugin in `games/` that registers on `window.GN_PLUGINS`; `
 - **Stack** (`uno`): Uno-style. The TV shows the draw and play piles; hands stay on phones. Stack +2s and +4s, play doubles and triples, call last card or get caught.
 - **Run the Block** (`floor`): like the TV show The Floor. Everyone owns a square and a category on the TV; the randomizer picks a challenger who duels a neighbor on chess clocks (multiple choice on phones, pass costs 3 seconds); the winner takes the loser's squares.
 - **Switch It** (`ladder`): a word ladder race. Go from the START word to the GOAL word (like SHOE → FORK) by changing one letter at a time, and every step has to be a real word. Players race on their phones solo or as Team Red vs Team Green; the TV shows the race and gold match meters, never the words, until the reveal shows everyone's ladder next to the shortest one. 191 checked puzzles of 3, 4 and 5 letters.
+- **Buckets** (`buckets`): basketball with the phone as the ball. Hold the ball with a thumb and flick the phone (or swipe). The phone sends how hard and how straight, measured against that player's own normal shot, and the TV works out the flight under the real gravity of Neo Memphis, the Moon, Mars or Jupiter, with bounces off the rim and glass. Modes: 3-point contest, H-O-R-S-E (or C-A-T) and a two-team race where gravity switches halfway. The court is a painted 3D view on a canvas, so it needs no WebGL.
 - **Locked In** (`escape`): team escape room against the clock. Every phone gets different secret clues. Rooms: Big Mama's Moon Kitchen, Soulsville Station, Nassau Treasure.
 - **Dungeons & Johnsons** (`dnd`): a team storyline adventure in the spirit of tabletop role-playing. Three stories, six heroes, votes, big-die rolls and fights on a 3D stage. Stories live in `games/dnd-stories.js`.
 - **Check Yaself** (`chess`): chess as a live role-playing battle. Every phone is one or more pieces, nobody waits for a turn (or pick Take turns), pieces fight, level up and use powers.
 
 Every game is its own place. **Adventures** (`dnd`, `glitch`, `escape`, `mafia`, `rules`) are trips The Banniker flies to; the other ten are **game nights** that Morpheus builds on board. The pieces:
-- `worlds.js`: the 15 places, painted in code (`worlds/agenda.jpg` is the one painted picture). `world.js` shows them, adds the weather in the air, and runs arrivals and cut scenes.
+- `worlds.js`: the 16 places, painted in code (`worlds/agenda.jpg` is the one painted picture). `world.js` shows them, adds the weather in the air, and runs arrivals and cut scenes.
 - `missions.js`: what each game's cut scenes say and when: arrival, intro, reveals, wins and losses.
 - `score.js`: the music, background sound and cues for each game, which shift with the phase of the round.
 - `tutorials.js`: the how-to-play film for each game, drawn from its own world and the family cartoons (`avatars/`), with a voice reading in `voice/`.

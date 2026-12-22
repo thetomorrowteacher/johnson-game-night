@@ -67,6 +67,9 @@ function play(o){
 }
 /* Real things worth knowing, one for each place the crew visits. */
 const LESSONS={
+  buckets:["Gravity pulls harder on bigger, heavier worlds. A ball that takes one second to fall on Earth takes about two and a half on the Moon.",
+    "On Jupiter you would weigh about two and a half times what you weigh on Earth. The planet is so big that more than a thousand Earths could fit inside.",
+    "Ball players talk about arc because a higher shot comes down steeper, and a steeper ball sees a bigger hoop."],
   dnd:{bbq:"Low, slow heat turns the tough parts of a rib soft. And listening ended this fight faster than swinging could.",
     pyramid:"Memphis, Tennessee is named after Memphis, the ancient capital of Egypt. Both cities grew up beside a great river.",
     bluehole:"Andros really has blue holes, deep flooded caves that breathe with the tide. The Lusca is the Bahamian legend about what lives in them."},

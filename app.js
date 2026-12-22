@@ -30,6 +30,7 @@ const Trans=(function(){
   return {play,busy:()=>Date.now()<busyUntil};
 })();
 function sceneFor(game,phase,round){
+  if(story(game)&&mode==="host")return null;
   const PG=(window.GN_PLUGINS||{})[game];if(PG&&PG.scene){const r=PG.scene(phase,round);if(r!==undefined)return r}
   const G=GAMES[game]||{name:"Game Night"};
   if(phase==="cards")return ["Round "+round,G.name];
@@ -43,6 +44,34 @@ function sceneFor(game,phase,round){
   return null;
 }
 let booted=false;
+/* The five story games have their own world, cut scenes and connected score (world.js, avatars.js, score.js). */
+const WORLD=window.GN_WORLD||{set(){},get(){return null},has(){return false}};
+const CINE=window.GN_CINE||{play(){return 0},stop(){},playing(){return false}};
+const SCORE=window.GN_SCORE||{go(){},cue(){return 0},stop(){},has(){return false},unlock(){},volume(){}};
+const AV=window.GN_AV||null;
+const TUT=window.GN_TUT||{play(){},stop(){},has(){return false},playing(){return false}};
+function story(g){return WORLD.has(g)}
+function avEl(av,mood,cls,name){return AV?AV.el(av,mood,cls,name):null}
+function avOf(pid){const r=(H&&(H.roster.find(x=>x.pid===pid)||phones().find(x=>x.pid===pid)))||(P&&P.state&&(P.state.roster||[]).find(x=>x.pid===pid));return r?{av:r.av,name:r.name}:{av:null,name:"Someone"}}
+function pic(pid,mood,cls){const a=avOf(pid);return avEl(a.av,mood,cls,a.name)}
+/* Sound cue in the game's own key, or the regular effect when the game has no score of its own. */
+function cue(name,fallback){if(!FX.isOn())return 0;if(H&&mode==="host"&&SCORE.has(H.game))return SCORE.cue(H.game,name);if(fallback)FX.play(fallback);return 0}
+function cineCast(ids){return ids.map(id=>avOf(id))}
+function playCine(kind,o){return CINE.play(kind,Object.assign({game:H&&H.game,sound:FX.isOn()},o))}
+/* Which cut scene plays when a phase starts. Games in games/*.js can bring their own with cine(phase, before). */
+function cineFor(p,prev){
+  const g=H.game,G=GAMES[g],PG=PLUG[g];
+  if(PG&&PG.cine)return PG.cine(p,prev);
+  const all=cineCast(H.roster.map(r=>r.pid));
+  if(p==="cards")return ["intro",g==="glitch"?{eyebrow:"Case "+H.round+" · Johnson Detective Agency",title:H.meta.title,sub:"Somebody in this room has the wrong story.",who:all}
+    :{eyebrow:"Mission "+H.round+" · Top secret",title:H.meta.title,sub:"Everybody in this room wants something.",who:all}];
+  if(p==="talk")return ["act",{title:g==="glitch"?"Into the hot seat":"Work the room"}];
+  if((p==="vote"||p==="final")&&prev!==p)return ["act",{title:g==="glitch"?"Who’s tweakin’?":"Lock in your vote",cue:"danger"}];
+  if(p==="result"){const rv=H.reveal||{};
+    if(g==="glitch")return ["reveal",{eyebrow:"The one who was tweakin’…",title:rv.odd.map(nameOf).join(" and "),sub:rv.caught?"The family saw right through it.":"And nobody caught it!",who:cineCast(rv.odd),mood:rv.caught?"hit":"win",cue:rv.caught?"win":"lose"}];
+    return ["reveal",{eyebrow:"The votes are in",title:rv.chosen!=null?rv.options[rv.chosen]:"Nobody agrees",sub:"Now, who made that happen?",who:cineCast(rv.rows.filter(x=>x.done).map(x=>x.pid)),mood:"think",cue:"win"}]}
+  return null;
+}
 /* Background mood for each moment of a game (see bg.js). */
 function moodFor(game,phase){
   if(phase==="night")return "night";
@@ -96,6 +125,7 @@ const store={
 const $=id=>document.getElementById(id);
 const VIEWS=["vHome","vSetup","vPass","vClues","vVote","vGuess","vResult","vHost","vJoin","vPlayer"];
 function show(id){const was=VIEWS.find(v=>!$(v).hidden);
+  if(id!=="vHost"&&id!=="vPlayer"){WORLD.set((id==="vPass"||id==="vClues"||id==="vVote"||id==="vResult")&&typeof game!=="undefined"&&game?game.type:null);CINE.stop(true);TUT.stop()}
   setMood(id==="vPass"?"hype":id==="vVote"||id==="vGuess"?"tense":id==="vResult"?"party":id==="vHost"&&typeof H!=="undefined"&&H?moodFor(H.game,H.phase):"calm");if(booted&&was&&was!==id&&!Trans.busy()&&["vHome","vSetup","vJoin","vHost","vPlayer"].includes(id))Trans.play();VIEWS.forEach(v=>{$(v).hidden=v!==id});document.body.classList.toggle("at-home",id==="vHome");window.scrollTo(0,0);if(was!==id&&id!=="vHost"&&id!=="vPlayer")animIn($(id));if(typeof Music!=="undefined")Music.sync()}
 function el(tag,attrs,...kids){const e=document.createElement(tag);if(attrs)for(const k in attrs){const v=attrs[k];if(v==null)continue;if(k==="class")e.className=v;else if(k==="text")e.textContent=v;else if(k.startsWith("on"))e[k]=v;else e.setAttribute(k,v)}kids.forEach(c=>c!=null&&e.append(c));return e}
 function rnd(n){try{const u=new Uint32Array(1);crypto.getRandomValues(u);return u[0]%n}catch(e){return Math.floor(Math.random()*n)}}
@@ -274,7 +304,24 @@ function buildAgenda(ids,nameOf){
     a.text=agendaText(a,s.options,nameOf);agendas[id]=a;
     cards[id]={kind:"agenda",label:"Your secret agenda",text:a.text,hint:"Keep it secret. It scores 3 points if it comes true."};
   });
-  return {meta:{title:s.title,question:s.question,options:s.options},cards,secret:{agendas}};
+  return {meta:{title:s.title,question:s.question,options:s.options},cards,secret:{agendas,leaks:buildLeaks(Object.values(agendas),s.options)}};
+}
+/* Things the TV lets slip during the debate. True every time, and never who. */
+function buildLeaks(list,options){
+  const say=a=>{const o=options[a.opt];return a.type==="win"?"Somebody here needs "+o+" to win.":a.type==="not"?"Somebody here is trying to stop "+o+".":a.type==="zero"?"Somebody here wants "+o+" to get zero votes.":a.type==="switch"?"Somebody here just wants people to change their minds.":a.type==="match"?"Somebody here is copying another person’s vote.":"Somebody here wants the crowd favorite to lose."};
+  const seen=new Set();return shuffle(list).map(say).filter(t=>!seen.has(t)&&seen.add(t)).slice(0,3);
+}
+function leakTick(){
+  if(!H||H.game!=="agenda"||H.phase!=="talk"||!H.secret||!H.secret.leaks||CINE.playing())return;
+  const n=H.secret.leaks.length,total=H.clock?H.clock.seq.reduce((t,q)=>t+(q.k==="turn"||q.k==="open"?q.secs:0),0):0;
+  const every=Math.max(14,Math.min(45,(total||90)/(n+1)))*1000,want=Math.min(n,Math.floor((Date.now()-H.epoch)/every));
+  if(want>H.leakN){H.leakN=want;H.leakAt=Date.now();cue("danger","reject");Music.sync();broadcast();renderHost()}
+}
+function leanCounts(){const c=H.meta&&H.meta.options?H.meta.options.map(()=>0):[];Object.values(H.lean).forEach(o=>{if(c[o]!=null)c[o]++});return c}
+function leakPanel(list,fresh){return list.length?el("div",{class:"leaks"},el("p",{class:"eyebrow",text:"Intercepted"}),...list.map((t,i)=>el("p",{class:"leak"+(fresh&&i===list.length-1?" new":""),text:t}))):null}
+function leanMeter(options,counts,total){
+  const box=el("div",{class:"lean"});
+  options.forEach((o,i)=>box.append(el("div",{class:"lean-row"},el("span",{text:o}),el("i",null,el("u",{style:"width:"+(total?counts[i]/total*100:0)+"%"})),el("b",{text:String(counts[i])}))));return box;
 }
 function scoreAgendas(agendas,first,final,ids,options){
   const counts=options.map(()=>0);ids.forEach(id=>{if(final[id]!=null)counts[final[id]]++});
@@ -693,6 +740,7 @@ function channelFor(code,key){
   return sb.channel("flaudjer-"+code.toLowerCase(),{config:{broadcast:{self:false},presence:{key}}});
 }
 function leaveLive(){
+  TUT.stop();CINE.stop(true);WORLD.set(null);
   clearInterval(hostBeat);clearInterval(hostTick);clearInterval(hostKeep);clearInterval(pTimer);
   if(ch){try{sb.removeChannel(ch)}catch(e){}ch=null}
   H=null;P=null;$("conn").hidden=true;
@@ -714,7 +762,7 @@ async function openRoom(){
 }
 function freshRound(){
   Object.assign(H,{ready:{},votes:{},voted:null,outcome:"",tally:null,tie:false,showWord:false,endsAt:0,word:"",fib:[],clown:null,hasClown:false,ext:null,
-    meta:null,secret:null,first:{},final:{},log:[],solved:[],guesses:{},tryAt:{},rp:{},reveal:null,err:"",rv:{},checks:{},tries:0,allAt:0,autoKey:"",hold:false,revealing:false});
+    meta:null,secret:null,first:{},final:{},log:[],solved:[],guesses:{},tryAt:{},rp:{},reveal:null,err:"",rv:{},checks:{},lean:{},leakN:0,leakAt:0,tries:0,allAt:0,autoKey:"",hold:false,revealing:false});
 }
 function resumeRoom(h){
   keepAwake();document.body.classList.add("tv");
@@ -733,6 +781,10 @@ function resumeRoom(h){
       const p=payload||{};const g=H&&clockSeg(H.clock);
       if(!g||g.k!=="ask"||p.i!==H.clock.i||p.round!==H.round||p.pid===g.who||!inRoster(p.pid))return;
       const c=H.checks[p.i]=H.checks[p.i]||{};const had=p.pid in c;c[p.pid]=!!p.ok;if(!had)FX.play("vote");broadcast();renderHost();
+    })
+    .on("broadcast",{event:"lean"},({payload})=>{   // Secret Agenda: where people say they're leaning
+      const p=payload||{},o=Number(p.o);if(!H||H.game!=="agenda"||H.phase!=="talk"||p.round!==H.round||!inRoster(p.pid)||!(o>=0&&o<4))return;
+      if(H.lean[p.pid]!==o){H.lean[p.pid]=o;FX.play("vote");broadcast();renderHost()}
     })
     .on("broadcast",{event:"hello"},()=>broadcast())
     .on("broadcast",{event:"skip"},({payload})=>{   // the player whose turn it is tapped "I'm done"
@@ -762,8 +814,8 @@ function resumeRoom(h){
     });
   clearInterval(hostBeat);hostBeat=setInterval(broadcast,4000);
   clearInterval(hostKeep);hostKeep=setInterval(()=>{if(H)api({action:"touch",code:H.code,hostToken:H.hostToken}).catch(()=>{})},10*60*1000);
-  clearInterval(hostTick);hostTick=setInterval(()=>{hostClockTick();hostAuto()},250);
-  mode="host";setTag(GAMES[H.game].name+" · Room "+H.code);show("vHost");renderHost();
+  clearInterval(hostTick);hostTick=setInterval(()=>{hostClockTick();hostAuto();leakTick()},250);
+  mode="host";setTag(GAMES[H.game].name+" · Room "+H.code);show("vHost");renderHost();setTimeout(()=>watchTut(H&&H.game,true),900);
 }
 function hostClockTick(){
   if(!H||!H.clock)return;
@@ -779,8 +831,8 @@ function hostClockNext(skipped){
   const last=H.clock.i>=H.clock.seq.length-1,seg=clockSeg(H.clock);
   if(last&&seg&&seg.k!=="count")return phaseTimeUp();
   const ok=clockGo(H.clock,H.clock.i+1);H.endsAt=H.clock.endsAt;H.allAt=0;
-  if(ok){const g=clockSeg(H.clock);if((g.k==="turn"||g.k==="ask")&&mode==="host")FX.play("pop")}
-  broadcast();renderHost();
+  if(ok){const g=clockSeg(H.clock);if((g.k==="turn"||g.k==="ask")&&mode==="host")cue("hit","pop")}
+  Music.sync();broadcast();renderHost();
 }
 /* ---------- the round runs itself ----------
    Time up, or everybody on their phone is done: go to the next screen. The big button still works as "go now". */
@@ -809,7 +861,7 @@ function autoStep(){
   return null;
 }
 function hostAuto(){
-  if(!H||mode!=="host"||$("vHost").hidden||H.revealing||dealing)return;
+  if(!H||mode!=="host"||$("vHost").hidden||H.revealing||dealing||TUT.playing())return;
   const key=[H.epoch,H.phase,H.voteRound,H.clock?H.clock.i:0,H.tie].join("|");
   if(key!==H.autoKey){H.autoKey=key;H.autoAt=Date.now();H.allAt=0;H.hold=false}
   const a=autoStep(),bar=$("autoBar");
@@ -858,7 +910,7 @@ function phones(){
   const seen={};const out=[];
   Object.values(ch.presenceState()).flat().forEach(m=>{
     if(!m||m.host||typeof m.pid!=="string"||typeof m.name!=="string"||seen[m.pid])return;
-    seen[m.pid]=1;out.push({pid:m.pid,name:m.name.slice(0,14)});
+    seen[m.pid]=1;out.push({pid:m.pid,name:m.name.slice(0,14),av:AV?AV.norm(m.av,m.name):null});
   });
   return out;
 }
@@ -869,6 +921,7 @@ function publicState(){
   return {code:H.code,game:H.game,epoch:H.epoch,phase:H.phase,round:H.round,roster:H.roster,order:H.order,voteRound:H.voteRound,rv:Object.keys(H.rv),again:H.tries>0,checks:H.game==="glitch"&&H.clock?Object.fromEntries(Object.entries(H.checks).map(([i,c])=>[i,{y:Object.values(c).filter(Boolean).length,n:Object.values(c).filter(v=>!v).length,by:Object.keys(c)}])):null,
     ready:Object.keys(H.ready),voted:Object.keys(H.votes),votedOut:H.voted,outcome:H.outcome,endsAt:H.endsAt,clock:clockPublic(),showWord:H.showWord,
     word:H.game==="flaugin"&&showSecret?H.word:null,fib:H.game==="flaugin"&&H.phase==="result"?H.fib:null,clown:H.game==="flaugin"&&H.phase==="result"?H.clown:null,hasClown:H.game==="flaugin"&&!!H.hasClown,
+    leaks:H.game==="agenda"&&H.secret&&H.secret.leaks?H.secret.leaks.slice(0,H.leakN):null,lean:H.game==="agenda"&&H.phase==="talk"?leanCounts():null,
     meta:H.meta,firstIn:Object.keys(H.first),finalIn:Object.keys(H.final),
     log:H.game==="rules"?H.log.slice(-12):null,solved:H.solved,guesses:H.guesses,maxGuesses:H.maxGuesses||2,
     reveal:H.phase==="result"?H.reveal:null,
@@ -891,6 +944,14 @@ function hostWon(){
 }
 function phaseFx(p,prev){
   setMood(moodFor(H.game,p));
+  TUT.stop();
+  if(story(H.game)){
+    const c=p==="lobby"?null:cineFor(p,prev);
+    if(c)playCine(c[0],c[1]);else if(p!=="lobby"&&p!==prev)cue("transition");
+    ANN.clear();
+    if(p==="result"){const win=hostWon();setTimeout(()=>{if(win)FX.confetti()},c?Math.min(2400,(c[1].ms||3000)*.5):900)}
+    return;
+  }
   if(p!==prev||p==="cards"||p==="play"){const sc=sceneFor(H.game,p,H.round);if(sc&&!(p==="lobby"&&!prev))Trans.play(sc[0],sc[1],{long:p==="result",quiet:p==="result"})}
   if(p==="cards"){if(!Music.sting("deal"))FX.play("deal");ANN.round(H.round)}
   else if(p==="play"){if(!Music.sting("deal"))FX.play("deal");ANN.round(H.round)}
@@ -907,7 +968,7 @@ function phaseFx(p,prev){
 let dealing=false;
 function buildRoster(){
   const seen={};
-  return phones().slice(0,30).map(p=>{let n=p.name||"Player";const k=n.toLowerCase();seen[k]=(seen[k]||0)+1;if(seen[k]>1)n=n+" "+seen[k];return {pid:p.pid,name:n}});
+  return phones().slice(0,30).map(p=>{let n=p.name||"Player";const k=n.toLowerCase();seen[k]=(seen[k]||0)+1;if(seen[k]>1)n=n+" "+seen[k];return {pid:p.pid,name:n,av:p.av}});
 }
 /* Same fairness on the TV, across every game tonight. */
 function oddWeights(ids){
@@ -1023,11 +1084,18 @@ function joinCard(){
   return el("div",{class:"join-card"},el("span",{class:"lbl",text:"Join on your phone"}),el("div",{class:"pin","aria-label":H.code},...H.code.split("").map((c,i)=>el("span",{style:"animation-delay:"+(i*0.08)+"s",text:c}))),qr,
     el("p",{class:"sub",style:"margin:0"},document.createTextNode("Scan the code, or go to "),el("span",{class:"join-url",text:SITE.replace(/^https?:\/\//,"").replace(/\/$/,"")}),document.createTextNode(" and enter the PIN.")));
 }
-function chipsFor(list,isOk){const c=el("div",{class:"chips"});list.forEach(r=>{const ok=isOk(r);const fresh=H&&H.fresh&&H.fresh[r.pid]&&Date.now()-H.fresh[r.pid]<1600;c.append(el("span",{class:"chip"+(ok?" ok":"")+(fresh?" pop":"")},el("span",{class:"tick",text:ok?"✓":"…"}),el("span",{text:r.name})))});return c}
+function chipsFor(list,isOk){const c=el("div",{class:"chips"});list.forEach(r=>{const ok=isOk(r);const fresh=H&&H.fresh&&H.fresh[r.pid]&&Date.now()-H.fresh[r.pid]<1600;c.append(el("span",{class:"chip"+(ok?" ok":"")+(fresh?" pop":"")+(AV?" face":"")},AV?avEl(r.av,ok?"idle":"think","sm",r.name):null,el("span",{text:r.name}),el("span",{class:"tick",text:ok?"✓":"…"})))});return c}
 function errLine(){return H.err?el("p",{class:"status on-felt err",text:H.err}):el("span")}
+/* The voiced how-to: plays by itself the first time a TV opens each game, and any time from the lobby. */
+function watchTut(g,first){
+  if(!H||mode!=="host"||H.phase!=="lobby"||H.game!==g||!TUT.has(g)||TUT.playing())return;
+  const seen=store.get("tutSeen",{});if(first&&seen[g])return;seen[g]=1;store.set("tutSeen",seen);
+  window.__gnAnnTalking=true;Music.sync();
+  TUT.play(g,{code:H.code,sound:FX.isOn(),fx:FX,onEnd:()=>{window.__gnAnnTalking=false;Music.sync()}});
+}
 function gameSwitcher(){
   const row=el("div",{class:"switcher",role:"group","aria-label":"Choose a game"});
-  Object.keys(GAMES).forEach(g=>row.append(el("button",{type:"button","aria-pressed":String(H.game===g),text:GAMES[g].name,onclick:()=>{if(H.game!==g)Trans.play(GAMES[g].name,"Up next");setGame(g);H.game=g;H.phase="lobby";H.epoch=Date.now();setTag(GAMES[g].name+" · Room "+H.code);broadcast();renderHost()}})));
+  Object.keys(GAMES).forEach(g=>row.append(el("button",{type:"button","aria-pressed":String(H.game===g),text:GAMES[g].name,onclick:()=>{if(H.game!==g)Trans.play(GAMES[g].name,"Up next");setGame(g);H.game=g;H.phase="lobby";H.epoch=Date.now();setTag(GAMES[g].name+" · Room "+H.code);broadcast();renderHost();Music.sync();setTimeout(()=>watchTut(g,true),1700)}})));
   return row;
 }
 function scoreboard(){
@@ -1060,6 +1128,7 @@ function renderHost(){
     document.querySelectorAll("#hostMain > .verdict, #hostMain > .big-msg").forEach(v=>{v.classList.add("big-in");v.style.animationDelay=Math.max(0,850-since)+"ms"});
 }
 function renderHostInner(){
+  WORLD.set(H.game);
   const main=$("hostMain"),side=$("hostSide");main.textContent="";side.textContent="";
   const ph=phones();const G=GAMES[H.game];
   if(H.phase==="lobby"){
@@ -1067,6 +1136,7 @@ function renderHostInner(){
     main.append(el("div",{class:"panel"},el("h3",{text:"Players in · "+ph.length}),ph.length?chipsFor(ph,()=>true):el("p",{class:"sub",text:"Waiting for the first player…"})));
     const go=el("button",{class:"btn-big",text:dealing?"Dealing…":ph.length<G.min?"Need "+(G.min-ph.length)+" more to start":(H.game==="rules"?"Open the gate":"Deal the cards"),onclick:hostDeal});go.disabled=ph.length<G.min||dealing;
     main.append(go,errLine(),el("p",{class:"sub",text:"Game"}),gameSwitcher(),el("div",{class:"row"},
+      TUT.has(H.game)?el("button",{class:"btn-chalk btn-small",text:"Watch how to play",onclick:()=>watchTut(H.game)}):null,
       el("button",{class:"btn-chalk btn-small",text:"Game settings",onclick:()=>{openSetup()}}),
       el("button",{class:"btn-chalk btn-small",text:"Close room",onclick:closeRoom})));
     side.append(joinCard());return;
@@ -1157,7 +1227,7 @@ function renderHotSeat(main,side,prompt){
   const m=H.meta,g=clockSeg(H.clock),C=H.clock;
   if(g&&g.k==="ask"){
     const c=H.checks[C.i]||{},v=Object.values(c),yes=v.filter(Boolean).length,no=v.length-yes;
-    main.append(el("div",{class:"hot-seat"},el("p",{class:"eyebrow",text:"In the hot seat"}),el("p",{class:"hot-name",text:nameOf(g.who)}),
+    main.append(el("div",{class:"hot-seat"},el("p",{class:"eyebrow",text:"In the hot seat"}),pic(g.who,"talk","xl"),el("p",{class:"hot-name",text:nameOf(g.who)}),
       el("p",{class:"hot-q"},document.createTextNode("What does your file say for "),el("b",{text:m.labels[g.fact]}),document.createTextNode("?")),
       el("div",{class:"hot-tally"},el("span",{class:"yes",text:"✓ "+yes+" match"}),el("span",{class:"no",text:"✗ "+no+" don’t"}))));
     main.append(el("p",{class:"sub",text:nameOf(g.who)+", say it out loud. Everybody else, tap if your file agrees."}));
@@ -1181,8 +1251,12 @@ function renderHostAgenda(main,side){
     add(side,clockPanel(),prompt(),joinCard());return;
   }
   if(H.phase==="talk"){
-    main.append(prompt(),el("div",{class:"panel"},el("h3",{text:"Debate and negotiate"}),el("p",{style:"margin:0",text:"Make your case. Make deals. Change minds. Just don't reveal your agenda!"})));
-    if(cfg("agenda").turn>0)main.append(el("div",{class:"panel"},el("h3",{text:"Everyone pleads their case, in this order"}),orderList()));
+    const lc=leanCounts(),ln=Object.keys(H.lean).length,g=clockSeg(H.clock);
+    if(g&&g.k==="turn")main.append(el("div",{class:"floor-now"},pic(g.who,"point","lg"),el("div",null,el("p",{class:"eyebrow",text:"On the mic"}),el("p",{class:"hot-name",text:nameOf(g.who)}))));
+    add(main,el("div",{class:"tv-prompt"},el("p",{class:"eyebrow",text:m.title}),el("p",{class:"prompt",text:m.question})),
+      el("div",{class:"panel"},el("h3",{text:"Which way the room is leaning · "+ln+" of "+H.roster.length}),leanMeter(m.options,lc,H.roster.length),el("p",{class:"sub",text:"Tap your phone to lean. Nobody sees who, and nobody said you had to be honest."})),
+      leakPanel(H.secret.leaks.slice(0,H.leakN),Date.now()-H.leakAt<4000));
+    if(cfg("agenda").turn>0)main.append(el("div",{class:"panel"},el("h3",{text:"Speaking order"}),orderList()));
     main.append(readyPanel(),el("button",{class:"btn-big",text:"Final vote now",onclick:startVote}));
     add(side,clockPanel());
     return;
@@ -1204,9 +1278,10 @@ function renderHostAgenda(main,side){
     const rv=H.reveal;
     main.append(el("p",{class:"verdict win",text:rv.chosen!=null?"The family chose "+rv.options[rv.chosen]+"!":"No decision. It's a tie!"}));
     const ul=el("ul",{class:"agenda-list"});
-    rv.rows.forEach(r=>{
+    const since=Date.now()-H.epoch;
+    rv.rows.forEach((r,i)=>{
       const sw=r.first!=null&&r.final!=null&&r.first!==r.final;
-      ul.append(el("li",null,el("span",{class:r.done?"ok":"no",text:r.done?"✓":"✗"}),
+      ul.append(el("li",{class:"in-turn",style:"animation-delay:"+(4300+i*1100-since)+"ms"},pic(r.pid,r.done?"win":"lose","md"),el("span",{class:r.done?"ok":"no",text:r.done?"✓":"✗"}),
         el("div",null,el("span",{class:"who",text:nameOf(r.pid)+": "}),document.createTextNode(r.text),
           el("div",{style:"font-size:.82rem;color:var(--muted)",text:"First pick: "+(r.first!=null?rv.options[r.first]:"none")+" · Final: "+(r.final!=null?rv.options[r.final]:"none")+(sw?" (switched)":"")})),
         el("span",{class:"pts",text:r.done?"+3":""})));
@@ -1269,9 +1344,19 @@ function closeRoom(){
    PLAYER PHONE
    ===================================================================== */
 let P=null,pTimer=0;
+/* Your character: picked when you join, remembered on this phone. */
+function myAv(name){return AV?AV.norm(store.get("av",null),name||store.get("myName","")):null}
+let avBox=null;
+function avPicker(){
+  if(!AV)return;const f=$("joinForm");if(avBox)avBox.remove();
+  let chosen=!!store.get("av",null);
+  avBox=el("div",{class:"av-field"},el("h3",{text:"Your character"}));const p=AV.picker(myAv($("joinName").value),id=>{chosen=true;store.set("av",id);FX.play("pop")});avBox.append(p);
+  $("joinName").oninput=()=>{if(!chosen)p.set(AV.guess($("joinName").value))};
+  f.insertBefore(avBox,$("joinBtn"));
+}
 function openJoin(pin){
   mode="player";show("vJoin");
-  $("joinPin").value=pin||"";$("joinName").value=store.get("myName","");
+  $("joinPin").value=pin||"";$("joinName").value=store.get("myName","");avPicker();
   $("joinStatus").className="status";$("joinStatus").textContent="";$("joinBtn").disabled=false;
   setTimeout(()=>{(pin?$("joinName"):$("joinPin")).focus()},50);
 }
@@ -1300,7 +1385,7 @@ function startPlayer(pin,me){
     .on("broadcast",{event:"closed"},()=>{if(P){P.closed=true;renderPlayer()}})
     .on("presence",{event:"sync"},()=>{if(P&&!P.state)renderPlayer()})
     .subscribe(status=>{
-      if(status==="SUBSCRIBED"){setConn(true);ch.track({pid:me.pid,name:me.name});ch.send({type:"broadcast",event:"hello",payload:{pid:me.pid}}).catch(()=>{})}
+      if(status==="SUBSCRIBED"){setConn(true);ch.track({pid:me.pid,name:me.name,av:myAv(me.name)});ch.send({type:"broadcast",event:"hello",payload:{pid:me.pid}}).catch(()=>{})}
       else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED")setConn(false);
     });
   setTag("Room "+pin);show("vPlayer");renderPlayer();
@@ -1327,8 +1412,13 @@ function onState(s){
   const changed=!prev||prev.epoch!==s.epoch||prev.phase!==s.phase||prev.showWord!==s.showWord||prev.endsAt!==s.endsAt||prev.round!==s.round||prev.game!==s.game||(prev.clock||{}).i!==(s.clock||{}).i||prev.voteRound!==s.voteRound
     ||(!!s.rv&&s.rv.includes(P.pid)!==(prev.rv||[]).includes(P.pid))
     ||(s.game==="rules"&&JSON.stringify([s.log,s.solved,s.guesses])!==JSON.stringify([prev.log,prev.solved,prev.guesses]))
+    ||(s.game==="agenda"&&JSON.stringify([s.lean,s.leaks])!==JSON.stringify([prev.lean,prev.leaks]))
     ||(!!PLUG[s.game]&&JSON.stringify(s.ext)!==JSON.stringify(prev.ext));
-  if(changed)renderPlayer();
+  if(changed){
+    const PG=PLUG[s.game];
+    if(PG&&PG.update&&inRound&&prev&&prev.game===s.game&&prev.round===s.round&&prev.phase===s.phase&&prev.epoch===s.epoch&&PG.update(s,prev))return;
+    renderPlayer();
+  }
 }
 function phoneScored(s){
   if(s.game==="flaugin"){const fib=s.fib||[];const am=fib.includes(P.pid);return s.outcome==="clowned"?(am||s.votedOut===P.pid):s.outcome==="escaped"?am:s.outcome==="stole"?s.votedOut===P.pid:!am}
@@ -1392,13 +1482,14 @@ function renderPlayer(){
   if(key!==lastPlayerKey){lastPlayerKey=key;animIn($("vPlayer"))}
 }
 function renderPlayerInner(){
+  WORLD.set(P&&P.state&&!P.closed?P.state.game:null);
   const v=$("vPlayer");
   // keep a half-typed Rulebreakers entry across re-renders
   const draft=$("tryInput")?$("tryInput").value:"";const hadFocus=document.activeElement&&document.activeElement.id==="tryInput";
   const openDetails=!!(v.querySelector("details[open]"));
   v.textContent="";clearInterval(pTimer);
   const s=P.state;
-  const hello=el("p",{class:"sub",text:"You're "+P.name+" in room "+P.pin+"."});
+  const hello=el("div",{class:"me-card"},avEl(myAv(P.name),"idle","lg",P.name),el("p",{class:"sub",text:"You're "+P.name+" in room "+P.pin+"."}));
   const change=el("button",{class:"btn-chalk btn-small",style:"align-self:flex-start",text:"Leave this game",onclick:()=>{store.del("me:"+P.pin);store.del("lastRoom");leaveLive();openJoin("")}});
   if(P.closed){v.append(el("p",{class:"big-msg",text:"The host closed this room."}),el("p",{class:"sub",text:"Thanks for playing! Join a new room with a fresh PIN."}),change);return}
   if(!s){
@@ -1449,7 +1540,13 @@ function renderPlayerInner(){
   }
   if(s.phase==="talk"){
     const head=s.game==="copycat"?"Debate time! Sneak in your mission.":s.game==="glitch"?"Investigate! Ask questions.":"Debate and make deals!";
-    v.append(el("p",{class:"big-msg",text:head}));add(v,voteReadyBtn(s));v.append(timer(),promptPanel(),peekAgain());
+    v.append(el("p",{class:"big-msg",text:head}));add(v,voteReadyBtn(s));
+    if(s.game==="agenda"){
+      const c=s.lean||[],mine=P.lean&&P.lean.round===s.round?P.lean.o:null;const g=el("div",{class:"opt-btns lean-btns"});
+      s.meta.options.forEach((o,i)=>g.append(el("button",{type:"button","aria-pressed":String(mine===i),onclick:()=>{P.lean={round:s.round,o:i};ch.send({type:"broadcast",event:"lean",payload:{pid:P.pid,round:s.round,o:i}}).catch(()=>{});FX.play("vote");FX.vibrate(15);renderPlayer()}},el("span",{text:o}),el("b",{text:String(c[i]||0)}))));
+      v.append(el("div",{class:"panel"},el("h3",{text:"Which way are you leaning?"}),el("p",{class:"sub",text:s.meta.question+" You can bluff, and you can switch."}),g));
+      add(v,leakPanel(s.leaks||[],false));v.append(timer(),peekAgain());
+    }else v.append(timer(),promptPanel(),peekAgain());
     if(s.game==="agenda"&&P.first!=null)v.append(el("p",{class:"status on-felt",text:"Your secret first pick: "+s.meta.options[P.first]+"."}));
     return;
   }
@@ -1458,7 +1555,7 @@ function renderPlayerInner(){
     const q=s.game==="flaugin"?"Who’s flaugin’?":s.game==="copycat"?"Who’s the Parrot?":"Who’s tweakin’?";
     v.append(el("p",{class:"big-msg",text:q}),el("p",{class:"sub",text:mine?"Vote sent. The reveal starts when everybody’s in.":s.again?"It was a tie! One more vote.":"Tap one name. Votes stay secret until the reveal."}));add(v,playerClock(s));
     const g=el("div",{class:"vote-grid"});
-    s.roster.filter(r=>r.pid!==P.pid).forEach(r=>g.append(el("button",{type:"button",text:r.name,"aria-pressed":String(mine===r.pid),onclick:()=>{P.vote={r:s.voteRound,target:r.pid};sendVote();FX.play("vote");FX.vibrate(20);renderPlayer()}})));
+    s.roster.filter(r=>r.pid!==P.pid).forEach(r=>g.append(el("button",{type:"button","aria-pressed":String(mine===r.pid),onclick:()=>{P.vote={r:s.voteRound,target:r.pid};sendVote();FX.play("vote");FX.vibrate(20);renderPlayer()}},pic(r.pid,mine===r.pid?"shock":"idle","md"),el("span",{text:r.name}))));
     v.append(el("div",{class:"panel"},g));
     if(P.card&&P.card.isClown)v.append(el("p",{class:"status on-felt",text:"You’re the Troll. You want them to vote for YOU!"}));
     if(P.card&&(P.card.isFib||P.card.odd))v.append(el("p",{class:"status on-felt",text:s.game==="flaugin"?"You’re the Flauger. Vote for someone else to keep your cover.":"You’re the Parrot. Vote for someone else to keep your cover."}));
@@ -1668,6 +1765,14 @@ var Music=(function(){
   let on=store.get("music",!touchy);       // default on for laptops/TVs, off for phones
   let unlocked=false,current=null,stingUntil=0;
   const vis=id=>!$(id).hidden;
+  /* Story games: one connected score. Which part of it fits this moment? */
+  function part(){
+    if(mode!=="host"||!H||vis("vSetup")||vis("vHome")||!SCORE.has(H.game))return null;
+    const g=H.game,ph=H.phase;if(ph==="lobby")return "quiet";if(ph==="result")return "after";
+    if(PLUG[g])return PLUG[g].score?PLUG[g].score(ph):"main";
+    if(ph==="cards")return "quiet";if(ph==="vote"||ph==="final")return "tension";
+    const c=clockSeg(H.clock);return g==="glitch"?(c&&c.k==="open"?"tension":"main"):(c&&c.k==="open"&&c.secs&&H.leakN>1?"tension":"main");
+  }
   function scene(){
     if(!on||mode==="player")return [null,0];
     if(mode==="host"&&H&&!vis("vSetup")&&!vis("vHome")){
@@ -1703,6 +1808,8 @@ var Music=(function(){
     btn.hidden=mode==="player";
     btn.setAttribute("aria-pressed",String(on));btn.title=on?"Turn music off (M)":"Turn music on (M)";
     let [track,vol]=unlocked?scene():[null,0];
+    const pt=unlocked?part():null;SCORE.volume(window.__gnAnnTalking?0.3:1);
+    if(pt){track=null;if(on)SCORE.go(H.game,pt);else SCORE.stop()}else SCORE.stop();
     const duck=(window.__gnAnnTalking?0.35:1)*(Date.now()<stingUntil?0.18:1);
     if(track!==current){
       if(track&&(track==="party"||track==="deal")&&decks[track])decks[track].currentTime=0;  // these start from the top each time
@@ -1717,11 +1824,11 @@ var Music=(function(){
     stingUntil=Date.now()+st[1]-600;sync();setTimeout(sync,st[1]-500);
     return true;
   }
-  function unlock(){if(unlocked)return;unlocked=true;sync()}
+  function unlock(){if(unlocked)return;unlocked=true;SCORE.unlock();sync()}
   ["pointerdown","keydown"].forEach(t=>document.addEventListener(t,unlock,{capture:true}));
   btn.addEventListener("click",()=>{on=!on;store.set("music",on);unlocked=true;sync()});
   document.addEventListener("keydown",e=>{if((e.key==="m"||e.key==="M")&&!e.metaKey&&!e.ctrlKey&&!e.altKey){const t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"))return;on=!on;store.set("music",on);unlocked=true;sync()}});
-  document.addEventListener("visibilitychange",()=>{if(document.hidden){Object.values(decks).forEach(a=>a.pause())}else sync()});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden){Object.values(decks).forEach(a=>a.pause());SCORE.stop()}else sync()});
   return {sync,sting};
 })();
 /* ---------- sound effects toggle, taps and unlock ---------- */
@@ -1763,7 +1870,7 @@ const CORE={
   addScores(map){Object.entries(map).forEach(([id,n])=>{if(n)H.scores[id]=(H.scores[id]||0)+n});saveHost()},
   card(){const s=P&&P.state;return P&&P.card&&s&&P.card.round===s.round&&P.card.game===s.game?P.card:null},
   cardErr(){return P&&P.cardErr},retryCard:()=>fetchCard(),
-  allIn,phones,
+  allIn,phones,pic,avEl,avOf,cue,playCine,cineCast,CINE,
   setCards:cards=>api({action:"setCards",code:H.code,hostToken:H.hostToken,game:H.game,round:H.round,cards})
 };
 Object.values(PLUG).forEach(g=>{if(g.init)g.init(CORE)});

@@ -458,3 +458,9 @@ body:has(.rpg-stage) .wrap{max-width:1680px}
 .s2 .lb-block{min-height:118px;background:linear-gradient(#e9edf3,#9aa6b6)}.s3 .lb-block{min-height:96px;background:linear-gradient(#eeb083,#b06a35)}
 .lb-block i{font-family:var(--display);font-style:normal;font-size:2rem;line-height:1}.lb-block strong{font-size:1.15rem}.lb-block small{font-weight:700;font-size:.85rem;line-height:1.2}
 @media (prefers-reduced-motion:no-preference){.lb-step{animation:cCast .6s cubic-bezier(.2,1.35,.4,1) both}.lb-step.s2{animation-delay:.15s}.lb-step.s1{animation-delay:.35s}}
+
+/* friends who have played before */
+.friends{display:flex;flex-direction:column;gap:8px}.friends[hidden]{display:none}
+.friend{display:inline-flex;align-items:center;gap:8px;padding:5px 14px 5px 6px;border-radius:999px;background:var(--card);color:var(--ink);box-shadow:none;font-size:.95rem}
+/* a full crew is taller than the TV: the start button stays in reach */
+.deal-go{position:sticky;bottom:12px;z-index:3}

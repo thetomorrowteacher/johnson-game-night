@@ -125,7 +125,7 @@ const store={
   del(k){try{localStorage.removeItem("flaudjer:"+k)}catch(e){}}
 };
 const $=id=>document.getElementById(id);
-const VIEWS=["vBoard","vHome","vSetup","vPass","vClues","vVote","vGuess","vResult","vHost","vJoin","vPlayer"];
+const VIEWS=["vCup","vBoard","vHome","vSetup","vPass","vClues","vVote","vGuess","vResult","vHost","vJoin","vPlayer"];
 function show(id){const was=VIEWS.find(v=>!$(v).hidden);
   if(id!=="vHost"&&id!=="vPlayer"){FX.setGame(null);WORLD.set((id==="vPass"||id==="vClues"||id==="vVote"||id==="vResult")&&typeof game!=="undefined"&&game?game.type:null);CINE.stop(true);TUT.stop()}
   setMood(id==="vPass"?"hype":id==="vVote"||id==="vGuess"?"tense":id==="vResult"?"party":id==="vHost"&&typeof H!=="undefined"&&H?moodFor(H.game,H.phase):"calm");if(booted&&was&&was!==id&&!Trans.busy()&&["vHome","vSetup","vJoin","vHost","vPlayer"].includes(id))Trans.play();VIEWS.forEach(v=>{$(v).hidden=v!==id});document.body.classList.toggle("at-home",id==="vHome");window.scrollTo(0,0);if(was!==id&&id!=="vHost"&&id!=="vPlayer")animIn($(id));if(typeof Music!=="undefined")Music.sync()}
@@ -467,13 +467,13 @@ function bank(done){
   const d={},won=[];H.roster.forEach(r=>{const n=(H.scores[r.pid]||0)-(H.banked[r.pid]||0);H.banked[r.pid]=H.scores[r.pid]||0;const k=whoKey(r.av,r.name);if(!d[k]||n>d[k].pts)d[k]={who:k,name:r.name,av:r.av,pts:Math.max(0,n)}});
   const list=Object.values(d),top=Math.max(0,...list.map(x=>x.pts));if(!list.length||!done&&!top)return;
   list.forEach(x=>{x.win=done&&top>0&&x.pts===top;const t=H.night[x.who]=H.night[x.who]||{pts:0,wins:0,rounds:0};t.name=x.name;t.av=x.av;t.pts+=x.pts;if(x.win)t.wins++;if(done)t.rounds++});
-  H.unsent.push({action:"score",code:H.code,hostToken:H.hostToken,n:++H.bankN,game:H.game,results:list.map(x=>({name:x.name,av:x.av,pts:x.pts,win:x.win}))});sendScores();
+  H.unsent.push({action:"score",code:H.code,hostToken:H.hostToken,cup:cupOn()?CUP.code:undefined,n:++H.bankN,game:H.game,results:list.map(x=>({name:x.name,av:x.av,pts:x.pts,win:x.win}))});sendScores();
 }
 /* Rounds that couldn't be saved wait here and go out with the next one. */
 let sending=false;
 async function sendScores(){
   if(sending||!H)return;sending=true;const q=H.unsent;
-  try{while(q.length){await api(q[0]);q.shift();BOARD.rows=null}}catch(e){if(/room|Bad|Unknown game/.test(e.message))q.shift()}
+  try{while(q.length){await api(q[0]);const c=q.shift().cup;BOARD.rows=null;if(c&&!q.length)loadCup()}}catch(e){if(/room|Bad|Unknown game/.test(e.message))q.shift()}
   sending=false;saveHost();if(q.length)setTimeout(sendScores,20000);
 }
 function nightRows(){return Object.values(H.night).sort((a,b)=>b.pts-a.pts||b.wins-a.wins).slice(0,30).map(t=>[t.name,t.av,t.pts,t.wins,t.rounds])}
@@ -498,6 +498,72 @@ function paintBoard(){
   else if(!rows.length)box.append(el("p",{class:"big-msg",text:"Nobody's on the board yet."}),el("p",{class:"status on-felt",text:"Finish a round on the TV and the points show up here."}));
   else box.append(leaderList(rows,{big:true,me:P?P.name:store.get("myName","")}));
 }
+/* ---------- tournaments ----------
+   One night until somebody ends it, or a set number of days. Every finished round on this TV counts while one is on.
+   CUP is what this device follows: the TV that started it also holds the token that can end it. Phones follow the one they last played in. */
+let CUP=store.get("cup",null),cupErr="",cupBusy=false,cupDraft=null,cupFrom="vHome";
+const cupOver=()=>!!CUP&&(CUP.over||!!CUP.ends&&Date.parse(CUP.ends)<=Date.now());
+const cupOn=()=>!!CUP&&!!CUP.play&&!cupOver();   // `play`: rounds on this screen count. Phones only follow along.
+function keepCup(c,o){const old=CUP&&CUP.code===c.code?CUP:{};CUP=Object.assign({token:old.token,play:old.play},c,o||{});store.set("cup",CUP)}
+function dropCup(){CUP=null;store.set("cup",null);cupErr=""}
+function cupPaint(){if(!$("vCup").hidden)paintCup();else if(H&&!$("vHost").hidden&&(H.phase==="lobby"||H.phase==="result")){renderHost();broadcast()}}
+function loadCup(){const code=CUP&&CUP.code;if(!code)return Promise.resolve();return api({action:"cup",cup:code}).then(j=>{if(CUP&&CUP.code===code){keepCup(j.cup);cupErr=""}}).catch(()=>{cupErr="Couldn't refresh the standings. They'll catch up in a minute."}).finally(cupPaint)}
+/* Next game on the list: the first one with fewer rounds played than times it's been planned so far. */
+function cupNext(c){const seen={};for(const g of c.games||[]){seen[g]=(seen[g]||0)+1;if(((c.played||{})[g]||0)<seen[g])return g}return null}
+function cupRoad(c){
+  if(!c.games||!c.games.length)return null;const left=Object.assign({},c.played),nx=cupNext(c);let marked=false;
+  return el("ol",{class:"cup-road"},...c.games.map(g=>{const did=(left[g]||0)>0;if(did)left[g]--;const now=!did&&!marked&&g===nx;if(now)marked=true;return el("li",{class:did?"did":now?"now":null,text:GAMES[g]?GAMES[g].name:g})}));
+}
+function cupWhen(c){
+  if(c.over||c.ends&&Date.parse(c.ends)<=Date.now())return "Final standings";
+  if(!c.ends)return "On until you end it";
+  const d=Math.ceil((Date.parse(c.ends)-Date.now())/86400000);return d<=1?"Last day":d+" days left";
+}
+/* what the phones get with the room state */
+const cupPublic=()=>CUP&&CUP.play?{code:CUP.code,name:CUP.name,games:CUP.games,played:CUP.played,ends:CUP.ends,over:cupOver(),rows:(CUP.rows||[]).slice(0,30)}:null;
+function cupPanel(c,o){
+  if(!c)return null;const over=c.over;
+  return el("div",{class:"panel lb-panel"},el("h3",{text:c.name+" · "+cupWhen(c)}),over?null:cupRoad(c),c.rows&&c.rows.length?leaderList(c.rows,o):el("p",{class:"sub",text:"The first finished round puts everybody on the board."}));
+}
+function cupPlay(g){setGame(g);mode="host";setTag(GAMES[g].name);if(H){H.game=g;H.phase="lobby";H.epoch=Date.now();broadcast();show("vHost");renderHost()}else openSetup()}
+function openCup(){const at=VIEWS.find(v=>v!=="vCup"&&!$(v).hidden);if(at)cupFrom=at;cupErr="";show("vCup");paintCup();if(CUP)loadCup()}
+function startCup(){
+  if(cupBusy)return;const d=cupDraft;cupBusy=true;cupErr="";paintCup();
+  api({action:"cupStart",name:d.name,days:d.days,games:d.plan?d.games:[]}).then(j=>{keepCup(j.cup,{token:j.token,play:true});cupDraft=null;FX.play("solve");FX.confetti(90)}).catch(()=>{cupErr="The tournament couldn't start. Check the internet and try again."}).finally(()=>{cupBusy=false;paintCup()});
+}
+let cupArmed=0;
+function endCup(b){
+  if(Date.now()-cupArmed>4000){cupArmed=Date.now();b.textContent="Tap again to end it for good";return}
+  api({action:"cupEnd",cup:CUP.code,token:CUP.token}).then(j=>{keepCup(j.cup);FX.play("win");FX.confetti(160)}).catch(()=>{cupErr="That didn't go through. Try again."}).finally(paintCup);
+}
+function paintCup(){
+  const box=$("cupBox");box.textContent="";const msg=t=>el("p",{class:"status on-felt"+(t?" err":""),text:t||""});
+  $("cupTitle").textContent=CUP?CUP.name:"Start a tournament";
+  if(CUP){
+    const over=cupOver(),nx=cupNext(CUP),rows=CUP.rows||[],me=P?P.name:store.get("myName","");
+    box.append(el("p",{class:"on-felt",style:"margin:0;font-weight:700",text:cupWhen(CUP)+(over&&rows.length?rows[1]&&rows[1][2]===rows[0][2]&&rows[1][3]===rows[0][3]?". It's a tie at the top!":". "+rows[0][0]+" takes the crown!":"")}));
+    if(!over)add(box,cupRoad(CUP));
+    box.append(rows.length?leaderList(rows,{big:true,me}):el("p",{class:"big-msg",text:"Nobody has points yet."}));
+    if(!over&&mode!=="player")add(box,el("div",{class:"row"},!CUP.play?el("button",{class:"btn-felt",type:"button",text:"Play for it on this screen",onclick:()=>{keepCup(CUP,{play:true});paintCup()}}):nx?el("button",{class:"btn-big",type:"button",text:"Play "+GAMES[nx].name,onclick:()=>cupPlay(nx)}):el("p",{class:"on-felt",style:"margin:0",text:CUP.games&&CUP.games.length?"Every game on the list is done. End it, or keep playing for more points.":"Every game you play on this TV counts."})));
+    if(!over)box.append(el("p",{class:"on-felt",style:"margin:0"},document.createTextNode("Tournament code "),el("b",{class:"cup-code",text:CUP.code}),document.createTextNode(" Use it to keep going on another TV.")));
+    add(box,cupErr?msg(cupErr):null,el("div",{class:"row"},!over&&CUP.token?el("button",{class:"btn-chalk btn-small",type:"button",text:"End the tournament",onclick:e=>endCup(e.currentTarget)}):null,over||!CUP.token?el("button",{class:"btn-chalk btn-small",type:"button",text:over?"Start a new one":"Stop following this one",onclick:()=>{dropCup();paintCup()}}):null));
+    return;
+  }
+  const d=cupDraft=cupDraft||{name:"",days:0,plan:false,games:[]};
+  const seg=(label,opts,cur,pick)=>el("div",{class:"cup-block"},el("span",{text:label}),el("div",{class:"seg",role:"group","aria-label":label},...opts.map(([v,t])=>el("button",{type:"button","aria-pressed":String(v===cur),text:t,onclick:()=>{pick(v);paintCup()}}))));
+  const name=el("input",{type:"text",maxlength:"32",placeholder:"The Johnson Cup",value:d.name,autocomplete:"off"});name.oninput=()=>{d.name=name.value};
+  const f=el("div",{class:"panel cup-form"},el("label",null,document.createTextNode("Name it"),name),
+    seg("How long?",[[0,"Tonight, until we end it"],[3,"3 days"],[7,"1 week"],[30,"1 month"]],d.days,v=>d.days=v),
+    seg("Which games?",[[false,"Whatever we feel like"],[true,"Pick the games now"]],d.plan,v=>d.plan=v));
+  if(d.plan)f.append(el("div",{class:"cup-block"},el("p",{class:"status",text:d.games.length?"They'll play in this order. Tap one again to take it off.":"Tap the games in the order you want to play them."}),
+    el("div",{class:"cup-pick"},...[...document.querySelectorAll(".game-tile[data-game]")].map(t=>t.dataset.game).filter(g=>GAMES[g]).map(g=>{const at=d.games.indexOf(g);return el("button",{type:"button","aria-pressed":String(at>=0),onclick:()=>{if(at>=0)d.games.splice(at,1);else d.games.push(g);paintCup()}},el("img",{src:"tiles/"+g+".jpg",alt:"",loading:"lazy"}),at>=0?el("i",{text:String(at+1)}):null,el("span",{text:GAMES[g].name}))}))));
+  const go=el("button",{class:"btn-big",type:"button",text:cupBusy?"Starting…":"Start the tournament",onclick:startCup});go.disabled=cupBusy||d.plan&&!d.games.length;f.append(go);
+  const code=el("input",{type:"text",maxlength:"5",placeholder:"5 letters",autocomplete:"off",autocapitalize:"characters","aria-label":"Tournament code"});
+  box.append(f,el("form",{class:"panel",onsubmit:e=>{e.preventDefault();api({action:"cup",cup:code.value}).then(j=>{keepCup(j.cup,{play:true});cupErr=""}).catch(x=>{cupErr=/code|tournament/.test(x.message)?x.message:"Couldn't look that up. Try again."}).finally(paintCup)}},el("h3",{text:"Already have a tournament code?"}),el("div",{class:"row"},code,el("button",{type:"submit",class:"btn-felt",text:"Open it"}))));
+  if(cupErr)box.append(msg(cupErr));
+}
+$("cupBtn").onclick=openCup;
+$("cupBack").onclick=()=>{show(cupFrom);if(cupFrom==="vHost"&&H)renderHost();else if(cupFrom==="vPlayer"&&P)renderPlayer()};
 $("boardBtn").onclick=()=>openBoard("all");
 $("boardBack").onclick=()=>{show(boardFrom);if(boardFrom==="vHost"&&H)renderHost();else if(boardFrom==="vPlayer"&&P)renderPlayer()};
 if($("leagueBtn"))$("leagueBtn").onclick=()=>watchLeague();
@@ -972,7 +1038,7 @@ function publicState(){
     log:H.game==="rules"?H.log.slice(-12):null,solved:H.solved,guesses:H.guesses,maxGuesses:H.maxGuesses||2,
     reveal:H.phase==="result"?H.reveal:null,
     ext:PLUG[H.game]&&PLUG[H.game].pub?PLUG[H.game].pub():null,
-    night:H.phase==="lobby"||H.phase==="result"?nightRows():null,
+    night:H.phase==="lobby"||H.phase==="result"?nightRows():null,cup:H.phase==="lobby"||H.phase==="result"?cupPublic():undefined,
     scores:H.roster.map(r=>[r.pid,H.scores[r.pid]||0])};
 }
 function broadcast(){if(ch&&H)ch.send({type:"broadcast",event:"state",payload:publicState()}).catch(()=>{})}
@@ -1157,6 +1223,8 @@ function scoreboard(){
 function resultFooter(main){
   const G=GAMES[H.game];const ph=phones();
   const nx=el("button",{class:"btn-big",text:dealing?"Dealing…":ph.length>=G.min?"Next round":"Need "+G.min+" phones for the next round",onclick:hostDeal});nx.disabled=ph.length<G.min||dealing;
+  const cn=cupOn()&&cupNext(CUP);
+  add(main,cn&&cn!==H.game?el("button",{class:"btn-big",text:"Next in the tournament: "+GAMES[cn].name,onclick:()=>cupPlay(cn)}):null);
   main.append(nx,errLine(),el("div",{class:"row"},el("button",{class:"btn-chalk btn-small",text:"Pick another game",onclick:()=>{setPhase("lobby")}}),el("button",{class:"btn-chalk btn-small",text:"Close room",onclick:closeRoom})));
 }
 function promptCard(eyebrow,title,scene){
@@ -1195,12 +1263,12 @@ function renderHostInner(){
   if(H.phase==="lobby"){
     main.append(el("p",{class:"eyebrow",text:G.name}),el("p",{class:"big-msg",text:"Grab your phones!"}),el("p",{class:"sub",text:G.min+" to 30 players. Late arrivals join the next round."}));
     main.append(castPanel(ph));
-    const go=el("button",{class:"btn-big",text:dealing?"Dealing…":ph.length<G.min?"Need "+(G.min-ph.length)+" more to start":(H.game==="rules"?"Open the gate":"Deal the cards"),onclick:hostDeal});go.disabled=ph.length<G.min||dealing;
+    const go=el("button",{class:"btn-big deal-go",text:dealing?"Dealing…":ph.length<G.min?"Need "+(G.min-ph.length)+" more to start":(H.game==="rules"?"Open the gate":"Deal the cards"),onclick:hostDeal});go.disabled=ph.length<G.min||dealing;
     main.append(go,errLine(),el("p",{class:"sub",text:"Game"}),gameSwitcher(),el("div",{class:"row"},
       TUT.has(H.game)?el("button",{class:"btn-chalk btn-small",text:"Watch how to play",onclick:()=>watchTut(H.game)}):null,
       el("button",{class:"btn-chalk btn-small",text:"Game settings",onclick:()=>{openSetup()}}),
       el("button",{class:"btn-chalk btn-small",text:"Close room",onclick:closeRoom})));
-    add(side,joinCard(),nightPanel(nightRows(),{max:8}),el("button",{class:"btn-chalk btn-small",text:"All-time leaderboard",onclick:()=>openBoard("all")}));return;
+    add(side,joinCard(),cupPanel(cupPublic(),{max:8}),nightPanel(nightRows(),{max:8}),el("div",{class:"row"},el("button",{class:"btn-chalk btn-small",text:"All-time leaderboard",onclick:()=>openBoard("all")}),el("button",{class:"btn-chalk btn-small",text:"Tournament",onclick:openCup})));return;
   }
   if(PLUG[H.game])return PLUG[H.game].renderHost(main,side);
   if(H.game==="flaugin")return renderHostFlaugin(main,side);
@@ -1418,6 +1486,14 @@ function openJoin(pin,pick){
   if(!AV)return joinStep("guest");
   joinStep(pick||!name||!av?"pick":"ready");
 }
+/* Friends who have played before, on this phone or on any other (from the all-time leaderboard). One tap brings back their name and look. */
+function friendRow(pick){
+  const w=el("div",{class:"friends",hidden:""}),fill=()=>{
+    const seen=new Set(),all=[...store.get("friends",[]),...(BOARD.rows||[]).map(r=>[r[0],r[1]])].filter(([n,a])=>{const k=String(n).toLowerCase();if(!n||isFamily(a)||seen.has(k))return false;seen.add(k);return true}).slice(0,30);
+    w.hidden=!all.length;w.textContent="";if(all.length)w.append(el("p",{class:"sub",style:"margin:0",text:"Been here before? Tap your name."}),el("div",{class:"chips"},...all.map(([n,a])=>{const v=AV.norm(a,n);return el("button",{type:"button",class:"friend",onclick:()=>pick(n,v)},avEl(v,"idle","sm",n),el("span",{text:n}))})))};
+  fill();if(!BOARD.rows)api({action:"leaders"}).then(j=>{BOARD.rows=j.rows||[];if(w.isConnected)fill()}).catch(()=>{});
+  return w;
+}
 function joinStep(step,first){
   const box=$("joinWho"),name=store.get("myName","");box.textContent="";
   $("joinTitle").textContent=step==="pick"?"Who's playing?":step==="guest"?"New around here?":(first?"Let's go, ":"Welcome back, ")+name+"!";
@@ -1432,7 +1508,7 @@ function joinStep(step,first){
   }else if(step==="guest"){
     const mine=store.get("av",null),known=mine&&!isFamily(mine);let chosen=known;guestAv=known?mine:AV?AV.guess("guest"):null;
     $("joinName").value=known?name:"";
-    if(AV){const p=AV.picker(guestAv,id=>{chosen=true;guestAv=id;FX.play("pop")},a=>!a.role);box.append(p);$("joinName").oninput=()=>{const g=AV.guess($("joinName").value);if(!chosen&&!isFamily(g)){guestAv=g;p.set(g)}};box.append(back())}
+    if(AV){const p=AV.picker(guestAv,id=>{chosen=true;guestAv=id;FX.play("pop")},a=>!a.role);add(box,friendRow((n,a)=>{chosen=true;guestAv=a;$("joinName").value=n;p.set(a);FX.play("pop")}),p);$("joinName").oninput=()=>{const g=AV.guess($("joinName").value);if(!chosen&&!isFamily(g)){guestAv=g;p.set(g)}};box.append(back())}
   }else{
     guestAv=null;const a=AV.LIST.find(x=>x.id===myAv(name));
     $("joinName").value=name;box.append(el("div",{class:"cast-me",style:"--ac:"+a.c},avEl(a.id,"win","xl",name),el("div",null,el("b",{text:name}),a.role?el("small",{text:a.role}):null,back())));
@@ -1454,6 +1530,7 @@ $("joinForm").onsubmit=async e=>{
     if(!me||me.name!==name){const r=await api({action:"join",code:pin,name});me={pid:r.playerId,token:r.token,name:r.name,at:Date.now(),srv:SRV};store.set("me:"+pin,me)}
   }catch(err){$("joinBtn").disabled=false;st.className="status err";st.textContent=err.message;return}
   if(guestAv)store.set("av",guestAv);store.set("myName",name);
+  if(!isFamily(store.get("av",null)))store.set("friends",[[name,store.get("av",null)||AV&&AV.guess(name)||""],...store.get("friends",[]).filter(f=>f[0].toLowerCase()!==name.toLowerCase())].slice(0,30));
   startPlayer(pin,me);
 };
 /* Is another phone in this room logged in as the same family member? */
@@ -1479,7 +1556,7 @@ function onState(s){
   const prev=P.state;
   if(prev&&s.epoch<prev.epoch)return;
   if(prev&&(prev.round!==s.round||prev.game!==s.game)){P.first=null;P.final=null;P.myGuesses=[];P.vote=null}
-  P.state=s;P.slow=false;
+  P.state=s;P.slow=false;if(s.cup&&!(CUP&&CUP.play&&CUP.code!==s.cup.code))keepCup(s.cup);
   if(GAMES[s.game])setTag(GAMES[s.game].name+" · Room "+P.pin);
   const inRound=Array.isArray(s.roster)&&s.roster.some(r=>r.pid===P.pid);
   if(inRound&&(PLUG[s.game]?(PLUG[s.game].cardPhases||[]).includes(s.phase):s.game!=="rules"&&CARD_PHASES.includes(s.phase))&&(!P.card||P.card.round!==s.round||P.card.game!==s.game)&&!P.fetching)fetchCard();
@@ -1585,7 +1662,7 @@ function renderPlayerInner(){
   if(s.phase==="lobby"){
     v.append(el("p",{class:"eyebrow",text:"Up next: "+G.name}),el("p",{class:"big-msg",text:"You're in!"}),hello,el("p",{class:"sub",text:"The game starts when the TV deals."}));
     if(twin())v.append(el("p",{class:"status on-felt",text:"Another phone is playing as "+P.name+" too. If that isn't you, tap Switch player."}));
-    add(v,nightPanel(s.night,{me:P.name,max:8}));
+    add(v,s.cup?cupPanel(s.cup,{me:P.name,max:8}):null,nightPanel(s.night,{me:P.name,max:8}));
     v.append(el("div",{class:"row"},el("button",{class:"btn-chalk btn-small",text:"All-time leaderboard",onclick:()=>openBoard("all")})));
     v.append(el("div",{class:"row"},swap,change));return;
   }

@@ -235,6 +235,21 @@ body.at-home header.top .logo{visibility:hidden}
 .game-art .art-tag{position:absolute;left:14px;bottom:12px;z-index:1;font-family:var(--display);font-size:clamp(.95rem,3.4vw,1.25rem);line-height:1.1;color:var(--sky);text-shadow:2px 2px 0 var(--berry),0 2px 10px rgba(0,0,0,.6);transform:translate3d(var(--tx,0px),var(--ty,0px),0);transition:transform .25s ease-out}
 .game-art .place-tag{position:absolute;right:12px;top:12px;z-index:1;padding:4px 11px;border-radius:999px;background:rgba(6,5,18,.72);font-family:var(--body);font-size:.8rem;font-weight:800;color:#fff;text-shadow:none}
 .seats{margin:0;font-size:.85rem;font-weight:800;color:var(--muted)}
+.cup-form{display:flex;flex-direction:column;gap:18px}
+.cup-form>label,.cup-block{display:flex;flex-direction:column;gap:8px;font-weight:800}
+.cup-form input{flex:none}
+.cup-form .status{margin:0;font-weight:600}
+.cup-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.cup-pick button{position:relative;padding:0;border-radius:12px;overflow:hidden;background:var(--felt);color:var(--chalk);box-shadow:none;font-size:.85rem;text-align:left}
+.cup-pick img{display:block;width:100%;aspect-ratio:12/7;object-fit:cover}
+.cup-pick span{display:block;padding:7px 10px}
+.cup-pick button[aria-pressed=true]{outline:3px solid var(--lav);outline-offset:-3px}
+.cup-pick i{position:absolute;right:6px;top:6px;min-width:1.7em;line-height:1.7em;text-align:center;border-radius:999px;background:var(--lav);color:#fff;font-style:normal;font-weight:800}
+.cup-road{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.cup-road li{padding:6px 12px;border-radius:999px;font-weight:700;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.cup-road li.did{opacity:.6;text-decoration:line-through}
+.cup-road li.now{background:var(--sky);color:var(--felt)}
+.cup-code{font-family:var(--display);letter-spacing:.12em;font-size:1.5rem}
 .shelf-head{display:flex;flex-direction:column;gap:2px;margin-top:10px}
 .shelf-head .sub{margin:0}
 .shelf-head .shelf-label{margin:0;font-size:1.6rem;letter-spacing:0}
@@ -859,7 +874,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
   .lad-lane.done{animation:pop .5s ease both}
 }
 </style>
-<link rel="stylesheet" href="story.css?v=202612230100">
+<link rel="stylesheet" href="story.css?v=202612230300">
 </head>
 <body>
 <div id="intro" class="intro" aria-hidden="true">
@@ -888,6 +903,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
       <h1 class="hub-title">Family Game Night</h1>
       <p class="sub">Pick a game for the TV, then everyone joins on their own phone.</p>
       <div class="row hero-row"><button class="btn-chalk btn-small" id="boardBtn" type="button">Leaderboard</button>
+      <button class="btn-chalk btn-small" id="cupBtn" type="button">Tournament</button>
       <button class="btn-chalk btn-small" id="leagueBtn" type="button">Watch how it started</button></div>
       <p class="top-line" id="topLine" hidden></p>
     </div>
@@ -1245,6 +1261,13 @@ button.uc{cursor:pointer;transition:transform .12s ease}
     <button class="btn-chalk btn-small" id="boardBack" type="button">Back</button>
   </section>
 
+  <!-- TOURNAMENT -->
+  <section id="vCup" hidden>
+    <h2 id="cupTitle">Tournament</h2>
+    <div id="cupBox" class="lb-box"></div>
+    <button class="btn-chalk btn-small" id="cupBack" type="button">Back</button>
+  </section>
+
   <!-- HOST / TV -->
   <section id="vHost" hidden>
     <div class="tv-grid">
@@ -1280,29 +1303,29 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="bg.js?v=202612230100"></script>
-<script src="fx.js?v=202612230100"></script>
-<script src="avatars.js?v=202612230100"></script>
-<script src="worlds.js?v=202612230100"></script>
-<script src="world.js?v=202612230100"></script>
-<script src="missions.js?v=202612230100"></script>
-<script src="league.js?v=202612230100"></script>
-<script src="score.js?v=202612230100"></script>
-<script src="tutorials.js?v=202612230100"></script>
-<script src="content.js?v=202612230100"></script>
-<script src="games/taboo.js?v=202612230100"></script>
-<script src="games/wave.js?v=202612230100"></script>
-<script src="games/mafia.js?v=202612230100"></script>
-<script src="games/spades.js?v=202612230100"></script>
-<script src="games/stack.js?v=202612230100"></script>
-<script src="games/locked.js?v=202612230100"></script>
-<script src="games/stage3d.js?v=202612230100"></script>
-<script src="games/dnd-stories.js?v=202612230100"></script>
-<script src="games/dnd.js?v=202612230100"></script>
-<script src="games/chess.js?v=202612230100"></script>
-<script src="games/floor.js?v=202612230100"></script>
-<script src="games/ladder-words.js?v=202612230100"></script>
-<script src="games/ladder.js?v=202612230100"></script>
-<script src="app.js?v=202612230100"></script>
+<script src="bg.js?v=202612230300"></script>
+<script src="fx.js?v=202612230300"></script>
+<script src="avatars.js?v=202612230300"></script>
+<script src="worlds.js?v=202612230300"></script>
+<script src="world.js?v=202612230300"></script>
+<script src="missions.js?v=202612230300"></script>
+<script src="league.js?v=202612230300"></script>
+<script src="score.js?v=202612230300"></script>
+<script src="tutorials.js?v=202612230300"></script>
+<script src="content.js?v=202612230300"></script>
+<script src="games/taboo.js?v=202612230300"></script>
+<script src="games/wave.js?v=202612230300"></script>
+<script src="games/mafia.js?v=202612230300"></script>
+<script src="games/spades.js?v=202612230300"></script>
+<script src="games/stack.js?v=202612230300"></script>
+<script src="games/locked.js?v=202612230300"></script>
+<script src="games/stage3d.js?v=202612230300"></script>
+<script src="games/dnd-stories.js?v=202612230300"></script>
+<script src="games/dnd.js?v=202612230300"></script>
+<script src="games/chess.js?v=202612230300"></script>
+<script src="games/floor.js?v=202612230300"></script>
+<script src="games/ladder-words.js?v=202612230300"></script>
+<script src="games/ladder.js?v=202612230300"></script>
+<script src="app.js?v=202612230300"></script>
 </body>
 </html>

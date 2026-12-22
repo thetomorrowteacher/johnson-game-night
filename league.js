@@ -33,6 +33,8 @@ const SCENES=[
   s=>{const e=el("div","lg-earth home");e.innerHTML=EARTH;s.append(e,GN_CINE.car([{av:"ennis"},{av:"coral"},{av:"essence"},{av:"eden"}]));const h=el("p","lg-name one");["Go far.","Learn it all.","Bring it back to Earth."].forEach((t,i)=>{const w=el("span","",t+" ");w.style.setProperty("--i",i);h.append(w)});s.append(h)}
 ];
 let cur=null;
+/* The reading that matches SAY. Empty: the film runs on its captions. voice/league.mp3 is still the reading of the first script. */
+const VOICE="";
 function stop(){
   if(!cur)return;const c=cur;cur=null;cancelAnimationFrame(c.raf);if(c.audio){c.audio.pause();c.audio.removeAttribute("src")}
   document.removeEventListener("keydown",c.key,true);document.body.classList.remove("tut-on");c.box.remove();
@@ -49,7 +51,7 @@ function play(o){
   document.body.append(box);document.body.classList.add("tut-on");
   c.key=e=>{if(e.key==="Escape"||e.key===" "||e.key==="Enter"){e.preventDefault();e.stopPropagation();stop()}else if(e.key==="Tab"){e.preventDefault();skip.focus()}};
   document.addEventListener("keydown",c.key,true);skip.focus({preventScroll:true});
-  if(o.sound!==false){const a=new Audio("voice/league.mp3?v=1");c.audio=a;a.play().catch(()=>{if(c.audio===a)c.audio=null})}
+  if(VOICE&&o.sound!==false){const a=new Audio(VOICE);c.audio=a;a.play().catch(()=>{if(c.audio===a)c.audio=null})}
   const loop=now=>{
     if(cur!==c)return;const a=c.audio;let t=(now-c.t0)/1000;
     /* the voice is the clock while it plays; the wall clock covers silence, a slow load or a blocked sound */

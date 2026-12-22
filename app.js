@@ -1544,6 +1544,7 @@ function startPlayer(pin,me){
   ch=channelFor(pin,me.pid);
   ch.on("broadcast",{event:"state"},({payload})=>onState(payload))
     .on("broadcast",{event:"closed"},()=>{if(P){P.closed=true;renderPlayer()}})
+    .on("broadcast",{event:"tell"},({payload})=>{const p=payload||{},s=P&&P.state;if(s&&p.pid===P.pid&&PLUG[s.game]&&PLUG[s.game].onTell)PLUG[s.game].onTell(p.data)})   // TV -> this phone only
     .on("presence",{event:"sync"},()=>{if(P&&(!P.state||P.state.phase==="lobby"))renderPlayer()})
     .subscribe(status=>{
       if(status==="SUBSCRIBED"){setConn(true);ch.track({pid:me.pid,name:me.name,av:myAv(me.name)});ch.send({type:"broadcast",event:"hello",payload:{pid:me.pid}}).catch(()=>{})}
@@ -2038,6 +2039,8 @@ const CORE={
   scoreboard,resultFooter,joinCard,chipsFor,errLine,myScore,saveHost,animIn,
   /* phone -> TV message for the current game and round */
   act(type,data){const s=P&&P.state;if(ch&&s)ch.send({type:"broadcast",event:"act",payload:Object.assign({pid:P.pid,game:s.game,round:s.round,type},data||{})}).catch(()=>{})},
+  /* TV -> one phone */
+  tell(pid,data){if(ch&&H)ch.send({type:"broadcast",event:"tell",payload:{pid,data}}).catch(()=>{})},
   addScores(map){Object.entries(map).forEach(([id,n])=>{if(n)H.scores[id]=(H.scores[id]||0)+n});saveHost()},
   card(){const s=P&&P.state;return P&&P.card&&s&&P.card.round===s.round&&P.card.game===s.game?P.card:null},
   cardErr(){return P&&P.cardErr},retryCard:()=>fetchCard(),

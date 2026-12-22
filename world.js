@@ -11,7 +11,7 @@ const rnd=(i,k)=>{const x=Math.sin(i*127.1+k*311.7)*43758.5453;return x-Math.flo
 const R=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join("");
 const SCENES=window.GN_SCENES||{};
 /* small things in the air, one kind for each world */
-const AIR={glitch:"rain",dnd:"ember",chess:"bit",uno:"bit",ladder:"bit",copycat:"spore",mafia:"spore",wave:"spore",rules:"sand",spades:"ember",floor:"spore",taboo:"spore",flaugin:"dust",agenda:"dust",buckets:"dust"};
+const AIR={glitch:"rain",dnd:"ember",chess:"bit",uno:"bit",ladder:"bit",copycat:"spore",mafia:"spore",wave:"spore",rules:"sand",spades:"ember",floor:"spore",taboo:"spore",flaugin:"dust",agenda:"dust",buckets:"dust",runback:"dust"};
 function air(id){const k=AIR[id];if(!k||reduce)return "";const n=k==="rain"?34:18,sp={rain:[.6,.5],ember:[6,6],bit:[5,5],spore:[9,9],sand:[2.4,2.6],dust:[14,10]}[k];
   return `<div class="w-fx ${k}">${R(n,i=>`<i style="left:${(rnd(i,7)*104-2).toFixed(1)}%;top:${k==="rain"?-14:(rnd(i,6)*100).toFixed(1)}%;animation-delay:-${(rnd(i,8)*(sp[0]+sp[1])).toFixed(2)}s;animation-duration:${(sp[0]+rnd(i,9)*sp[1]).toFixed(2)}s"></i>`)}</div>`}
 const pic=(id,v)=>!has(id)?"":PAINTED[id]?`<img src="${PAINTED[id]}" alt="">`:SCENES[id](v);

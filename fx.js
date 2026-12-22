@@ -60,6 +60,17 @@ window.GN_FX=(function(){
     rim:()=>notes([[415,0.4,0],[1130,0.3,0],[1890,0.16,0]],{type:"triangle",vol:0.13,attack:0.002}),
     board:()=>{tone(150,0.16,{slide:90,vol:0.3,type:"triangle",attack:0.002});noise(0.06,{vol:0.2,filter:1200,q:2})},
     dribble:()=>{tone(120,0.14,{slide:62,vol:0.34,attack:0.002});noise(0.04,{vol:0.1,filter:800,q:1})},
+    /* on the run */
+    hop:()=>tone(300,0.16,{slide:640,vol:0.13,type:"triangle"}),
+    stomp:()=>{tone(240,0.12,{slide:90,vol:0.3,type:"square"});tone(520,0.12,{slide:880,vol:0.12,delay:0.06})},
+    crunch:()=>{noise(0.16,{vol:0.3,filter:1500,sweep:400,q:1.4});tone(170,0.16,{slide:70,vol:0.24,type:"square"})},
+    record:()=>notes([[988,0.06,0],[1480,0.14,0.05]],{type:"triangle",vol:0.13}),
+    boing:()=>{tone(180,0.42,{slide:900,vol:0.24,vib:18});tone(90,0.12,{vol:0.2})},
+    ouch:()=>{tone(520,0.3,{slide:130,vol:0.2,type:"sawtooth"});noise(0.12,{vol:0.16,filter:900})},
+    popb:()=>{noise(0.07,{vol:0.3,filter:2600,q:0.8});tone(700,0.14,{slide:1500,vol:0.16})},
+    slam:()=>{tone(110,0.4,{slide:34,vol:0.5});noise(0.3,{vol:0.3,filter:500,sweep:120,q:0.8})},
+    zap:()=>{tone(420,0.2,{slide:1250,vol:0.11,type:"sawtooth"});noise(0.12,{vol:0.08,filter:4200})},
+    thud:()=>tone(130,0.18,{slide:60,vol:0.3,type:"triangle"}),
     whistle:()=>{tone(2350,0.3,{vol:0.09,vib:34});tone(2480,0.3,{vol:0.06,vib:31})}
   };
   /* Some games answer in their own voice: a pulse and heavy locks where nobody can be trusted, chip sounds inside the console. */

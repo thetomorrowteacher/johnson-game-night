@@ -70,6 +70,7 @@ function play(o){
 }
 /* Real things worth knowing, one for each place the crew visits. */
 const LESSONS={
+  racer:["Racing drivers lean and brake because a turn pushes you outward. Bank the road, and the road does some of the pushing back.","There is no air in space, so a real spaceship can't steer with a wheel or wings. It turns by firing small thrusters.","In space nothing slows you down but gravity and your own engines. Voyager 1 has been coasting for most of the time since 1977.","Phones feel which way is down with a chip that has tiny moving parts, smaller than a grain of sand. That's how tilt steering works."],
   runback:["Saturn's rings are mostly chunks of water ice, from grains like sand to pieces as big as a house.","Saturn's rings stretch about 280,000 kilometres across, but in most places they are only about 10 metres thick.","Saturn has no solid ground to stand on. It is mostly hydrogen and helium, all the way down until it gets squeezed into liquid.","People really do pick up scrap in space: in 2024 a Japanese satellite flew right up beside an old rocket stage to practise clearing space junk."],
   buckets:["Gravity pulls harder on bigger, heavier worlds. A ball that takes one second to fall on Earth takes about two and a half on the Moon.",
     "On Jupiter you would weigh about two and a half times what you weigh on Earth. The planet is so big that more than a thousand Earths could fit inside.",

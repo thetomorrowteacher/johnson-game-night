@@ -483,7 +483,7 @@ const many=(n,w)=>n+" "+w+(n===1?"":"s");
 /* One board: the top three stand on a podium when there's room, everyone else lines up under it. rows: [name, character, points, wins, rounds] */
 function leaderList(rows,o){
   o=o||{};const w=el("div",{class:"lb"+(o.big?" big":"")});let rest=rows,from=0;
-  if(o.big&&rows.length){from=Math.min(3,rows.filter(r=>r[2]>0).length);if(from)w.append(el("div",{class:"lb-pod"},...[1,0,2].filter(i=>i<from).map(i=>{const r=rows[i];return el("div",{class:"lb-step s"+(i+1)},avEl(r[1],i?"point":"win","xl",r[0]),el("b",{text:r[0]}),el("div",{class:"lb-block"},el("i",{text:String(i+1)}),el("strong",{text:r[2]+" pts"}),el("small",{text:many(r[3],"win")+" in "+many(r[4],"round")})))})));rest=rows.slice(from)}
+  if(o.big&&rows.length){from=Math.min(3,rows.filter(r=>r[2]>0).length);if(from)w.append(el("div",{class:"lb-pod"},...[1,0,2].filter(i=>i<from).map(i=>{const r=rows[i];return el("div",{class:"lb-step s"+(i+1)},avEl(r[1],i?"point":"win","xl full",r[0]),el("b",{text:r[0]}),el("div",{class:"lb-block"},el("i",{text:String(i+1)}),el("strong",{text:r[2]+" pts"}),el("small",{text:many(r[3],"win")+" in "+many(r[4],"round")})))})));rest=rows.slice(from)}
   if(rest.length)w.append(el("ol",{class:"lb-list"},...rest.slice(0,o.max||30).map((r,i)=>el("li",{class:o.me===r[0]?"me":null},el("i",{text:String(from+i+1)}),avEl(r[1],"idle","sm",r[0]),el("b",{text:r[0]}),el("small",{text:many(r[3],"win")}),el("strong",{text:String(r[2])})))));
   return w;
 }
@@ -1245,7 +1245,7 @@ function castPanel(ph){
   if(!AV)return el("div",{class:"panel"},el("h3",{text:"Players in · "+ph.length}),chipsFor(ph,()=>true));
   const left=ph.slice(),row=el("div",{class:"cast-line"});
   AV.LIST.filter(a=>a.role).forEach(a=>{const i=left.findIndex(p=>p.av===a.id),p=i>=0?left.splice(i,1)[0]:null,fresh=p&&!castSeen[p.pid];if(p)castSeen[p.pid]=1;
-    row.append(el("div",{class:"cast-slot"+(p?" in":"")+(fresh?" fresh":""),style:"--ac:"+a.c},avEl(a.id,p?(fresh?"power":"win"):"idle","xl"),el("b",{text:p?p.name:a.name}),el("small",{text:p?a.role:"Not in yet"})))});
+    row.append(el("div",{class:"cast-slot"+(p?" in":"")+(fresh?" fresh":""),style:"--ac:"+a.c},avEl(a.id,p?(fresh?"power":"win"):"idle","xl full"),el("b",{text:p?p.name:a.name}),el("small",{text:p?a.role:"Not in yet"})))});
   return el("div",{class:"panel cast-panel"},el("h3",{text:"The crew · "+ph.length+" in"}),row,left.length?chipsFor(left,()=>true):null);
 }
 let lastHostEpoch=0;
@@ -1358,7 +1358,7 @@ function renderHotSeat(main,side,prompt){
   const m=H.meta,g=clockSeg(H.clock),C=H.clock;
   if(g&&g.k==="ask"){
     const c=H.checks[C.i]||{},v=Object.values(c),yes=v.filter(Boolean).length,no=v.length-yes;
-    main.append(el("div",{class:"hot-seat"},el("p",{class:"eyebrow",text:"In the hot seat"}),pic(g.who,"talk","xl"),el("p",{class:"hot-name",text:nameOf(g.who)}),
+    main.append(el("div",{class:"hot-seat"},el("p",{class:"eyebrow",text:"In the hot seat"}),pic(g.who,"talk","xl full"),el("p",{class:"hot-name",text:nameOf(g.who)}),
       el("p",{class:"hot-q"},document.createTextNode("What does your file say for "),el("b",{text:m.labels[g.fact]}),document.createTextNode("?")),
       el("div",{class:"hot-tally"},el("span",{class:"yes",text:"✓ "+yes+" match"}),el("span",{class:"no",text:"✗ "+no+" don’t"}))));
     main.append(el("p",{class:"sub",text:nameOf(g.who)+", say it out loud. Everybody else, tap if your file agrees."}));

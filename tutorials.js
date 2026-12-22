@@ -47,8 +47,8 @@ function whiteCat(x,y,s,rot,u){const pic=toon("sahab");if(pic){on(x,y+Math.sin(u
   g.fillStyle="#e58a80";g.beginPath();g.moveTo(-8,-28);g.lineTo(8,-28);g.lineTo(0,-19);g.closePath();g.fill();g.lineWidth=4;g.beginPath();g.moveTo(0,-19);g.quadraticCurveTo(-9,-8,-18,-14);g.moveTo(0,-19);g.quadraticCurveTo(9,-8,18,-14);g.stroke()})}
 /* The cartoons, soft at the bottom edge like everywhere else in the game. Seats five and six stay simple drawings: they're the guests. */
 const CAST=["ennis","coral","essence","eden"],cut={};
-function toon(id){if(cut[id])return cut[id].ok?cut[id]:null;const c=cut[id]=document.createElement("canvas"),i=new Image();i.onload=()=>{c.width=i.naturalWidth;c.height=i.naturalHeight;const q=c.getContext("2d");q.drawImage(i,0,0);if(id!=="sahab"){const m=q.createLinearGradient(0,c.height*.82,0,c.height);m.addColorStop(0,"rgba(0,0,0,0)");m.addColorStop(1,"#000");q.globalCompositeOperation="destination-out";q.fillStyle=m;q.fillRect(0,0,c.width,c.height)}c.ok=1};i.src="avatars/"+id+".webp";return null}
-function person(i,x,y,s,o){o=o||{};const pic=i<4&&toon(CAST[i]);
+function toon(id,mood){const key=id+(mood||"");if(cut[key])return cut[key].ok?cut[key]:mood?toon(id):null;const c=cut[key]=document.createElement("canvas"),i=new Image();i.onload=()=>{c.width=i.naturalWidth;c.height=i.naturalHeight;const q=c.getContext("2d");q.drawImage(i,0,0);if(id!=="sahab"){const m=q.createLinearGradient(0,c.height*.82,0,c.height);m.addColorStop(0,"rgba(0,0,0,0)");m.addColorStop(1,"#000");q.globalCompositeOperation="destination-out";q.fillStyle=m;q.fillRect(0,0,c.width,c.height)}c.ok=1};i.src=id==="sahab"?"avatars/sahab.webp":GN_AV.src(id,mood||"idle");return null}
+function person(i,x,y,s,o){o=o||{};const pic=i<4&&toon(CAST[i],o.shock?"shock":o.sad?"lose":o.mad||o.sly?"point":"");
   if(pic){const hop=o.shock?-14:0,t=o.talk?Math.abs(Math.sin(U*9))*.035:0,lean=(o.look||0)*.03+(o.mad?.05:0)+(o.rot||0);
     on(x,y+40+Math.sin(U*2.4+i*1.7)*4+hop,s,lean,()=>{g.save();if(o.sad)g.globalAlpha*=.6;g.scale(1-t*.5,1+t);const h=366,w=h*pic.width/pic.height;g.shadowColor="rgba(0,0,0,.55)";g.shadowBlur=18;g.drawImage(pic,-w/2,170-h,w,h);g.restore();if(o.over)o.over(FAM[i])},o.a);return}
   const f=FAM[i%6],bob=Math.sin(U*2.4+i*1.7)*4,blink=((U*.6+i*.37)%1)>.95;
@@ -222,7 +222,7 @@ function frame(p,t,w,h,cv){
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 function stop(){if(!cur)return;const c=cur;cur=null;cancelAnimationFrame(c.raf);clearTimeout(c.guard);if(c.audio){c.audio.pause();c.audio.src=""}document.removeEventListener("keydown",c.key,true);document.body.classList.remove("tut-on");c.box.remove();if(c.back&&c.back.isConnected)c.back.focus({preventScroll:true});if(c.o.onEnd)c.o.onEnd()}
 function play(id,o){
-  const p=T[id];if(!p)return false;stop();o=o||{};setPlace(id);p.veil=id==="glitch"||id==="escape"?.78:0;CAST.concat("sahab").forEach(toon);
+  const p=T[id];if(!p)return false;stop();o=o||{};setPlace(id);p.veil=id==="glitch"||id==="escape"?.78:0;CAST.concat("sahab").forEach(c=>{toon(c);if(c!=="sahab")["shock","lose","point"].forEach(m=>toon(c,m))});
   /* the game's own lettering and colors, when its room is already open */
   if(document.body.dataset.game===id){const c=getComputedStyle(document.body),v=n=>c.getPropertyValue(n).trim();FACE=v("--display")||FACE;p.hi=v("--sky")||p.hi;p.bg=[v("--bg")||p.bg[0],v("--bg2")||p.bg[1]]}
   const box=el("div","tut");box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");box.setAttribute("aria-label","How to play "+p.name);

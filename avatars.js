@@ -1,11 +1,18 @@
 /* Player avatars. Everyone picks one on their phone; it follows them through the lobby, turns, votes, reveals and cut scenes.
-   The family and Sahab use their own character art. ART says what is in avatars/ for each one:
-     1  one picture, <id>.webp, and the mood is shown by how it moves (story.css, .av.art)
-     2  two sheets, four poses side by side on a clear background: <id>-a.webp idle, talk, point, think and <id>-b.webp win, lose, power, hit
+   The family and Sahab use their own character art, in avatars/<id>/:
+     face-<mood>.webp  head and shoulders, for chips, cards and anything small
+     <mood>.webp       the whole body, for the big screen: ask for it with the class "full"
+   FACE and BODY say which picture stands in for each mood. The costumes hero, royal, sleuth and champ are body pictures too.
    Guests are drawn below. */
 window.GN_AV=(function(){
 "use strict";
-const ART={ennis:1,coral:1,essence:1,eden:1,sahab:1};
+const FACE={talk:"idle",hit:"shock",power:"win",hero:"idle",royal:"idle",sleuth:"think",champ:"win",shot:"win",ball:"idle"};
+const FACES={ennis:{power:"power",lose:"point"},eden:{power:"power",lose:"point"}};
+const BODY={hit:"shock",shot:"win",ball:"idle"};
+const BODIES={essence:{hit:"hit"},coral:{hit:"hit"},eden:{hit:"hit",think:"idle",shot:"power",ball:"ball"},sahab:{hero:"idle",royal:"idle",sleuth:"idle",champ:"win"}};
+const OWN=["ennis","coral","essence","eden","sahab"];
+/* What the crew wears to a game. */
+const FIT={dnd:"hero",chess:"royal",glitch:"sleuth",floor:"champ",buckets:"champ"};
 const INK="#15130e";
 const LIST=[
   {id:"ennis",name:"Ennis",role:"Founder",c:"#F5C518",skin:"#7a4a2a",hair:"mark"},
@@ -25,7 +32,6 @@ const by={};LIST.forEach(a=>by[a.id]=a);
 const GUESTS=LIST.slice(4);
 /* Sahab, the family cat, lives in the game world: shows up in scenes, nobody plays as Sahab. */
 const SAHAB={id:"sahab",name:"Sahab",c:"#E8762C",skin:"#fbf8f1",hair:"cat"};
-const POSE={idle:["a",0],talk:["a",1],point:["a",2],think:["a",3],win:["b",0],lose:["b",1],power:["b",2],hit:["b",3]};
 /* Same face every time for someone who never picked: family names get their own, everyone else gets a guest. */
 function guess(name){const n=String(name||"").trim().toLowerCase();if(by[n])return n;if(n==="esse")return "essence";const g=GUESTS;let h=7;for(const ch of n)h=(h*31+ch.charCodeAt(0))>>>0;return g[h%g.length].id}
 const norm=(id,name)=>by[id]?id:guess(name);
@@ -111,14 +117,20 @@ function draw(a,m){
     `<path d="M26 44Q26 22 50 22T74 44Q75 66 64 76Q50 85 36 76Q25 66 26 44Z" fill="${a.skin}" stroke="${INK}" stroke-width="3.500"/><path d="M66 32Q72 52 60 77Q73 68 73 44Q72 36 66 32Z" fill="#000" opacity=".2"/>`+
     `${a.hair==="beard"?hairFront(a):""}${eyes(m,a.hair==="shades")}<path d="M50 52Q55 58 48 59" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>${mouth(m)}${a.hair==="beard"?"":hairFront(a)}${arms(a,m)}</svg>`;
 }
-/* el(id, mood, size class): an avatar element. Moods: idle talk point think win lose power hit shock */
+const has=(o,k)=>o&&Object.prototype.hasOwnProperty.call(o,k)?o[k]:null;
+function src(id,m,full){return "avatars/"+id+"/"+(full?has(BODIES[id],m)||BODY[m]||m:"face-"+(has(FACES[id],m)||FACE[m]||m))+".webp"}
+/* el(id, mood, size class): an avatar element. Moods: idle talk point think win lose power hit shock, and the costumes. Add the class "full" for the whole body. */
 function el(id,mood,cls,name){
   const a=id==="sahab"?SAHAB:by[norm(id,name)],m=mood||"idle";const s=document.createElement("span");s.className="av"+(cls?" "+cls:"");s.style.setProperty("--ac",a.c);
-  if(ART[a.id]===1){s.classList.add("art","m-"+m);if(a===SAHAB)s.classList.add("cat");const i=document.createElement("img");i.src=`avatars/${a.id}.webp`;i.alt="";i.draggable=false;s.append(i)}
-  else if(ART[a.id]){const [sheet,i]=POSE[m]||POSE.idle;s.classList.add("sheet");s.style.backgroundImage=`url(avatars/${a.id}-${sheet}.webp)`;s.style.backgroundPosition=(i*100/3)+"% 0"}
-  else s.innerHTML=draw(a,m);
+  if(OWN.includes(a.id)){const full=s.classList.contains("full");s.classList.add("art","m-"+m);if(a===SAHAB)s.classList.add("cat");const i=document.createElement("img");i.src=src(a.id,m,full);i.alt="";i.draggable=false;s.dataset.id=a.id;s.append(i)}
+  else s.innerHTML=draw(a,FIT_LOOK[m]||m);
   return s;
 }
+/* Costumes and ball poses are only drawn for the family; guests strike a pose instead. */
+const FIT_LOOK={hero:"power",royal:"idle",sleuth:"think",champ:"win",shot:"win",ball:"idle"};
+/* Change the pose of an avatar that is already on screen. */
+function pose(s,m){const i=s&&s.dataset.id&&s.querySelector("img");if(!i)return;const u=src(s.dataset.id,m,s.classList.contains("full"));if(i.getAttribute("src")!==u)i.src=u}
+const isFamily=id=>!!(by[id]&&by[id].role);
 const color=(id,name)=>by[norm(id,name)].c;
 /* The picker on the join screen. */
 function picker(cur,onPick,only){
@@ -127,5 +139,5 @@ function picker(cur,onPick,only){
   LIST.filter(only||(()=>true)).forEach(a=>{const b=document.createElement("button");b.type="button";b.dataset.av=a.id;b.append(el(a.id,"idle"),document.createTextNode(a.name));if(a.role){const r=document.createElement("small");r.textContent=a.role;b.append(r)}b.onclick=()=>{cur=a.id;paint();onPick(a.id)};box.append(b)});
   paint();box.set=id=>{cur=id;paint()};return box;
 }
-return {LIST,ART,el,color,norm,guess,picker};
+return {LIST,FIT,el,src,pose,isFamily,color,norm,guess,picker};
 })();

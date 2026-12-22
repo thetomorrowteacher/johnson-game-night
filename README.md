@@ -70,6 +70,8 @@ Every game is its own place. **Adventures** (`dnd`, `glitch`, `escape`, `mafia`,
 - `worlds.js`: the 16 places, painted in code (`worlds/agenda.jpg` is the one painted picture). `world.js` shows them, adds the weather in the air, and runs arrivals and cut scenes.
 - `missions.js`: what each game's cut scenes say and when: arrival, intro, reveals, wins and losses.
 - `score.js`: the music, background sound and cues for each game, which shift with the phase of the round.
+- `avatars/<id>/`: Dot's art for the family and Sahab. `face-<mood>.webp` for small spots, `<mood>.webp` for whole bodies, plus costumes (`hero`, `royal`, `sleuth`, `champ`). `avatars.js` picks the file; `FIT` says which costume a game wears.
+- `avatars/ship/`: The Banniker as `core`, `rover` and `transport` with the crew inside, and `empty` for nights with guests. `worlds/story/`: the painted shots in the opening film.
 - `tutorials.js`: the how-to-play film for each game, drawn from its own world and the family cartoons (`avatars/`), with a voice reading in `voice/`.
 - `league.js`: the opening film and the "Brought back to Earth" facts.
 - `tiles/`: home screen pictures, made from the world and the cartoons.

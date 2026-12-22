@@ -41,8 +41,11 @@ const mk=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className
 /* The Johnsons travel through space and time: every story game is a stop on the trip. `where` is [place, when]. */
 function sky(){const s=mk("div","warp-sky");for(let i=0;i<28;i++){const st=mk("i");st.style.cssText=`--a:${(i*137.5%360).toFixed(1)}deg;animation-delay:-${(i*.37%1.1).toFixed(2)}s`;s.append(st)}return s}
 /* The Banniker, the family ship: whoever is riding sits under the canopy, and Sahab is losing the fight with the hood. */
-function car(who){
-  const AV=window.GN_AV,c=mk("div","warp-car"),riders=mk("div","warp-riders"),body=mk("div","warp-body");body.innerHTML=`<img src="avatars/banniker.webp" alt="" width="1240" height="427">`;body.append(riders);c.append(body);
+/* When only the family is aboard, the whole crew is in the picture already. Guests get a seat in the open one. form: core, rover or transport */
+function car(who,form){
+  const AV=window.GN_AV;
+  if(AV&&(who||[]).length&&who.every(p=>AV.isFamily(AV.norm(p.av,p.name)))){const c=mk("div","warp-car crew "+(form||"core")),b=mk("div","warp-body");b.innerHTML=`<img src="avatars/ship/${form||"core"}.webp" alt="">`;c.append(b);return c}
+  const c=mk("div","warp-car"),riders=mk("div","warp-riders"),body=mk("div","warp-body");body.innerHTML=`<img src="avatars/ship/empty.webp" alt="" width="913" height="378">`;body.append(riders);c.append(body);
   if(AV){(who||[]).slice(0,5).forEach((p,i)=>riders.append(AV.el(p.av,["win","shock","talk","idle","point"][i%5],"lg",p.name)));const s=AV.el("sahab","shock","lg");s.classList.add("warp-cat");c.append(s)}
   return c;
 }
@@ -71,13 +74,13 @@ function show(kind,o){
   box.append(mk("div","cine-rays"),mk("i","bar top"),mk("i","bar bottom"));
   const mid=mk("div","cine-mid");
   const who=(o.who||[]).slice(0,kind==="intro"?8:6);
-  if(who.length&&AV){const row=mk("div","cine-cast n"+who.length);who.forEach((p,i)=>{const c=mk("figure");c.style.setProperty("--i",i);const m=o.mood||(kind==="win"?"win":kind==="lose"?"lose":kind==="power"?"power":kind==="intro"?["idle","point","talk","think"][i%4]:kind==="act"?"point":"shock");c.append(AV.el(p.av,m,"xl",p.name),mk("figcaption","",p.name));row.append(c)});mid.append(row)}
+  if(who.length&&AV){const row=mk("div","cine-cast n"+who.length);who.forEach((p,i)=>{const c=mk("figure");c.style.setProperty("--i",i);const m=o.mood||(kind==="intro"&&AV.FIT[o.game])||(kind==="win"?"win":kind==="lose"?"lose":kind==="power"?"power":kind==="intro"?["idle","point","talk","think"][i%4]:kind==="act"?"point":"shock");c.append(AV.el(p.av,m,"xl full",p.name),mk("figcaption","",p.name));row.append(c)});mid.append(row)}
   const words=mk("div","cine-words");
   if(o.eyebrow)words.append(mk("p","eyebrow",o.eyebrow));
   const h=mk("p","cine-title");String(o.title||"").split(" ").forEach((w,i)=>{const s=mk("span","",w);s.style.setProperty("--i",i);h.append(s," ")});words.append(h);
   if(o.sub)words.append(mk("p","cine-sub",o.sub));
   mid.append(words);box.append(mid);
-  if(o.sahab&&AV){const c=mk("div","cine-cat");c.append(AV.el("sahab",o.sahab,"xl"));box.append(c)}
+  if(o.sahab&&AV){const c=mk("div","cine-cat");c.append(AV.el("sahab",o.sahab,"xl full"));box.append(c)}
   document.body.append(box);
   let ms=o.ms||(o.tone?5600:LEN[kind])||3000;if(reduce)ms=Math.min(ms,2600);
   const cue=o.cue===undefined?CUE[kind]:o.cue;if(cue&&o.sound!==false&&S&&S.has(o.game))S.cue(o.game,cue);

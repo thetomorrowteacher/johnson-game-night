@@ -69,7 +69,7 @@ const Court=(function(){
   function P(x,y,z){const dx=x-cam.x,dy=y-cam.y,dz=cam.z-z,c=Math.cos(cam.p),s=Math.sin(cam.p),d=Math.max(.2,dz*c+dy*s),u=dy*c-dz*s;return [w/2+dx/d*cam.f,h*.56-u/d*cam.f,cam.f/d]}
   function set(s){
     if(!box)make();S=s;balls=[];bits=[];nets=s.hoops.map(()=>0);flash=s.hoops.map(()=>0);cat.h=Math.min(cat.h,s.hoops.length-1);
-    tags.textContent="";s.men.forEach(m=>{m.el=K.el("div",{class:"bk-man"+(s.men.length>10?" sm":"")},K.pic(m.pid,"idle","bk-av"),K.el("b",{text:K.nameOf(m.pid)}),m.info||null);if(m.c)m.el.style.setProperty("--t",m.c);tags.append(m.el)});
+    tags.textContent="";s.men.forEach(m=>{m.el=K.el("div",{class:"bk-man"+(s.men.length>10?" sm":"")},K.pic(m.pid,"idle","bk-av full"),K.el("b",{text:K.nameOf(m.pid)}),m.info||null);if(m.c)m.el.style.setProperty("--t",m.c);tags.append(m.el)});
     w=0;fresh=true;
   }
   function frame(){
@@ -158,6 +158,7 @@ const Court=(function(){
     const m=S.men.find(q=>q.pid===pid);if(!m)return;
     balls.push({pid,o,t:0,i:0,k:0,h:m.h,hx:S.hoops[m.h].x,c:S.hoops[m.h].c||PLANETS[S.planet].line,gold,hot,end});
     if(!reduce){m.el.classList.remove("jump");void m.el.offsetWidth;m.el.classList.add("jump")}
+    const av=m.el.querySelector(".av");if(window.GN_AV){GN_AV.pose(av,"shot");clearTimeout(m.pt);m.pt=setTimeout(()=>GN_AV.pose(av,"idle"),900)}
   }
   function say(pid,text,cls){
     const m=S&&S.men.find(q=>q.pid===pid);if(!m)return;const q=P(S.hoops[m.h].x,RIM+1.55,0);
@@ -351,16 +352,16 @@ function renderHost(main,side){
     const L=PLANETS[x.story],nx=x.worlds[x.wi+1],b=rank(x)[0];
     if(x.play==="horse"){
       const m=x.missed||[];main.append(el("p",{class:"eyebrow",text:"Match the shot"}),el("p",{class:"big-msg",text:!m.length?"Everybody matched it!":m.length>3?m.length+" players take a letter":K.nameOf(m[0])+(m.length>1?" and "+m.slice(1).map(K.nameOf).join(" and "):"")+(m.length>1?" take":" takes")+" a letter"}),
-        el("div",{class:"bk-faces"},...m.slice(0,6).map(p=>K.pic(p,"lose","xl"))),el("button",{class:"btn-big",text:alive(x).length<2?"See who won":"Next call",onclick:next}),el("button",{class:"btn-chalk btn-small",text:"End the game here",onclick:finish}));
+        el("div",{class:"bk-faces"},...m.slice(0,6).map(p=>K.pic(p,"lose","xl full"))),el("button",{class:"btn-big",text:alive(x).length<2?"See who won":"Next call",onclick:next}),el("button",{class:"btn-chalk btn-small",text:"End the game here",onclick:finish}));
       side.append(el("div",{class:"panel"},el("h3",{text:"Letters"}),table(x)));return;
     }
-    main.append(el("p",{class:"eyebrow",text:L.name+" is done"}),el("p",{class:"big-msg",text:K.nameOf(b)+" is out front with "+x.pts[b]}),el("div",{class:"bk-faces"},K.pic(b,"win","xl")),nx?el("p",{class:"sub",text:"Next stop: "+PLANETS[nx].name+". "+PLANETS[nx].say}):null,
+    main.append(el("p",{class:"eyebrow",text:L.name+" is done"}),el("p",{class:"big-msg",text:K.nameOf(b)+" is out front with "+x.pts[b]}),el("div",{class:"bk-faces"},K.pic(b,"win","xl full")),nx?el("p",{class:"sub",text:"Next stop: "+PLANETS[nx].name+". "+PLANETS[nx].say}):"",
       el("button",{class:"btn-big",text:nx?"Fly to "+PLANETS[nx].name:"See who won",onclick:next}));
     side.append(el("div",{class:"panel"},el("h3",{text:"Standings"}),table(x)));return;
   }
   if(ph==="result"){
     const w=x.win||[];
-    main.append(el("p",{class:"verdict win",text:x.play==="race"?(x.winT>=0?TEAMS[x.winT].name+" wins!":"It's a tie!"):w.length>1?"It's a tie!":K.nameOf(w[0])+" gets buckets!"}),el("div",{class:"bk-faces"},...w.slice(0,6).map(p=>K.pic(p,"win","xl"))));
+    main.append(el("p",{class:"verdict win",text:x.play==="race"?(x.winT>=0?TEAMS[x.winT].name+" wins!":"It's a tie!"):w.length>1?"It's a tie!":K.nameOf(w[0])+" gets buckets!"}),el("div",{class:"bk-faces"},...w.slice(0,6).map(p=>K.pic(p,"champ","xl full"))));
     const sb=K.scoreboard();sb.append(el("p",{class:"sub",style:"font-size:.82rem",text:x.play==="race"?"Winning team: +3 each. Most buckets: +2.":"First: +5. Second: +3. Third: +2. Everybody else who scored: +1."}));main.append(sb);K.resultFooter(main);
     const les=window.GN_LEAGUE&&GN_LEAGUE.lesson(ID,K.H.round);side.append(el("div",{class:"panel"},el("h3",{text:"The box score"}),table(x)));if(les)side.append(les);
   }

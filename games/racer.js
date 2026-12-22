@@ -57,7 +57,7 @@ function infos(race){
 }
 const begin=()=>{if(X()&&["gear","between"].includes(K.H.phase))K.setPhase("race")};
 function setup(){
-  const x=X(),k=K.H.code+"."+K.H.round+"."+x.n;if(simKey===k&&S)return;simKey=k;heard={};const race=x.races[x.n];inf=infos(race);
+  const x=X(),k=K.H.code+"."+K.H.round+"."+x.n;if(simKey===k&&S)return;simKey=k;heard={};scrollTo(0,0);const race=x.races[x.n];inf=infos(race);
   S=RC.make({track:race.track,order:race.grid,cpu:Object.fromEntries(race.grid.filter(cpu).map(p=>[p,1])),laps:x.laps,chill:x.chill});goAt=0;acc=0;paneKey="";view.start(S,inf);cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(loop);
 }
 function stop(){cancelAnimationFrame(raf);raf=0;S=null;simKey=""}
@@ -108,6 +108,7 @@ function finish(){
   if(x.n<x.races.length)return K.setPhase("between");
   const rp={},rk=rank(x);let pl=0;rk.forEach((p,i)=>{if(!i||x.pts[p]!==x.pts[rk[i-1]])pl=i;rp[p]=[5,3,2][pl]||1});K.addScores(rp);K.H.reveal={rp};K.setPhase("result");K.FX.confetti(180);
 }
+const isGP=x=>x.races.some(q=>q.track!==x.races[0].track);
 const rank=x=>x.order.slice().sort((a,b)=>x.pts[b]-x.pts[a]||(x.best[a]||1e9)-(x.best[b]||1e9));
 function pub(){
   const x=X();if(!x)return null;const race=x.races[Math.min(x.n,x.races.length-1)],o={order:x.order,ready:x.ready,many:x.many,n:x.n,of:x.races.length,track:race.track,crew:race.crew,laps:x.laps,chill:x.chill,pts:x.pts};
@@ -118,7 +119,7 @@ function renderHost(main,side){
   const get=()=>{if(window.GN_RACE3D&&!view&&!noView)GN_RACE3D.load().then(v=>{view=v;noView=!v;if(K.H&&K.H.game===ID)K.renderHost()})};
   if(ph==="gear"){
     get();const n=x.order.filter(p=>x.ready[p]).length;
-    main.append(el("p",{class:"eyebrow",text:x.races.length>1&&x.races[0].track!==x.races[x.races.length-1].track?"The Grand Prix · three tracks":TR[race.track].name+" · "+TR[race.track].where}),el("p",{class:"big-msg",text:"Start your engines"}),el("p",{class:"sub",text:"Hold your phone sideways like a steering wheel. Pick tilt or touch to get on the grid."}),
+    main.append(el("p",{class:"eyebrow",text:isGP(x)?"The Grand Prix · three tracks":TR[race.track].name+" · "+TR[race.track].where}),el("p",{class:"big-msg",text:"Start your engines"}),el("p",{class:"sub",text:"Hold your phone sideways like a steering wheel. Pick tilt or touch to get on the grid."}),
       el("div",{class:"rb-gear"},...x.order.map(p=>{const d=el("div",{class:x.ready[p]?"on":""},K.pic(p,x.ready[p]?"power":"idle"),el("b",{text:K.nameOf(p)}),el("span",{text:x.ready[p]?"Ready":"Getting in…"}));d.style.setProperty("--p","var(--sky)");return d})),
       el("button",{class:"btn-big",text:n<x.order.length?"Start anyway":"Let's race",onclick:begin}));
     side.append(el("div",{class:"panel"},el("h3",{text:"Pick-ups"}),el("ul",{class:"turn-log"},...IK.map(k=>el("li",null,el("b",{text:ITEMS[k].name+": "}),document.createTextNode(ITEMS[k].say))))));
@@ -134,10 +135,10 @@ function renderHost(main,side){
   const table=()=>{const ul=el("ul",{class:"turn-log"});(x.last||[]).forEach((q,i)=>ul.append(el("li",{class:cpu(q.id)?"":"k-got"},el("span",{class:"bk-row"},cpu(q.id)?null:K.pic(q.id,"idle","sm"),nth(i+1)+" "+q.name),el("b",{text:(q.end?clock(q.end):"Still out there")+" · +"+q.pts}))));return el("div",{class:"panel"},el("h3",{text:TR[x.lastTrack].name+(x.lastHeat?", heat "+x.lastHeat:"")}),ul)};
   if(ph==="between"){
     const nx=x.races[x.n];main.append(el("p",{class:"eyebrow",text:"Next up"}),el("p",{class:"big-msg",text:TR[nx.track].name+(nx.heat?", heat "+nx.heat:"")}),el("p",{class:"sub",text:(nx.heat?"On the grid: "+nx.crew.map(K.nameOf).join(", ")+".":TR[nx.track].where)}));
-    const ul=el("ul",{class:"turn-log"});rank(x).forEach(p=>ul.append(el("li",{class:"k-got"},el("span",{class:"bk-row"},K.pic(p,"idle","sm"),K.nameOf(p)),el("b",{text:x.pts[p]+" points"}))));main.append(el("div",{class:"panel"},el("h3",{text:"So far"}),ul),el("button",{class:"btn-big",text:"Next race",onclick:begin}));side.append(table());return;
+    const ul=el("ul",{class:"turn-log"});rank(x).forEach(p=>ul.append(el("li",{class:"k-got"},el("span",{class:"bk-row"},K.pic(p,"idle","sm"),K.nameOf(p)),el("b",{text:x.pts[p]+" points"}))));main.append(el("button",{class:"btn-big",text:"Next race",onclick:begin}),el("div",{class:"panel"},el("h3",{text:"So far"}),ul));side.append(table());return;
   }
   if(ph==="result"){
-    const r=rank(x);main.append(el("p",{class:"verdict win",text:K.nameOf(r[0])+" wins "+(x.races.length>1?"the Grand Prix!":"the race!")}),el("p",{class:"sub",text:x.last&&x.races.length===1&&cpu(x.last[0].id)?x.last[0].name+" crossed the line first, but drones don't get trophies.":"That trophy rides on the Banniker tonight."}),el("div",{class:"bk-faces"},...r.slice(0,3).map(p=>K.pic(p,"win","xl full"))));
+    const r=rank(x);main.append(el("p",{class:"verdict win",text:K.nameOf(r[0])+" wins "+(isGP(x)?"the Grand Prix!":"the race!")}),el("p",{class:"sub",text:x.last&&x.races.length===1&&cpu(x.last[0].id)?x.last[0].name+" crossed the line first, but drones don't get trophies.":"That trophy rides on the Banniker tonight."}),el("div",{class:"bk-faces"},...r.slice(0,3).map(p=>K.pic(p,"win","xl full"))));
     const sb=K.scoreboard();sb.append(el("p",{class:"sub",style:"font-size:.82rem",text:"1st: +5. 2nd: +3. 3rd: +2. Everybody else: +1."}));main.append(sb);K.resultFooter(main);
     side.append(table());const les=window.GN_LEAGUE&&GN_LEAGUE.lesson(ID,K.H.round);if(les)side.append(les);
   }
@@ -229,7 +230,7 @@ window.GN_PLUGINS[ID]={
   cine(p){
     const x=X();if(!x)return null;const r=x.races[Math.min(x.n,x.races.length-1)];
     if(p==="gear")return ["intro",{eyebrow:"The League needs a champion",title:"Space Racer",sub:"One road, three worlds, no brakes.",who:K.cineCast(x.order),sahab:"run",where:[TR[r.track].name,TR[r.track].where],by:"trip",ms:4600}];
-    if(p==="result")return ["win",{eyebrow:x.races.length>1?"Grand Prix champion":"Winner",title:K.nameOf(rank(x)[0]),who:K.cineCast(rank(x).slice(0,3)),sahab:"win"}];
+    if(p==="result")return ["win",{eyebrow:isGP(x)?"Grand Prix champion":"Winner",title:K.nameOf(rank(x)[0]),who:K.cineCast(rank(x).slice(0,3)),sahab:"win"}];
     return null;
   },
   music(ph){return ph==="race"?["tense",.13]:["party",.3]},

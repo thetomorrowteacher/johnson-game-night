@@ -68,7 +68,7 @@ Each newer game is a plugin in `games/` that registers on `window.GN_PLUGINS`; `
 - **Dungeons & Johnsons** (`dnd`): a team storyline adventure in the spirit of tabletop role-playing. Three stories, six heroes, votes, big-die rolls and fights on a 3D stage. Stories live in `games/dnd-stories.js`.
 - **Check Yaself** (`chess`): chess as a live role-playing battle. Every phone is one or more pieces, nobody waits for a turn (or pick Take turns), pieces fight, level up and use powers.
 
-Every game is its own place. **Adventures** (`dnd`, `glitch`, `escape`, `mafia`, `rules`, `runback`, `racer`) are trips The Banniker flies to; the other ten are **game nights** that Morpheus builds on board. The pieces:
+Every game is its own place. **Adventures** (`dnd`, `glitch`, `escape`, `mafia`, `rules`, `runback`, `racer`) are trips The Banniker flies to; the rest are **game nights** that Morpheus builds on board. The pieces:
 - `worlds.js`: the 18 places, painted in code (`worlds/agenda.jpg` is the one painted picture). `world.js` shows them, adds the weather in the air, and runs arrivals and cut scenes.
 - `missions.js`: what each game's cut scenes say and when: arrival, intro, reveals, wins and losses.
 - `score.js`: the music, background sound and cues for each game, which shift with the phase of the round.

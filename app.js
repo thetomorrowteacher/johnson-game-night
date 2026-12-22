@@ -161,23 +161,32 @@ function poolFor(pid){const p=PACKS[pid];const seen=used[pid]||[];let pool=p.wor
 function markUsed(pid,w){used[pid]=(used[pid]||[]).concat(w);store.set("used",used)}
 function setGame(g){curGame=g;store.set("game",g)}
 /* ---------- round clock ----------
-   Cards: study time (TV rooms). Talking: a 10-second countdown, then one turn per player (optional),
-   then open talk (optional). Every stretch advances by itself and every stretch can be skipped. */
+   Cards: study time (TV rooms). Talking: a short countdown, then one turn per player or one question per fact
+   (both optional), then open talk (optional). Voting: a vote clock. Every stretch advances by itself. */
+const VOTE_SECS=45;
 function buildSeq(g,phase,order){
   const c=cfg(g),q=[];
   if(phase==="cards"){if(c.study>0)q.push({k:"study",secs:c.study});return q}
   if(phase==="clues"||phase==="talk"||phase==="play"){
-    q.push({k:"count",secs:10});
-    if(phase!=="play"&&c.turn>0)(order||[]).forEach(w=>q.push({k:"turn",who:w,secs:c.turn}));
+    q.push({k:"count",secs:3});
+    if(g==="glitch"&&phase!=="play"&&c.ask>0)askList(order||[],phase==="talk"&&H&&H.meta?H.meta.labels.length:5).forEach(a=>q.push({k:"ask",who:a.who,fact:a.fact,secs:c.ask}));
+    else if(phase!=="play"&&c.turn>0)(order||[]).forEach(w=>q.push({k:"turn",who:w,secs:c.turn}));
     if(c.timer>0)q.push({k:"open",secs:c.timer});
   }
+  if(phase==="vote"||phase==="final")q.push({k:"vote",secs:VOTE_SECS});
   return q;
+}
+/* Tweakin: one hot-seat question per detail in the file. Everybody answers at least once (up to 10 questions). */
+function askList(order,facts){
+  const n=order.length;if(!n||!facts)return [];
+  const total=Math.min(10,Math.max(facts,n));const f=shuffle(Array.from({length:facts},(_,i)=>i));
+  return Array.from({length:total},(_,i)=>({who:order[i%n],fact:f[i%facts]}));
 }
 function newClock(seq){const C={seq,i:-1,endsAt:0,lastSec:null,done:!seq.length};if(seq.length)clockGo(C,0);return C}
 function clockGo(C,i){C.i=i;C.lastSec=null;const g=C.seq[i];if(!g){C.done=true;C.endsAt=0;return false}C.endsAt=Date.now()+g.secs*1000;return true}
 function clockSeg(C){return C&&!C.done?C.seq[C.i]:null}
-function turnInfo(C){if(!C)return [0,0];const turns=C.seq.filter(x=>x.k==="turn");const no=C.seq.slice(0,C.i+1).filter(x=>x.k==="turn").length;return [no,turns.length]}
-function nextSpeaker(C){if(!C)return null;for(let j=C.i+1;j<C.seq.length;j++)if(C.seq[j].k==="turn")return C.seq[j].who;return null}
+function turnInfo(C){if(!C)return [0,0];const T=x=>x.k==="turn"||x.k==="ask";const turns=C.seq.filter(T);const no=C.seq.slice(0,C.i+1).filter(T).length;return [no,turns.length]}
+function nextSpeaker(C){if(!C)return null;for(let j=C.i+1;j<C.seq.length;j++)if(C.seq[j].k==="turn"||C.seq[j].k==="ask")return C.seq[j].who;return null}
 /* Sounds for each second. loud=false on a host that's on another screen. Returns true when the stretch has run out. */
 function clockTick(C,loud){
   const g=clockSeg(C);if(!g)return false;
@@ -186,7 +195,7 @@ function clockTick(C,loud){
     if(loud){
       const last=C.i===C.seq.length-1;
       if(g.k==="count"){if(sec>0&&sec<=3)ANN.count(sec);else if(sec>3)FX.play("tick");else if(sec<=0){ANN.say("go");if(!Music.sting("go"))FX.play("whoosh")}}
-      else if(g.k==="study"||g.k==="turn"){if(sec>0&&sec<=5)FX.play("tick");else if(sec<=0){if(last){FX.play("buzzer");ANN.line("timeout")}else FX.play("vote")}}
+      else if(g.k==="study"||g.k==="turn"||g.k==="ask"||g.k==="vote"){if(sec>0&&sec<=5)FX.play("tick");else if(sec<=0){if(last){FX.play("buzzer");ANN.line("timeout")}else FX.play("vote")}}
       else if(g.k==="open"){if(sec===10&&g.secs>=30)ANN.line("hurry");else if(sec>0&&sec<=3)ANN.count(sec);else if(sec>0&&sec<10)FX.play("tick");else if(sec<=0){FX.play("buzzer");ANN.line("timeout")}}
     }
   }
@@ -197,10 +206,12 @@ function clockTitle(g,game,nameFn,me){
   if(g.k==="study")return game==="agenda"?"Study your agenda":game==="glitch"?"Study your case file":"Study your card";
   if(g.k==="count")return "Get ready…";
   if(g.k==="turn")return g.who===me?"Your turn!":nameFn(g.who)+"'s turn";
+  if(g.k==="ask")return g.who===me?"You're in the hot seat!":nameFn(g.who)+" is in the hot seat";
+  if(g.k==="vote")return "Vote now";
   return game==="flaugin"?"Talk it over":game==="glitch"?"Open investigation":game==="rules"?"Time left":"Open debate";
 }
 /* Per-game settings, saved on this device. timer: seconds (0 = off). count: odd players when 6+ play. */
-const CFG_DEFAULTS={flaugin:{study:30,turn:0,timer:120,count:1,clown:false},copycat:{study:30,turn:60,timer:60,count:1},glitch:{study:30,turn:0,timer:180,count:1,details:2},agenda:{study:30,turn:60,timer:120},rules:{timer:0,kind:"word",guesses:2}};
+const CFG_DEFAULTS={flaugin:{study:15,turn:0,timer:90,count:1,clown:false},copycat:{study:15,turn:30,timer:60,count:1},glitch:{study:20,ask:20,timer:60,count:1,details:2},agenda:{study:20,turn:30,timer:90},rules:{timer:0,kind:"word",guesses:2}};
 /* ---------- PLUGINS: games in games/*.js ---------- */
 const PLUG=window.GN_PLUGINS||{};
 Object.keys(PLUG).forEach(id=>{GAMES[id]=PLUG[id].config;if(PLUG[id].defaults)CFG_DEFAULTS[id]=PLUG[id].defaults});
@@ -233,7 +244,7 @@ function buildGlitch(ids,oddIdx){
   const glitched=c.facts.map((f,i)=>[f[0],changed.includes(i)?f[2]:f[1]]);
   const cards={};
   ids.forEach(id=>{cards[id]={kind:"glitch",title:c.title,facts:odd.includes(id)?glitched:truth}});
-  return {meta:{title:c.title,scene:c.scene},cards,secret:{odd,changed,truth,glitched}};
+  return {meta:{title:c.title,scene:c.scene,labels:truth.map(f=>f[0])},cards,secret:{odd,changed,truth,glitched}};
 }
 function agendaText(a,options,nameOf){
   const o=options[a.opt];
@@ -351,7 +362,7 @@ function award(sc,outcome,ids,fibIds,votedId){
 }
 function verdictText(outcome,fibText,votedName){
   if(outcome==="clowned")return ["Trolled!","lose","You voted out "+votedName+", the Troll. That's exactly what they wanted."];
-  return outcome==="escaped"?[fibText+" got away!","lose","You voted out "+votedName+", who knew the word."]:
+  return outcome==="escaped"?[fibText+" got away!","lose",votedName?"You voted out "+votedName+", who knew the word.":"The vote was split, so nobody got voted out."]:
     outcome==="stole"?[votedName+" guessed it!","lose","Caught, but the Flauger still figured out the word."]:
     ["The family wins!","win","Flauger caught and the word stayed safe."];
 }
@@ -507,12 +518,13 @@ function renderCfg(){
   const box=$("cfgRows");if(!box)return;box.textContent="";
   const g=curGame,c=cfg(g),G=GAMES[g];const set=(k)=>v=>setCfg(g,k,v);
   if(PLUG[g]){if(PLUG[g].cfgRows)PLUG[g].cfgRows(box,c,set,segRow);return}
-  const timerOpts=g==="rules"?[[0,"None"],[120,"2 min"],[180,"3 min"],[300,"5 min"]]:[[0,"Off"],[60,"1 min"],[90,"1½"],[120,"2 min"],[180,"3 min"],[300,"5 min"]];
+  const timerOpts=g==="rules"?[[0,"None"],[120,"2 min"],[180,"3 min"],[300,"5 min"]]:[[0,"Off"],[30,"30 sec"],[60,"1 min"],[90,"1½"],[120,"2 min"],[180,"3 min"],[300,"5 min"]];
   if(g!=="rules"){
-    box.append(segRow("Card study time",[[0,"Off"],[15,"15 sec"],[30,"30 sec"],[45,"45 sec"],[60,"1 min"]],c.study,set("study"),mode==="local"?"Used in TV rooms. With one phone, each person reads as they pass.":"Phones get this long to study their cards, then the round starts by itself."));
-    box.append(segRow("Each player's turn",[[0,"Off"],[30,"30 sec"],[60,"1 min"],[90,"1½ min"],[120,"2 min"]],c.turn,set("turn"),"Everyone gets their own turn to talk or plead their case, in a random order. The clock moves to the next player by itself."));
+    box.append(segRow("Card study time",[[0,"No limit"],[10,"10 sec"],[15,"15 sec"],[20,"20 sec"],[30,"30 sec"],[45,"45 sec"]],c.study,set("study"),mode==="local"?"Used in TV rooms. With one phone, each person reads as they pass.":"The round starts sooner once everybody has looked."));
+    if(g==="glitch")box.append(segRow("Hot seat questions",[[0,"Off"],[15,"15 sec"],[20,"20 sec"],[30,"30 sec"],[45,"45 sec"]],c.ask,set("ask"),"The TV asks one person at a time what their file says. Everybody else taps if it matches theirs. Off means you ask your own questions."));
+    else box.append(segRow("Each player's turn",[[0,"Off"],[20,"20 sec"],[30,"30 sec"],[60,"1 min"],[90,"1½ min"]],c.turn,set("turn"),"Everyone gets their own turn to talk or plead their case, in a random order. The clock moves to the next player by itself."));
   }
-  box.append(segRow(g==="rules"?"Round time limit":c.turn>0&&g!=="rules"?"Open talk after the turns":(g==="copycat"||g==="agenda"?"Debate timer":g==="glitch"?"Investigation timer":"Talk timer"),timerOpts,c.timer,set("timer"),g==="rules"?"A 10-second countdown opens the gate.":"A 10-second countdown starts the talking. Every timer has a Skip button."));
+  box.append(segRow(g==="rules"?"Round time limit":(c.turn>0||c.ask>0)&&g!=="rules"?"Open talk after that":(g==="copycat"||g==="agenda"?"Debate timer":g==="glitch"?"Investigation timer":"Talk timer"),timerOpts,c.timer,set("timer"),g==="rules"?"When time runs out, the rule is revealed.":"When time runs out, voting starts by itself. Everybody can also tap “Ready to vote” on their phone."));
   if(G.seg){
     const few=mode==="local"&&players.length<6;
     box.append(segRow(G.seg,[[1,"One"],[2,"Two",few]],few?1:c.count,set("count"),mode==="local"?(few?"Two unlocks at 6 players.":""):"Two only kicks in when 6 or more phones join."));
@@ -586,15 +598,16 @@ function localClockRender(){
   $("timerTitle").textContent=clockTitle(g,game.type,w=>w);
   const left=g?Math.max(0,(LC.endsAt-Date.now())/1000):0;
   $("timer").textContent=fmt(left);$("timer").classList.toggle("hurry",!!g&&left>0&&left<=10&&g.k!=="count");
+  if(g&&g.k==="ask"){$("timerHead").textContent="Question "+no+" of "+n;$("timerTitle").textContent=g.who+", what does your file say for “"+game.built.meta.labels[g.fact]+"”?"}
   const nx=nextSpeaker(LC);$("timerNext").textContent=g?(nx?"Up next: "+nx:""):"Time to vote!";
   $("timerBtn").hidden=$("timerReset").hidden=!g;
-  $("timerBtn").textContent=!g?"":g.k==="count"?"Skip countdown":g.k==="turn"?(nx?"Next player":"End turns"):"Skip timer";
-  $("orderList").querySelectorAll("li").forEach(li=>li.classList.toggle("now",!!g&&g.k==="turn"&&li.textContent===g.who));
+  $("timerBtn").textContent=!g?"":g.k==="count"?"Skip countdown":g.k==="turn"?(nx?"Next player":"End turns"):g.k==="ask"?"Next question":"Skip timer";
+  $("orderList").querySelectorAll("li").forEach(li=>li.classList.toggle("now",!!g&&(g.k==="turn"||g.k==="ask")&&li.textContent===g.who));
 }
 function localClockStart(order){
   resetTimer();LC=newClock(buildSeq(game.type,"clues",order));localClockRender();
   tInt=setInterval(()=>{if(!LC||$("vClues").hidden)return;
-    if(clockTick(LC,true)){clockGo(LC,LC.i+1);const g=clockSeg(LC);if(g&&g.k==="turn")FX.play("pop");if(!g){clearInterval(tInt);tInt=null}}
+    if(clockTick(LC,true)){clockGo(LC,LC.i+1);const g=clockSeg(LC);if(g&&(g.k==="turn"||g.k==="ask"))FX.play("pop");if(!g){clearInterval(tInt);tInt=null;if(LC.seq.length>1){$("toVote").click();return}}}
     localClockRender()},250);
 }
 $("timerBtn").onclick=()=>{if(!LC)return;FX.play("swoosh");clockGo(LC,LC.i+1);if(LC.done){clearInterval(tInt);tInt=null}localClockRender()};
@@ -605,7 +618,7 @@ function showClues(){
   const tp=$("talkPrompt");tp.textContent="";
   if(game.type==="flaugin"){$("talkTitle").textContent="Clue round";$("talkSub").textContent="One word each, in this order. Not too obvious, not too vague.";tp.hidden=true}
   else if(game.type==="copycat"){$("talkTitle").textContent="Debate time";$("talkSub").textContent="Everyone weighs in, in this order, then talk freely. Sneak in your mission!";tp.hidden=false;tp.append(el("h3",{text:"The topic"}),el("p",{class:"prompt",text:game.built.meta.prompt}))}
-  else{$("talkTitle").textContent="Investigate";$("talkSub").textContent="Take turns asking each other questions about the case. Don’t read your file out loud!";tp.hidden=false;tp.append(el("h3",{text:"The case"}),el("p",{class:"prompt",text:game.built.meta.title}),el("p",{class:"scene",text:game.built.meta.scene}))}
+  else{$("talkTitle").textContent="Investigate";$("talkSub").textContent="The hot seat goes around. Say what YOUR file says. If it sounds wrong, somebody’s tweakin’.";tp.hidden=false;tp.append(el("h3",{text:"The case"}),el("p",{class:"prompt",text:game.built.meta.title}),el("p",{class:"scene",text:game.built.meta.scene}))}
   show("vClues");{const sc=sceneFor(game.type,game.type==="flaugin"?"clues":"talk");Trans.play(sc[0],sc[1],{quiet:true})}localClockStart(order);FX.play("whoosh");ANN.say("ready");
 }
 $("toVote").onclick=()=>{resetTimer();showVote();Music.sync();if(!Music.sting("vote"))FX.play("pop")};
@@ -644,7 +657,7 @@ function finishLocal(outcome){
 function finishLocalOdd(v){
   const oddNames=game.fibIdx.map(i=>players[i]);const caught=game.fibIdx.includes(v);
   const copy=game.type==="copycat";
-  if(caught)players.forEach((n,i)=>{if(!game.fibIdx.includes(i))scores[n]=(scores[n]||0)+2});
+  if(caught)players.forEach((n,i)=>{if(!game.fibIdx.includes(i))scores[n]=(scores[n]||0)+(copy?2:3)});
   else oddNames.forEach(n=>scores[n]=(scores[n]||0)+4);
   store.set("scores",scores);
   $("resTitle").className="verdict "+(caught?"win":"lose");
@@ -652,7 +665,7 @@ function finishLocalOdd(v){
   $("resLine").textContent=caught?"You voted for "+players[v]+". Nice detective work.":"You voted for "+players[v]+", but the "+(copy?"Parrot":"one tweakin’")+" was "+oddNames.join(" and ")+".";
   const rv=Object.assign({},game.built.secret,{odd:game.fibIdx.map(String)});
   $("resDetails").textContent="";$("resDetails").append(revealDetails(game.type,rv,id=>players[+id]));
-  $("resNote").textContent="Caught: +2 to everyone else. Got away: +4 to the "+(copy?"Parrot":"one tweakin’")+".";
+  $("resNote").textContent="Caught: +"+(copy?2:3)+" to everyone else. Got away: +4 to the "+(copy?"Parrot":"one tweakin’")+".";
   renderScoreTable($("scoreBody"),players.map(n=>[n,scores[n]||0]),true);show("vResult");drumThen(caught,$("resTitle"));
 }
 /* drumroll, then the verdict lands with a fanfare (and confetti) or a sad trombone */
@@ -701,7 +714,7 @@ async function openRoom(){
 }
 function freshRound(){
   Object.assign(H,{ready:{},votes:{},voted:null,outcome:"",tally:null,tie:false,showWord:false,endsAt:0,word:"",fib:[],clown:null,hasClown:false,ext:null,
-    meta:null,secret:null,first:{},final:{},log:[],solved:[],guesses:{},tryAt:{},rp:{},reveal:null,err:""});
+    meta:null,secret:null,first:{},final:{},log:[],solved:[],guesses:{},tryAt:{},rp:{},reveal:null,err:"",rv:{},checks:{},tries:0,allAt:0,autoKey:"",hold:false,revealing:false});
 }
 function resumeRoom(h){
   keepAwake();document.body.classList.add("tv");
@@ -712,10 +725,19 @@ function resumeRoom(h){
   ch=channelFor(H.code,"host");
   ch.on("presence",{event:"sync"},()=>{noteJoins();renderHost()})
     .on("presence",{event:"join"},()=>broadcast())
+    .on("broadcast",{event:"voteready"},({payload})=>{   // "I'm ready to vote"
+      const p=payload||{};if(!H||!inRoster(p.pid)||p.round!==H.round||(H.phase!=="talk"&&H.phase!=="clues")||H.rv[p.pid])return;
+      H.rv[p.pid]=true;FX.play("pop");broadcast();renderHost();
+    })
+    .on("broadcast",{event:"check"},({payload})=>{   // Tweakin: "matches my file" or "not in my file"
+      const p=payload||{};const g=H&&clockSeg(H.clock);
+      if(!g||g.k!=="ask"||p.i!==H.clock.i||p.round!==H.round||p.pid===g.who||!inRoster(p.pid))return;
+      const c=H.checks[p.i]=H.checks[p.i]||{};const had=p.pid in c;c[p.pid]=!!p.ok;if(!had)FX.play("vote");broadcast();renderHost();
+    })
     .on("broadcast",{event:"hello"},()=>broadcast())
     .on("broadcast",{event:"skip"},({payload})=>{   // the player whose turn it is tapped "I'm done"
       const p=payload||{};const g=H&&clockSeg(H.clock);
-      if(g&&g.k==="turn"&&g.who===p.pid&&p.i===H.clock.i)hostClockNext(true);
+      if(g&&(g.k==="turn"||g.k==="ask")&&g.who===p.pid&&p.i===H.clock.i)hostClockNext(true);
     })
     .on("broadcast",{event:"ready"},({payload})=>{
       const p=payload||{};if(!H||!inRoster(p.pid)||p.round!==H.round)return;
@@ -740,7 +762,7 @@ function resumeRoom(h){
     });
   clearInterval(hostBeat);hostBeat=setInterval(broadcast,4000);
   clearInterval(hostKeep);hostKeep=setInterval(()=>{if(H)api({action:"touch",code:H.code,hostToken:H.hostToken}).catch(()=>{})},10*60*1000);
-  clearInterval(hostTick);hostTick=setInterval(hostClockTick,250);
+  clearInterval(hostTick);hostTick=setInterval(()=>{hostClockTick();hostAuto()},250);
   mode="host";setTag(GAMES[H.game].name+" · Room "+H.code);show("vHost");renderHost();
 }
 function hostClockTick(){
@@ -754,27 +776,71 @@ function hostClockTick(){
 function hostClockNext(skipped){
   if(!H||!H.clock)return;
   if(skipped)FX.play("swoosh");
-  if(H.phase==="cards"){const nx=H.game==="flaugin"?"clues":"talk";if(H.clock.i>=H.clock.seq.length-1)return setPhase(nx)}
-  const ok=clockGo(H.clock,H.clock.i+1);H.endsAt=H.clock.endsAt;
-  if(ok){const g=clockSeg(H.clock);if(g.k==="turn"&&mode==="host"){FX.play("pop")}}
-  if(H.phase==="cards"&&H.clock.done)return setPhase(H.game==="flaugin"?"clues":"talk");
+  const last=H.clock.i>=H.clock.seq.length-1,seg=clockSeg(H.clock);
+  if(last&&seg&&seg.k!=="count")return phaseTimeUp();
+  const ok=clockGo(H.clock,H.clock.i+1);H.endsAt=H.clock.endsAt;H.allAt=0;
+  if(ok){const g=clockSeg(H.clock);if((g.k==="turn"||g.k==="ask")&&mode==="host")FX.play("pop")}
   broadcast();renderHost();
+}
+/* ---------- the round runs itself ----------
+   Time up, or everybody on their phone is done: go to the next screen. The big button still works as "go now". */
+function phaseTimeUp(){
+  if(H.phase==="cards")return setPhase(H.game==="flaugin"?"clues":"talk");
+  if(H.phase==="clues"||H.phase==="talk")return startVote();
+  if(H.phase==="vote")return hostReveal(H.tries>0);
+  if(H.phase==="final")return agendaReveal(H.tries>0);
+  if(H.phase==="play"&&H.game==="rules")return rulesReveal();
+}
+function startVote(){H.voteRound++;H.votes={};H.final={};H.tries=0;H.tie=false;H.endsAt=0;setPhase(H.game==="agenda"?"final":"vote")}
+/* Phones that dropped off never hold up the table; at least half the round has to be in. */
+function allIn(ids,done){const on=new Set(phones().map(p=>p.pid));const n=ids.filter(done).length;return n>0&&n>=Math.ceil(ids.length/2)&&ids.every(id=>done(id)||!on.has(id))}
+function autoStep(){
+  const ids=H.roster.map(r=>r.pid),ph=H.phase;
+  if(PLUG[H.game])return PLUG[H.game].auto?PLUG[H.game].auto(ph):null;
+  if(H.tie&&(ph==="vote"||ph==="final"))return {secs:5,label:"Voting again",go:hostRevote};
+  if(ph==="cards"){const ag=H.game==="agenda";
+    return {all:allIn(ids,id=>ag?H.first[id]!=null:H.ready[id]),wait:H.game==="glitch"?4000:2000,label:"Starting",go:()=>setPhase(H.game==="flaugin"?"clues":"talk")}}
+  if(ph==="clues"||ph==="talk"){const g=clockSeg(H.clock);
+    if(g&&g.k==="ask"){const c=H.checks[H.clock.i]||{};const o=ids.filter(id=>id!==g.who);return {all:allIn(o,id=>id in c),wait:2200,go:()=>hostClockNext(true)}}
+    return {all:allIn(ids,id=>H.rv[id]),wait:900,go:startVote}}
+  if(ph==="vote")return {all:allIn(ids,id=>H.votes[id]),wait:1300,label:"Revealing",go:()=>hostReveal(H.tries>0)};
+  if(ph==="final")return {all:allIn(ids,id=>H.final[id]!=null),wait:1300,label:"Revealing",go:()=>agendaReveal(H.tries>0)};
+  if(ph==="play"&&H.game==="rules")return {all:allIn(ids,id=>H.solved.includes(id)||(H.guesses[id]||0)>=(H.maxGuesses||2)),wait:2500,label:"Revealing",go:rulesReveal};
+  return null;
+}
+function hostAuto(){
+  if(!H||mode!=="host"||$("vHost").hidden||H.revealing||dealing)return;
+  const key=[H.epoch,H.phase,H.voteRound,H.clock?H.clock.i:0,H.tie].join("|");
+  if(key!==H.autoKey){H.autoKey=key;H.autoAt=Date.now();H.allAt=0;H.hold=false}
+  const a=autoStep(),bar=$("autoBar");
+  if(!a||H.hold){if(bar&&!a)bar.remove();return}
+  const now=Date.now();if(a.all){if(!H.allAt)H.allAt=now}else H.allAt=0;
+  let at=a.secs?H.autoAt+a.secs*1000:0,from=H.autoAt;
+  if(H.allAt){const t=H.allAt+(a.wait||1500);if(!at||t<at){at=t;from=H.allAt}}
+  if(!at){if(bar)bar.remove();return}
+  if(now>=at){H.hold=true;if(bar)bar.remove();a.go();return}
+  if(a.label&&!(a.secs>30&&at-now>10000&&!H.allAt)){
+    const b=bar||el("div",{id:"autoBar",class:"auto-bar"},el("i"),el("span"),el("button",{type:"button",class:"btn-small btn-chalk",text:"Hold on",onclick:()=>{H.hold=true;const x=$("autoBar");if(x)x.remove()}}));
+    if(!bar)$("hostMain").append(b);
+    b.children[0].style.width=Math.min(100,(now-from)/(at-from)*100)+"%";
+    b.children[1].textContent=a.label+" in "+Math.max(1,Math.ceil((at-now)/1000));
+  }
 }
 function clockPublic(){
   const C=H.clock;if(!C||!C.seq.length)return null;const g=clockSeg(C);const [no,n]=turnInfo(C);
-  return {i:C.i,k:g?g.k:"done",who:g&&g.who||null,turnNo:no,turnN:n,next:nextSpeaker(C)};
+  return {i:C.i,k:g?g.k:"done",who:g&&g.who||null,fact:g&&g.fact!=null?g.fact:null,turnNo:no,turnN:n,next:nextSpeaker(C)};
 }
 function clockPanel(){
   const C=H.clock;if(!C||!C.seq.length)return null;
   const g=clockSeg(C);const [no,n]=turnInfo(C);
-  const p=el("div",{class:"panel clock-panel"+(g&&g.k==="turn"?" turn":"")},el("h3",{text:g&&g.k==="turn"?"Turn "+no+" of "+n:g&&g.k==="count"?"Starting in":"Timer"}));
+  const p=el("div",{class:"panel clock-panel"+(g&&(g.k==="turn"||g.k==="ask")?" turn":"")},el("h3",{text:g&&g.k==="turn"?"Turn "+no+" of "+n:g&&g.k==="ask"?"Question "+no+" of "+n:g&&g.k==="count"?"Starting in":"Timer"}));
   p.append(el("p",{class:"clock-title",text:clockTitle(g,H.game,nameOf)}));
   p.append(el("div",{class:"timer",id:"hostTimer",text:g?fmt(Math.max(0,(C.endsAt-Date.now())/1000)):"0:00"}));
   const nx=nextSpeaker(C);
-  if(g&&nx&&g.k!=="study")p.append(el("p",{class:"sub",style:"margin:0",text:"Up next: "+nameOf(nx)}));
+  if(g&&nx&&g.k!=="study"&&g.k!=="ask")p.append(el("p",{class:"sub",style:"margin:0",text:"Up next: "+nameOf(nx)}));
   if(!g)p.append(el("p",{class:"sub",style:"margin:0",text:H.game==="rules"?"Reveal the rule when you're ready.":"Vote when you're ready."}));
   if(g){
-    const skipText=g.k==="study"?"Skip, start now":g.k==="count"?"Skip countdown":g.k==="turn"?(nx?"Next player":"End turns"):"Skip timer";
+    const skipText=g.k==="study"?"Skip, start now":g.k==="count"?"Skip countdown":g.k==="turn"?(nx?"Next player":"End turns"):g.k==="ask"?"Next question":g.k==="vote"?"Reveal now":H.phase==="play"?"Reveal the rule":"Vote now";
     p.append(el("div",{class:"row"},el("button",{class:"btn-felt",text:skipText,onclick:()=>hostClockNext(true)}),
       el("button",{class:"btn-ghost",text:"+30 sec",onclick:()=>{C.endsAt=Math.max(Date.now(),C.endsAt)+30000;H.endsAt=C.endsAt;C.lastSec=null;broadcast();renderHost()}})));
   }
@@ -782,7 +848,7 @@ function clockPanel(){
 }
 function orderList(){
   const g=clockSeg(H.clock);const ol=el("ol",{class:"order"});
-  H.order.forEach(pid=>ol.append(el("li",{class:g&&g.k==="turn"&&g.who===pid?"now":null,text:nameOf(pid)})));
+  H.order.forEach(pid=>ol.append(el("li",{class:g&&(g.k==="turn"||g.k==="ask")&&g.who===pid?"now":null,text:nameOf(pid)})));
   return ol;
 }
 const add=(box,...kids)=>kids.forEach(k=>{if(k)box.append(k)});
@@ -800,7 +866,7 @@ function inRoster(pid){return !!H&&H.roster.some(r=>r.pid===pid)}
 function nameOf(pid){const r=H&&H.roster.find(x=>x.pid===pid);return r?r.name:(H&&H.names[pid])||"Someone"}
 function publicState(){
   const showSecret=H.phase==="result"||(H.phase==="guess"&&H.showWord);
-  return {code:H.code,game:H.game,epoch:H.epoch,phase:H.phase,round:H.round,roster:H.roster,order:H.order,voteRound:H.voteRound,
+  return {code:H.code,game:H.game,epoch:H.epoch,phase:H.phase,round:H.round,roster:H.roster,order:H.order,voteRound:H.voteRound,rv:Object.keys(H.rv),again:H.tries>0,checks:H.game==="glitch"&&H.clock?Object.fromEntries(Object.entries(H.checks).map(([i,c])=>[i,{y:Object.values(c).filter(Boolean).length,n:Object.values(c).filter(v=>!v).length,by:Object.keys(c)}])):null,
     ready:Object.keys(H.ready),voted:Object.keys(H.votes),votedOut:H.voted,outcome:H.outcome,endsAt:H.endsAt,clock:clockPublic(),showWord:H.showWord,
     word:H.game==="flaugin"&&showSecret?H.word:null,fib:H.game==="flaugin"&&H.phase==="result"?H.fib:null,clown:H.game==="flaugin"&&H.phase==="result"?H.clown:null,hasClown:H.game==="flaugin"&&!!H.hasClown,
     meta:H.meta,firstIn:Object.keys(H.first),finalIn:Object.keys(H.final),
@@ -810,13 +876,14 @@ function publicState(){
     scores:H.roster.map(r=>[r.pid,H.scores[r.pid]||0])};
 }
 function broadcast(){if(ch&&H)ch.send({type:"broadcast",event:"state",payload:publicState()}).catch(()=>{})}
-function setPhase(p){const prev=H.phase;H.phase=p;H.epoch=Date.now();H.lastSec=null;H.clock=newClock(buildSeq(H.game,p,H.order));H.endsAt=H.clock.endsAt;broadcast();renderHost();saveHost();Music.sync();if(mode==="host")phaseFx(p,prev)}
+function setPhase(p){const prev=H.phase;H.phase=p;H.epoch=Math.max(Date.now(),(H.epoch||0)+1);H.rv={};if(p==="talk")H.checks={};H.lastSec=null;H.clock=newClock(buildSeq(H.game,p,H.order));H.endsAt=H.clock.endsAt;broadcast();renderHost();saveHost();Music.sync();if(mode==="host")phaseFx(p,prev)}
 function noteJoins(){
   if(!H)return;let any=false;
   phones().forEach(p=>{if(!H.known.has(p.pid)){H.known.add(p.pid);if(H.knownInit){H.fresh[p.pid]=Date.now();any=true}}});
   H.knownInit=true;if(any&&mode==="host")FX.play("join");
 }
 function hostWon(){
+  if(H.reveal&&H.reveal.won===false)return false;
   if(H.game==="flaugin")return H.outcome==="caught"||H.phase==="guess";
   if(H.game==="copycat"||H.game==="glitch")return !!(H.reveal&&H.reveal.caught);
   if(H.game==="rules")return !!(H.reveal&&H.reveal.solved.length);
@@ -889,9 +956,10 @@ async function hostDeal(){
 }
 function tally(){const c={};Object.values(H.votes).forEach(t=>{c[t]=(c[t]||0)+1});return c}
 async function hostReveal(force){
+  if(H.revealing)return;
   const c=tally();const max=Math.max(0,...Object.values(c));const top=Object.keys(c).filter(k=>c[k]===max);
   H.tally=c;
-  if(!force&&(max===0||top.length>1)){H.tie=true;if(max>0){FX.play("tie");ANN.line("tie")}renderHost();return}
+  if(!force&&(max===0||top.length>1)){H.tie=true;H.clock=null;H.endsAt=0;if(max>0){FX.play("tie");ANN.line("tie")}broadcast();renderHost();return}
   H.tie=false;
   if(H.game==="copycat"||H.game==="glitch"){
     const odd=H.secret.odd;const caughtId=max>0&&top.length===1?top[0]:null;
@@ -903,14 +971,15 @@ async function hostReveal(force){
     H.reveal=Object.assign({caughtId,caught:!!caughtId&&odd.includes(caughtId),rp,tally:c},H.secret,H.meta);
     return setPhase("result");
   }
-  H.voted=top[0];
+  H.voted=max>0&&top.length===1?top[0]:null;H.revealing=true;
   try{const r=await api({action:"reveal",code:H.code,hostToken:H.hostToken});H.word=r.word;H.fib=r.fib;H.clown=r.clown||null;markUsed(H.packId,r.word);noteOdd(r.fib)}
-  catch(e){H.err=e.message;renderHost();return}
+  catch(e){H.err=e.message;H.hold=true;renderHost();return}
+  finally{H.revealing=false}
   H.err="";
   if(H.clown&&H.voted===H.clown)return hostFinish("clowned");
   if(H.fib.includes(H.voted))setPhase("guess");else hostFinish("escaped");
 }
-function hostRevote(){H.voteRound++;H.votes={};H.tally=null;H.tie=false;setPhase("vote")}
+function hostRevote(){H.voteRound++;H.votes={};H.final={};H.tally=null;H.tie=false;H.tries++;setPhase(H.game==="agenda"?"final":"vote")}
 function hostFinish(outcome){
   H.outcome=outcome;award(H.scores,outcome,H.roster.map(r=>r.pid),H.fib,H.voted);setPhase("result");
 }
@@ -918,7 +987,7 @@ function hostFinish(outcome){
 function agendaReveal(force){
   const ids=H.roster.map(r=>r.pid);
   const s=scoreAgendas(H.secret.agendas,H.first,H.final,ids,H.meta.options);
-  if(!force&&s.chosen==null){H.tie=true;H.tally=s.counts;if(Math.max(...s.counts)>0){FX.play("tie");ANN.line("tie")}renderHost();return}
+  if(!force&&s.chosen==null){H.tie=true;H.clock=null;H.endsAt=0;H.tally=s.counts;if(Math.max(...s.counts)>0){FX.play("tie");ANN.line("tie")}broadcast();renderHost();return}
   H.tie=false;const rp={};
   ids.forEach(id=>{if(s.results[id]){rp[id]=3;H.scores[id]=(H.scores[id]||0)+3}});
   H.reveal={chosen:s.chosen,counts:s.counts,firstCounts:s.firstCounts,rp,
@@ -978,6 +1047,8 @@ function optionsGrid(options,counts,winner){
   options.forEach((o,i)=>g.append(el("div",{class:"opt"+(winner===i?" win":"")},document.createTextNode(o),counts?el("small",{text:counts[i]+(counts[i]===1?" vote":" votes")}):null)));
   return g;
 }
+/* "Ready to vote" taps while everybody talks. */
+function readyPanel(){const n=Object.keys(H.rv).length;return el("div",{class:"panel"},el("h3",{text:"Ready to vote · "+n+" of "+H.roster.length}),chipsFor(H.roster,r=>H.rv[r.pid]))}
 let lastHostEpoch=0;
 function renderHost(){
   if(!H||mode!=="host")return;
@@ -1018,7 +1089,7 @@ function renderHostFlaugin(main,side){
     main.append(el("p",{class:"big-msg",text:"One word each, in this order."}));
     main.append(el("div",{class:"panel"},el("h3",{text:"Speaking order"}),orderList()));
     if(H.hasClown)main.append(el("p",{class:"sub",text:"🧌 There's a Troll this round. Careful who you vote out!"}));
-    main.append(el("button",{class:"btn-big",text:"Time to vote",onclick:()=>{H.voteRound++;H.votes={};H.endsAt=0;setPhase("vote")}}));
+    main.append(readyPanel(),el("button",{class:"btn-big",text:"Vote now",onclick:startVote}));
     add(side,clockPanel());
     if(H.hint)side.append(el("div",{class:"panel"},el("h3",{text:"Pack"}),el("p",{style:"margin:0;font-size:1.2rem;font-weight:800",text:PACKS[H.packId].name})));
     return;
@@ -1032,7 +1103,7 @@ function renderHostFlaugin(main,side){
     main.append(p);side.append(el("div",{class:"panel"},el("h3",{text:"The votes"}),tallyBars(false)));return;
   }
   if(H.phase==="result"){
-    const fibNames=H.fib.map(nameOf);const [t,cls,line]=verdictText(H.outcome,fibNames.join(" and "),nameOf(H.voted));
+    const fibNames=H.fib.map(nameOf);const [t,cls,line]=verdictText(H.outcome,fibNames.join(" and "),H.voted?nameOf(H.voted):null);
     main.append(el("p",{class:"verdict "+cls,text:t}));
     const l=el("p",{class:"reveal-line",text:line+" The word was "});l.append(el("b",{text:H.word}),document.createTextNode(". "+(fibNames.length>1?"The Flaugers: ":"The Flauger: ")+fibNames.join(" and ")+"."+(H.clown?" The Troll: "+nameOf(H.clown)+".":"")));main.append(l);
     const sb2=scoreboard();sb2.append(el("p",{class:"sub",style:"font-size:.82rem",text:"Flauger escapes: +2. Caught but guesses the word: +1. Caught and misses: +1 to everyone else."+(H.clown?" Troll voted out: +3 to the Troll, +2 to the Flauger.":"")}));main.append(sb2);
@@ -1045,27 +1116,28 @@ function renderVote(main,side,title){
   main.append(el("p",{class:"big-msg",text:title}));
   main.append(el("div",{class:"panel"},el("h3",{text:"Votes in · "+n+" of "+H.roster.length}),chipsFor(H.roster,r=>H.votes[r.pid])));
   if(H.tie){
-    const anyway=H.game!=="flaugin"?el("button",{class:"btn-ghost",text:"Reveal anyway",onclick:()=>hostReveal(true)}):null;
-    side.append(el("div",{class:"panel"},el("h3",{text:n?"It's a tie!":"No votes yet"}),tallyBars(false),el("p",{class:"sub",text:"Talk it out, then vote again."}),el("div",{class:"row"},el("button",{class:"btn-felt",text:"Vote again",onclick:hostRevote}),anyway)));
+    const anyway=el("button",{class:"btn-ghost",text:"Reveal anyway",onclick:()=>hostReveal(true)});
+    side.append(el("div",{class:"panel"},el("h3",{text:n?"It's a tie!":"No votes yet"}),tallyBars(false),el("p",{class:"sub",text:"One more vote. If it\u2019s still split, we reveal anyway."}),el("div",{class:"row"},el("button",{class:"btn-felt",text:"Vote again",onclick:hostRevote}),anyway)));
   }
-  const rv=el("button",{class:"btn-big",text:n===H.roster.length?"Everyone voted. Reveal!":"Reveal votes",onclick:()=>hostReveal(false)});rv.disabled=n===0;
-  main.append(rv,errLine());
+  const rv=el("button",{class:"btn-big",text:n===H.roster.length?"Everyone voted. Reveal!":"Reveal votes",onclick:()=>hostReveal(H.tries>0)});rv.disabled=n===0||H.revealing;
+  if(!H.tie)main.append(rv);main.append(errLine());add(side,clockPanel());
 }
 function renderHostOdd(main,side){
   const copy=H.game==="copycat";
   const prompt=()=>copy?promptCard("Debate topic",H.meta.prompt):promptCard("The case",H.meta.title,H.meta.scene);
   if(H.phase==="cards"){
     const n=H.roster.filter(r=>H.ready[r.pid]).length;
-    main.append(el("p",{class:"big-msg",text:copy?"Check your secret mission.":"Read your case file."}),el("p",{class:"sub",text:"Press and hold your card on your phone. Don't let anyone see!"}));
+    main.append(el("p",{class:"big-msg",text:copy?"Check your secret mission.":"Read your case file."}),el("p",{class:"sub",text:copy?"Press and hold your card on your phone. Don't let anyone see!":"Everybody's phone has the same case file, except somebody's has details that are off. They don't know it's them!"}));
     main.append(el("div",{class:"panel"},el("h3",{text:"Ready · "+n+" of "+H.roster.length}),chipsFor(H.roster,r=>H.ready[r.pid])));
     main.append(el("button",{class:"btn-big",text:n===H.roster.length?(copy?"Everyone's ready. Start the debate":"Everyone's ready. Start investigating"):(copy?"Start the debate":"Start investigating"),onclick:()=>{H.endsAt=0;setPhase("talk")}}));
     add(side,clockPanel(),prompt(),joinCard());return;
   }
   if(H.phase==="talk"){
+    if(!copy&&cfg("glitch").ask>0)return renderHotSeat(main,side,prompt);
     main.append(prompt());
-    if(copy||cfg(H.game).turn>0)main.append(el("div",{class:"panel"},el("h3",{text:copy?"Everyone weighs in, in this order":"Turn order"}),orderList()));
+    if(copy)main.append(el("div",{class:"panel"},el("h3",{text:copy?"Everyone weighs in, in this order":"Turn order"}),orderList()));
     if(!copy)main.append(el("div",{class:"panel"},el("h3",{text:"How to investigate"}),el("p",{style:"margin:0",text:"Ask each other questions like “What time did it happen?” Answer honestly from your own file. One file has some wrong details, and nobody knows whose."})));
-    main.append(el("button",{class:"btn-big",text:"Time to vote",onclick:()=>{H.voteRound++;H.votes={};H.endsAt=0;setPhase("vote")}}));
+    main.append(readyPanel(),el("button",{class:"btn-big",text:"Vote now",onclick:startVote}));
     add(side,clockPanel());
     return;
   }
@@ -1080,6 +1152,24 @@ function renderHostOdd(main,side){
     side.append(el("div",{class:"panel"},el("h3",{text:"The votes"}),tallyBars(true,rv.odd)),joinCard());return;
   }
 }
+/* Tweakin: the TV puts one person at a time in the hot seat and keeps the evidence board. */
+function renderHotSeat(main,side,prompt){
+  const m=H.meta,g=clockSeg(H.clock),C=H.clock;
+  if(g&&g.k==="ask"){
+    const c=H.checks[C.i]||{},v=Object.values(c),yes=v.filter(Boolean).length,no=v.length-yes;
+    main.append(el("div",{class:"hot-seat"},el("p",{class:"eyebrow",text:"In the hot seat"}),el("p",{class:"hot-name",text:nameOf(g.who)}),
+      el("p",{class:"hot-q"},document.createTextNode("What does your file say for "),el("b",{text:m.labels[g.fact]}),document.createTextNode("?")),
+      el("div",{class:"hot-tally"},el("span",{class:"yes",text:"✓ "+yes+" match"}),el("span",{class:"no",text:"✗ "+no+" don’t"}))));
+    main.append(el("p",{class:"sub",text:nameOf(g.who)+", say it out loud. Everybody else, tap if your file agrees."}));
+  }else main.append(prompt(),el("p",{class:"big-msg",text:g&&g.k==="count"?"Hot seat questions coming up.":"So who’s tweakin’? Talk it out."}));
+  const ul=el("ul",{class:"evidence"});
+  C.seq.forEach((q,i)=>{if(q.k!=="ask")return;const c=H.checks[i]||{},v=Object.values(c),no=v.filter(x=>!x).length,done=C.done||C.i>i;
+    ul.append(el("li",{class:(g===q?"now ":"")+(done&&no?"off":done?"ok":"")},el("b",{text:m.labels[q.fact]}),el("span",{text:nameOf(q.who)}),el("em",{text:done?(no?"✗ "+no+" said that’s not in their file":v.length?"✓ Everybody agreed":"No answers"):g===q?"Now":""})))});
+  main.append(el("div",{class:"panel evidence-panel"},el("h3",{text:"Evidence board"}),ul));
+  if(!g||g.k==="open")main.append(readyPanel());
+  main.append(el("button",{class:g&&g.k==="ask"?"btn-chalk btn-small":"btn-big",text:"Vote now",onclick:startVote}));
+  add(side,clockPanel());if(g&&g.k==="ask")side.append(prompt());
+}
 function renderHostAgenda(main,side){
   const m=H.meta;
   const prompt=()=>el("div",{class:"tv-prompt"},el("p",{class:"eyebrow",text:m.title}),el("p",{class:"prompt",text:m.question}),optionsGrid(m.options));
@@ -1093,7 +1183,7 @@ function renderHostAgenda(main,side){
   if(H.phase==="talk"){
     main.append(prompt(),el("div",{class:"panel"},el("h3",{text:"Debate and negotiate"}),el("p",{style:"margin:0",text:"Make your case. Make deals. Change minds. Just don't reveal your agenda!"})));
     if(cfg("agenda").turn>0)main.append(el("div",{class:"panel"},el("h3",{text:"Everyone pleads their case, in this order"}),orderList()));
-    main.append(el("button",{class:"btn-big",text:"Final vote",onclick:()=>{H.voteRound++;H.final={};H.endsAt=0;setPhase("final")}}));
+    main.append(readyPanel(),el("button",{class:"btn-big",text:"Final vote now",onclick:startVote}));
     add(side,clockPanel());
     return;
   }
@@ -1104,11 +1194,11 @@ function renderHostAgenda(main,side){
     if(H.tie){
       const mx=Math.max(...H.tally);const ties=mx>0?H.tally.map((c,i)=>c===mx?m.options[i]:null).filter(Boolean):[];
       side.append(el("div",{class:"panel"},el("h3",{text:ties.length?"Tie: "+ties.join(" vs "):"No votes yet"}),el("p",{class:"sub",text:"Vote again to break the tie, or reveal with no decision."}),
-        el("div",{class:"row"},el("button",{class:"btn-felt",text:"Vote again",onclick:()=>{H.voteRound++;H.final={};H.tie=false;setPhase("final")}}),el("button",{class:"btn-ghost",text:"No decision",onclick:()=>agendaReveal(true)}))));
+        el("div",{class:"row"},el("button",{class:"btn-felt",text:"Vote again",onclick:hostRevote}),el("button",{class:"btn-ghost",text:"No decision",onclick:()=>agendaReveal(true)}))));
     }
     side.prepend(prompt());
-    const rv=el("button",{class:"btn-big",text:n===H.roster.length?"Everyone voted. Reveal!":"Reveal the decision",onclick:()=>agendaReveal(false)});rv.disabled=n===0;
-    main.append(rv);return;
+    const rv=el("button",{class:"btn-big",text:n===H.roster.length?"Everyone voted. Reveal!":"Reveal the decision",onclick:()=>agendaReveal(H.tries>0)});rv.disabled=n===0;
+    if(!H.tie)main.append(rv);add(side,clockPanel());return;
   }
   if(H.phase==="result"){
     const rv=H.reveal;
@@ -1228,11 +1318,14 @@ function onState(s){
   if(inRound&&(PLUG[s.game]?(PLUG[s.game].cardPhases||[]).includes(s.phase):s.game!=="rules"&&CARD_PHASES.includes(s.phase))&&(!P.card||P.card.round!==s.round||P.card.game!==s.game)&&!P.fetching)fetchCard();
   // re-send anything the TV may have missed
   if(inRound&&P.peekedRound===s.round&&!(s.ready||[]).includes(P.pid))sendReady();
+  if(inRound&&P.vr===s.epoch&&(s.phase==="talk"||s.phase==="clues")&&!(s.rv||[]).includes(P.pid))sendVoteReady();
+  if(inRound&&P.chk&&s.clock&&s.clock.k==="ask"&&P.chk.i===s.clock.i&&P.chk.round===s.round&&!(((s.checks||{})[s.clock.i]||{}).by||[]).includes(P.pid))sendCheck();
   if(inRound&&s.phase==="vote"&&P.vote&&P.vote.r===s.voteRound&&!(s.voted||[]).includes(P.pid))sendVote();
   if(inRound&&s.game==="agenda"&&s.phase==="cards"&&P.first!=null&&!(s.firstIn||[]).includes(P.pid))sendPick("first",P.first);
   if(inRound&&s.game==="agenda"&&s.phase==="final"&&P.final&&P.final.r===s.voteRound&&!(s.finalIn||[]).includes(P.pid))sendPick("final",P.final.o);
   phoneFx(prev,s,inRound);
-  const changed=!prev||prev.epoch!==s.epoch||prev.phase!==s.phase||prev.showWord!==s.showWord||prev.endsAt!==s.endsAt||prev.round!==s.round||prev.game!==s.game
+  const changed=!prev||prev.epoch!==s.epoch||prev.phase!==s.phase||prev.showWord!==s.showWord||prev.endsAt!==s.endsAt||prev.round!==s.round||prev.game!==s.game||(prev.clock||{}).i!==(s.clock||{}).i||prev.voteRound!==s.voteRound
+    ||(!!s.rv&&s.rv.includes(P.pid)!==(prev.rv||[]).includes(P.pid))
     ||(s.game==="rules"&&JSON.stringify([s.log,s.solved,s.guesses])!==JSON.stringify([prev.log,prev.solved,prev.guesses]))
     ||(!!PLUG[s.game]&&JSON.stringify(s.ext)!==JSON.stringify(prev.ext));
   if(changed)renderPlayer();
@@ -1270,16 +1363,23 @@ async function fetchCard(){
 function playerClock(s){
   const c=s.clock;if(!c)return null;
   const g=c.k==="done"?null:{k:c.k,who:c.who};
-  const box=el("div",{class:"panel clock-panel"+(c.k==="turn"&&c.who===P.pid?" mine":"")});
-  box.append(el("h3",{text:c.k==="turn"?"Turn "+c.turnNo+" of "+c.turnN:c.k==="count"?"Starting in":"Timer"}),el("p",{class:"clock-title",text:clockTitle(g,s.game,pid=>rosterName(s,pid),P.pid)}));
+  const box=el("div",{class:"panel clock-panel"+((c.k==="turn"||c.k==="ask")&&c.who===P.pid?" mine":"")});
+  box.append(el("h3",{text:c.k==="turn"?"Turn "+c.turnNo+" of "+c.turnN:c.k==="ask"?"Question "+c.turnNo+" of "+c.turnN:c.k==="count"?"Starting in":"Timer"}),el("p",{class:"clock-title",text:clockTitle(g,s.game,pid=>rosterName(s,pid),P.pid)}));
   if(g){const t=el("div",{class:"timer"});const upd=()=>{const left=(s.endsAt-Date.now())/1000;t.textContent=left>0?fmt(left):"0:00";t.classList.toggle("hurry",left>0&&left<=10&&c.k!=="count")};upd();clearInterval(pTimer);pTimer=setInterval(upd,500);box.append(t)}
   if(c.k==="turn"&&c.who===P.pid){
     if(!P.myTurnBuzz||P.myTurnBuzz!==s.epoch+":"+c.i){P.myTurnBuzz=s.epoch+":"+c.i;FX.vibrate([60,40,60])}
     box.append(el("button",{class:"btn-felt",text:"I'm done",onclick:()=>{if(ch)ch.send({type:"broadcast",event:"skip",payload:{pid:P.pid,i:c.i}}).catch(()=>{});FX.play("swoosh")}}));
-  }else if(c.next===P.pid&&c.k!=="study")box.append(el("p",{class:"sub",style:"margin:0",text:"You're up next!"}));
+  }else if(c.next===P.pid&&c.k!=="study"&&c.k!=="ask")box.append(el("p",{class:"sub",style:"margin:0",text:"You're up next!"}));
   return box;
 }
 function sendReady(){if(ch&&P.state)ch.send({type:"broadcast",event:"ready",payload:{pid:P.pid,round:P.state.round}}).catch(()=>{})}
+function sendVoteReady(){if(ch&&P.state)ch.send({type:"broadcast",event:"voteready",payload:{pid:P.pid,round:P.state.round}}).catch(()=>{})}
+function sendCheck(){if(ch&&P.chk)ch.send({type:"broadcast",event:"check",payload:{pid:P.pid,round:P.chk.round,i:P.chk.i,ok:P.chk.ok}}).catch(()=>{})}
+/* "Ready to vote": once everybody taps it, the vote opens by itself. */
+function voteReadyBtn(s){
+  const g=s.clock&&s.clock.k;if(g==="count"||g==="ask")return null;const on=P.vr===s.epoch||(s.rv||[]).includes(P.pid);
+  return el("button",{class:on?"btn-chalk":"btn-big",disabled:on?"":null,text:on?"Waiting on everybody else…":"I’m ready to vote",onclick:()=>{P.vr=s.epoch;sendVoteReady();FX.play("vote");FX.vibrate(20);renderPlayer()}});
+}
 function sendVote(){if(ch&&P.vote)ch.send({type:"broadcast",event:"vote",payload:{pid:P.pid,r:P.vote.r,target:P.vote.target}}).catch(()=>{})}
 function sendPick(kind,o){if(ch&&P.state)ch.send({type:"broadcast",event:"pick",payload:{pid:P.pid,round:P.state.round,kind,option:o,r:P.state.voteRound}}).catch(()=>{})}
 function rosterName(s,pid){const r=(s.roster||[]).find(x=>x.pid===pid);return r?r.name:"Someone"}
@@ -1325,6 +1425,7 @@ function renderPlayerInner(){
   };
   const peekAgain=()=>el("details",{class:"panel"},el("summary",{style:"font-weight:800;cursor:pointer",text:s.game==="glitch"?"Look at my case file again":s.game==="flaugin"?"Peek at my card again":s.game==="agenda"?"Peek at my agenda again":"Peek at my mission again"}),el("div",{style:"display:flex;justify-content:center;padding-top:10px"},cardView()));
   const timer=()=>playerClock(s)||el("span");
+  if(s.game==="glitch"&&(s.phase==="cards"||s.phase==="talk"))return renderPlayerCase(v,s,timer);
   const promptPanel=()=>{
     const m=s.meta||{};
     if(s.game==="copycat")return el("div",{class:"panel prompt-panel"},el("h3",{text:"Debate topic"}),el("p",{class:"prompt",text:m.prompt}));
@@ -1341,20 +1442,21 @@ function renderPlayerInner(){
   if(s.phase==="clues"){
     const pos=s.order.indexOf(P.pid)+1;
     v.append(el("p",{class:"big-msg",text:pos===1?"You go first!":"You're #"+pos+" to give a clue."}));
+    add(v,voteReadyBtn(s));
     const ol=el("ol",{class:"order"});s.order.forEach(p=>ol.append(el("li",{class:(p===P.pid?"me":"")+(s.clock&&s.clock.k==="turn"&&s.clock.who===p?" now":"")||null,text:rosterName(s,p)})));
     v.append(timer(),el("div",{class:"panel"},el("h3",{text:"Speaking order"}),ol),peekAgain());
     return;
   }
   if(s.phase==="talk"){
     const head=s.game==="copycat"?"Debate time! Sneak in your mission.":s.game==="glitch"?"Investigate! Ask questions.":"Debate and make deals!";
-    v.append(el("p",{class:"big-msg",text:head}),timer(),promptPanel(),peekAgain());
+    v.append(el("p",{class:"big-msg",text:head}));add(v,voteReadyBtn(s));v.append(timer(),promptPanel(),peekAgain());
     if(s.game==="agenda"&&P.first!=null)v.append(el("p",{class:"status on-felt",text:"Your secret first pick: "+s.meta.options[P.first]+"."}));
     return;
   }
   if(s.phase==="vote"){
     const mine=P.vote&&P.vote.r===s.voteRound?P.vote.target:null;
     const q=s.game==="flaugin"?"Who’s flaugin’?":s.game==="copycat"?"Who’s the Parrot?":"Who’s tweakin’?";
-    v.append(el("p",{class:"big-msg",text:q}),el("p",{class:"sub",text:mine?"Vote sent. Tap another name to change it.":"Tap one name. Votes stay secret until the reveal."}));
+    v.append(el("p",{class:"big-msg",text:q}),el("p",{class:"sub",text:mine?"Vote sent. The reveal starts when everybody’s in.":s.again?"It was a tie! One more vote.":"Tap one name. Votes stay secret until the reveal."}));add(v,playerClock(s));
     const g=el("div",{class:"vote-grid"});
     s.roster.filter(r=>r.pid!==P.pid).forEach(r=>g.append(el("button",{type:"button",text:r.name,"aria-pressed":String(mine===r.pid),onclick:()=>{P.vote={r:s.voteRound,target:r.pid};sendVote();FX.play("vote");FX.vibrate(20);renderPlayer()}})));
     v.append(el("div",{class:"panel"},g));
@@ -1364,7 +1466,7 @@ function renderPlayerInner(){
   }
   if(s.phase==="final"){
     const mine=P.final&&P.final.r===s.voteRound?P.final.o:null;
-    v.append(el("p",{class:"big-msg",text:"Final vote!"}),el("p",{class:"sub",text:mine!=null?"Vote sent. Tap another to change it.":s.meta.question}));
+    v.append(el("p",{class:"big-msg",text:"Final vote!"}),el("p",{class:"sub",text:mine!=null?"Vote sent. The reveal starts when everybody’s in.":s.again?"It was a tie! One more vote.":s.meta.question}));add(v,playerClock(s));
     const g=el("div",{class:"opt-btns"});
     s.meta.options.forEach((o,i)=>g.append(el("button",{type:"button",text:o,"aria-pressed":String(mine===i),onclick:()=>{P.final={r:s.voteRound,o:i};sendPick("final",i);FX.play("vote");FX.vibrate(20);renderPlayer()}})));
     v.append(el("div",{class:"panel"},g),peekAgain());
@@ -1380,7 +1482,7 @@ function renderPlayerInner(){
   if(s.phase==="result"){
     if(s.game==="flaugin"){
       const fibIds=s.fib||[];const fibNames=fibIds.map(p=>rosterName(s,p));
-      const [t]=verdictText(s.outcome,fibNames.join(" and "),rosterName(s,s.votedOut));
+      const [t]=verdictText(s.outcome,fibNames.join(" and "),s.votedOut?rosterName(s,s.votedOut):null);
       const amFib=fibIds.includes(P.pid);
       const scored=phoneScored(s);
       v.append(el("p",{class:"verdict "+(scored?"win":"lose"),text:scored?"You scored!":t}));
@@ -1401,6 +1503,39 @@ function renderPlayerInner(){
     v.append(myScore(s),el("p",{class:"sub",text:"The next round starts from the big screen."}));
     return;
   }
+}
+/* Tweakin on the phone: your case file stays open on screen, the hot-seat line lights up, and you tap whether it matches. */
+let fileHidden=false;
+function renderPlayerCase(v,s,timer){
+  const have=P.card&&P.card.round===s.round&&P.card.game===s.game;
+  if(!have){v.append(P.cardErr?el("div",{class:"panel"},el("p",{class:"status err",text:P.cardErr}),el("button",{class:"btn-felt",text:"Try again",onclick:fetchCard})):el("p",{class:"status on-felt",text:"Opening your case file…"}));return}
+  const c=s.clock||{},ask=s.phase==="talk"&&c.k==="ask",me=ask&&c.who===P.pid;
+  const file=()=>{
+    const ul=el("ul",{class:"facts"});P.card.facts.forEach((f,i)=>ul.append(el("li",{class:ask&&i===c.fact?"lit":null},el("b",{text:f[0]}),el("span",{text:fileHidden?"•••••":f[1]}))));
+    return el("div",{class:"panel case-file"},el("h3",{text:"Your case file"}),el("p",{class:"case-title",text:P.card.title}),ul,
+      el("button",{class:"btn-small btn-ghost",text:fileHidden?"Show my file":"Hide my file",onclick:()=>{fileHidden=!fileHidden;renderPlayer()}}));
+  };
+  if(s.phase==="cards"){
+    const ok=P.peekedRound===s.round;
+    v.append(el("p",{class:"big-msg",text:"Read your case file."}),el("p",{class:"sub",text:"One file has details that are off. It might be yours! Keep your screen to yourself."}),file(),
+      el("button",{class:ok?"btn-chalk":"btn-big",disabled:ok?"":null,text:ok?"Waiting on everybody else…":"Got it, I’m ready",onclick:()=>{P.peekedRound=s.round;sendReady();FX.play("vote");renderPlayer()}}),timer());
+    return;
+  }
+  if(ask){
+    const lab=s.meta.labels[c.fact];
+    if(me){
+      const key=s.epoch+":"+c.i;if(P.myTurnBuzz!==key){P.myTurnBuzz=key;FX.vibrate([60,40,60,40,120])}
+      v.append(el("div",{class:"hot-seat me"},el("p",{class:"eyebrow",text:"You’re in the hot seat"}),el("p",{class:"hot-q"},document.createTextNode("Say what your file says for "),el("b",{text:lab})),el("p",{class:"hot-a",text:P.card.facts[c.fact][1]})),
+        el("button",{class:"btn-felt",text:"I said it, next",onclick:()=>{ch.send({type:"broadcast",event:"skip",payload:{pid:P.pid,i:c.i}}).catch(()=>{});FX.play("swoosh")}}));
+    }else{
+      const mine=P.chk&&P.chk.i===c.i&&P.chk.round===s.round?P.chk.ok:null;
+      const tap=ok=>{P.chk={i:c.i,round:s.round,ok};sendCheck();FX.play(ok?"accept":"reject");FX.vibrate(ok?20:[40,30,40]);renderPlayer()};
+      v.append(el("div",{class:"hot-seat"},el("p",{class:"eyebrow",text:rosterName(s,c.who)+" is in the hot seat"}),el("p",{class:"hot-q"},el("b",{text:lab})),el("p",{class:"sub",text:"Does what they said match your file?"})),
+        el("div",{class:"match-btns"},el("button",{type:"button",class:"yes",text:"✓ Matches","aria-pressed":String(mine===true),onclick:()=>tap(true)}),el("button",{type:"button",class:"no",text:"✗ Not in my file","aria-pressed":String(mine===false),onclick:()=>tap(false)})));
+    }
+    v.append(file(),timer());return;
+  }
+  v.append(el("p",{class:"big-msg",text:c.k==="count"?"Get ready…":"Who’s tweakin’?"}));add(v,voteReadyBtn(s));v.append(timer(),file());
 }
 function renderAgendaPick(){
   const box=$("agendaPick");if(!box||!P||!P.state)return;const s=P.state;
@@ -1628,6 +1763,7 @@ const CORE={
   addScores(map){Object.entries(map).forEach(([id,n])=>{if(n)H.scores[id]=(H.scores[id]||0)+n});saveHost()},
   card(){const s=P&&P.state;return P&&P.card&&s&&P.card.round===s.round&&P.card.game===s.game?P.card:null},
   cardErr(){return P&&P.cardErr},retryCard:()=>fetchCard(),
+  allIn,phones,
   setCards:cards=>api({action:"setCards",code:H.code,hostToken:H.hostToken,game:H.game,round:H.round,cards})
 };
 Object.values(PLUG).forEach(g=>{if(g.init)g.init(CORE)});
@@ -1637,7 +1773,7 @@ Object.values(PLUG).forEach(g=>{if(g.init)g.init(CORE)});
   try{sessionStorage.setItem("gn:intro","1")}catch(e){}
   let done=false;
   const end=fast=>{if(done)return;done=true;box.classList.add("intro-out");setTimeout(()=>{document.documentElement.classList.remove("intro-on");box.remove()},fast?450:700)};
-  const len=FX.reduce?1800:4300;
+  const len=FX.reduce?1500:3000;
   const t=setTimeout(()=>end(false),len);
   const skip=()=>{clearTimeout(t);FX.play("whoosh");end(true)};
   box.addEventListener("click",skip);

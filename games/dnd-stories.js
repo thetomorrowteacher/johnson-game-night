@@ -1,0 +1,103 @@
+/* Adventures for Dungeons & Johnsons (games/dnd.js).
+   An adventure is a map of nodes. Kinds of node:
+     choice: the party votes on one of three plans, then everyone rolls that plan's skill. `win` or `lose` says what happens.
+     riddle: the party votes on an answer.
+     fight:  foes are [monster, how many per hero, least, most]. A boss is ["boss id", 0, 1, 1].
+   Every outcome can carry fx: hp (each hero loses), heal, potion, gold, edge (heroes swing with advantage in round 1),
+   ambush (foes go first), weak (foes start with this share of their HP). `go` is the next node; "end" finishes. */
+window.GN_DND={
+SKILLS:{STR:["💪","Muscle"],DEX:["🤸","Quickness"],INT:["🧠","Smarts"],WIS:["👁️","Senses"],CHA:["😎","Charm"]},
+/* hp, armor to beat, bonus to hit, damage [dice, sides, plus] */
+FOES:{
+  goblin:{name:"Goblin",e:"👺",hp:13,ac:11,hit:3,dmg:[1,6,1]},
+  bandit:{name:"Bandit",e:"🥷",hp:15,ac:12,hit:4,dmg:[1,6,1]},
+  slime:{name:"Slime",e:"🟢",hp:18,ac:8,hit:3,dmg:[1,6,1]},
+  spider:{name:"Giant Spider",e:"🕷️",hp:15,ac:12,hit:4,dmg:[1,6,2]},
+  skeleton:{name:"Skeleton",e:"💀",hp:16,ac:12,hit:4,dmg:[1,6,2]},
+  mummy:{name:"Mummy",e:"🧟",hp:20,ac:10,hit:4,dmg:[1,8,1]},
+  scarab:{name:"Scarab",e:"🪲",hp:12,ac:13,hit:4,dmg:[1,6,1]},
+  crab:{name:"King Crab",e:"🦀",hp:16,ac:13,hit:3,dmg:[1,6,1]},
+  ghost:{name:"Ghost Pirate",e:"🏴‍☠️",hp:17,ac:12,hit:4,dmg:[1,6,2]},
+  chick:{name:"Chickcharney",e:"🦉",hp:16,ac:12,hit:4,dmg:[1,6,1]},
+  guardian:{name:"Stone Guardian",e:"🗿",boss:"mid",hp:17,ac:12,hit:5,dmg:[1,8,2],big:["Ground Slam","raises both fists over its head"]},
+  pharaoh:{name:"King Mem-Fizz",e:"👑",boss:"end",hp:31,ac:13,hit:5,dmg:[1,8,2],big:["Curse of a Thousand Years","starts chanting, and the whole room glows green"]},
+  lusca:{name:"The Lusca",e:"🐙",boss:"end",hp:31,ac:12,hit:5,dmg:[1,8,2],big:["Whirlpool","starts to spin, and the water pulls at your feet"]},
+  dragon:{name:"Old Smokey",e:"🐉",boss:"end",hp:32,ac:13,hit:5,dmg:[1,8,2],big:["Fire Breath","takes a deep, deep breath"]}
+},
+STORIES:{
+bbq:{name:"The Dragon Who Took the Barbecue",e:"🐉",blurb:"Old Smokey stole the family cookout. Go get the ribs back.",start:"a",steps:8,
+  winText:"Old Smokey flops over, burps a smoke ring and gives everything back. The ribs are still warm. The whole village eats tonight, and the dragon brings the potato salad.",
+  loseText:"Old Smokey yawns, waves goodbye with one claw and eats the last rib. The village will be talking about this cookout for years.",
+  nodes:{
+  a:{t:"choice",set:"tavern",title:"The Cookout Is Cancelled",text:"The village cookout was minutes away when a shadow covered the sun. Old Smokey, the dragon, grabbed every rib, every wing and the whole smoker. The innkeeper slams the door. \"Nobody goes up that mountain. Y'all better have a good reason.\"",
+    opts:[
+     {label:"Sweet-talk the innkeeper into helping",skill:"CHA",dc:11,win:{text:"She laughs so hard she packs a lunch for you, with a healing potion for everyone.",fx:{potion:1},go:"b"},lose:{text:"She rolls her eyes and points at the door. You leave with nothing but attitude.",go:"b"}},
+     {label:"Study the old map on the wall",skill:"INT",dc:11,win:{text:"The map shows a shortcut behind the goblin camp. You'll get the jump on them!",fx:{edge:1},go:"b"},lose:{text:"You held it upside down for ten minutes. The goblins heard you coming.",fx:{ambush:1},go:"b"}},
+     {label:"Arm-wrestle the blacksmith for gear",skill:"STR",dc:12,win:{text:"BAM! The table breaks. The blacksmith hands over a sack of gold, impressed.",fx:{gold:40},go:"b"},lose:{text:"Your arm goes numb. So does your pride.",fx:{hp:3},go:"b"}}]},
+  b:{t:"fight",set:"forest",title:"Goblins in the Woods",text:"The trail is covered in barbecue sauce, and a gang of goblins is licking it off the leaves. They look up. They do not want to share.",foes:[["goblin",1,2,8]],go:"c"},
+  c:{t:"choice",set:"forest",title:"The Broken Bridge",text:"The rope bridge over the gorge is hanging by one thread. Far below, something big goes \"plop.\" On the other side, smoke curls out of a cave.",
+    opts:[
+     {label:"Swing across on a vine",skill:"DEX",dc:12,win:{text:"You fly over like it's nothing and land right at the cave's back door.",fx:{gold:20},go:"d1"},lose:{text:"The vine snaps. You splash down in the gorge, and the \"plop\" was slimes.",fx:{hp:3},go:"d2"}},
+     {label:"Push a tree over to make a bridge",skill:"STR",dc:12,win:{text:"TIMBER! It lands perfectly. You stroll across like you own the mountain.",go:"d1"},lose:{text:"The tree falls the wrong way, then so do you. There are slimes down here.",fx:{hp:3},go:"d2"}},
+     {label:"Listen for a safer way down",skill:"WIS",dc:10,win:{text:"You hear water dripping behind a rock: a hidden stair, with a pouch of gold on it!",fx:{gold:40},go:"d1"},lose:{text:"You follow the dripping sound straight into a nest of slimes.",go:"d2"}}]},
+  d1:{t:"fight",set:"cave",title:"The Web Room",text:"The cave is full of webs, and every web is holding a chicken wing. Eight-legged shapes drop from the ceiling.",foes:[["spider",1,2,8]],go:"e"},
+  d2:{t:"fight",set:"cave",title:"Slime Time",text:"Green blobs wobble at you from every side. One of them is wearing a goblin's hat.",foes:[["slime",1,2,8]],go:"e"},
+  e:{t:"riddle",set:"cave",title:"The Talking Door",text:"A stone door opens one eye. \"Nobody gets to Smokey without my riddle. I have hands, but I can't hold your plate. What am I?\"",opts:["A clock","A glove","A crab","A cousin"],ans:0,
+    win:{text:"\"Correct. Finally, somebody with sense.\" The door swings open on a shelf of healing potions.",fx:{potion:1},go:"f"},lose:{text:"\"Wrong! It's a clock!\" The door sneezes a cloud of hot pepper on everybody.",fx:{hp:3},go:"f"}},
+  f:{t:"choice",set:"lair",title:"The Sleeping Dragon",text:"There he is. Old Smokey is curled around the smoker, snoring sparks, with a rib in each claw. This is your one chance to set things up.",
+    opts:[
+     {label:"Tiptoe in and take the high ground",skill:"DEX",dc:13,win:{text:"Not a sound. You're in position, and he has no idea.",fx:{edge:1},go:"g"},lose:{text:"Crunch. You stepped on a potato chip. One giant eye opens.",fx:{ambush:1},go:"g"}},
+     {label:"Slip extra hot sauce on his rib",skill:"INT",dc:12,win:{text:"He takes a sleepy bite. His eyes water. His belly gurgles. He is NOT at full strength.",fx:{weak:.82},go:"g"},lose:{text:"He loves hot sauce. He wakes up feeling amazing.",fx:{ambush:1},go:"g"}},
+     {label:"Sing him a deeper sleep",skill:"CHA",dc:12,win:{text:"Your lullaby gives the whole party goosebumps. Everybody feels brand new.",fx:{heal:12,edge:1},go:"g"},lose:{text:"You went for the high note. You should not have gone for the high note.",fx:{hp:2,ambush:1},go:"g"}}]},
+  g:{t:"fight",set:"lair",title:"Old Smokey",text:"The dragon spreads his wings and the whole cave turns orange. \"MY. RIBS.\"",foes:[["dragon",0,1,1]],go:"end"}}},
+pyramid:{name:"Curse of the Memphis Pyramid",e:"🔺",blurb:"Something woke up under the pyramid by the river.",start:"a",steps:8,
+  winText:"King Mem-Fizz drops his crown and smiles. \"Finally, some guests worth waking up for.\" The green light fades, the river goes quiet, and Beale Street plays all night long in your honor.",
+  loseText:"King Mem-Fizz adds your names to his wall, right next to the last family who tried. At least he spelled them right.",
+  nodes:{
+  a:{t:"choice",set:"tavern",title:"Trouble on Beale Street",text:"Every horn on Beale Street just played the same wrong note at the same time. Outside, the big pyramid by the river is glowing green. An old trumpet player grabs your sleeve. \"He's awake. The King under the pyramid. Y'all got to put him back to bed.\"",
+    opts:[
+     {label:"Ask the trumpet player what he knows",skill:"CHA",dc:11,win:{text:"He tells you everything and gives you his grandmama's lucky tonic, one for each of you.",fx:{potion:1},go:"b"},lose:{text:"He talks for an hour about 1962. None of it is about the King.",go:"b"}},
+     {label:"Follow the green light by the river",skill:"WIS",dc:11,win:{text:"You spot the bandits guarding the side door before they spot you.",fx:{edge:1},go:"b"},lose:{text:"You follow it right into a trap. Bandits step out of the fog.",fx:{ambush:1},go:"b"}},
+     {label:"Pry open the pyramid's side door",skill:"STR",dc:12,win:{text:"The door pops off, and a bag of old coins falls out with it.",fx:{gold:40},go:"b"},lose:{text:"The door wins. Your back does not.",fx:{hp:3},go:"b"}}]},
+  b:{t:"fight",set:"forest",title:"Tomb Robbers",text:"A crew of tomb robbers had the same idea, and they got here first. \"This is OUR pyramid,\" says the one with the biggest hat.",foes:[["bandit",1,2,8]],go:"c"},
+  c:{t:"choice",set:"pyramid",title:"The Hall of Tiles",text:"Inside, the floor is covered with painted tiles. One of them clicks when a pebble rolls over it, and a dart zips across the room. Two dark halls wait on the other side.",
+    opts:[
+     {label:"Work out the pattern in the tiles",skill:"INT",dc:12,win:{text:"Blue, gold, blue, blue. You dance across, and a secret drawer of gold slides open.",fx:{gold:40},go:"d1"},lose:{text:"Blue, gold, blue... nope. Darts everywhere! You dive down the nearest hall.",fx:{hp:4},go:"d2"}},
+     {label:"Run and jump the whole thing",skill:"DEX",dc:13,win:{text:"One leap, two leaps, and a slide. Somebody should have filmed that.",fx:{edge:1},go:"d1"},lose:{text:"You almost had it. Almost. Darts hurt.",fx:{hp:4},go:"d2"}},
+     {label:"Feel for the air and find a hidden path",skill:"WIS",dc:11,win:{text:"A cool breeze leads you around the whole trap, past a shelf of old healing jars.",fx:{potion:1},go:"d1"},lose:{text:"That breeze was a wall opening. Something in there is chittering.",go:"d2"}}]},
+  d1:{t:"fight",set:"pyramid",title:"Wrapped Up",text:"Coffins line the hall. One by one, the lids slide open. \"Shhhhh,\" says the first mummy. \"The King is sleeping.\"",foes:[["mummy",.8,2,7]],go:"e"},
+  d2:{t:"fight",set:"cave",title:"Bug Problem",text:"The walls are moving. No. The walls are beetles.",foes:[["scarab",1.2,3,9]],go:"e"},
+  e:{t:"riddle",set:"pyramid",title:"The Wall of Questions",text:"Golden letters burn across the wall: \"The more you take, the more you leave behind. What are they?\"",opts:["Footsteps","Coins","Naps","Selfies"],ans:0,
+    win:{text:"The letters turn into real gold and rain down on your heads.",fx:{gold:60},go:"m"},lose:{text:"The wall buzzes like a game show, and the floor gives everyone a shock.",fx:{hp:3},go:"m"}},
+  m:{t:"choice",set:"pyramid",title:"The King's Bedroom Door",text:"Behind this door, someone is snoring in an ancient language. A stack of 4,000-year-old snacks sits beside it, still wrapped.",
+    opts:[
+     {label:"Read the sleeping spell on the door",skill:"INT",dc:13,win:{text:"You read it backwards, and half of the King's power drains out of the door handle.",fx:{weak:.82},go:"g"},lose:{text:"You read it forwards. That was the WAKE UP spell.",fx:{ambush:1},go:"g"}},
+     {label:"Eat the ancient snacks",skill:"STR",dc:11,win:{text:"Still crunchy! Everyone feels strangely powerful.",fx:{heal:14},go:"g"},lose:{text:"Some things should stay wrapped.",fx:{hp:4},go:"g"}},
+     {label:"Knock and say \"Housekeeping!\"",skill:"CHA",dc:12,win:{text:"\"Come in,\" yawns a voice. He's not even dressed for battle.",fx:{edge:1},go:"g"},lose:{text:"\"I said NO housekeeping,\" booms a very awake voice.",fx:{ambush:1},go:"g"}}]},
+  g:{t:"fight",set:"pyramid",title:"King Mem-Fizz",text:"The King rises, ten feet tall and glowing green. \"Four thousand years of sleep, and THIS is my alarm clock?\"",foes:[["pharaoh",0,1,1]],go:"end"}}},
+bluehole:{name:"Secret of the Blue Hole",e:"🌀",blurb:"Andros, Bahamas. The Lusca has the island's treasure.",start:"a",steps:8,
+  winText:"The Lusca lets go of the treasure and sinks back down with a wave of one tentacle. By sunset the drums and cowbells are out, and there's a Junkanoo with your names on every costume.",
+  loseText:"The current spits you out on the beach, soaked, with a conch on your head. An old man looks up from his dominoes. \"She does do that.\"",
+  nodes:{
+  a:{t:"choice",set:"beach",title:"Low Tide on Andros",text:"The fishermen won't go out. Something in the Blue Hole pulled down three boats and the island's treasure chest. \"The Lusca,\" they whisper. \"Half shark, half octopus, all bad mood.\" The way there runs through the pine forest.",
+    opts:[
+     {label:"Help Auntie at the conch stand first",skill:"DEX",dc:11,win:{text:"You crack fifty conchs in a minute. She fills your pockets with bush medicine, one for everybody.",fx:{potion:1},go:"b"},lose:{text:"You crack zero conchs and one thumb.",fx:{hp:2},go:"b"}},
+     {label:"Search the old shipwreck",skill:"WIS",dc:11,win:{text:"Under the captain's bed: a sock full of gold, and a good view of the crabs before they see you.",fx:{gold:40,edge:1},go:"b"},lose:{text:"The captain's bed is full of crabs. Now so is the beach.",fx:{ambush:1},go:"b"}},
+     {label:"Win the fishermen over with a story",skill:"CHA",dc:12,win:{text:"By the end they're crying and handing you their lucky coins.",fx:{gold:50},go:"b"},lose:{text:"\"Das it?\" says one. Tough crowd.",go:"b"}}]},
+  b:{t:"fight",set:"beach",title:"Crab Attack",text:"The sand starts to bubble. Out come crabs the size of coffee tables, clicking like Junkanoo cowbells.",foes:[["crab",1,2,8]],go:"c"},
+  c:{t:"choice",set:"forest",title:"The Pines of Andros",text:"Two red eyes blink in the pine trees, then twenty. Chickcharneys! The old folks say treat them kindly and you get good luck for life. Treat them badly, and, well.",
+    opts:[
+     {label:"Greet them politely and offer a snack",skill:"CHA",dc:11,win:{text:"They bow! One tucks a feather behind your ear, and everyone feels lucky and healthy.",fx:{heal:12,edge:1},go:"d1"},lose:{text:"They do not like plantain chips. Who doesn't like plantain chips?",go:"d2"}},
+     {label:"Bow your head and slip past quietly",skill:"DEX",dc:12,win:{text:"Not one twig snaps. You find the pirates' camp and their pouch of gold.",fx:{gold:40},go:"d1"},lose:{text:"SNAP. Twenty heads turn all the way around.",fx:{ambush:1},go:"d2"}},
+     {label:"Remember what the old stories say",skill:"INT",dc:11,win:{text:"\"Carry a flower!\" You pick one, and they show you a shelf of bush medicine.",fx:{potion:1},go:"d1"},lose:{text:"Was it carry a flower, or NEVER carry a flower? It was never.",go:"d2"}}]},
+  d1:{t:"fight",set:"beach",title:"Dead Men Do Talk",text:"A cold wind blows. See-through pirates step out of the fog, arguing about who lost the map. Then they notice you.",foes:[["ghost",.9,2,7]],go:"e"},
+  d2:{t:"fight",set:"forest",title:"Bad Luck Birds",text:"The Chickcharneys hop down from the pines on three-toed feet, red eyes glowing. Somebody's about to have a very unlucky night.",foes:[["chick",1,2,8]],go:"e"},
+  e:{t:"riddle",set:"bluehole",title:"The Mermaid's Toll",text:"At the edge of the Blue Hole, a mermaid holds up one finger. \"Answer and swim free. What gets wetter the more it dries?\"",opts:["A towel","A sponge cake","The sun","A fish"],ans:0,
+    win:{text:"\"Smart family!\" She hands you a string of glowing pearls and healing seaweed.",fx:{potion:1,gold:30},go:"f"},lose:{text:"\"A towel, baby. A towel.\" She splashes you with a wave that feels like a slap.",fx:{hp:3},go:"f"}},
+  f:{t:"choice",set:"bluehole",title:"Down in the Deep",text:"The water goes from blue to black. Bubbles as big as cars roll up past you. The treasure is right there, under a pile of very long arms.",
+    opts:[
+     {label:"Tie her tentacles in a knot",skill:"DEX",dc:13,win:{text:"Over, under, and pull. Three arms down before she even blinks!",fx:{weak:.82},go:"g"},lose:{text:"You tied yourself in the knot.",fx:{hp:3,ambush:1},go:"g"}},
+     {label:"Read the current and pick your spot",skill:"WIS",dc:12,win:{text:"You float in on the perfect current, right behind her.",fx:{edge:1},go:"g"},lose:{text:"The current picks a spot for you. It's right in front of her face.",fx:{ambush:1},go:"g"}},
+     {label:"Bang a drum rhythm on the rocks",skill:"STR",dc:12,win:{text:"BOOM ba-doom BOOM. The rhythm fills everybody up. You could fight ten Luscas.",fx:{heal:14},go:"g"},lose:{text:"Off beat. She hates that.",fx:{ambush:1},go:"g"}}]},
+  g:{t:"fight",set:"bluehole",title:"The Lusca",text:"Eight arms unfold. Then a hundred teeth. She sees the whole family and smiles.",foes:[["lusca",0,1,1]],go:"end"}}}
+}};

@@ -204,6 +204,7 @@ window.GN_PLUGINS[ID]={
   defaults:{room:"next",time:1200,hint:60},
   startPhase:"intro",cardPhases:["intro","solve","result"],
   init(core){K=core;setInterval(tick,250)},
+  auto(ph){return ph==="intro"?{secs:25,label:"The clock starts",go:start}:null},
   cfgRows,deal,pub,onAct,renderHost,renderPlayer,
   scene(phase){
     const x=K&&K.H?pub():(K&&K.P&&K.P.state&&K.P.state.ext);if(!x)return null;const R=ROOMS[x.room];

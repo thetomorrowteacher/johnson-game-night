@@ -80,8 +80,6 @@ function onAct(p){
   if(p.type==="guess"&&ph==="guess"&&p.pid!==t.psychic){
     const v=Math.max(0,Math.min(100,Math.round(Number(p.v))));if(!Number.isFinite(v))return;
     const had=t.guesses[p.pid]!=null;t.guesses[p.pid]=v;if(!had)K.FX.play("vote");
-    const all=K.H.roster.every(r=>r.pid===t.psychic||t.guesses[r.pid]!=null);
-    if(all&&!x.autoT){x.autoT=setTimeout(()=>{x.autoT=0;if(K.H&&K.H.phase==="guess")reveal()},1400)}
     K.broadcast();K.renderHost();
   }
 }
@@ -195,6 +193,11 @@ window.GN_PLUGINS[ID]={
   defaults:{laps:1,clue:"type"},
   startPhase:"clue",cardPhases:["clue","guess","reveal"],
   init(core){K=core},
+  auto(ph){
+    const x=X();if(!x)return null;const t=x.turn;
+    if(ph==="guess")return {secs:60,all:K.allIn(K.H.roster.map(r=>r.pid).filter(p=>p!==t.psychic),p=>t.guesses[p]!=null),wait:1400,label:"Revealing",go:reveal};
+    return ph==="reveal"?{secs:12,label:"Next up",go:next}:null;
+  },
   cfgRows,deal,pub,onAct,renderHost,renderPlayer,
   scene(phase){
     const x=K&&K.H?pub():(K&&K.P&&K.P.state&&K.P.state.ext);if(!x)return null;

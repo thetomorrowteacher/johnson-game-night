@@ -1,12 +1,14 @@
 // Johnson Family Game Night server: room codes, player tokens, each phone's private card, and star ratings per game.
 // Deployed as the `gamenight` edge function on the PFLX Applications Supabase project.
 // Auth is per-room tokens (host token, per-player token), so verify_jwt is off.
-// Tables: public.gamenight_rooms / gamenight_players / gamenight_game_ratings (RLS on, no browser access).
+// Tables: public.gamenight_rooms / gamenight_players / gamenight_game_ratings / gamenight_scores (RLS on, no browser access).
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
-const ROOMS = "gamenight_rooms", PLAYERS = "gamenight_players", RATINGS = "gamenight_game_ratings";
+const ROOMS = "gamenight_rooms", PLAYERS = "gamenight_players", RATINGS = "gamenight_game_ratings", SCORES = "gamenight_scores";
+// Family characters count as one person on every phone. Everyone else goes by the name they typed.
+const FAMILY = ["ennis", "coral", "essence", "eden"];
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -214,6 +216,34 @@ Deno.serve(async (req) => {
       const { error } = await db.from(RATINGS).upsert({ device, game, stars, updated_at: new Date().toISOString() }, { onConflict: "device,game" });
       if (error) throw error;
       return json(await ratingSummary(device));
+    }
+
+    // All-time leaderboard. The TV sends each finished round once; `n` counts up per room, so a repeat of the same round changes nothing.
+    if (action === "score") {
+      const code = cleanCode(body.code);
+      const room = await hostRoom(code, body.hostToken);
+      if (!room) return err("Not the host of this room.", 403);
+      const game = String(body.game ?? ""), n = Math.floor(Number(body.n));
+      if (!ALL_GAMES.includes(game)) return err("Unknown game.");
+      if (!(n >= 1 && n <= 1000)) return err("Bad round.");
+      const list = Array.isArray(body.results) ? body.results.slice(0, 30) as Record<string, unknown>[] : [];
+      const rows: Record<string, unknown>[] = [], seen = new Set<string>();
+      for (const x of list) {
+        const name = String(x?.name ?? "").trim().replace(/\s+/g, " ").slice(0, 14), av = String(x?.av ?? "").replace(/[^a-z]/g, "").slice(0, 16);
+        const who = FAMILY.includes(av) ? av : "g:" + name.toLowerCase();
+        const points = Math.min(50, Math.max(0, Math.round(Number(x?.pts)) || 0));
+        if (!name || seen.has(who)) continue;
+        seen.add(who); rows.push({ session: code + ":" + room.created_at, n, who, name, av, game, points, win: x?.win === true });
+      }
+      if (!rows.length) return err("Bad results.");
+      const { error } = await db.from(SCORES).upsert(rows, { onConflict: "session,n,who", ignoreDuplicates: true });
+      if (error) throw error;
+      return json({ ok: true });
+    }
+    if (action === "leaders") {
+      const { data, error } = await db.rpc("gamenight_leaders");
+      if (error) throw error;
+      return json({ rows: (data ?? []).map((r: Record<string, unknown>) => [r.name, r.av, Number(r.points), Number(r.wins), Number(r.rounds)]) });
     }
 
     return err("Unknown action");

@@ -123,7 +123,7 @@ const store={
   del(k){try{localStorage.removeItem("flaudjer:"+k)}catch(e){}}
 };
 const $=id=>document.getElementById(id);
-const VIEWS=["vHome","vSetup","vPass","vClues","vVote","vGuess","vResult","vHost","vJoin","vPlayer"];
+const VIEWS=["vBoard","vHome","vSetup","vPass","vClues","vVote","vGuess","vResult","vHost","vJoin","vPlayer"];
 function show(id){const was=VIEWS.find(v=>!$(v).hidden);
   if(id!=="vHost"&&id!=="vPlayer"){WORLD.set((id==="vPass"||id==="vClues"||id==="vVote"||id==="vResult")&&typeof game!=="undefined"&&game?game.type:null);CINE.stop(true);TUT.stop()}
   setMood(id==="vPass"?"hype":id==="vVote"||id==="vGuess"?"tense":id==="vResult"?"party":id==="vHost"&&typeof H!=="undefined"&&H?moodFor(H.game,H.phase):"calm");if(booted&&was&&was!==id&&!Trans.busy()&&["vHome","vSetup","vJoin","vHost","vPlayer"].includes(id))Trans.play();VIEWS.forEach(v=>{$(v).hidden=v!==id});document.body.classList.toggle("at-home",id==="vHome");window.scrollTo(0,0);if(was!==id&&id!=="vHost"&&id!=="vPlayer")animIn($(id));if(typeof Music!=="undefined")Music.sync()}
@@ -457,6 +457,47 @@ let leaveArmed=0;
 function confirmLeave(){const now=Date.now();if(now-leaveArmed<3000)return true;leaveArmed=now;setTag("Tap the logo again to leave");return false}
 document.querySelectorAll("[data-host]").forEach(b=>b.onclick=()=>{setGame(b.dataset.host);mode="host";setTag(GAMES[curGame].name);if(H){H.game=curGame;H.phase="lobby";H.epoch=Date.now();broadcast()}openSetup()});
 document.querySelectorAll("[data-local]").forEach(b=>b.onclick=()=>{setGame(b.dataset.local);mode="local";setTag(GAMES[curGame].name);openSetup()});
+/* ---------- leaderboards ----------
+   Tonight: kept on the TV for as long as the room is open, and sent to the phones.
+   All time: every finished round is also saved on the game server. A family character counts as one person on any phone; guests go by name. */
+const whoKey=(av,name)=>isFamily(av)?av:"g:"+String(name||"").trim().toLowerCase();
+function bank(done){
+  const d={},won=[];H.roster.forEach(r=>{const n=(H.scores[r.pid]||0)-(H.banked[r.pid]||0);H.banked[r.pid]=H.scores[r.pid]||0;const k=whoKey(r.av,r.name);if(!d[k]||n>d[k].pts)d[k]={who:k,name:r.name,av:r.av,pts:Math.max(0,n)}});
+  const list=Object.values(d),top=Math.max(0,...list.map(x=>x.pts));if(!list.length||!done&&!top)return;
+  list.forEach(x=>{x.win=done&&top>0&&x.pts===top;const t=H.night[x.who]=H.night[x.who]||{pts:0,wins:0,rounds:0};t.name=x.name;t.av=x.av;t.pts+=x.pts;if(x.win)t.wins++;if(done)t.rounds++});
+  H.unsent.push({action:"score",code:H.code,hostToken:H.hostToken,n:++H.bankN,game:H.game,results:list.map(x=>({name:x.name,av:x.av,pts:x.pts,win:x.win}))});sendScores();
+}
+/* Rounds that couldn't be saved wait here and go out with the next one. */
+let sending=false;
+async function sendScores(){
+  if(sending||!H)return;sending=true;const q=H.unsent;
+  try{while(q.length){await api(q[0]);q.shift();BOARD.rows=null}}catch(e){if(/room|Bad|Unknown game/.test(e.message))q.shift()}
+  sending=false;saveHost();if(q.length)setTimeout(sendScores,20000);
+}
+function nightRows(){return Object.values(H.night).sort((a,b)=>b.pts-a.pts||b.wins-a.wins).slice(0,30).map(t=>[t.name,t.av,t.pts,t.wins,t.rounds])}
+const BOARD={rows:null,err:"",loading:false};
+function loadBoard(){if(BOARD.loading)return;BOARD.loading=true;api({action:"leaders"}).then(j=>{BOARD.rows=j.rows||[];BOARD.err=""}).catch(()=>{BOARD.err="The leaderboard is offline right now. Try again in a minute."}).finally(()=>{BOARD.loading=false;if(!$("vBoard").hidden)paintBoard()})}
+const many=(n,w)=>n+" "+w+(n===1?"":"s");
+/* One board: the top three stand on a podium when there's room, everyone else lines up under it. rows: [name, character, points, wins, rounds] */
+function leaderList(rows,o){
+  o=o||{};const w=el("div",{class:"lb"+(o.big?" big":"")});let rest=rows,from=0;
+  if(o.big&&rows.length){from=Math.min(3,rows.filter(r=>r[2]>0).length);if(from)w.append(el("div",{class:"lb-pod"},...[1,0,2].filter(i=>i<from).map(i=>{const r=rows[i];return el("div",{class:"lb-step s"+(i+1)},avEl(r[1],i?"point":"win","xl",r[0]),el("b",{text:r[0]}),el("div",{class:"lb-block"},el("i",{text:String(i+1)}),el("strong",{text:r[2]+" pts"}),el("small",{text:many(r[3],"win")+" in "+many(r[4],"round")})))})));rest=rows.slice(from)}
+  if(rest.length)w.append(el("ol",{class:"lb-list"},...rest.slice(0,o.max||30).map((r,i)=>el("li",{class:o.me===r[0]?"me":null},el("i",{text:String(from+i+1)}),avEl(r[1],"idle","sm",r[0]),el("b",{text:r[0]}),el("small",{text:many(r[3],"win")}),el("strong",{text:String(r[2])})))));
+  return w;
+}
+function nightPanel(rows,o){return rows&&rows.length?el("div",{class:"panel lb-panel"},el("h3",{text:"Tonight's leaderboard"}),leaderList(rows,o)):null}
+let boardTab="all",boardFrom="vHome";
+function openBoard(tab){boardTab=tab||"all";const at=VIEWS.find(v=>v!=="vBoard"&&!$(v).hidden);if(at)boardFrom=at;BOARD.rows=null;loadBoard();show("vBoard");paintBoard()}
+function paintBoard(){
+  const box=$("boardBox"),tn=H?nightRows():P&&P.state&&P.state.night||null;box.textContent="";
+  if(tn)box.append(el("div",{class:"seg",role:"group","aria-label":"Leaderboard"},...[["all","All time"],["night","Tonight"]].map(([k,t])=>el("button",{type:"button","aria-pressed":String(boardTab===k),text:t,onclick:()=>{boardTab=k;paintBoard()}}))));
+  const rows=boardTab==="night"?tn||[]:BOARD.rows;
+  if(!rows)box.append(el("p",{class:"status on-felt"+(BOARD.err?" err":""),text:BOARD.err||"Loading the leaderboard…"}));
+  else if(!rows.length)box.append(el("p",{class:"big-msg",text:"Nobody's on the board yet."}),el("p",{class:"status on-felt",text:"Finish a round on the TV and the points show up here."}));
+  else box.append(leaderList(rows,{big:true,me:P?P.name:store.get("myName","")}));
+}
+$("boardBtn").onclick=()=>openBoard("all");
+$("boardBack").onclick=()=>{show(boardFrom);if(boardFrom==="vHost"&&H)renderHost();else if(boardFrom==="vPlayer"&&P)renderPlayer()};
 if($("leagueBtn"))$("leagueBtn").onclick=()=>watchLeague();
 $("goJoin").onclick=()=>openJoin("");
 /* ---------- star ratings (one per device; rating again changes it) ---------- */
@@ -768,7 +809,8 @@ function freshRound(){
 function resumeRoom(h){
   keepAwake();document.body.classList.add("tv");
   H={code:h.code,hostToken:h.hostToken,game:curGame,phase:"lobby",round:h.round||0,roster:[],order:[],voteRound:0,
-     scores:h.scores||{},names:h.names||{},packId:"",epoch:Date.now(),lastOdd:[],known:new Set(),fresh:{},knownInit:false,lastSec:null};
+     scores:h.scores||{},names:h.names||{},packId:"",epoch:Date.now(),lastOdd:[],known:new Set(),fresh:{},knownInit:false,lastSec:null,
+     night:h.night||{},banked:h.banked||Object.assign({},h.scores),bankN:h.bankN||0,unsent:h.unsent||[]};
   ANN.preload();
   freshRound();
   ch=channelFor(H.code,"host");
@@ -905,7 +947,7 @@ function orderList(){
   return ol;
 }
 const add=(box,...kids)=>kids.forEach(k=>{if(k)box.append(k)});
-function saveHost(){store.set("host",{code:H.code,hostToken:H.hostToken,at:Date.now(),scores:H.scores,names:H.names,round:H.round,srv:SRV})}
+function saveHost(){store.set("host",{code:H.code,hostToken:H.hostToken,at:Date.now(),scores:H.scores,names:H.names,round:H.round,night:H.night,banked:H.banked,bankN:H.bankN,unsent:H.unsent,srv:SRV})}
 function phones(){
   if(!ch)return [];
   const seen={};const out=[];
@@ -927,10 +969,11 @@ function publicState(){
     log:H.game==="rules"?H.log.slice(-12):null,solved:H.solved,guesses:H.guesses,maxGuesses:H.maxGuesses||2,
     reveal:H.phase==="result"?H.reveal:null,
     ext:PLUG[H.game]&&PLUG[H.game].pub?PLUG[H.game].pub():null,
+    night:H.phase==="lobby"||H.phase==="result"?nightRows():null,
     scores:H.roster.map(r=>[r.pid,H.scores[r.pid]||0])};
 }
 function broadcast(){if(ch&&H)ch.send({type:"broadcast",event:"state",payload:publicState()}).catch(()=>{})}
-function setPhase(p){const prev=H.phase;H.phase=p;H.epoch=Math.max(Date.now(),(H.epoch||0)+1);H.rv={};if(p==="talk")H.checks={};H.lastSec=null;H.clock=newClock(buildSeq(H.game,p,H.order));H.endsAt=H.clock.endsAt;broadcast();renderHost();saveHost();Music.sync();if(mode==="host")phaseFx(p,prev)}
+function setPhase(p){const prev=H.phase;H.phase=p;if(p==="result"||p==="lobby")bank(p==="result");H.epoch=Math.max(Date.now(),(H.epoch||0)+1);H.rv={};if(p==="talk")H.checks={};H.lastSec=null;H.clock=newClock(buildSeq(H.game,p,H.order));H.endsAt=H.clock.endsAt;broadcast();renderHost();saveHost();Music.sync();if(mode==="host")phaseFx(p,prev)}
 function noteJoins(){
   if(!H)return;let any=false;
   phones().forEach(p=>{if(!H.known.has(p.pid)){H.known.add(p.pid);if(H.knownInit){H.fresh[p.pid]=Date.now();any=true}}});
@@ -1154,7 +1197,7 @@ function renderHostInner(){
       TUT.has(H.game)?el("button",{class:"btn-chalk btn-small",text:"Watch how to play",onclick:()=>watchTut(H.game)}):null,
       el("button",{class:"btn-chalk btn-small",text:"Game settings",onclick:()=>{openSetup()}}),
       el("button",{class:"btn-chalk btn-small",text:"Close room",onclick:closeRoom})));
-    side.append(joinCard());return;
+    add(side,joinCard(),nightPanel(nightRows(),{max:8}),el("button",{class:"btn-chalk btn-small",text:"All-time leaderboard",onclick:()=>openBoard("all")}));return;
   }
   if(PLUG[H.game])return PLUG[H.game].renderHost(main,side);
   if(H.game==="flaugin")return renderHostFlaugin(main,side);
@@ -1539,7 +1582,8 @@ function renderPlayerInner(){
   if(s.phase==="lobby"){
     v.append(el("p",{class:"eyebrow",text:"Up next: "+G.name}),el("p",{class:"big-msg",text:"You're in!"}),hello,el("p",{class:"sub",text:"The game starts when the TV deals."}));
     if(twin())v.append(el("p",{class:"status on-felt",text:"Another phone is playing as "+P.name+" too. If that isn't you, tap Switch player."}));
-    if(inRound&&s.round>0)v.append(myScore(s));
+    add(v,nightPanel(s.night,{me:P.name,max:8}));
+    v.append(el("div",{class:"row"},el("button",{class:"btn-chalk btn-small",text:"All-time leaderboard",onclick:()=>openBoard("all")})));
     v.append(el("div",{class:"row"},swap,change));return;
   }
   if(!inRound){

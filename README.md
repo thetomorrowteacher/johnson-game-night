@@ -42,6 +42,11 @@ Game Show Grind plays on the home screen. Cuts from Lofi Gameshow, Spin the Wrec
 - Red, gold and green bars sweep between screens, with title cards for each step: round, clues/debate, vote, reveal, and the next game.
 - 5-star rating for each game, on its tile on the home screen, on players' phones after a round, and after one-phone rounds. One rating per device per game; stored in `gamenight_game_ratings`. The best-rated game gets a "Top rated" ribbon and a line under the title.
 
+## Logging in and leaderboards
+- Players tap their character to log in. The phone remembers it (`flaudjer:av`, `flaudjer:myName`); guests type a name.
+- Tonight's leaderboard lives on the TV for as long as the room is open, survives a reload, and shows in the lobby on the TV and on phones.
+- The all-time leaderboard is stored in `gamenight_scores`, one row per person per finished round. A family character is one person on every phone; guests go by name. Rounds that fail to save wait on the TV and are sent again.
+
 ## Newer games (games/*.js)
 Each newer game is a plugin in `games/` that registers on `window.GN_PLUGINS`; `app.js` hands it a small toolkit (`CORE`).
 - **Talmbout** (`taboo`): Taboo-style. Team Red vs. Team Green; the describer and the other team see the card on their phones; the other team buzzes banned words.
@@ -57,7 +62,7 @@ Each newer game is a plugin in `games/` that registers on `window.GN_PLUGINS`; `
 
 The first five games to get their own world (`dnd`, `chess`, `glitch`, `escape`, `agenda`) share four helpers: `avatars.js` (the family and Saheb), `world.js` (backdrops and cut scenes), `league.js` (the League of Space and Time Travel Education Corps opening film and the "Brought back to Earth" facts) and `score.js` (one connected score: intro, scenes, transitions, tension, win, reward). `games/stage3d.js` draws the 3D stage and falls back to a flat view without WebGL. Tutorials are in `tutorials.js`, with voice clips in `voice/`.
 
-The server function source lives in `supabase/functions/gamenight/index.ts` (actions: create, join, touch, deal, dealCards, setCards, card, reveal, ratings, rate).
+The server function source lives in `supabase/functions/gamenight/index.ts` (actions: create, join, touch, deal, dealCards, setCards, card, reveal, ratings, rate, score, leaders). Its table changes are in `supabase/migrations/`.
 
 ## Background and motion
 `bg.js` draws the animated background (drifting color lights, floating suits, stars and dice) and changes mood with the game. Screen changes rotate between bar, iris, stripe and curtain transitions. Everything respects reduced-motion settings.

@@ -854,7 +854,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
   .lad-lane.done{animation:pop .5s ease both}
 }
 </style>
-<link rel="stylesheet" href="story.css?v=202612222330">
+<link rel="stylesheet" href="story.css?v=202612222345">
 </head>
 <body>
 <div id="intro" class="intro" aria-hidden="true">
@@ -882,7 +882,8 @@ button.uc{cursor:pointer;transition:transform .12s ease}
       <p class="hub-presents">presents</p>
       <h1 class="hub-title">Family Game Night</h1>
       <p class="sub">Pick a game for the TV, then everyone joins on their own phone.</p>
-      <button class="btn-chalk btn-small" id="leagueBtn" type="button">Watch how it started</button>
+      <div class="row hero-row"><button class="btn-chalk btn-small" id="boardBtn" type="button">Leaderboard</button>
+      <button class="btn-chalk btn-small" id="leagueBtn" type="button">Watch how it started</button></div>
       <p class="top-line" id="topLine" hidden></p>
     </div>
     <button class="fs-hero" id="fsHero" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Go full screen</span><small>or press F</small></button>
@@ -1199,6 +1200,13 @@ button.uc{cursor:pointer;transition:transform .12s ease}
     </div>
   </section>
 
+  <!-- LEADERBOARD -->
+  <section id="vBoard" hidden>
+    <h2>Leaderboard</h2>
+    <div id="boardBox" class="lb-box"></div>
+    <button class="btn-chalk btn-small" id="boardBack" type="button">Back</button>
+  </section>
+
   <!-- HOST / TV -->
   <section id="vHost" hidden>
     <div class="tv-grid">
@@ -1234,27 +1242,27 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="bg.js?v=202612222330"></script>
-<script src="fx.js?v=202612222330"></script>
-<script src="avatars.js?v=202612222330"></script>
-<script src="world.js?v=202612222330"></script>
-<script src="league.js?v=202612222330"></script>
-<script src="score.js?v=202612222330"></script>
-<script src="tutorials.js?v=202612222330"></script>
-<script src="content.js?v=202612222330"></script>
-<script src="games/taboo.js?v=202612222330"></script>
-<script src="games/wave.js?v=202612222330"></script>
-<script src="games/mafia.js?v=202612222330"></script>
-<script src="games/spades.js?v=202612222330"></script>
-<script src="games/stack.js?v=202612222330"></script>
-<script src="games/locked.js?v=202612222330"></script>
-<script src="games/stage3d.js?v=202612222330"></script>
-<script src="games/dnd-stories.js?v=202612222330"></script>
-<script src="games/dnd.js?v=202612222330"></script>
-<script src="games/chess.js?v=202612222330"></script>
-<script src="games/floor.js?v=202612222330"></script>
-<script src="games/ladder-words.js?v=202612222330"></script>
-<script src="games/ladder.js?v=202612222330"></script>
-<script src="app.js?v=202612222330"></script>
+<script src="bg.js?v=202612222345"></script>
+<script src="fx.js?v=202612222345"></script>
+<script src="avatars.js?v=202612222345"></script>
+<script src="world.js?v=202612222345"></script>
+<script src="league.js?v=202612222345"></script>
+<script src="score.js?v=202612222345"></script>
+<script src="tutorials.js?v=202612222345"></script>
+<script src="content.js?v=202612222345"></script>
+<script src="games/taboo.js?v=202612222345"></script>
+<script src="games/wave.js?v=202612222345"></script>
+<script src="games/mafia.js?v=202612222345"></script>
+<script src="games/spades.js?v=202612222345"></script>
+<script src="games/stack.js?v=202612222345"></script>
+<script src="games/locked.js?v=202612222345"></script>
+<script src="games/stage3d.js?v=202612222345"></script>
+<script src="games/dnd-stories.js?v=202612222345"></script>
+<script src="games/dnd.js?v=202612222345"></script>
+<script src="games/chess.js?v=202612222345"></script>
+<script src="games/floor.js?v=202612222345"></script>
+<script src="games/ladder-words.js?v=202612222345"></script>
+<script src="games/ladder.js?v=202612222345"></script>
+<script src="app.js?v=202612222345"></script>
 </body>
 </html>

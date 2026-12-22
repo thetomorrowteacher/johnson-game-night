@@ -1123,6 +1123,15 @@ function optionsGrid(options,counts,winner){
 }
 /* "Ready to vote" taps while everybody talks. */
 function readyPanel(){const n=Object.keys(H.rv).length;return el("div",{class:"panel"},el("h3",{text:"Ready to vote · "+n+" of "+H.roster.length}),chipsFor(H.roster,r=>H.rv[r.pid]))}
+/* Player select on the TV: the four crew spots light up as each person logs in; guests line up underneath. */
+let castSeen={};
+function castPanel(ph){
+  if(!AV)return el("div",{class:"panel"},el("h3",{text:"Players in · "+ph.length}),chipsFor(ph,()=>true));
+  const left=ph.slice(),row=el("div",{class:"cast-line"});
+  AV.LIST.filter(a=>a.role).forEach(a=>{const i=left.findIndex(p=>p.av===a.id),p=i>=0?left.splice(i,1)[0]:null,fresh=p&&!castSeen[p.pid];if(p)castSeen[p.pid]=1;
+    row.append(el("div",{class:"cast-slot"+(p?" in":"")+(fresh?" fresh":""),style:"--ac:"+a.c},avEl(a.id,p?(fresh?"power":"win"):"idle","xl"),el("b",{text:p?p.name:a.name}),el("small",{text:p?a.role:"Not in yet"})))});
+  return el("div",{class:"panel cast-panel"},el("h3",{text:"The crew · "+ph.length+" in"}),row,left.length?chipsFor(left,()=>true):null);
+}
 let lastHostEpoch=0;
 function renderHost(){
   if(!H||mode!=="host")return;
@@ -1139,7 +1148,7 @@ function renderHostInner(){
   const ph=phones();const G=GAMES[H.game];
   if(H.phase==="lobby"){
     main.append(el("p",{class:"eyebrow",text:G.name}),el("p",{class:"big-msg",text:"Grab your phones!"}),el("p",{class:"sub",text:G.min+" to 30 players. Late arrivals join the next round."}));
-    main.append(el("div",{class:"panel"},el("h3",{text:"Players in · "+ph.length}),ph.length?chipsFor(ph,()=>true):el("p",{class:"sub",text:"Waiting for the first player…"})));
+    main.append(castPanel(ph));
     const go=el("button",{class:"btn-big",text:dealing?"Dealing…":ph.length<G.min?"Need "+(G.min-ph.length)+" more to start":(H.game==="rules"?"Open the gate":"Deal the cards"),onclick:hostDeal});go.disabled=ph.length<G.min||dealing;
     main.append(go,errLine(),el("p",{class:"sub",text:"Game"}),gameSwitcher(),el("div",{class:"row"},
       TUT.has(H.game)?el("button",{class:"btn-chalk btn-small",text:"Watch how to play",onclick:()=>watchTut(H.game)}):null,
@@ -1352,19 +1361,38 @@ function closeRoom(){
 let P=null,pTimer=0;
 /* Your character: picked when you join, remembered on this phone. */
 function myAv(name){return AV?AV.norm(store.get("av",null),name||store.get("myName","")):null}
-let avBox=null;
-function avPicker(){
-  if(!AV)return;const f=$("joinForm");if(avBox)avBox.remove();
-  let chosen=!!store.get("av",null);
-  avBox=el("div",{class:"av-field"},el("h3",{text:"Your character"}));const p=AV.picker(myAv($("joinName").value),id=>{chosen=true;store.set("av",id);FX.play("pop")});avBox.append(p);
-  $("joinName").oninput=()=>{if(!chosen)p.set(AV.guess($("joinName").value))};
-  f.insertBefore(avBox,$("joinBtn"));
-}
-function openJoin(pin){
-  mode="player";show("vJoin");
-  $("joinPin").value=pin||"";$("joinName").value=store.get("myName","");avPicker();
+const isFamily=id=>!!AV&&AV.LIST.some(a=>a.id===id&&a.role);
+/* Player select. The first time, tap your character to log in; after that this phone remembers and only asks for the PIN. */
+let guestAv=null;
+function logIn(av,name){store.set("av",av);store.set("myName",name)}
+function openJoin(pin,pick){
+  mode="player";show("vJoin");if(pin!=null)$("joinPin").value=pin;
   $("joinStatus").className="status";$("joinStatus").textContent="";$("joinBtn").disabled=false;
-  setTimeout(()=>{(pin?$("joinName"):$("joinPin")).focus()},50);
+  const name=store.get("myName",""),av=store.get("av",null);
+  if(!AV)return joinStep("guest");
+  joinStep(pick||!name||!av?"pick":"ready");
+}
+function joinStep(step,first){
+  const box=$("joinWho"),name=store.get("myName","");box.textContent="";
+  $("joinTitle").textContent=step==="pick"?"Who's playing?":step==="guest"?"New around here?":(first?"Let's go, ":"Welcome back, ")+name+"!";
+  $("joinSub").textContent=step==="pick"?"Tap your character. This phone will remember you.":step==="guest"?"Pick a look and type the name everyone calls you.":$("joinPin").value?"Your seat is ready.":"Type the PIN on the big screen.";
+  $("joinForm").hidden=step==="pick";$("joinNameRow").hidden=step!=="guest";
+  const back=()=>el("button",{type:"button",class:"btn-chalk btn-small cast-guest",text:step==="guest"?"Back to the crew":"Switch player",onclick:()=>joinStep("pick")});
+  if(step==="pick"){
+    box.append(el("div",{class:"cast-pick",role:"group","aria-label":"Pick your character"},...AV.LIST.filter(a=>a.role).map((a,i)=>{const b=el("button",{type:"button",class:"cast-card","data-av":a.id,style:"--ac:"+a.c+";--i:"+i,onclick:()=>{
+        if(b.classList.contains("chosen"))return;[...b.parentNode.children].forEach(c=>c.classList.toggle("gone",c!==b));b.classList.add("chosen");b.replaceChild(avEl(a.id,"power","xl"),b.firstChild);FX.play("solve");FX.vibrate([20,30,60]);
+        logIn(a.id,a.name);setTimeout(()=>{if(mode==="player"&&!$("vJoin").hidden)joinStep("ready",true)},650)}},avEl(a.id,"idle","xl"),el("b",{text:a.name}),el("small",{text:a.role}));return b})),
+      el("button",{type:"button",class:"btn-chalk cast-guest",text:"I'm a guest",onclick:()=>joinStep("guest")}));
+  }else if(step==="guest"){
+    const mine=store.get("av",null),known=mine&&!isFamily(mine);let chosen=known;guestAv=known?mine:AV?AV.guess("guest"):null;
+    $("joinName").value=known?name:"";
+    if(AV){const p=AV.picker(guestAv,id=>{chosen=true;guestAv=id;FX.play("pop")},a=>!a.role);box.append(p);$("joinName").oninput=()=>{const g=AV.guess($("joinName").value);if(!chosen&&!isFamily(g)){guestAv=g;p.set(g)}};box.append(back())}
+  }else{
+    guestAv=null;const a=AV.LIST.find(x=>x.id===myAv(name));
+    $("joinName").value=name;box.append(el("div",{class:"cast-me",style:"--ac:"+a.c},avEl(a.id,"win","xl",name),el("div",null,el("b",{text:name}),a.role?el("small",{text:a.role}):null,back())));
+  }
+  $("joinBtn").textContent=step==="ready"?"Jump in as "+name:"Join";
+  if(step!=="pick")setTimeout(()=>{if(step==="guest"&&!$("joinName").value)$("joinName").focus();else if(!$("joinPin").value)$("joinPin").focus()},50);
 }
 $("joinPin").addEventListener("input",()=>{$("joinPin").value=$("joinPin").value.toUpperCase().replace(/[^A-Z]/g,"").slice(0,4)});
 $("joinForm").onsubmit=async e=>{
@@ -1379,9 +1407,11 @@ $("joinForm").onsubmit=async e=>{
   try{
     if(!me||me.name!==name){const r=await api({action:"join",code:pin,name});me={pid:r.playerId,token:r.token,name:r.name,at:Date.now(),srv:SRV};store.set("me:"+pin,me)}
   }catch(err){$("joinBtn").disabled=false;st.className="status err";st.textContent=err.message;return}
-  store.set("myName",name);
+  if(guestAv)store.set("av",guestAv);store.set("myName",name);
   startPlayer(pin,me);
 };
+/* Is another phone in this room logged in as the same family member? */
+function twin(){if(!ch||!P||!isFamily(myAv(P.name)))return false;try{return Object.values(ch.presenceState()).flat().some(m=>m.pid&&m.pid!==P.pid&&m.av===myAv(P.name))}catch(e){return false}}
 function startPlayer(pin,me){
   keepAwake();store.set("lastRoom",pin);FX.setQuiet(0.55);
   P={pin,pid:me.pid,token:me.token,name:me.name,state:null,card:null,cardErr:"",fetching:false,peekedRound:0,vote:null,closed:false,
@@ -1389,7 +1419,7 @@ function startPlayer(pin,me){
   ch=channelFor(pin,me.pid);
   ch.on("broadcast",{event:"state"},({payload})=>onState(payload))
     .on("broadcast",{event:"closed"},()=>{if(P){P.closed=true;renderPlayer()}})
-    .on("presence",{event:"sync"},()=>{if(P&&!P.state)renderPlayer()})
+    .on("presence",{event:"sync"},()=>{if(P&&(!P.state||P.state.phase==="lobby"))renderPlayer()})
     .subscribe(status=>{
       if(status==="SUBSCRIBED"){setConn(true);ch.track({pid:me.pid,name:me.name,av:myAv(me.name)});ch.send({type:"broadcast",event:"hello",payload:{pid:me.pid}}).catch(()=>{})}
       else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED")setConn(false);
@@ -1497,6 +1527,7 @@ function renderPlayerInner(){
   const s=P.state;
   const hello=el("div",{class:"me-card"},avEl(myAv(P.name),"idle","lg",P.name),el("p",{class:"sub",text:"You're "+P.name+" in room "+P.pin+"."}));
   const change=el("button",{class:"btn-chalk btn-small",style:"align-self:flex-start",text:"Leave this game",onclick:()=>{store.del("me:"+P.pin);store.del("lastRoom");leaveLive();openJoin("")}});
+  const swap=AV?el("button",{class:"btn-chalk btn-small",style:"align-self:flex-start",text:"Switch player",onclick:()=>{const pin=P.pin;store.del("me:"+pin);store.del("lastRoom");leaveLive();openJoin(pin,true)}}):null;
   if(P.closed){v.append(el("p",{class:"big-msg",text:"The host closed this room."}),el("p",{class:"sub",text:"Thanks for playing! Join a new room with a fresh PIN."}),change);return}
   if(!s){
     v.append(el("p",{class:"big-msg",text:P.slow?"Can't find the big screen.":"You're in!"}),hello,
@@ -1507,8 +1538,9 @@ function renderPlayerInner(){
   const inRound=s.roster.some(r=>r.pid===P.pid);
   if(s.phase==="lobby"){
     v.append(el("p",{class:"eyebrow",text:"Up next: "+G.name}),el("p",{class:"big-msg",text:"You're in!"}),hello,el("p",{class:"sub",text:"The game starts when the TV deals."}));
+    if(twin())v.append(el("p",{class:"status on-felt",text:"Another phone is playing as "+P.name+" too. If that isn't you, tap Switch player."}));
     if(inRound&&s.round>0)v.append(myScore(s));
-    v.append(change);return;
+    v.append(el("div",{class:"row"},swap,change));return;
   }
   if(!inRound){
     v.append(el("p",{class:"big-msg",text:G.name+" round "+s.round+" is underway."}),hello,el("p",{class:"sub",text:"You'll be in the next round."}),change);return;

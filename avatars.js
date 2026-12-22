@@ -119,10 +119,10 @@ function el(id,mood,cls,name){
 }
 const color=(id,name)=>by[norm(id,name)].c;
 /* The picker on the join screen. */
-function picker(cur,onPick){
+function picker(cur,onPick,only){
   const box=document.createElement("div");box.className="av-pick";box.setAttribute("role","group");box.setAttribute("aria-label","Pick your character");
   const paint=()=>[...box.children].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.av===cur)));
-  LIST.forEach(a=>{const b=document.createElement("button");b.type="button";b.dataset.av=a.id;b.append(el(a.id,"idle"),document.createTextNode(a.name));if(a.role){const r=document.createElement("small");r.textContent=a.role;b.append(r)}b.onclick=()=>{cur=a.id;paint();onPick(a.id)};box.append(b)});
+  LIST.filter(only||(()=>true)).forEach(a=>{const b=document.createElement("button");b.type="button";b.dataset.av=a.id;b.append(el(a.id,"idle"),document.createTextNode(a.name));if(a.role){const r=document.createElement("small");r.textContent=a.role;b.append(r)}b.onclick=()=>{cur=a.id;paint();onPick(a.id)};box.append(b)});
   paint();box.set=id=>{cur=id;paint()};return box;
 }
 return {LIST,ART,el,color,norm,guess,picker};

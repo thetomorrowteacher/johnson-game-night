@@ -337,3 +337,21 @@ body:has(.rpg-stage) .wrap{max-width:1680px}
 .ck-me{display:flex;align-items:center;gap:10px;color:var(--on-bg)}.ck-me>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}.ck-me>div>b{font-size:1.05rem}
 .ck-pow{width:auto;flex:0 1 46%;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 14px;border-radius:14px;background:#5b34a0;color:#fff}.ck-pow b{font-size:1.02rem;white-space:nowrap}.ck-pow small{font-size:.78rem;line-height:1.2;font-weight:700}.ck-pow:disabled{opacity:.5}
 @media (prefers-reduced-motion:no-preference){.ck-team.check,.ck-cell.check{animation:ckAlarm .7s ease-in-out infinite alternate}@keyframes ckAlarm{to{filter:brightness(1.5)}}}
+/* ---------- player select ---------- */
+.cast-who{display:flex;flex-direction:column;gap:12px}.cast-who:empty{display:none}
+#joinNameRow{display:flex;flex-direction:column;gap:inherit}#joinForm[hidden],#joinNameRow[hidden]{display:none}
+.cast-pick{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cast-card{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px 14px;border-radius:18px;color:#fff;background:radial-gradient(circle at 50% 34%,color-mix(in srgb,var(--ac) 88%,#fff),color-mix(in srgb,var(--ac) 55%,#0a0612) 78%);box-shadow:inset 0 0 0 3px rgba(255,255,255,.35),0 6px 0 rgba(0,0,0,.4)}
+.cast-card b,.cast-me b,.cast-slot b{font-family:var(--display);font-weight:400;font-size:1.5rem;line-height:1.05;text-shadow:0 2px 0 rgba(0,0,0,.55)}
+.cast-card small,.cast-me small{font-weight:800;font-size:.92rem;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.cast-card.chosen{box-shadow:inset 0 0 0 5px #fff,0 0 34px var(--ac)}.cast-card.gone{opacity:.2}
+.cast-guest{align-self:center}
+.cast-me{display:flex;align-items:center;gap:18px;padding:14px 18px;border-radius:18px;color:#fff;background:radial-gradient(circle at 22% 50%,color-mix(in srgb,var(--ac) 88%,#fff),color-mix(in srgb,var(--ac) 45%,#0a0612) 80%)}
+.cast-me>div{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}.cast-me b{font-size:1.9rem;overflow-wrap:anywhere}.cast-me button{align-self:flex-start;margin-top:6px;background:rgba(0,0,0,.45);color:#fff}
+.cast-line{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:4px}
+.cast-slot{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px;border-radius:16px;text-align:center;background:#1d1830;color:#cfc8dc}
+.cast-slot .av{width:clamp(70px,8vw,130px);height:clamp(75px,8.6vw,139px)}.cast-slot:not(.in) .av{filter:brightness(0) opacity(.6) drop-shadow(0 0 5px var(--ac))}
+.cast-slot b{font-size:clamp(1.05rem,1.5vw,1.5rem)}.cast-slot small{font-weight:800;font-size:clamp(.8rem,.95vw,1rem)}
+.cast-slot.in{color:#fff;background:radial-gradient(circle at 50% 36%,color-mix(in srgb,var(--ac) 88%,#fff),color-mix(in srgb,var(--ac) 50%,#0a0612) 80%);box-shadow:inset 0 0 0 3px rgba(255,255,255,.5)}.cast-slot.in small{text-shadow:0 1px 3px rgba(0,0,0,.8)}
+@media (prefers-reduced-motion:no-preference){.cast-card{animation:cCast .45s cubic-bezier(.2,1.35,.4,1) both;animation-delay:calc(var(--i)*.08s)}.cast-card.chosen{animation:none;transform:scale(1.04);transition:transform .2s}.cast-card.gone{animation:none;transition:opacity .2s}.cast-slot.fresh{animation:castIn .7s cubic-bezier(.2,1.5,.4,1) both}@keyframes castIn{0%{transform:scale(.7);filter:brightness(3)}}}
+#vJoin input[type=text]{flex:0 0 auto;width:100%;box-sizing:border-box}

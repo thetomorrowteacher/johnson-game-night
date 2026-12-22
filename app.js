@@ -457,7 +457,7 @@ $("homeLink").onclick=()=>{
 };
 let leaveArmed=0;
 function confirmLeave(){const now=Date.now();if(now-leaveArmed<3000)return true;leaveArmed=now;setTag("Tap the logo again to leave");return false}
-document.querySelectorAll("[data-host]").forEach(b=>b.onclick=()=>{setGame(b.dataset.host);mode="host";setTag(GAMES[curGame].name);if(H){H.game=curGame;H.phase="lobby";H.epoch=Date.now();broadcast()}openSetup()});
+document.querySelectorAll("[data-host]").forEach(b=>b.onclick=()=>{setGame(b.dataset.host);mode="host";setTag(GAMES[curGame].name);if(H){toLobby(curGame);broadcast()}openSetup()});
 document.querySelectorAll("[data-local]").forEach(b=>b.onclick=()=>{setGame(b.dataset.local);mode="local";setTag(GAMES[curGame].name);openSetup()});
 /* ---------- leaderboards ----------
    Tonight: kept on the TV for as long as the room is open, and sent to the phones.
@@ -525,7 +525,7 @@ function cupPanel(c,o){
   if(!c)return null;const over=c.over;
   return el("div",{class:"panel lb-panel"},el("h3",{text:c.name+" · "+cupWhen(c)}),over?null:cupRoad(c),c.rows&&c.rows.length?leaderList(c.rows,o):el("p",{class:"sub",text:"The first finished round puts everybody on the board."}));
 }
-function cupPlay(g){setGame(g);mode="host";setTag(GAMES[g].name);if(H){H.game=g;H.phase="lobby";H.epoch=Date.now();broadcast();show("vHost");renderHost()}else openSetup()}
+function cupPlay(g){setGame(g);mode="host";setTag(GAMES[g].name);if(H){toLobby(g);broadcast();show("vHost");renderHost()}else openSetup()}
 function openCup(){const at=VIEWS.find(v=>v!=="vCup"&&!$(v).hidden);if(at)cupFrom=at;cupErr="";show("vCup");paintCup();if(CUP)loadCup()}
 function startCup(){
   if(cupBusy)return;const d=cupDraft;cupBusy=true;cupErr="";paintCup();
@@ -706,7 +706,7 @@ $("optHint").onchange=()=>store.set("hint",$("optHint").checked);
 $("optTimer").onchange=()=>store.set("timerOn",$("optTimer").checked);
 $("startBtn").onclick=()=>{
   if(mode==="local")return startLocalRound();
-  if(H){H.game=curGame;H.phase="lobby";H.epoch=Date.now();broadcast();show("vHost");setTag(GAMES[curGame].name+" · Room "+H.code);renderHost();return}
+  if(H){toLobby(curGame);broadcast();show("vHost");setTag(GAMES[curGame].name+" · Room "+H.code);renderHost();return}
   openRoom();
 };
 
@@ -1043,6 +1043,8 @@ function publicState(){
 }
 function broadcast(){if(ch&&H)ch.send({type:"broadcast",event:"state",payload:publicState()}).catch(()=>{})}
 function setPhase(p){const prev=H.phase;H.phase=p;if(p==="result"||p==="lobby")bank(p==="result");H.epoch=Math.max(Date.now(),(H.epoch||0)+1);H.rv={};if(p==="talk")H.checks={};H.lastSec=null;H.clock=newClock(buildSeq(H.game,p,H.order));H.endsAt=H.clock.endsAt;broadcast();renderHost();saveHost();Music.sync();if(mode==="host")phaseFx(p,prev)}
+/* Switching games from the lobby. The last game's table (H.ext) means nothing to the next one. */
+function toLobby(g){if(H.game!==g)H.ext=null;H.game=g;H.phase="lobby";H.epoch=Math.max(Date.now(),(H.epoch||0)+1)}
 function noteJoins(){
   if(!H)return;let any=false;
   phones().forEach(p=>{if(!H.known.has(p.pid)){H.known.add(p.pid);if(H.knownInit){H.fresh[p.pid]=Date.now();any=true}}});
@@ -1213,7 +1215,7 @@ function watchTut(g,first){
 }
 function gameSwitcher(){
   const row=el("div",{class:"switcher",role:"group","aria-label":"Choose a game"});
-  Object.keys(GAMES).forEach(g=>row.append(el("button",{type:"button","aria-pressed":String(H.game===g),text:GAMES[g].name,onclick:()=>{if(H.game!==g)Trans.play(GAMES[g].name,"Up next");setGame(g);H.game=g;H.phase="lobby";H.epoch=Date.now();setTag(GAMES[g].name+" · Room "+H.code);broadcast();renderHost();Music.sync();setTimeout(()=>watchTut(g,true),1700)}})));
+  Object.keys(GAMES).forEach(g=>row.append(el("button",{type:"button","aria-pressed":String(H.game===g),text:GAMES[g].name,onclick:()=>{if(H.game!==g)Trans.play(GAMES[g].name,"Up next");setGame(g);toLobby(g);setTag(GAMES[g].name+" · Room "+H.code);broadcast();renderHost();Music.sync();setTimeout(()=>watchTut(g,true),1700)}})));
   return row;
 }
 function scoreboard(){

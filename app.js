@@ -1054,7 +1054,7 @@ function toLobby(g){if(H.game!==g)H.ext=null;H.game=g;H.phase="lobby";H.epoch=Ma
 function noteJoins(){
   if(!H)return;let any=false;
   phones().forEach(p=>{if(!H.known.has(p.pid)){H.known.add(p.pid);if(H.knownInit){H.fresh[p.pid]=Date.now();any=true}}});
-  H.knownInit=true;if(any&&mode==="host")FX.play("join");
+  H.knownInit=true;if(any&&mode==="host"&&!(FX.rec&&FX.rec("ui-chime",{vol:.4})))FX.play("join");
 }
 function hostWon(){
   if(H.reveal&&H.reveal.won===false)return false;
@@ -2109,7 +2109,7 @@ var Music=(function(){
     let [track,vol]=unlocked?scene():[null,0];
     const pt=unlocked?part():null;SCORE.volume(window.__gnAnnTalking?0.3:1);
     if(pt){track=null;if(on)SCORE.go(H.game,pt);else SCORE.stop()}
-    else if(track==="theme"&&SCORE.FILES&&SCORE.FILES.home){track=null;if(on)SCORE.go("home",SHIP&&SHIP.playing()?"opening":vis("vHome")?"main":"quiet");else SCORE.stop()}
+    else if(track==="theme"&&SCORE.FILES&&SCORE.FILES.home){track=null;if(SHIP&&SHIP.filming&&SHIP.filming())SCORE.stop();else if(on)SCORE.go("home",SHIP&&SHIP.playing()?"opening":vis("vHome")?"main":"quiet");else SCORE.stop()}
     else SCORE.stop();
     const duck=(window.__gnAnnTalking?0.35:1)*(Date.now()<stingUntil?0.18:1);
     if(track!==current){
@@ -2127,7 +2127,7 @@ var Music=(function(){
     return true;
   }
   document.addEventListener("gn:aboard",()=>sync());
-  function unlock(){if(unlocked)return;unlocked=true;SCORE.unlock();sync()}
+  function unlock(){if(unlocked)return;unlocked=true;SCORE.unlock();if(FX.load&&mode!=="player"&&innerWidth>=900)FX.load();sync()}
   ["pointerdown","keydown"].forEach(t=>document.addEventListener(t,unlock,{capture:true}));
   btn.addEventListener("click",()=>{on=!on;store.set("music",on);unlocked=true;sync()});
   document.addEventListener("keydown",e=>{if((e.key==="m"||e.key==="M")&&!e.metaKey&&!e.ctrlKey&&!e.altKey){const t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"))return;on=!on;store.set("music",on);unlocked=true;sync()}});

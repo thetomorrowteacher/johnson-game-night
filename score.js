@@ -267,6 +267,7 @@ let cueOut=null;
 /* secs: how long the picture stays up, if the cue belongs to one */
 function cue(id,name,secs){
   const S=SUITES[id];if(!S||!CUES[name]||!ctx())return 0;
+  if(window.GN_FX&&GN_FX.scene)GN_FX.scene(id,name);
   const st=60/S.bpm/4,out=C.createGain(),F=FILES[id],R=name==="intro"&&F&&!F.intro?["sting",id==="home"?.15:1.2,4.2]:REC[name],rec=R&&F&&F[R[0]]?bufs[id+"-"+R[0]]:null,b=rec&&rec.b;out.gain.value=.6;out.connect(bus);
   /* land on the beat if the bed is playing */
   let t=C.currentTime+.03;if(!b&&cur&&cur.id===id&&C.state==="running"){const q=st*2,k=(t-cur.t0)/q;t=cur.t0+Math.ceil(k)*q}

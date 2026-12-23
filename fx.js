@@ -1,5 +1,5 @@
 /* Game Night sound effects, haptics, confetti and number count-ups.
-   Every sound is synthesized with Web Audio, so there are no files to download. */
+   Every sound here is synthesized with Web Audio. The recorded ones for the big moments are in sfx.js. */
 window.GN_FX=(function(){
   "use strict";
   const KEY="flaudjer:sfx";
@@ -121,6 +121,8 @@ window.GN_FX=(function(){
   return {
     play,vibrate,confetti,countUp,reduce,
     unlock(){ac()},
+    /* where sfx.js plugs in its recordings */
+    bus(){const c=ac();return c?{ctx:c,out:master}:null},
     /* setGame: which game's sounds to use. setRoute: lets the page hand a sound to the score instead (return true when it did). */
     setGame(id){look=LOOK[LOOKS[id]]||null},setRoute(f){route=f},
     isOn(){return on},

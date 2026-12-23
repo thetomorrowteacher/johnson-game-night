@@ -196,6 +196,24 @@ function summary(x,ev){
 let S=null,noStage=false,castKey="",playId=0,skipPlay=null;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function stopPlay(){playId++;if(skipPlay){const f=skipPlay;skipPlay=null;f()}}
+/* Steel for the ones who swing, fire for the wizard, and the boss falls loud. */
+const rec=(n,o)=>!!(K.FX.rec&&K.FX.rec(n,o));
+let lastHit=0;
+function heroHit(e){
+  const h=X().heroes[e.by],f=X().foes.find(q=>q.id===e.to),now=Date.now(),many=e.area&&now-lastHit<90;lastHit=now;
+  if(e.miss&&!e.n)return K.FX.play("swoosh");
+  if(e.dead&&f&&f.boss)return rec("dragon-explosion",{vol:.65})||K.FX.play("slam");
+  if(many)return;
+  const c=h&&h.cls;
+  if(c==="wizard")rec("dragon-fireball",{vol:.4,len:1.4,rate:1.15})||K.FX.play("pop");
+  else if(c==="warrior"||c==="rogue"){rec("sword",{vol:.55,rate:.94+Math.random()*.14})||K.FX.play("pop");rec("dragon-hit",{vol:.4,delay:.05})}
+  else rec("dragon-hit",{vol:.6,rate:.95+Math.random()*.15})||K.FX.play("pop");
+  if(e.crit){K.FX.play("solve");rec("dragon-smash",{vol:.45,delay:.06})}
+}
+function foeHit(e,f){
+  const now=Date.now(),many=e.area&&now-lastHit<90;lastHit=now;if(e.miss)return K.FX.play("swoosh");if(many)return;
+  if(f&&f.boss)rec("dragon-fireball",{vol:.42,len:1.5})||K.FX.play("reject");else rec("chess-punch",{vol:.7})||K.FX.play("reject");
+}
 async function playback(ev,done){
   const me=++playId;const x=X();let fast=false;const box={};box.p=new Promise(r=>{skipPlay=()=>{fast=true;r()}});
   const wait=ms=>fast?Promise.resolve():Promise.race([sleep(ms),box.p]);
@@ -213,7 +231,7 @@ async function playback(ev,done){
       cap(e.miss&&!e.n?name+" misses "+F(e.to).name:(e.crit?"CRITICAL! ":"")+name+" hits "+F(e.to).name+" for "+e.n,e.area?null:e.r);
       if(on&&!e.area)S.strike(e.by,e.to,{run:!e.shot,shot:e.shot||undefined,reach:F(e.to).boss?2.1:1.1,land});
       else if(on){if(e.shot||H(e.by).cls==="wizard"){const [a,b]=S.at(e.to);S.blast(a,b,"#ff7a2a",1.1)}land()}
-      setTimeout(()=>{if(me===playId)K.FX.play(e.miss&&!e.n?"swoosh":e.crit?"solve":"pop")},e.area?0:Math.min(500,unit*.45));
+      setTimeout(()=>{if(me===playId)heroHit(e)},e.area?0:Math.min(500,unit*.45));
       if(e.crit&&on){const [a,b]=S.at(e.to);S.focus(a,b,900,.4)}
       await wait(e.area?120:unit);
     }
@@ -221,12 +239,12 @@ async function playback(ev,done){
     else if(e.k==="help"||e.k==="up"){const id=e.to||e.by;cap(e.k==="up"?name+" gets back up!":name+" lifts up "+H(id).name,e.r);if(on){S.rise(id);S.setHp(id,e.hp);S.aura(id,"#7cffb0")}K.FX.play("accept");await wait(unit*.8)}
     else if(e.k==="stay"){cap(name+" needs a 12 to get up",e.r);await wait(unit*.5)}
     else if(e.k==="say"){cap(e.t);await wait(900)}
-    else if(e.k==="big"){cap(name+": "+e.name+"!");K.cue("danger","reject");if(on){S.focus(S.at(e.by)[0],S.at(e.by)[1],1500,.5);S.aura(e.by,"#ff5a3c");await wait(900);S.blast(-2,0,"#ff5a3c",4.5)}await wait(500)}
+    else if(e.k==="big"){cap(name+": "+e.name+"!");K.cue("danger","reject");if(on){S.focus(S.at(e.by)[0],S.at(e.by)[1],1500,.5);S.aura(e.by,"#ff5a3c");await wait(900);S.blast(-2,0,"#ff5a3c",4.5);rec("dragon-fireball",{vol:.6,len:3})}await wait(500)}
     else if(e.k==="foe"){
       const land=()=>{if(!on)return;if(e.miss)S.float(e.to,"miss","miss");else S.hurt(e.to,"-"+e.n,e.crit);S.setHp(e.to,e.hp);if(e.down)S.fall(e.to,true)};
       if(!e.area)cap(e.miss?name+" swings at "+H(e.to).name+" and misses":name+" hits "+H(e.to).name+" for "+e.n+(e.down?". Down!":""));
       if(on&&!e.area)S.strike(e.by,e.to,{run:!F(e.by).boss,shot:F(e.by).boss?"#7cffb0":undefined,land});else land();
-      setTimeout(()=>{if(me===playId)K.FX.play(e.miss?"swoosh":"reject")},e.area?0:Math.min(500,unit*.45));
+      setTimeout(()=>{if(me===playId)foeHit(e,F(e.by))},e.area?0:Math.min(500,unit*.45));
       await wait(e.area?110:unit*.85);
     }
     else if(e.k==="sahab"){

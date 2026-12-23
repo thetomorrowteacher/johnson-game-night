@@ -137,3 +137,10 @@ body.cpit-hush #app{visibility:hidden}
 @keyframes ckSlide{40%{transform:translateX(-1.6vw) rotate(-9deg)}}
 @keyframes ckFlick{0%{opacity:.1}30%{opacity:.8}45%{opacity:.2}70%{opacity:1}80%{opacity:.4}100%{opacity:1}}
 @keyframes ckTitle{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+
+/* the title film */
+.cpit-film{position:fixed;z-index:60;inset:0;background:#000;transition:opacity .4s}
+.cpit-film.out{opacity:0;pointer-events:none}
+.cpit-film video{width:100%;height:100%;object-fit:contain;display:block}
+.cpit-film .cpit-skip{display:block}
+.cpit-film .cpit-cap{bottom:6vh;max-width:min(70vw,1100px);text-align:center}

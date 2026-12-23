@@ -23,7 +23,8 @@ Content for every game lives in `content.js`.
 
 - Theme music: "Game Show Grind" (`theme.mp3`), supplied by the Johnsons.
 - Announcer: Kenney Voiceover Pack #1 by Kenney Vleugels (kenney.nl), CC0, the same female/male voice clips PFLX uses in X-Live and Battle Arena (`announcer/`).
-- Sound effects are synthesized in the browser (`fx.js`), so there are no extra files.
+- Small sound effects are synthesized in the browser (`fx.js`). The big moments (fights, racing, the ship, reveals, winners) add recordings from one combined file, `sfx/sprite.mp3`, played on the TV only (`sfx.js`). It holds effects from the Adobe Animate 2021 library, one from [Mixkit](https://mixkit.co/license/#sfxFree) and seven made with ElevenLabs. They are licensed for use inside the game, not to be handed out as separate sounds.
+- The title film (`intro/adventures.mp4`) plays after "Come aboard", once per visit, and from "Watch the intro" in the cockpit. It is drawn in code with Dot's art (`tools/intro/`), with a cut of the ship's Suno theme and the family's ElevenLabs voice.
 
 ## Timers and settings
 Each game has its own house rules, saved on the device that hosts:

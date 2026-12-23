@@ -8,7 +8,8 @@ const CREW={
   ennis:["Ennis","Founder","Educator, inventor and the mind behind Morpheus"],
   coral:["Coral","Founder","Master strategist who makes sure everyone succeeds"],
   essence:["Esse","Pilot","Gamer and designer who flies in sync with Morpheus"],
-  eden:["Eden","Explorer","Baller and singer who makes friends on every world"]
+  eden:["Eden","Explorer","Baller and singer who makes friends on every world"],
+  sahab:["Sahab","The cat","All sass. Zero balance."]
 };
 const cut=[8,14,21,27,35,39,45];
 const SAY=["In a universe right next door to ours, an inventor built a mind that could turn dreams into real things, and called it Morpheus.",
@@ -19,18 +20,20 @@ const SAY=["In a universe right next door to ours, an inventor built a mind that
   "And then there's the cat. All sass. Zero balance.",
   "They go far. They learn it all. And they bring it back to Earth. Get in!"];
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
-const av=(id,mood)=>window.GN_AV.el(id,mood,"xl");
+/* One painted shot, like a panel in a comic: a slow push in, with who it is in the corner. at: seconds before it covers the one below. */
+function shot(pic,who,at){const f=el("figure","lg-shot"),i=el("img");i.src="worlds/story/"+pic+".webp";i.alt="";f.append(i);if(at)f.style.setProperty("--at",at+"s");
+  if(who){const c=CREW[who],b=el("figcaption");b.append(el("b","",c[0]),el("span","lg-rank",c[1]),el("span","lg-does",c[2]));f.append(b)}return f}
+const shots=(...a)=>s=>{const w=el("div","lg-shots");w.append(...a.map(x=>shot(...x)));s.append(w)};
+const crew=form=>GN_CINE.car([{av:"ennis"},{av:"coral"},{av:"essence"},{av:"eden"}],form);
 const EARTH='<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92" fill="#2f7fc4" stroke="#15130e" stroke-width="5"/><path d="M42 52Q70 26 96 38T92 74Q72 78 70 96T46 104Q22 78 42 52ZM112 92Q140 78 160 96T150 146Q128 168 118 142T112 92ZM118 26Q150 28 166 58Q140 66 126 50Z" fill="#3fa34d" stroke="#15130e" stroke-width="4" stroke-linejoin="round"/></svg>';
-const ORB='<svg viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#37e6ff" stroke-width="3"><circle cx="100" cy="92" r="62" fill="#0b5f86" fill-opacity=".45" stroke-width="5"/><ellipse cx="100" cy="92" rx="24" ry="62"/><ellipse cx="100" cy="92" rx="46" ry="62"/><path d="M38 92H162M46 62H154M46 122H154M100 30V154"/><ellipse cx="100" cy="92" rx="94" ry="24" stroke="#c86bff"/><ellipse cx="100" cy="176" rx="58" ry="12"/><ellipse cx="100" cy="176" rx="36" ry="7"/></g></svg>';
-function card(id,mood){const c=CREW[id],f=el("figure","lg-card");f.append(av(id,mood),el("b","",c[0]),el("span","lg-rank",c[1]),el("span","lg-does",c[2]));return f}
 const SCENES=[
-  s=>{const w=el("div","lg-dream"),o=el("div","lg-orb");o.innerHTML=ORB;w.append(av("ennis","idle"),o);s.append(w)},
-  s=>{const o=el("div","lg-orbit");["🦕","🏛️","🪐","🚀","🥁","🗿","🤖","⛵"].forEach((t,i)=>{const p=el("i","",t);p.style.setProperty("--i",i);o.append(p)});const e=el("div","lg-earth");e.innerHTML=EARTH;s.append(o,e)},
-  s=>{const c=GN_CINE.car([{av:"ennis"},{av:"coral"},{av:"essence"},{av:"eden"}]);s.append(c);const h=el("p","lg-name");h.append(el("small","","The League of"),"Space and Time Travel",el("small","","Education Corps"));s.append(h)},
-  s=>{const r=el("div","lg-row");r.append(card("ennis","point"),card("coral","think"));s.append(r)},
-  s=>{const r=el("div","lg-row");r.append(card("essence","power"),card("eden","win"));s.append(r)},
-  s=>{const c=el("div","lg-cat");c.append(av("sahab","idle"));s.append(c,el("p","lg-name one","Sahab"))},
-  s=>{const e=el("div","lg-earth home");e.innerHTML=EARTH;s.append(e,GN_CINE.car([{av:"ennis"},{av:"coral"},{av:"essence"},{av:"eden"}]));const h=el("p","lg-name one");["Go far.","Learn it all.","Bring it back to Earth."].forEach((t,i)=>{const w=el("span","",t+" ");w.style.setProperty("--i",i);h.append(w)});s.append(h)}
+  shots(["morpheus"]),
+  shots(["crew"],["doors",null,2.6]),
+  s=>{s.append(crew("transport"));const h=el("p","lg-name");h.append(el("small","","The League of"),"Space and Time Travel",el("small","","Education Corps"));s.append(h)},
+  shots(["ennis","ennis"],["coral","coral",2.6]),
+  shots(["esse","essence"],["eden","eden",3]),
+  shots(["sahab","sahab"]),
+  s=>{const e=el("div","lg-earth home");e.innerHTML=EARTH;const f=el("div","lg-forms");["transport","rover","core"].forEach((k,i)=>{const c=crew(k);c.style.setProperty("--i",i);f.append(c)});s.append(e,f);const h=el("p","lg-name one");["Go far.","Learn it all.","Bring it back to Earth."].forEach((t,i)=>{const w=el("span","",t+" ");w.style.setProperty("--i",i);h.append(w)});s.append(h)}
 ];
 let cur=null;
 /* The reading that matches SAY. Empty: the film runs on its captions. voice/league.mp3 is still the reading of the first script. */
@@ -67,6 +70,9 @@ function play(o){
 }
 /* Real things worth knowing, one for each place the crew visits. */
 const LESSONS={
+  buckets:["Gravity pulls harder on bigger, heavier worlds. A ball that takes one second to fall on Earth takes about two and a half on the Moon.",
+    "On Jupiter you would weigh about two and a half times what you weigh on Earth. The planet is so big that more than a thousand Earths could fit inside.",
+    "Ball players talk about arc because a higher shot comes down steeper, and a steeper ball sees a bigger hoop."],
   dnd:{bbq:"Low, slow heat turns the tough parts of a rib soft. And listening ended this fight faster than swinging could.",
     pyramid:"Memphis, Tennessee is named after Memphis, the ancient capital of Egypt. Both cities grew up beside a great river.",
     bluehole:"Andros really has blue holes, deep flooded caves that breathe with the tide. The Lusca is the Bahamian legend about what lives in them."},

@@ -53,7 +53,14 @@ window.GN_FX=(function(){
     reject:()=>tone(190,0.3,{type:"square",vol:0.14,slide:110}),
     solve:()=>notes([[1047,0.1,0],[1319,0.1,0.07],[1568,0.1,0.14],[2093,0.3,0.21]],{type:"sine",vol:0.18}),
     tie:()=>{tone(260,0.18,{slide:560,vol:0.2});tone(560,0.22,{slide:240,vol:0.2,delay:0.18})},
-    swoosh:()=>noise(0.25,{vol:0.12,filter:2400,sweep:600,q:0.6})
+    swoosh:()=>noise(0.25,{vol:0.12,filter:2400,sweep:600,q:0.6}),
+    /* on the court */
+    shoot:()=>{noise(0.18,{vol:0.1,filter:900,sweep:2600,q:0.8});tone(210,0.07,{slide:320,vol:0.08})},
+    swish:()=>{noise(0.32,{vol:0.3,filter:5200,sweep:1500,q:0.9});noise(0.12,{vol:0.14,filter:2400,q:0.7,delay:0.09});notes([[1319,0.16,0.05],[1976,0.3,0.12]],{type:"sine",vol:0.09})},
+    rim:()=>notes([[415,0.4,0],[1130,0.3,0],[1890,0.16,0]],{type:"triangle",vol:0.13,attack:0.002}),
+    board:()=>{tone(150,0.16,{slide:90,vol:0.3,type:"triangle",attack:0.002});noise(0.06,{vol:0.2,filter:1200,q:2})},
+    dribble:()=>{tone(120,0.14,{slide:62,vol:0.34,attack:0.002});noise(0.04,{vol:0.1,filter:800,q:1})},
+    whistle:()=>{tone(2350,0.3,{vol:0.09,vib:34});tone(2480,0.3,{vol:0.06,vib:31})}
   };
   /* Some games answer in their own voice: a pulse and heavy locks where nobody can be trusted, chip sounds inside the console. */
   const heart=v=>{tone(66,0.16,{slide:38,vol:v});tone(58,0.18,{slide:34,vol:v*0.7,delay:0.17})};

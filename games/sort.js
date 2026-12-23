@@ -305,6 +305,8 @@ function ending(x){
 let sel=null,seenKey="",snapSeen={},noteSeen="";
 function tvNow(x){if(!x||!x.snap)return Date.now();if(!(x.snap in snapSeen))snapSeen={[x.snap]:Date.now()};return x.snap+(Date.now()-snapSeen[x.snap])}
 const act=(t,d)=>K.act(t,Object.assign({idx:K.P.state.ext.idx},d||{}));
+/* a long word in a shelf name gets smaller letters, so it stays on one line on a small phone */
+const fit=n=>{const m=Math.max(...n.split(/\s+/).map(w=>w.length));return m>9?"long xl":m>6?"long":""};
 function renderPlayer(v,s){
   const x=s.ext,el=K.el,P=K.P;if(!x)return;const me=P.pid;
   if(s.phase==="wing"){
@@ -347,7 +349,7 @@ function renderPlayer(v,s){
     const on=x.words.map((o,k)=>[o,k]).filter(([o])=>o.at===i),shut=x.one>=0&&x.one!==i&&!q.lit,can=sel!=null&&!q.lit&&!shut;
     const put=()=>{act("put",{i:sel,s:i});sel=null;K.FX.play("pop");K.FX.vibrate(15);K.renderPlayer()};
     const box=el("div",{class:"so-shelf"+(q.lit?" lit":"")+(shut?" shut":"")},
-      el("button",{type:"button",class:"so-name",disabled:can?null:"","aria-label":"Shelf "+LETTER[i]+(q.name?", "+q.name:"")+", "+on.length+" of 4",onclick:put},el("i",{text:LETTER[i]}),el("b",{class:q.name?"":"none",text:shut?"Shut":q.name||(on.length?"No name":"Empty")}),q.lit?null:el("small",{text:on.length+"/4"})));
+      el("button",{type:"button",class:"so-name",disabled:can?null:"","aria-label":"Shelf "+LETTER[i]+(q.name?", "+q.name:"")+", "+on.length+" of 4",onclick:put},el("i",{text:LETTER[i]}),el("b",{class:q.name?fit(q.name):"none",text:shut?"Shut":q.name||(on.length?"No name":"Empty")}),q.lit?null:el("small",{text:on.length+"/4"})));
     const row=el("div",{class:"so-slots"});
     on.forEach(([o,k])=>row.append(q.lit?el("span",{class:"so-w"+len(o.w),text:o.w}):el("button",{type:"button",class:"so-w on"+len(o.w),"aria-label":"Take "+o.w+" back off",text:x.twist==="dark"&&!o.by.includes(me)?"• • •":o.w+" ↩",onclick:()=>{if(can)return put();act("back",{i:k});K.FX.play("swoosh");K.FX.vibrate(8)}})));
     box.append(row);if(can)box.addEventListener("click",e=>{if(!e.target.closest("button"))put()});grid.append(box);
@@ -387,7 +389,7 @@ window.GN_PLUGINS[ID]={
   defaults:{wings:3,air:180,names:"twist"},
   /* for tournaments: a level is a wing that has to be on the trip; the three chances are the game's own */
   levels:D.wings.map(w=>({id:w.id,name:w.name,say:w.say,set:{wing:w.id}})),
-  upgrades:[
+  hud:"own",upgrades:[
     {id:"sort-label",icon:"🏷",name:"Label Maker",say:"One more shelf name stays up in every wing",max:2},
     {id:"sort-hands",icon:"🧤",name:"Steady Hands",say:"A wrong shelf costs 4 seconds less",max:2},
     {id:"sort-ear",icon:"👂",name:"Good Ear",say:"The Static's word crackles when it's on your phone",max:1}],

@@ -172,7 +172,7 @@ Deno.serve(async (req) => {
       const cards = body.cards && typeof body.cards === "object" ? body.cards as Record<string, unknown> : null;
       if (!cards) return err("No cards.");
       const ids = Object.keys(cards);
-      if (ids.length < 2 || ids.length > 30) return err("Need 2 to 30 players.");
+      if (ids.length < 1 || ids.length > 30) return err("Need 1 to 30 players.");
       if (JSON.stringify(cards).length > 60000) return err("Cards too large.");
       if (!(await validPlayers(code, ids))) return err("Some players aren't in this room.");
       const round = (room.round ?? 0) + 1;

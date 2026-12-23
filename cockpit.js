@@ -1,4 +1,4 @@
-/* The Banniker's cockpit: the home screen, the opening, and the sky behind every screen that isn't inside a game.
+/* The Banneker's cockpit: the home screen, the opening, and the sky behind every screen that isn't inside a game.
    On a TV or laptop the home screen IS the cockpit: the crew in their seats, space and time going past the window, and each game
    a place on the flight console. Phones see the same sky through a smaller window above the list of games.
      GN_SHIP.view(id)     app.js says which screen is showing
@@ -133,7 +133,7 @@ ${seat("ennis","l in")}${seat("coral","r in")}${seat("essence","l out")}${seat("
 <div class="cpit-go"><button class="btn-big" type="button"></button><button class="cpit-one" type="button">One-phone game</button></div><div class="cpit-links"></div></div>
 <div class="cpit-shut a">${TT}</div><div class="cpit-shut b"></div><div class="cpit-dark"></div>
 <div class="cpit-title"><img src="logo.png" alt=""><span>presents</span><b>Family Game Night</b></div><p class="cpit-cap" aria-live="polite"></p>
-<div class="cpit-gate"><small>The League of Space and Time Travel Education Corps</small><b>The Banniker</b><button class="btn-big" type="button">Come aboard</button></div><button class="cpit-skip" type="button">Skip</button>`;
+<div class="cpit-gate"><small>The League of Space and Time Travel Education Corps</small><b>The Banneker</b><button class="btn-big" type="button">Come aboard</button></div><button class="cpit-skip" type="button">Skip</button>`;
   document.body.append(box);
   ui={reel:$(".cpit-strip",box),go:$(".cpit-go .btn-big",box),one:$(".cpit-one",box),say:$(".cpit-say",box),cap:$(".cpit-cap",box),cat:$(".cpit-sahab img",box),year:$(".cpit-year b",box),gate:$(".cpit-gate",box),skip:$(".cpit-skip",box),msgs:$(".cpit-msgs",box)};
   list.forEach((d,i)=>{const b=mk("button","cpit-card"+(d.sim?" sim":""));b.type="button";b.setAttribute("role","option");b.innerHTML=`<img src="tiles/${d.id}.jpg" alt="" decoding="async"><span></span>`;b.lastChild.textContent=d.name;b.onclick=()=>i===at?launch():choose(i,true);ui.reel.append(b)});
@@ -153,7 +153,7 @@ function choose(i,by){
   [...ui.reel.children].forEach((c,k)=>{c.classList.toggle("on",k===i);c.setAttribute("aria-selected",String(k===i));c.tabIndex=k===i?0:-1});
   slide(b.offsetLeft-(ui.reel.clientWidth-b.offsetWidth)/2);
   const put=(q,s)=>{const e=$(q,box);e.textContent=s;e.hidden=!s};
-  put(".cpit-eye",(d.sim?"Morpheus can build this":"The Banniker flies here")+" · "+(i+1)+" of "+list.length);put(".cpit-name",d.name);put(".cpit-place",[d.place,d.when].filter(Boolean).join(" · "));put(".cpit-desc",d.desc);put(".cpit-seats",d.seats);
+  put(".cpit-eye",(d.sim?"Morpheus can build this":"The Banneker flies here")+" · "+(i+1)+" of "+list.length);put(".cpit-name",d.name);put(".cpit-place",[d.place,d.when].filter(Boolean).join(" · "));put(".cpit-desc",d.desc);put(".cpit-seats",d.seats);
   const hud=$(".cpit-hud",box);hud.classList.remove("in");void hud.offsetWidth;hud.classList.add("in");
   ui.go.textContent=d.sim?"Step inside":"Fly there";ui.one.hidden=!d.one;talk(LINES[d.id]||d.tag);
   year((/\b(1[5-9]|2[0-9])\d\d\b/.exec(d.when)||[])[0]||"Now");
@@ -193,15 +193,16 @@ function intro(){
   if(screen!=="vHome"||!g)return drop();
   if(!wide()||reduce)return short(drop);
   build();playing=true;layout();run(true);box.classList.add("off","shut","op");drop();
+  const aboard=()=>document.dispatchEvent(new Event("gn:aboard"));if(SCORE)SCORE.prep("home");
   const T=[];let live=true;const say=s=>{ui.cap.textContent=s;ui.cap.classList.remove("in");void ui.cap.offsetWidth;ui.cap.classList.toggle("in",!!s)};
-  const end=()=>{if(!live)return;live=false;T.forEach(clearTimeout);document.removeEventListener("keydown",key,true);say("");playing=false;earthAt=null;busy=false;want=.05;box.classList.remove("off","shut","op","jump","title","wake");box.classList.add("rise");ui.gate.remove();layout();dest=null;old=null;choose(0,false);ui.go.focus({preventScroll:true})};
+  const end=()=>{if(!live)return;live=false;T.forEach(clearTimeout);document.removeEventListener("keydown",key,true);say("");playing=false;earthAt=null;busy=false;want=.05;box.classList.remove("off","shut","op","jump","title","wake");box.classList.add("rise");ui.gate.remove();layout();dest=null;old=null;choose(0,false);ui.go.focus({preventScroll:true});aboard()};
   const key=e=>{if(e.key==="Tab"||e.key==="f"||e.key==="F"||e.metaKey||e.ctrlKey)return;e.preventDefault();e.stopPropagation();if(ui.gate.hidden)end();else board()};
-  const steps=[[0,()=>{box.classList.remove("off");box.classList.add("wake");FX.play("thud");cue("boot")}],[500,()=>say("Morpheus online. Good to see you, Johnsons.")],
+  const steps=[[0,()=>{box.classList.remove("off");box.classList.add("wake");FX.play("thud");if(!SCORE||!SCORE.playing())cue("boot")}],[500,()=>say("Morpheus online. Good to see you, Johnsons.")],
     [3300,()=>{earthAt={k:0,v:0};box.classList.remove("shut");FX.play("whoosh");say("That's home. And it needs answers we don't have yet.")}],[5200,()=>{earthAt.v=.2}],
     [7000,()=>{cat("over");say("So we go get them. Anywhere in space. Any year there is.")}],[9800,()=>{busy=true;want=2.6;box.classList.add("jump");cat("sit");cue("transition");FX.play("whoosh");say("Hold on to the cat.")}],
     [12600,()=>{want=.05;flash=1;say("");box.classList.remove("jump");box.classList.add("title");FX.play("slam");cue("intro")}],[16400,end]];
   function cue(n){if(SCORE&&SCORE.has("home")&&FX.isOn())SCORE.cue("home",n)}
-  function board(){if(!live||ui.gate.hidden)return;ui.gate.hidden=true;FX.unlock&&FX.unlock();ui.skip.focus({preventScroll:true});if(!document.fullscreenElement&&root.requestFullscreen)root.requestFullscreen({navigationUI:"hide"}).catch(()=>{});steps.forEach(([ms,f])=>T.push(setTimeout(()=>{if(live)f()},ms)))}
+  function board(){if(!live||ui.gate.hidden)return;ui.gate.hidden=true;FX.unlock&&FX.unlock();aboard();ui.skip.focus({preventScroll:true});if(!document.fullscreenElement&&root.requestFullscreen)root.requestFullscreen({navigationUI:"hide"}).catch(()=>{});steps.forEach(([ms,f])=>T.push(setTimeout(()=>{if(live)f()},ms)))}
   want=.05;cat("nap");$(".btn-big",ui.gate).onclick=board;ui.skip.onclick=end;document.addEventListener("keydown",key,true);$(".btn-big",ui.gate).focus({preventScroll:true});
 }
 /* phones: the shutters open on the title, and that's it */
@@ -209,5 +210,5 @@ function short(drop){
   const b=mk("div","cpit-short",`<div class="cpit-shut a">${TT}</div><div class="cpit-shut b"></div><div class="cpit-title"><img src="logo.png" alt=""><span>presents</span><b>Family Game Night</b></div>`);b.setAttribute("aria-hidden","true");document.body.append(b);document.body.classList.add("cpit-hush");drop();
   let done=false;const end=()=>{if(done)return;done=true;document.body.classList.remove("cpit-hush");b.classList.add("out");want=.05;setTimeout(()=>b.remove(),500)};want=1.6;setTimeout(()=>b.classList.add("open"),60);setTimeout(()=>{want=.05},1500);setTimeout(end,reduce?1400:3200);b.onclick=end;
 }
-return {view,sync,intro,wide,busy:()=>busy||playing,playing:()=>playing,games:list,_:{state:()=>({at,speed,on,res,busy,zoom})}};
+return {view,sync,intro,wide,busy:()=>busy||playing,playing:()=>playing,waiting:()=>playing&&!ui.gate.hidden,games:list,_:{state:()=>({at,speed,on,res,busy,zoom})}};
 })();

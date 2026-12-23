@@ -14,7 +14,7 @@ const CREW={
 const cut=[8,14,21,27,35,39,45];
 const SAY=["In a universe right next door to ours, an inventor built a mind that could turn dreams into real things, and called it Morpheus.",
   "Then Earth ran into trouble. And the answers were out there, across all of space, and all of time.",
-  "So one family climbed aboard The Banniker, and started the "+NAME+"!",
+  "So one family climbed aboard The Banneker, and started the "+NAME+"!",
   "One dreams it up, and builds it. One sees the whole plan, and makes sure nobody gets left behind.",
   "One flies the ship just by thinking. And one can walk into any world with a ball and a song, and leave with friends.",
   "And then there's the cat. All sass. Zero balance.",

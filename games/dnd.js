@@ -23,6 +23,8 @@ const QUESTS={
   passer:["Pass 3 skill rolls",h=>h.st.pass>=3]
 };
 const QK=Object.keys(QUESTS);
+/* stories without a drawing of their own borrow a painted world (places.js) */
+window.GN_PLANET_PLACES=Object.assign(window.GN_PLANET_PLACES||{},Object.fromEntries(Object.keys(D.STORIES).filter(k=>D.STORIES[k].place).map(k=>[k,D.STORIES[k].place])));
 let K=null;
 const X=()=>K.H&&K.H.ext;
 const d=n=>1+K.rnd(n);
@@ -276,7 +278,7 @@ function dress(x,ph){
   const set=ph==="heroes"?"tavern":ph==="level"?castSet:N.set;const key=[K.H.round,ph==="heroes"?"h":ph==="level"?castKey.split("|")[1]:x.at,fight?x.fight:""].join("|");
   if(key!==castKey&&!(ph==="resolve"&&castKey)){castKey=key;if(ph!=="level"){castSet=set;S.set(set)}
     if(ph!=="heroes"&&ph!=="level"||ph==="level"&&!S.has(x.order[0])){list(x).forEach((h,i)=>addHero(x,h,i));S.add("sahab",{kind:"sahab",x:.35,z:1.9,rot:Math.PI*.9,name:"Sahab",cls:"cat"});S.view([0,fight?3.5:2.75,7.4],[0,1.15,-1.6],fight?.11:.2)}
-    if(fight)x.foes.forEach((f,i)=>{if(f.hp<=0)return;const [a,b]=f.boss?[0,-2]:spot(i,x.foes.length,1);S.add(f.id,{kind:f.k,x:a,z:b,rot:0,name:f.name,cls:"foe"+(f.boss?" boss":"")})});
+    if(fight)x.foes.forEach((f,i)=>{if(f.hp<=0)return;const [a,b]=f.boss?[0,-2]:spot(i,x.foes.length,1);S.add(f.id,{kind:D.FOES[f.k].model||f.k,x:a,z:b,rot:0,name:f.name,cls:"foe"+(f.boss?" boss":"")})});
   }
   if(ph==="heroes")x.order.forEach((id,i)=>{const h=x.heroes[id];if(h&&(!S.has(id)||x.shown&&x.shown[id]!==h.cls)){(x.shown=x.shown||{})[id]=h.cls;addHero(x,h,i,true)}});
   if(ph==="heroes"&&!S.has("sahab"))S.add("sahab",{kind:"sahab",x:.7,z:1.1,rot:.1,name:"Sahab",cls:"cat"});
@@ -456,7 +458,7 @@ window.GN_PLUGINS[ID]={
   config:{name:"Dungeons & Johnsons",min:2,local:false,seg:null,timer:0,timerLabel:"",
     sub:{host:"One story, one team. Pick a hero, vote on the plan, roll the d20 and fight the boss."},
     rules:["The whole family is one team on one adventure. The TV tells the story.","Pick a hero on your phone. Vote on what the family does, then everybody rolls a 20-sided die. Half of you have to make it.","In a fight, pick one move each round: attack, your special, defend, drink a potion or lift somebody up.","Look for clues. Every boss has a reason, and there may be a better way to end it than fighting.","Win: +3 each. MVP: +2. Your secret quest: +2."]},
-  defaults:{story:"next",diff:1,time:30},
+  levels:D.LEVELS,defaults:{story:"next",diff:1,time:30},
   startPhase:"heroes",cardPhases:["heroes","story","check","outcome","battle","resolve","level","mercy","result"],
   init(core){K=core;setInterval(tick,250)},
   /* a round that was still being shown has already happened, so go on to what comes after it */

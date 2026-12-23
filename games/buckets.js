@@ -15,8 +15,20 @@ const PLANETS={
   earth:{name:"Neo Memphis",at:"Earth, 2147",g:9.81,feel:"Your normal shot",say:"Home gravity. Shoot it like you always do.",floor:["#3a1f6b","#160a33"],line:"#ff4fa3",rim:"#ff8a2b"},
   moon:{name:"The Moon",at:"Tranquility Court",g:1.62,feel:"Soft touch",say:"Six times lighter than Earth. Barely flick it.",floor:["#8a8fa8","#33374c"],line:"#7ad7ff",rim:"#ffd23a"},
   mars:{name:"Mars",at:"Red Clay Colony",g:3.71,feel:"Easy does it",say:"A bit over a third of Earth's pull. Take some off your shot.",floor:["#a5472a","#3c130c"],line:"#ffd07a",rim:"#5df0ff"},
-  jupiter:{name:"Jupiter",at:"High above the storm",g:24.79,feel:"Muscle it",say:"Two and a half times Earth. Put your back into it.",floor:["#5a3d2a","#1b0f0a"],line:"#ffb14a",rim:"#ff4f6d"}
+  jupiter:{name:"Jupiter",at:"High above the storm",g:24.79,feel:"Muscle it",say:"Two and a half times Earth. Put your back into it.",floor:["#5a3d2a","#1b0f0a"],line:"#ffb14a",rim:"#ff4f6d"},
+  venus:{name:"Venus",at:"The Floating City",g:8.87,feel:"Close to home",say:"Almost Earth. Almost. The air does the rest.",floor:["#b9813a","#40220c"],line:"#fff0b0",rim:"#ff5c3a",place:"cloud"},
+  titan:{name:"Titan",at:"Saturn's biggest moon",g:1.35,feel:"Feather it",say:"Lighter than the Moon. Breathe on it.",floor:["#8a6a2a","#2c1e08"],line:"#ffe08a",rim:"#5df0ff",place:"yard"},
+  europa:{name:"Europa",at:"Under Jupiter's ice",g:1.31,feel:"Barely there",say:"Ice above, ocean below. Whisper it in.",floor:["#5a8fb8","#122c48"],line:"#d8f6ff",rim:"#ff8ac0",place:"europa"},
+  neptune:{name:"Neptune",at:"Above the blue storm",g:11.15,feel:"A little extra",say:"A bit heavier than home. Follow through.",floor:["#274a9c","#0a1436"],line:"#7ad7ff",rim:"#ffd23a",place:"storm"},
+  pluto:{name:"Pluto",at:"The Kuiper Courts",g:.62,feel:"Just think about it",say:"The ball forgets to come down. So will you.",floor:["#8d7f86","#2b2430"],line:"#ffd6e8",rim:"#9affc8",place:"crystal"},
+  saturn:{name:"Saturn",at:"Ringside seats",g:10.44,feel:"Nearly normal",say:"Close to Earth, with a much better view.",floor:["#a88a52","#33260f"],line:"#fff2c8",rim:"#c98bff",place:"dome"},
+  sun:{name:"Solar Deck",at:"Way too close to the Sun",g:40,feel:"Everything you've got",say:"Four times Earth. Shoot it like it owes you money.",floor:["#a3370c","#3a0d02"],line:"#ffe45a",rim:"#ffffff",place:"volcano"},
+  reef:{name:"The Blue Hole",at:"Andros, a hundred feet down",g:2.4,feel:"Slow and easy",say:"Underwater. Everything takes its time.",floor:["#0f6f86","#04263a"],line:"#8affea",rim:"#ffd23a",place:"reef"}
 };
+/* planets that borrow a painted world (places.js) for their background */
+window.GN_PLANET_PLACES=Object.assign(window.GN_PLANET_PLACES||{},Object.fromEntries(Object.entries(PLANETS).filter(p=>p[1].place).map(p=>[p[0],p[1].place])));
+/* the worlds of this level, or the usual four */
+const TOURS=()=>{const l=K.H.level;return l&&l.tour?l.tour.filter(p=>PLANETS[p]):[]};
 const SPOTS={free:{name:"Free throw",D:4.6},three:{name:"Three",D:6.75},deep:{name:"Way downtown",D:9.2}};
 const DARES=[["","Straight up"],["Off hand","Off hand"],["Eyes closed","Eyes closed"],["On one leg","On one leg"]];
 const TEAMS=[{name:"Team Comet",c:"#ff8a2b"},{name:"Team Nova",c:"#43d9ff"}];
@@ -179,7 +191,7 @@ async function deal(ids){
   const c=K.cfg(ID),order=K.shuffle(ids),play=ids.length<2&&c.play!=="three"?"three":c.play;
   const r=await K.api({action:"dealCards",code:K.H.code,hostToken:K.H.hostToken,game:ID,cards:Object.fromEntries(K.H.roster.map(p=>[p.pid,{ok:1}]))});
   K.H.round=r.round;
-  const x=K.H.ext={play,word:c.word,a:HELP[c.help]||HELP.easy,order,worlds:["earth","moon","jupiter","mars"].slice(0,play==="three"?c.worlds:4),wi:0,story:"earth",warm:{},set:null,setNo:0,
+  const x=K.H.ext={play,word:c.word,a:HELP[c.help]||HELP.easy,order,worlds:TOURS().length?TOURS():["earth","moon","jupiter","mars"].slice(0,play==="three"?c.worlds:4),far:SPOTS[c.spot]?c.spot:"three",wi:0,story:play!=="horse"&&TOURS()[0]||"earth",warm:{},set:null,setNo:0,
     pts:{},made:{},shots:{},run:{},best:{},letters:{},last:{},teams:null,call:null,queue:[]};
   order.forEach(p=>{x.pts[p]=x.made[p]=x.shots[p]=x.run[p]=x.best[p]=x.letters[p]=0});
   if(play==="race")x.teams=[order.filter((_,i)=>i%2===0),order.filter((_,i)=>i%2)];
@@ -189,9 +201,9 @@ let bt=0;function tell(){if(bt)return;bt=setTimeout(()=>{bt=0;if(K.H&&K.H.game==
 const here=p=>K.phones().some(q=>q.pid===p);
 const alive=x=>x.order.filter(p=>x.letters[p]<x.word.length);
 
-function begin(){const x=X();if(!x||K.H.phase!=="warm")return;if(x.play==="horse"){x.ci=-1;return nextCall()}if(x.play==="race")return openSet({kind:"race",lanes:x.order,D:SPOTS.three.D,balls:0});queueWorld()}
+function begin(){const x=X();if(!x||K.H.phase!=="warm")return;if(x.play==="horse"){x.ci=-1;return nextCall()}if(x.play==="race")return openSet({kind:"race",lanes:x.order,D:SPOTS[x.far].D,balls:0});queueWorld()}
 function queueWorld(){const x=X(),q=x.order.slice();x.queue=[];const heats=Math.ceil(q.length/cap);for(let i=0;i<heats;i++)x.queue.push(q.splice(0,Math.ceil(q.length/(heats-i))));x.story=x.worlds[x.wi];x.fresh=1;x.heats=heats;nextHeat()}
-function nextHeat(){const x=X();openSet({kind:"heat",lanes:x.queue.shift(),D:SPOTS.three.D,balls:SHOTS})}
+function nextHeat(){const x=X();openSet({kind:"heat",lanes:x.queue.shift(),D:SPOTS[x.far].D,balls:SHOTS})}
 /* Ready a set of shooters. The ball is live once the cut scene has passed. */
 function openSet(s){
   const x=X();x.set=Object.assign({id:++x.setNo,thrown:{},got:{},open:false,at:Date.now()},s);s.lanes.forEach(p=>{x.set.thrown[p]=0;x.set.got[p]=[]});x.last={};
@@ -229,7 +241,7 @@ const teamOf=(x,p)=>x.teams[0].includes(p)?0:1,goal=(x,t)=>x.teams[t].length*6,s
 function race(x,s){
   const a=part(x,0),b=part(x,1);
   if(a>=1||b>=1){s.over=1;x.winT=a>=1?0:1;setTimeout(finish,1700);return}
-  if(!s.half&&Math.max(a,b)>=.5){s.half=1;s.stop=Date.now()+3400;x.story="moon";setTimeout(()=>{if(X()!==x)return;Court.el&&setStage();K.renderHost();K.broadcast();K.playCine("act",{eyebrow:"Gravity switch",title:"Welcome to the Moon",sub:"Everything just got six times lighter. Barely flick it.",cue:"danger",ms:2400})},700)}
+  if(!s.half&&Math.max(a,b)>=.5){s.half=1;s.stop=Date.now()+3400;x.story=TOURS()[1]||"moon";setTimeout(()=>{if(X()!==x)return;Court.el&&setStage();K.renderHost();K.broadcast();K.playCine("act",{eyebrow:"Gravity switch",title:"Welcome to "+PLANETS[x.story].name.replace(/^The /,"the "),sub:x.story==="moon"?"Everything just got six times lighter. Barely flick it.":PLANETS[x.story].say,cue:"danger",ms:2400})},700)}
 }
 /* A computer player shoots about as well as a cousin who says they used to play. */
 function cpu(pid){
@@ -265,7 +277,7 @@ function after(x,s){
 function nextCall(){
   const x=X(),live=alive(x);if(live.length<2)return finish();
   do{x.ci++;if(x.ci>=x.order.length){x.ci=0;x.lap=(x.lap||0)+1}}while(x.letters[x.order[x.ci]]>=x.word.length);
-  const w=["earth","moon","mars"][(x.lap||0)%3];x.fresh=w!==x.story?1:0;x.story=w;x.call={who:x.order[x.ci],spot:null,dare:""};x.calls=(x.calls||0)+1;
+  const T=TOURS().length?TOURS():["earth","moon","mars"],w=T[(x.lap||0)%T.length];x.fresh=w!==x.story?1:0;x.story=w;x.call={who:x.order[x.ci],spot:null,dare:""};x.calls=(x.calls||0)+1;
   openSet({kind:"call",lanes:[x.call.who],D:SPOTS.three.D,balls:1});
 }
 function next(){
@@ -490,7 +502,7 @@ window.GN_PLUGINS[ID]={
   config:{name:"Buckets",min:1,local:false,seg:null,timer:0,timerLabel:"",
     sub:{host:"Open a room. The TV is the court and your phone is the ball."},
     rules:["Hold the ball on your phone with your thumb, then flick the phone like a jump shot. No motion on your phone? Swipe up instead.","Every world has its own gravity. The green zone on your phone shows how hard to shoot.","3-point contest: eight balls on every world, and gold ones count double.","H-O-R-S-E: match the called shot or take a letter. Team race: fill your bar first, and gravity switches halfway.","Keep a tight grip, and give each other room."]},
-  defaults:{play:"three",worlds:3,word:"CAT",help:"easy"},
+  defaults:{play:"three",worlds:3,word:"CAT",help:"easy",spot:"three"},
   startPhase:"warm",cardPhases:[],
   init(core){K=core;window.__bkHost=()=>K.H},
   /* a ball that was in the air goes back to whoever threw it */

@@ -11,7 +11,7 @@ AI-generated instrumental music made with [ACE Music](https://acemusic.ai).
 
 ## Files
 
-`main`, `suspicion` and `peak` are bar-aligned loops (about -16 LUFS). `intro`, `transition`, `sting`, `gotaway`, `win` and `reward` play once. All are 112 kbps stereo MP3. Tempo and key are what the model was told to use.
+`main`, `suspicion` and `peak` are bar-aligned loops (about -16 LUFS). `theme`, `intro`, `transition`, `sting`, `gotaway`, `win` and `reward` play once. All are 112 kbps stereo MP3. Tempo and key are what the model was told to use.
 
 ### Dungeons & Dragons style adventure (`dnd`), 84 BPM, D minor
 
@@ -130,3 +130,10 @@ AI-generated instrumental music made with [ACE Music](https://acemusic.ai).
 - `ladder-main.mp3` (seed 1120): playful jazz-hop race, bouncy piano, upright bass, shuffling drums, light and quick. The full groove plays from the first bar and repeats at a steady, even level to the last bar, with no intro, no breakdown, no build and no ending. Instrumental, no vocals, 110 BPM, F major
 - `ladder-peak.mp3` (seed 1121): fast frantic jazz-hop race, virtuosic piano runs, busy upright bass, energetic drums, horn riffs. More intense version of: playful jazz-hop race, bouncy piano, upright bass, shuffling drums, light and quick. Instrumental, no vocals, full energy from the first bar to the last, 110 BPM, F major
 - `ladder-sting.mp3` (seed 1122): Short dramatic reveal sting, fast piano run upward, cymbal crash, cheerful jazz chord ending. Instrumental, no vocals, immediate start, clear final ending, 110 BPM, F major
+
+### Home screen and show opening (`home`), 86 BPM, D minor
+
+- `home-theme.mp3` (seed 1159): grand space adventure show opening, starship engines rise from silence, awe-filled synth chords, then a confident head-nodding beat and a memorable heroic synth and brass theme, triumphant finish. Afrofuturist cosmic soul and cinematic hip-hop, warm analog synths, deep sub bass, Rhodes piano, soaring synth lead, crisp boom bap drums, starship atmosphere. Immediate start, clear ending. Instrumental, no vocals, 86 BPM, D minor
+- `home-main.mp3` (seed 1150): cruising through deep space, relaxed floating groove, shimmering stars, warm and full of wonder, gentle and unobtrusive. Afrofuturist cosmic soul and cinematic hip-hop, warm analog synths, deep sub bass, Rhodes piano, soaring synth lead, crisp boom bap drums, starship atmosphere. The full groove plays from the first bar and repeats at a steady, even level to the last bar, with no intro, no breakdown, no build and no ending. Instrumental, no vocals, 86 BPM, D minor
+- `home-transition.mp3` (seed 1154): hyperspace warp jump, rising synth whoosh, engine surge into a deep soft boom. Afrofuturist cosmic soul and cinematic hip-hop, warm analog synths, deep sub bass, Rhodes piano, soaring synth lead, crisp boom bap drums, starship atmosphere. Immediate start, clear ending. Instrumental, no vocals, 86 BPM, D minor
+- `home-sting.mp3` (seed 1152): title reveal, sudden bright cosmic chord, heroic brass and synth hit, deep sub boom, shimmering tail. Afrofuturist cosmic soul and cinematic hip-hop, warm analog synths, deep sub bass, Rhodes piano, soaring synth lead, crisp boom bap drums, starship atmosphere. Immediate start, clear ending. Instrumental, no vocals, 86 BPM, D minor

@@ -79,10 +79,10 @@ Each newer game is a plugin in `games/` that registers on `window.GN_PLUGINS`; `
 - **Check Yaself** (`chess`): chess as a live role-playing battle. Every phone is one or more pieces, nobody waits for a turn (or pick Take turns), pieces fight, level up and use powers.
 
 Every game is its own place. **Adventures** (`dnd`, `glitch`, `escape`, `mafia`, `rules`, `runback`, `racer`) are trips The Banneker flies to; the rest are **game nights** that Morpheus builds on board. The pieces:
-- `worlds.js`: the 18 places, painted in code (`worlds/agenda.jpg` is the one painted picture). `world.js` shows them, adds the weather in the air, and runs arrivals and cut scenes.
+- `worlds.js`: the 18 places, painted in code. Flaugin and Secret Agenda happen in rooms of The Banneker that Dot painted (`worlds/rooms/`: `vault`, `deck`, `quarters`, `chamber`). `world.js` shows them, adds the weather in the air, and runs arrivals and cut scenes.
 - `missions.js`: what each game's cut scenes say and when: arrival, intro, reveals, wins and losses.
 - `score.js`: the music, background sound and cues for each game, which shift with the phase of the round.
-- `avatars/<id>/`: Dot's art for the family and Sahab. `face-<mood>.webp` for small spots, `<mood>.webp` for whole bodies, plus costumes (`hero`, `royal`, `sleuth`, `champ`). `avatars.js` picks the file; `FIT` says which costume a game wears.
+- `avatars/<id>/`: Dot's art for the family and Sahab. `face-<mood>.webp` for small spots, `<mood>.webp` for whole bodies, costumes (`hero`, `royal`, `sleuth`, `champ`), the action poses `run`, `land`, `leap`, `guard` and `surge`, and `walk.webp`, a walk of six frames side by side. `avatars.js` picks the file; `FIT` says which costume a game wears.
 - `avatars/ship/`: The Banneker as `core`, `rover` and `transport` with the crew inside, and `empty` for nights with guests. `worlds/story/`: the painted shots in the opening film.
 - `tutorials.js`: the how-to-play film for each game, drawn from its own world and the family cartoons (`avatars/`), with a voice reading in `voice/`.
 - `league.js`: the opening film and the "Brought back to Earth" facts.
@@ -99,4 +99,4 @@ On a TV or laptop the home screen is the ship's cockpit (`cockpit.js`, `cockpit.
 
 The opening plays once per visit, can be skipped, and is short on phones. People who ask their device for less motion get a still sky and no opening flight. The sky also stands behind every other screen that isn't inside a game's own world.
 
-`tools/title-cards.js` paints the title cards in `tiles/` from Dot's character packs (kept in Drive). Give each card its own scene and poses nobody else is using.
+`tools/title-cards.js` paints the title cards in `tiles/` from Dot's character packs (kept in Drive). Give each card its own scene and poses nobody else is using. `tools/new-poses.py` cuts the action poses, the walk and the rooms from the same packs, and `tools/story-cast.py` cuts the figures that `episodes.js`, `tutorials.js` and `cast.js` name.

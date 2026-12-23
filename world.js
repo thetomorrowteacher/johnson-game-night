@@ -2,10 +2,12 @@
    GN_WORLD.set(id): the place behind everything (a painted scene plus a few slow moving parts), with its own colors from
    body[data-game] in the page styles. GN_WORLD.set(null) goes back to the regular family background.
    GN_CINE.play(kind, o): a full-screen moment on the TV, in that world: intro, act, reveal, win, lose, power. Tap or press a key to skip.
-   The places are painted in worlds.js. Finished art from the family goes in worlds/<id>.jpg and is used when it is listed in PAINTED. */
+   The places are painted in worlds.js. Rooms of the ship drawn by Dot are in worlds/rooms and are used by the games listed in PAINTED. */
 window.GN_WORLD=(function(){
 "use strict";
-const PAINTED={agenda:"worlds/agenda.jpg"};
+const PAINTED={agenda:"worlds/rooms/deck.jpg",flaugin:"worlds/rooms/vault.jpg"};
+/* light that moves over a painted place */
+const OVER={flaugin:'<div class="w-redalert"></div>'};
 const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 const rnd=(i,k)=>{const x=Math.sin(i*127.1+k*311.7)*43758.5453;return x-Math.floor(x)};
 const R=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join("");
@@ -14,7 +16,7 @@ const SCENES=window.GN_SCENES||{};
 const AIR={glitch:"rain",dnd:"ember",chess:"bit",uno:"bit",ladder:"bit",copycat:"spore",mafia:"spore",wave:"spore",rules:"sand",spades:"ember",floor:"spore",taboo:"spore",flaugin:"dust",agenda:"dust",buckets:"dust",runback:"dust",racer:"dust"};
 function air(id){const k=AIR[id];if(!k||reduce)return "";const n=k==="rain"?34:18,sp={rain:[.6,.5],ember:[6,6],bit:[5,5],spore:[9,9],sand:[2.4,2.6],dust:[14,10]}[k];
   return `<div class="w-fx ${k}">${R(n,i=>`<i style="left:${(rnd(i,7)*104-2).toFixed(1)}%;top:${k==="rain"?-14:(rnd(i,6)*100).toFixed(1)}%;animation-delay:-${(rnd(i,8)*(sp[0]+sp[1])).toFixed(2)}s;animation-duration:${(sp[0]+rnd(i,9)*sp[1]).toFixed(2)}s"></i>`)}</div>`}
-const pic=(id,v)=>!has(id)?"":PAINTED[id]?`<img src="${PAINTED[id]}" alt="">`:SCENES[id](v);
+const pic=(id,v)=>!has(id)?"":PAINTED[id]?`<img src="${PAINTED[id]}" alt="">${OVER[id]||""}`:SCENES[id](v);
 const has=id=>!!(SCENES[id]||PAINTED[id]);
 let box=null,cur=null;
 /* v: which version of the place, when a game has more than one (the room in Locked In, the story in Dungeons & Johnsons) */
@@ -59,7 +61,7 @@ function warp(o,next){
 function boot(o,next){
   const ms=show("boot",{game:o.game,eyebrow:"Morpheus is building",title:o.where[0],sub:o.where[1],who:[],cue:"boot",sound:o.sound,ms:3200,done:next});
   if(!box)return ms;
-  const ship=mk("div","boot-ship");ship.innerHTML='<img src="worlds/agenda.jpg" alt="">';box.prepend(ship);
+  const ship=mk("div","boot-ship");ship.innerHTML='<img src="worlds/rooms/chamber.jpg" alt="">';box.prepend(ship);
   const orb=mk("div","boot-orb");orb.append(mk("i"),mk("i"),mk("i"),mk("b"));box.querySelector(".cine-mid").before(orb,mk("div","boot-scan"));return ms;
 }
 function play(kind,o){
@@ -74,7 +76,7 @@ function show(kind,o){
   box.append(mk("div","cine-rays"),mk("i","bar top"),mk("i","bar bottom"));
   const mid=mk("div","cine-mid");
   const who=(o.who||[]).slice(0,kind==="intro"?8:6);
-  if(who.length&&AV){const row=mk("div","cine-cast n"+who.length);who.forEach((p,i)=>{const c=mk("figure");c.style.setProperty("--i",i);const m=o.mood||(kind==="intro"&&AV.FIT[o.game])||(kind==="win"?"win":kind==="lose"?"lose":kind==="power"?"power":kind==="intro"?["idle","point","talk","think"][i%4]:kind==="act"?"point":"shock");c.append(AV.el(p.av,m,"xl full",p.name),mk("figcaption","",p.name));row.append(c)});mid.append(row)}
+  if(who.length&&AV){const row=mk("div","cine-cast n"+who.length);who.forEach((p,i)=>{const c=mk("figure");c.style.setProperty("--i",i);const m=o.mood||(kind==="intro"&&AV.FIT[o.game])||(kind==="win"?["surge","leap","win"][i%3]:kind==="lose"?"lose":kind==="power"?"surge":kind==="intro"?["land","guard","leap","surge"][i%4]:kind==="act"?"walk":"shock");c.append(AV.el(p.av,m,"xl full",p.name),mk("figcaption","",p.name));row.append(c)});mid.append(row)}
   const words=mk("div","cine-words");
   if(o.eyebrow)words.append(mk("p","eyebrow",o.eyebrow));
   const h=mk("p","cine-title");String(o.title||"").split(" ").forEach((w,i)=>{const s=mk("span","",w);s.style.setProperty("--i",i);h.append(s," ")});words.append(h);

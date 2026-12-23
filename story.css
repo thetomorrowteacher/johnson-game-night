@@ -72,6 +72,7 @@ body[data-game=chess] .panel{border-top:6px solid var(--sky);border-bottom:6px s
   .w-steam{animation:wSteam 3.6s ease-out infinite}
   .w-fall{stroke-dasharray:40 14;animation:wDash 1.6s linear infinite}
   .w-alarm{animation:wAlert 1.8s ease-in-out infinite}
+  .w-redalert{animation:wRed 2.6s ease-in-out infinite}
   .w-lurk{animation:wLurk 17s ease-in-out infinite}
   .w-spin{animation:wSpin 70s linear infinite}.w-spin.back{animation:wSpin 24s linear infinite reverse}
   .w-radar{animation:wSpin 9s linear infinite}
@@ -94,6 +95,7 @@ body[data-game=chess] .panel{border-top:6px solid var(--sky);border-bottom:6px s
 @keyframes wDrop{from{transform:translateY(-560px)}to{transform:translateY(700px)}}
 @keyframes wNeedle{0%{transform:rotate(-52deg)}40%{transform:rotate(18deg)}70%{transform:rotate(-8deg)}100%{transform:rotate(56deg)}}
 @keyframes wSteam{from{opacity:0;transform:translateY(20px)}40%{opacity:.5}to{opacity:0;transform:translateY(-70px)}}
+@keyframes wRed{0%,100%{opacity:.5}50%{opacity:1}}
 @keyframes wAlert{0%,100%{opacity:.18}50%{opacity:.95}}
 @keyframes wLurk{0%,62%{transform:translateX(480px)}72%,84%{transform:none}94%,100%{transform:translateX(480px)}}
 @keyframes wSpin{to{transform:rotate(360deg)}}
@@ -110,6 +112,13 @@ body[data-game=chess] .panel{border-top:6px solid var(--sky);border-bottom:6px s
 .av.art{overflow:visible}.av.art img{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%;transform-origin:50% 100%}.av.art:not(.sm):not(.md):not(.cat):not(.full) img{-webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent)}
 /* the whole body, standing on the floor of whatever it is in; guests are drawn as busts and keep their shape */
 .av.full.art{width:clamp(74px,12vh,140px);height:clamp(130px,21vh,245px)}
+/* action poses are wider than they are tall: keep the person the same size and let the arms reach past the box */
+.av.full.art:is(.m-run,.m-land,.m-leap,.m-guard,.m-surge){position:relative}.av.full.art:is(.m-run,.m-land,.m-leap,.m-guard,.m-surge) img{position:absolute;left:50%;bottom:0;translate:-50% 0;width:auto;max-width:none}
+.av.full.art.m-run img,.av.full.art.m-guard img{height:88%}.av.full.art.m-leap img{height:80%}.av.full.art.m-land img{height:72%}
+/* six frames of a walk, side by side */
+.av-walk{display:block;aspect-ratio:.86;background:0 100%/600% 100% no-repeat}.av.full.art .av-walk{height:100%;margin:0 auto}.cat .av-walk{aspect-ratio:1.32;height:auto!important;width:100%}
+@media (prefers-reduced-motion:no-preference){.av-walk{animation:avWalk .78s steps(6) infinite}}
+@keyframes avWalk{to{background-position:120% 100%}}
 .av.art.sm,.av.art.md{overflow:hidden;border-radius:50%;background:color-mix(in srgb,var(--ac) 55%,#1b1a22)}.av.art.sm img,.av.art.md img{transform-origin:50% 12%;transform:scale(1.3)}
 .av.art:not(.sm):not(.md).m-power img{filter:drop-shadow(0 0 7px var(--ac)) drop-shadow(0 0 2px var(--ac)) brightness(1.08)}
 .av.sm{width:28px;height:30px}.av.md{width:52px;height:56px}.av.lg{width:84px;height:90px}.av.xl{width:clamp(110px,17vh,190px);height:clamp(118px,18.2vh,203px)}
@@ -123,6 +132,7 @@ body[data-game=chess] .panel{border-top:6px solid var(--sky);border-bottom:6px s
 
 /* ---------- cut scenes ---------- */
 .cine{position:fixed;inset:0;z-index:80;overflow:hidden;cursor:pointer;display:grid;place-items:center;background:var(--bg2);color:var(--on-bg)}
+.w-redalert{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0,rgba(255,31,58,.62),rgba(120,0,24,.3) 60%,rgba(40,0,14,.5))}
 .cine-world{position:absolute;inset:0}
 .cine-world::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,.2),rgba(0,0,0,.78))}
 .cine-rays{position:absolute;left:50%;top:50%;width:240vmax;height:240vmax;margin:-120vmax 0 0 -120vmax;opacity:0;background:repeating-conic-gradient(from 0deg,var(--sky) 0 7deg,transparent 7deg 18deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 46%);mask:radial-gradient(circle,#000 0,transparent 46%)}

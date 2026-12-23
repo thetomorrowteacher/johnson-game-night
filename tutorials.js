@@ -270,7 +270,7 @@ function fig(key,x,y,h,o){const f=figure(key);if(!f)return;o=o||{};const e=o.in?
 const backs={};
 /* Where a shot stands: the game's own place, or a room of the ship. Always drifting, never still. */
 function bg(name,dark,k){if(name==="world"){if(!place(dark||0))sky(EP.bg[0],EP.bg[1]);return}
-  let im=backs[name];if(!im){im=backs[name]=new Image();im.src="worlds/story/cast/bg-"+name+".webp"}if(!im.complete||!im.naturalWidth)return;
+  let im=backs[name];if(!im){im=backs[name]=new Image();im.src=/^(vault|deck|quarters|chamber)$/.test(name)?"worlds/rooms/"+name+".jpg":"worlds/story/cast/bg-"+name+".webp"}if(!im.complete||!im.naturalWidth)return;
   const r=Math.max(W/im.naturalWidth,H/im.naturalHeight)*(1.06+.07*k);g.drawImage(im,W/2-im.naturalWidth*r/2+Math.sin(U*.3)*14,H/2-im.naturalHeight*r/2,im.naturalWidth*r,im.naturalHeight*r);if(dark){g.fillStyle="rgba(4,3,14,"+dark+")";g.fillRect(-1600,-900,W+3200,H+1800)}}
 /* The Static: a lost signal that never got an answer. Tall, made of noise, and more lonely than mean. */
 function stat(x,y,s,a){const j=Math.floor(U*13);on(x,y,s,0,()=>{glow(0,-330,380,"rgba(255,62,165,.55)",.6);glow(0,-330,260,"rgba(53,240,255,.5)",.5);

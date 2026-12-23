@@ -1,5 +1,5 @@
 /* Run It Back on the TV: a 3D side view of the Ring Yard, drawn from the state that games/run-sim.js keeps.
-   Everything but the people is built from simple shapes in code. The family are Dot's drawings, cut at the hip so their legs can run.
+   Everything but the people is built from simple shapes in code. The family are Dot's drawings, who run on Dot's walk frames; guests are cut at the hip so their legs can run.
    three.js loads only when a TV opens the game; phones never load it. */
 window.GN_RUN3D=(function(){
 "use strict";
@@ -84,7 +84,7 @@ function make(){
   const bubT=canvasTex(128,128,(g)=>{const q=g.createRadialGradient(64,64,30,64,64,62);q.addColorStop(0,"rgba(160,230,255,.06)");q.addColorStop(.82,"rgba(140,220,255,.28)");q.addColorStop(.95,"rgba(230,250,255,.95)");q.addColorStop(1,"rgba(230,250,255,0)");g.fillStyle=q;g.beginPath();g.arc(64,64,62,0,7);g.fill();g.fillStyle="rgba(255,255,255,.8)";g.beginPath();g.ellipse(42,36,12,7,-.7,0,7);g.fill()});
   const HIP=.37;let men={};
   function man(p,info,i){
-    const g=grp(actors),lean=grp(g),m=flat(),full=put(lean,G("Plane",1,1),flat(),0,.5,0),doll=grp(lean);
+    const g=grp(actors),lean=grp(g),m=flat(),full=put(lean,new T.PlaneGeometry(1,1),flat(),0,.5,0),doll=grp(lean);
     const bub=plane(g,2.700,2.700,new T.MeshBasicMaterial({map:bubT,transparent:true,depthWrite:false,fog:false}),0,.95,.15),sh=plane(g,5.600,5.600,new T.MeshBasicMaterial({map:bubT,color:"#ff9a8a",transparent:true,depthWrite:false,fog:false}),0,.8,.2);
     const dot=put(actors,G("Plane",1,1),shade,0,0,0,[-Math.PI/2,0,0],[1.300,1,1]);dot.scale.set(1.300,.9,1);
     const tag=document.createElement("div");tag.className="rb-tag";tag.style.setProperty("--c",info.color);tag.textContent=info.name;tags.append(tag);
@@ -92,16 +92,19 @@ function make(){
   }
   function dress(q){const p=pic(q.info.av,"idle");if(!p.ok||q.dressed)return;q.dressed=1;q.m.map=p.tex;q.m.needsUpdate=true;const c=p.cut,wide=g=>g.scale(p.asp,1,1);q.torso=new T.Mesh(wide(quad(0,HIP-.03,1,1,.5)),q.m);q.legs=[[0,c],[c,1]].map(([a,b])=>{const h=grp(q.doll,((a+b)/2-.5)*p.asp,HIP,-.01);const l=new T.Mesh(wide(quad(a,0,b,HIP,(a+b)/2)),q.m);l.position.y=-HIP;h.add(l);return h});q.doll.add(q.torso);q.asp=p.asp}
   const actors=grp(scene),H=1.95;
+  /* Dot's walk is six frames side by side. Each plane shows one of them, or the whole picture when f is null. */
+  const TALL={ennis:.82,coral:.7,eden:1.1,essence:.76};
+  function frame(mesh,f){if(mesh.f===f)return;mesh.f=f;const u=mesh.geometry.attributes.uv,a=f==null?0:f/6,b=f==null?1:(f+1)/6;u.setX(0,a);u.setX(1,b);u.setX(2,a);u.setX(3,b);u.needsUpdate=true}
   function pose(q,p,S,dt,ground){
     const t=S.t,st=p.st;q.g.visible=q.dot.visible=st!=="bench";q.tag.hidden=st==="bench";if(st==="bench")return;dress(q);
     const run=st==="on"&&p.on&&Math.abs(p.vx)>.8,air=st==="on"&&!p.on;
-    const mood=st==="bub"?"shock":p.cd>0&&p.cd0-p.cd<.32?"power":S.won?"win":air&&p.vy>2?"win":"";
+    const mood=st==="bub"?"shock":p.cd>0&&p.cd0-p.cd<.32?(q.info.fam?"surge":"power"):S.won?"win":air&&p.vy>2?(q.info.fam?"leap":"win"):run&&q.info.fam?"walk":"";
     const pc=mood&&pic(q.info.av,mood),useFull=!!(pc&&pc.ok);q.full.visible=useFull;q.doll.visible=!useFull;
-    if(useFull){if(q.mood!==mood){q.mood=mood;q.full.material.map=pc.tex;q.full.material.needsUpdate=true}q.full.scale.set(H*pc.asp*(q.info.fam?1:.98),H,1);q.full.position.y=H/2}
+    if(useFull){if(q.mood!==mood){q.mood=mood;q.full.material.map=pc.tex;q.full.material.needsUpdate=true}const w=mood==="walk",h=H*(mood==="leap"?TALL[q.info.av]||1:1);frame(q.full,w?Math.floor(p.run*2.2)%6:null);q.full.scale.set(h*pc.asp/(w?6:1)*(q.info.fam?1:.98),h,1);q.full.position.y=h/2}
     q.doll.scale.setScalar(H);
     if(q.legs){const s=Math.sin(p.run*2.300)*(run?.62:0);const k=air?.35:0;q.legs[0].rotation.z=s+k;q.legs[1].rotation.z=-s-k*.4}
     if(q.wasOn===false&&p.on)q.sq=1;q.wasOn=!!p.on;q.sq=Math.max(0,q.sq-dt*6);
-    const bob=run?Math.abs(Math.sin(p.run*2.300))*.1:0,sq=q.sq*.16-(air?clamp(p.vy*.006,-.08,.08):0);
+    const bob=run&&!useFull?Math.abs(Math.sin(p.run*2.300))*.1:0,sq=q.sq*.16-(air?clamp(p.vy*.006,-.08,.08):0);
     q.lean.scale.set(p.face*(1+sq),1-sq,1);q.lean.position.y=bob;q.lean.rotation.z=st==="bub"?Math.sin(t*2+q.z*9)*.35:p.slam?0:-p.vx*.018;
     q.g.position.set(p.x,p.y,q.z);q.lean.visible=!(p.inv>0&&st==="on"&&Math.floor(t*14)%3===0);
     q.bub.visible=st==="bub";q.sh.visible=p.shield>0;if(p.shield>0){const k=1+Math.sin(t*10)*.03;q.sh.scale.set(5.600*k,5.600*k,1)}
@@ -109,15 +112,16 @@ function make(){
   }
 
   /* ---------- Sahab ---------- */
-  const cat=grp(scene),catP=put(cat,G("Plane",1,1),flat(),0,0,.1),coil=grp(cat);for(let i=0;i<4;i++)put(coil,G("Torus",.55,.07,6,16),"#c9d0e8",0,.12+i*.15,0,[Math.PI/2,0,0]);put(coil,G("Cylinder",.75,.75,.12,16),glow("#43e0ff"),0,.72,0);
+  const cat=grp(scene),catP=put(cat,new T.PlaneGeometry(1,1),flat(),0,0,.1),coil=grp(cat);for(let i=0;i<4;i++)put(coil,G("Torus",.55,.07,6,16),"#c9d0e8",0,.12+i*.15,0,[Math.PI/2,0,0]);put(coil,G("Cylinder",.75,.75,.12,16),glow("#43e0ff"),0,.72,0);
   const deckG=grp(scene);cube(deckG,1,.22,2.600,"#2a2348",0,-.14,0);cube(deckG,1,.08,.06,glow("#43e0ff"),0,-.1,1.320);cube(deckG,1,.08,.06,glow("#c06aff"),0,-.24,1.320);
   const zz=plane(cat,1.400,.7,text("Z z z",2,1,"#ffffff"),.7,1.500,.1);
   function drawCat(S){
     const c=S.cat,pad=c.mode==="pad"&&c.set&&!c.nap,moving=Math.abs(c.x-(cat.lx||0))>.004;cat.lx=c.x;
-    const p=pic("sahab",c.nap&&c.set?"nap":moving||c.mode==="board"&&c.go?"run":c.spring>0?"win":"idle"),h=c.nap&&c.set?.75:1.150;
+    const p=pic("sahab",c.nap&&c.set?"nap":c.mode==="board"&&c.go?"dash":moving?"walk":c.spring>0?"win":"idle"),h=c.nap&&c.set?.75:1.150;
     if(p.ok&&catP.material.map!==p.tex){catP.material.map=p.tex;catP.material.needsUpdate=true}
+    const w=p.ok&&p===pic("sahab","walk");frame(catP,w?Math.floor(Math.abs(c.x)*2.2)%6:null);
     coil.visible=pad;coil.scale.y=pad?(c.spring>0?1.900:1+Math.sin(S.t*6)*.05):1;zz.visible=!!(c.nap&&c.set);zz.position.y=1.300+Math.sin(S.t*2)*.12;
-    const lift=pad?.76*coil.scale.y:0;catP.scale.set(h*p.asp*(c.face<0?-1:1),h,1);catP.position.set(0,h/2+lift+(moving&&!c.deck?Math.abs(Math.sin(c.x*1.800))*.16:0),c.deck?-.9:.12);cat.position.set(c.x+(c.deck?c.deck.w*.36:0),c.y,.1);
+    const lift=pad?.76*coil.scale.y:0;catP.scale.set(h*p.asp/(w?6:1)*(c.face<0?-1:1),h,1);catP.position.set(0,h/2+lift+0,c.deck?-.9:.12);cat.position.set(c.x+(c.deck?c.deck.w*.36:0),c.y,.1);
     deckG.visible=!!c.deck;if(c.deck){deckG.position.set(c.x,c.y,0);deckG.scale.x=c.deck.w}
   }
 
@@ -174,7 +178,7 @@ function make(){
   function start(S,infos){
     sim=S;if(!world.children.length){build(S.L);S.L.bars.forEach(b=>{const g=grp(world,b.x,b.y,0);cube(g,b.r*2+.3,.22,.3,"#3a2f5e",0,0,0);for(let i=0;i<9;i++)cube(g,.3,.26,.36,glow(i%2?"#ff3a4a":"#ffd23a"),-b.r+i*b.r/4,0,0);put(g,G("Cylinder",.35,.35,.7,12),"#c9d0e8",0,0,0,[Math.PI/2,0,0]);spinners.push([g,b])});S.movers.forEach(m=>{const g=grp(world);cube(g,m.w,.4,2.800,"#8a5a3a",0,-.2,0);cube(g,m.w,.1,.05,glow("#ffd23a"),0,-.14,1.420);cube(g,.5,.7,1.200,"#3a2f5e",0,-.7,0);mv.push(g)})}
     Object.values(men).forEach(q=>{scene.remove(q.g);actors.remove(q.g,q.dot);q.tag.remove()});men={};
-    S.order.forEach((p,i)=>{men[p]=man(S.players[p],infos[p],i);["idle","win","power","shock"].forEach(m=>pic(infos[p].av,m))});["idle","run","win","nap"].forEach(m=>pic("sahab",m));
+    S.order.forEach((p,i)=>{men[p]=man(S.players[p],infos[p],i);["idle","win","shock",...(infos[p].fam?["walk","leap","surge"]:["power"])].forEach(m=>pic(infos[p].av,m))});["idle","walk","dash","win","nap"].forEach(m=>pic("sahab",m));
     if(D){D.head.position.set(262,6,0);D.claw.position.set(252,6.500,0)}swing=ride=0;gates.forEach(g=>g[1].forEach(q=>q.material.color.set("#ff4a5a")));
   }
   function size(){const a=box.clientWidth,b=box.clientHeight;if(!a||!b)return false;if(a!==w||b!==h){w=a;h=b;R.setSize(a,b,false);cam.aspect=a/b;cam.updateProjectionMatrix()}return true}

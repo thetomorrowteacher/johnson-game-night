@@ -1884,7 +1884,7 @@ function renderPlayerInner(){
   const G=GAMES[s.game]||GAMES.flaugin;
   const inRound=s.roster.some(r=>r.pid===P.pid);
   if(s.phase==="lobby"){
-    const ny=notYet(s);v.append(el("p",{class:"eyebrow",text:ny?"The family votes on the first stop":"Up next: "+G.name}),el("p",{class:"big-msg",text:"You're in!"}),hello);const ep=!ny&&EP&&EP.of(s.game);if(ep)v.append(el("div",{class:"ep-card"},el("p",{class:"ep-ch",text:ep.ch}),el("p",{class:"ep-say",text:ep.you})));v.append(el("p",{class:"sub",text:ny?"The vote shows up right here once the crew is in.":"The game starts when the TV deals."}));
+    const ny=notYet(s),dn=!!(s.tour&&s.tour.t&&s.tour.t.done);v.append(el("p",{class:"eyebrow",text:dn?"Back on the Banneker":ny?"The family votes on the first stop":"Up next: "+G.name}),el("p",{class:"big-msg",text:dn?"The trip is over":"You're in!"}),hello);const ep=!ny&&!dn&&EP&&EP.of(s.game);if(ep)v.append(el("div",{class:"ep-card"},el("p",{class:"ep-ch",text:ep.ch}),el("p",{class:"ep-say",text:ep.you})));v.append(el("p",{class:"sub",text:dn?"Go again? Any phone can pick.":ny?"The vote shows up right here once the crew is in.":"The game starts when the TV deals."}));
     if(twin())v.append(el("p",{class:"status on-felt",text:"Another phone is playing as "+P.name+" too. If that isn't you, tap Switch player."}));
     add(v,s.cup?cupPanel(s.cup,{me:P.name,max:8}):null,nightPanel(s.night,{me:P.name,max:8}));
     v.append(el("div",{class:"row"},el("button",{class:"btn-chalk btn-small",text:"All-time leaderboard",onclick:()=>openBoard("all")})));

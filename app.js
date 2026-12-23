@@ -126,7 +126,7 @@ const store={
 };
 const $=id=>document.getElementById(id);
 const VIEWS=["vCup","vBoard","vHome","vSetup","vPass","vClues","vVote","vGuess","vResult","vHost","vJoin","vPlayer"];
-function show(id){const was=VIEWS.find(v=>!$(v).hidden);
+function show(id){if(id!=="vHost"&&window.GN_CAST)GN_CAST.clear();const was=VIEWS.find(v=>!$(v).hidden);
   if(id!=="vHost"&&id!=="vPlayer"){FX.setGame(null);WORLD.set((id==="vPass"||id==="vClues"||id==="vVote"||id==="vResult")&&typeof game!=="undefined"&&game?game.type:null);CINE.stop(true);TUT.stop()}
   setMood(id==="vPass"?"hype":id==="vVote"||id==="vGuess"?"tense":id==="vResult"?"party":id==="vHost"&&typeof H!=="undefined"&&H?moodFor(H.game,H.phase):"calm");if(booted&&was&&was!==id&&!Trans.busy()&&["vHome","vSetup","vJoin","vHost","vPlayer"].includes(id))Trans.play();VIEWS.forEach(v=>{$(v).hidden=v!==id});document.body.classList.toggle("at-home",id==="vHome");window.scrollTo(0,0);if(was!==id&&id!=="vHost"&&id!=="vPlayer")animIn($(id));if(booted)saveBtn();if(window.GN_SHIP)GN_SHIP.view(id);if(typeof Music!=="undefined")Music.sync()}
 function el(tag,attrs,...kids){const e=document.createElement(tag);if(attrs)for(const k in attrs){const v=attrs[k];if(v==null)continue;if(k==="class")e.className=v;else if(k==="text")e.textContent=v;else if(k.startsWith("on"))e[k]=v;else e.setAttribute(k,v)}kids.forEach(c=>c!=null&&e.append(c));return e}
@@ -1267,11 +1267,13 @@ function castPanel(ph){
     row.append(el("div",{class:"cast-slot"+(p?" in":"")+(fresh?" fresh":""),style:"--ac:"+a.c},avEl(a.id,p?(fresh?"power":"win"):"idle","xl full"),el("b",{text:p?p.name:a.name}),el("small",{text:p?a.role:"Not in yet"})))});
   return el("div",{class:"panel cast-panel"},el("h3",{text:"The crew · "+ph.length+" in"}),row,left.length?chipsFor(left,()=>true):null);
 }
+/* The family standing in the scene while a round is on (cast.js). */
+const CAST=window.GN_CAST||null;
 let lastHostEpoch=0;
 function renderHost(){
   saveBtn();if(!H||mode!=="host")return;
   const fresh=H.epoch!==lastHostEpoch;lastHostEpoch=H.epoch;
-  renderHostInner();
+  renderHostInner();if(CAST)CAST.update(H,clockSeg(H.clock));
   if(fresh){animIn($("hostMain"));animIn($("hostSide"))}
   const since=Date.now()-H.epoch;
   if((H.phase==="result"||H.phase==="guess")&&since<1500)

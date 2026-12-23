@@ -301,7 +301,7 @@ async function redo(i){
 /* ---------- side quests ----------
    The challenge itself is one of the mini games (mini.js, window.GN_MINI). Without it, it's a guess between three cups. */
 async function play(q){
-  if(window.GN_MINI&&GN_MINI.play){try{const r=await GN_MINI.play({kind:q.kind,title:q.t,say:q.do,secs:30,from:"quest"});return r?r.won:null}catch(e){}}
+  if(window.GN_MINI&&GN_MINI.play){try{const r=await GN_MINI.play({kind:q.kind,title:q.t,sub:q.do,secs:30,from:"quest"});return r?r.won:null}catch(e){}}
   const good=Math.random()*3|0,r=await ask({id:"cup"+Date.now()%1e5,q:q.do,eyebrow:q.t,sub:"",fair:true,secs:14,size:"big",opts:["The left one","The middle one","The right one"].map(label=>({label}))});return r?r.pick===good:null;
 }
 async function quest(i){
@@ -309,6 +309,7 @@ async function quest(i){
   await scene([{k:"title",eyebrow:"Side quest",title:x.t,cue:"quest",ms:3000},...say(x.talk)]);
   const r=await decide(x.q,{id:"s"+i,eyebrow:x.t});if(!r||!G())return;
   await scene([{k:"cap",eyebrow:"Here's the hard part",text:x.do,cue:"question"}]);const won=await play(x);if(!G())return;
+  if(won==null)return scene([{k:"cap",text:"We let that one go. It waves. It'll be back.",cue:"n"}]);   // skipped, or nobody played
   if(won){change(s=>{s.items=s.items.concat(k)});G().won=(G().won||[]).concat(k);if(window.GN_UP&&GN_UP.give)crew().forEach(p=>{try{GN_UP.give(p.pid,8)}catch(e){}})}
   await scene([{k:"cap",text:won?x.win:x.lose,cue:won?"good":"bad",who2:crew().slice(0,4),mood:won?"win":"lose"},won&&{k:"title",eyebrow:"We're keeping this",title:x.item[0],sub:"It'll come in handy.",cue:"item",ms:3400}]);
 }

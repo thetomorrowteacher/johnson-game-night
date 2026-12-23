@@ -511,7 +511,7 @@ window.GN_PLUGINS[ID]={
   cpu,
   auto(ph){
     const x=X();if(!x)return null;
-    if(ph==="warm")return {all:x.order.filter(here).length>0&&x.order.filter(here).every(p=>(x.warm[p]||0)>=3),wait:3500,label:"Tip off",go:begin};
+    if(ph==="warm")return {secs:90,all:x.order.filter(here).length>0&&x.order.filter(here).every(p=>(x.warm[p]||0)>=3),wait:3500,label:"Tip off",go:begin};
     return ph==="board"?{secs:x.play==="horse"?7:12,label:x.play==="horse"?"Next call":"Next stop",next:"Next",go:next}:null;
   },
   cfgRows,deal,pub,onAct:act2,renderHost,renderPlayer,live,

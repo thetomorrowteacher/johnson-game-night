@@ -11,7 +11,7 @@ AI-generated instrumental music made with [ACE Music](https://acemusic.ai).
 
 ## Files
 
-`main` and `peak` are bar-aligned loops (about -16 LUFS). `intro`, `transition`, `sting`, `win` and `reward` play once. All are 112 kbps stereo MP3. Tempo and key are what the model was told to use.
+`main`, `suspicion` and `peak` are bar-aligned loops (about -16 LUFS). `intro`, `transition`, `sting`, `gotaway`, `win` and `reward` play once. All are 112 kbps stereo MP3. Tempo and key are what the model was told to use.
 
 ### Dungeons & Dragons style adventure (`dnd`), 84 BPM, D minor
 
@@ -35,13 +35,15 @@ AI-generated instrumental music made with [ACE Music](https://acemusic.ai).
 
 ### Tweakin (`glitch`), 88 BPM, E minor
 
-- `glitch-intro.mp3` (seed 1033): Cinematic opening title cue, vinyl crackle and dusty Rhodes alone, stuttering beat fades in, detective mystery deepens, tense glitch arrival. Same sound palette as: glitchy detective trip-hop, vinyl crackle, stuttering beats, dusty Rhodes piano, unsettling and mysterious. Instrumental, no vocals, immediate start, clear ending, 88 BPM, E minor
-- `glitch-main.mp3` (seed 1030): glitchy detective trip-hop, vinyl crackle, stuttering beats, dusty Rhodes piano, unsettling and mysterious. The full groove plays from the first bar and repeats at a steady, even level to the last bar, with no intro, no breakdown, no build and no ending. Instrumental, no vocals, 88 BPM, E minor
-- `glitch-peak.mp3` (seed 1031): aggressive glitch breakbeat, distorted bass, stuttering Rhodes, digital noise bursts, urgent chase. More intense version of: glitchy detective trip-hop, vinyl crackle, stuttering beats, dusty Rhodes piano, unsettling and mysterious. Instrumental, no vocals, full energy from the first bar to the last, 88 BPM, E minor
-- `glitch-transition.mp3` (seed 1034): Very short scene transition cue, tape rewind, stutter glitch and vinyl scratch into a soft bass hit. Same sound palette as: glitchy detective trip-hop, vinyl crackle, stuttering beats, dusty Rhodes piano, unsettling and mysterious. Instrumental, no vocals, immediate start, clear ending, 88 BPM, E minor
-- `glitch-sting.mp3` (seed 1032): Short dramatic reveal sting, digital stutter, tape stop, detuned Rhodes chord, distorted bass hit. Instrumental, no vocals, immediate start, clear final ending, 88 BPM, E minor
-- `glitch-win.mp3` (seed 1035): Victory scene cue, case solved, warm triumphant dusty Rhodes chords, confident trip-hop beat, soulful horns, satisfying final chord. Same sound palette as: glitchy detective trip-hop, vinyl crackle, stuttering beats, dusty Rhodes piano, unsettling and mysterious. Instrumental, no vocals, immediate start, clear ending, 88 BPM, E minor
-- `glitch-reward.mp3` (seed 1036): Short reward and power-up cue, clue found, sparkling Rhodes run, glitchy chimes and a crisp beat, bright final chord. Same sound palette as: glitchy detective trip-hop, vinyl crackle, stuttering beats, dusty Rhodes piano, unsettling and mysterious. Instrumental, no vocals, immediate start, clear ending, 88 BPM, E minor
+- `glitch-intro.mp3` (seed 1033): power flickers on, lone eerie bell motif over a deep drone, glitches gather, ominous beat arrives. dark sci-fi social deduction, cold detuned synth bass, glitching digital textures, hollow metallic percussion, eerie bell tones. Immediate start, clear ending. Instrumental, no vocals, 88 BPM, E minor
+- `glitch-main.mp3` (seed 1030): sparse and paranoid, soft ticking pulse, low humming drone, quiet eerie bell motif, distant digital glitches. dark sci-fi social deduction, cold detuned synth bass, glitching digital textures, hollow metallic percussion, eerie bell tones. The full groove plays from the first bar and repeats at a steady, even level to the last bar, with no intro, no breakdown, no build and no ending. Instrumental, no vocals, 88 BPM, E minor
+- `glitch-suspicion.mp3` (seed 1037): suspicion rising, insistent bass pulse, stuttering hi-hats, nervous staccato synth, creeping dissonance. dark sci-fi social deduction, cold detuned synth bass, glitching digital textures, hollow metallic percussion, eerie bell tones. The full groove plays from the first bar and repeats at a steady, even level to the last bar, with no intro, no breakdown, no build and no ending. Instrumental, no vocals, 88 BPM, E minor
+- `glitch-peak.mp3` (seed 1031): emergency vote countdown, pounding electronic drums, alarm-like synth stabs, distorted bass, frantic glitch percussion. dark sci-fi social deduction, cold detuned synth bass, glitching digital textures, hollow metallic percussion, eerie bell tones. The full groove plays from the first bar and repeats at a steady, even level to the last bar, with no intro, no breakdown, no build and no ending. Instrumental, no vocals, 88 BPM, E minor
+- `glitch-transition.mp3` (seed 1034): lights cut out, digital stutter, reversed whoosh into a low metallic thud. dark sci-fi social deduction, cold detuned synth bass, glitching digital textures, hollow metallic percussion, eerie bell tones. Immediate start, clear ending. Instrumental, no vocals, 88 BPM, E minor
+- `glitch-sting.mp3` (seed 1032): impostor exposed, sudden silence then a massive distorted bass hit, shrieking synth, metallic crash. dark sci-fi social deduction, cold detuned synth bass, glitching digital textures, hollow metallic percussion, eerie bell tones. Immediate start, clear ending. Instrumental, no vocals, 88 BPM, E minor
+- `glitch-gotaway.mp3` (seed 1038): the impostor escapes, sinister descending bell motif, mocking detuned synth, cold low final hit. dark sci-fi social deduction, cold detuned synth bass, glitching digital textures, hollow metallic percussion, eerie bell tones. Immediate start, clear ending. Instrumental, no vocals, 88 BPM, E minor
+- `glitch-win.mp3` (seed 1035): danger over, dark synth theme turns triumphant, confident electronic beat, bold heroic chords, strong final chord. dark sci-fi social deduction, cold detuned synth bass, glitching digital textures, hollow metallic percussion, eerie bell tones. Immediate start, clear ending. Instrumental, no vocals, 88 BPM, E minor
+- `glitch-reward.mp3` (seed 1036): clue unlocked, glowing digital chimes over a dark bass pulse, satisfying final chord. dark sci-fi social deduction, cold detuned synth bass, glitching digital textures, hollow metallic percussion, eerie bell tones. Immediate start, clear ending. Instrumental, no vocals, 88 BPM, E minor
 
 ### Locked In (`escape`), 120 BPM, C minor
 
@@ -66,4 +68,65 @@ AI-generated instrumental music made with [ACE Music](https://acemusic.ai).
 ### Mafia (`mafia`), 66 BPM, D minor
 
 - `mafia-main.mp3` (seed 1000): southern gothic night suspense, lonely slide guitar, low bowed drones, night crickets ambience, soft heartbeat kick drum, sparse and dark. The full groove plays from the first bar and repeats at a steady, even level to the last bar, with no intro, no breakdown, no build and no ending. Instrumental, no vocals, 66 BPM, D minor
+- `mafia-peak.mp3` (seed 1001): driving heartbeat toms, urgent slide guitar riff, swelling low strings, tense and dramatic. More intense version of: southern gothic night suspense, lonely slide guitar, low bowed drones, night crickets ambience, soft heartbeat kick drum, sparse and dark. Instrumental, no vocals, full energy from the first bar to the last, 66 BPM, D minor
 - `mafia-sting.mp3` (seed 1002): Short dramatic reveal sting, huge low drum hit, slide guitar shriek, dark drone swell, final boom. Instrumental, no vocals, immediate start, clear final ending, 66 BPM, D minor
+
+### Flaugin (`flaugin`), 78 BPM, C minor
+
+- `flaugin-intro.mp3` (seed 1013): a single light in a dark room, cold piano notes, bowed bass rises, menacing 808 beat arrives. dark interrogation thriller, slow menacing 808 bass, muted trumpet, bowed upright bass, cold piano, tense strings. Immediate start, clear ending. Instrumental, no vocals, 78 BPM, C minor
+- `flaugin-main.mp3` (seed 1010): quiet and distrustful, slow 808 heartbeat, sparse cold piano notes, low bowed bass, faint muted trumpet. dark interrogation thriller, slow menacing 808 bass, muted trumpet, bowed upright bass, cold piano, tense strings. The full groove plays from the first bar and repeats at a steady, even level to the last bar, with no intro, no breakdown, no build and no ending. Instrumental, no vocals, 78 BPM, C minor
+- `flaugin-suspicion.mp3` (seed 1017): someone is lying, tightening string pulse, ticking hi-hats, creeping upright bass, uneasy muted trumpet. dark interrogation thriller, slow menacing 808 bass, muted trumpet, bowed upright bass, cold piano, tense strings. The full groove plays from the first bar and repeats at a steady, even level to the last bar, with no intro, no breakdown, no build and no ending. Instrumental, no vocals, 78 BPM, C minor
+- `flaugin-peak.mp3` (seed 1011): accusation showdown, heavy 808s, stabbing strings, hard trap drums, dramatic piano hits, growling trumpet. dark interrogation thriller, slow menacing 808 bass, muted trumpet, bowed upright bass, cold piano, tense strings. The full groove plays from the first bar and repeats at a steady, even level to the last bar, with no intro, no breakdown, no build and no ending. Instrumental, no vocals, 78 BPM, C minor
+- `flaugin-transition.mp3` (seed 1014): door slam and bass drop, quick string scrape into a low thud. dark interrogation thriller, slow menacing 808 bass, muted trumpet, bowed upright bass, cold piano, tense strings. Immediate start, clear ending. Instrumental, no vocals, 78 BPM, C minor
+- `flaugin-sting.mp3` (seed 1012): liar exposed, tense string rise, sudden stop, enormous 808 drop with a piano smash. dark interrogation thriller, slow menacing 808 bass, muted trumpet, bowed upright bass, cold piano, tense strings. Immediate start, clear ending. Instrumental, no vocals, 78 BPM, C minor
+- `flaugin-gotaway.mp3` (seed 1018): the liar walks free, sly muted trumpet phrase, slow smirking bass, cold final piano note. dark interrogation thriller, slow menacing 808 bass, muted trumpet, bowed upright bass, cold piano, tense strings. Immediate start, clear ending. Instrumental, no vocals, 78 BPM, C minor
+- `flaugin-win.mp3` (seed 1015): the truth comes out, swaggering 808 beat, bold trumpet fanfare, warm piano, strong final chord. dark interrogation thriller, slow menacing 808 bass, muted trumpet, bowed upright bass, cold piano, tense strings. Immediate start, clear ending. Instrumental, no vocals, 78 BPM, C minor
+- `flaugin-reward.mp3` (seed 1016): evidence found, rising piano run, trumpet flourish, crisp 808 hit, satisfying final chord. dark interrogation thriller, slow menacing 808 bass, muted trumpet, bowed upright bass, cold piano, tense strings. Immediate start, clear ending. Instrumental, no vocals, 78 BPM, C minor
+
+### Parrot (`copycat`), 118 BPM, F major
+
+- `copycat-main.mp3` (seed 1020): Bahamian Junkanoo groove, cowbells, goatskin drums, whistles, bright brass, tropical jungle, bouncy and playful. The full groove plays from the first bar and repeats at a steady, even level to the last bar, with no intro, no breakdown, no build and no ending. Instrumental, no vocals, 118 BPM, F major
+- `copycat-peak.mp3` (seed 1021): full Junkanoo parade, thunderous goatskin drums, blazing brass, rapid cowbells, whistles, high energy. More intense version of: Bahamian Junkanoo groove, cowbells, goatskin drums, whistles, bright brass, tropical jungle, bouncy and playful. Instrumental, no vocals, full energy from the first bar to the last, 118 BPM, F major
+- `copycat-sting.mp3` (seed 1022): Short dramatic reveal sting, goatskin drum roll, whistle blast, bright brass fanfare hit, final cowbell crash. Instrumental, no vocals, immediate start, clear final ending, 118 BPM, F major
+
+### RuleBreakers (`rules`), 100 BPM, A minor
+
+- `rules-main.mp3` (seed 1050): neon synthwave gateway, pulsing arpeggio, deep sub bass, mysterious glowing pads. The full groove plays from the first bar and repeats at a steady, even level to the last bar, with no intro, no breakdown, no build and no ending. Instrumental, no vocals, 100 BPM, A minor
+- `rules-peak.mp3` (seed 1051): intense synthwave, driving gated drums, soaring lead synth, fast arpeggios, powerful sub bass. More intense version of: neon synthwave gateway, pulsing arpeggio, deep sub bass, mysterious glowing pads. Instrumental, no vocals, full energy from the first bar to the last, 100 BPM, A minor
+- `rules-sting.mp3` (seed 1052): Short dramatic reveal sting, rising synth sweep, massive gated drum hit, neon chord, deep sub drop. Instrumental, no vocals, immediate start, clear final ending, 100 BPM, A minor
+
+### Taboo (`taboo`), 104 BPM, G minor
+
+- `taboo-main.mp3` (seed 1060): hype Memphis club beat, punchy horns, handclaps, bouncing 808 bass, crowd energy, fun party. The full groove plays from the first bar and repeats at a steady, even level to the last bar, with no intro, no breakdown, no build and no ending. Instrumental, no vocals, 104 BPM, G minor
+- `taboo-peak.mp3` (seed 1061): maximum hype Memphis club anthem, blaring horns, stomps and claps, heavy 808, rapid hi-hats. More intense version of: hype Memphis club beat, punchy horns, handclaps, bouncing 808 bass, crowd energy, fun party. Instrumental, no vocals, full energy from the first bar to the last, 104 BPM, G minor
+- `taboo-sting.mp3` (seed 1062): Short dramatic reveal sting, club horn blast, big clap, 808 slam, final hit. Instrumental, no vocals, immediate start, clear final ending, 104 BPM, G minor
+
+### Wave (`wave`), 80 BPM, D major
+
+- `wave-main.mp3` (seed 1070): cosmic psychedelic soul, warm analog pads, wah guitar, lazy laid-back drums, round bass, dreamy. The full groove plays from the first bar and repeats at a steady, even level to the last bar, with no intro, no breakdown, no build and no ending. Instrumental, no vocals, 80 BPM, D major
+- `wave-peak.mp3` (seed 1071): soaring psychedelic soul, fuzz wah guitar lead, big drums, swirling organ, cosmic climax. More intense version of: cosmic psychedelic soul, warm analog pads, wah guitar, lazy laid-back drums, round bass, dreamy. Instrumental, no vocals, full energy from the first bar to the last, 80 BPM, D major
+- `wave-sting.mp3` (seed 1072): Short dramatic reveal sting, cosmic synth swell, wah guitar chord, shimmering chimes, big soft landing. Instrumental, no vocals, immediate start, clear final ending, 80 BPM, D major
+
+### Spades (`spades`), 92 BPM, A minor
+
+- `spades-main.mp3` (seed 1080): juke joint soul blues, Hammond organ, brushed drums, walking bass, clean electric guitar licks, warm and cool. The full groove plays from the first bar and repeats at a steady, even level to the last bar, with no intro, no breakdown, no build and no ending. Instrumental, no vocals, 92 BPM, A minor
+- `spades-peak.mp3` (seed 1081): rowdy juke joint blues shuffle, screaming Hammond organ, biting guitar solo, hard-driving drums. More intense version of: juke joint soul blues, Hammond organ, brushed drums, walking bass, clean electric guitar licks, warm and cool. Instrumental, no vocals, full energy from the first bar to the last, 92 BPM, A minor
+- `spades-sting.mp3` (seed 1082): Short dramatic reveal sting, Hammond organ slide, blues guitar bend, big ending chord with cymbal crash. Instrumental, no vocals, immediate start, clear final ending, 92 BPM, A minor
+
+### Stack (`uno`), 108 BPM, E minor
+
+- `uno-main.mp3` (seed 1090): block party funk, talkbox-style synthesizer lead, slap bass, handclaps, funky rhythm guitar, sunny. The full groove plays from the first bar and repeats at a steady, even level to the last bar, with no intro, no breakdown, no build and no ending. Instrumental, no vocals, 108 BPM, E minor
+- `uno-peak.mp3` (seed 1091): explosive block party funk, slap bass solo, synth lead riffs, horn hits, cowbell, big drums. More intense version of: block party funk, talkbox-style synthesizer lead, slap bass, handclaps, funky rhythm guitar, sunny. Instrumental, no vocals, full energy from the first bar to the last, 108 BPM, E minor
+- `uno-sting.mp3` (seed 1092): Short dramatic reveal sting, funk horn stab, slap bass pop, synth lead zap, tight final hit. Instrumental, no vocals, immediate start, clear final ending, 108 BPM, E minor
+
+### Run the Block (`floor`), 128 BPM, D minor
+
+- `floor-main.mp3` (seed 1110): arena game show, big drums, brass hits, electronic risers, steady driving pulse, anticipation. The full groove plays from the first bar and repeats at a steady, even level to the last bar, with no intro, no breakdown, no build and no ending. Instrumental, no vocals, 128 BPM, D minor
+- `floor-peak.mp3` (seed 1111): arena game show final round, huge drums, triumphant brass, electronic risers, maximum energy. More intense version of: arena game show, big drums, brass hits, electronic risers, steady driving pulse, anticipation. Instrumental, no vocals, full energy from the first bar to the last, 128 BPM, D minor
+- `floor-sting.mp3` (seed 1112): Short dramatic reveal sting, electronic riser, colossal drum hit, brass chord, crash ending. Instrumental, no vocals, immediate start, clear final ending, 128 BPM, D minor
+
+### Switch It (`ladder`), 110 BPM, F major
+
+- `ladder-main.mp3` (seed 1120): playful jazz-hop race, bouncy piano, upright bass, shuffling drums, light and quick. The full groove plays from the first bar and repeats at a steady, even level to the last bar, with no intro, no breakdown, no build and no ending. Instrumental, no vocals, 110 BPM, F major
+- `ladder-peak.mp3` (seed 1121): fast frantic jazz-hop race, virtuosic piano runs, busy upright bass, energetic drums, horn riffs. More intense version of: playful jazz-hop race, bouncy piano, upright bass, shuffling drums, light and quick. Instrumental, no vocals, full energy from the first bar to the last, 110 BPM, F major
+- `ladder-sting.mp3` (seed 1122): Short dramatic reveal sting, fast piano run upward, cymbal crash, cheerful jazz chord ending. Instrumental, no vocals, immediate start, clear final ending, 110 BPM, F major

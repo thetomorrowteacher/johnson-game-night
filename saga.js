@@ -215,12 +215,12 @@ function count(q,a,tr,r,big){const g=G();if(!g||!r)return;const k=(tr||"")[0];if
 /* The room hears what it did, somebody has an opinion, and now and then the people who lost the vote get a word in. */
 function after(text,tr,r){
   const k=(tr||"h")[0],s=[{k:"cap",text,act:k}];
-  if(r.by==="static")s.unshift({k:"say",...pickNobody()});
+  if(r.by==="static")s.unshift({k:"say",...pickNobody(r)});
   s.push(...say([one("react:"+k,TK.react[k])]));
   if(r.losers.length&&G().step++%2===0)s.push({k:"cap",clear:false,text:one("outv",TK.outvoted).replaceAll("{n}",r.losers[0].name)});
   return s.concat(clips(r.key));
 }
-const pickNobody=r=>{const [who,text]=r.split?one("disagree",TK.disagree):one("nobody",TK.nobody);return {who,text}};
+const pickNobody=r=>{const [who,text]=r&&r.split?one("disagree",TK.disagree):one("nobody",TK.nobody);return {who,text}};
 const clips=key=>REC()?REC().clips(key).slice(0,2).map(c=>({k:"cap",clear:false,eyebrow:c.name+" says",text:"“…”",clip:c.url,ms:7000,c:"voice"})):[];
 /* A decision's answers: its own two, a wild one that fits any question, and in the Drawing one that nobody knows. Each: [button, what it does, trait] */
 function answers(q){

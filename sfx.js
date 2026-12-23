@@ -98,5 +98,17 @@
   const JOKE={floor:{reject:[FAH]},taboo:{buzzer:[["fahhh","bruh","fahhh-original"],20]},escape:{reject:[["bruh","fahhh","metal-pipe"],25]},ladder:{lose:[["what-the-sigma","huh"]]}};
   const play=FX.play,setGame=FX.setGame;FX.setGame=id=>{game=id;setGame(id);if(id==="runback")pull(3)};
   FX.play=(n,a)=>{const j=innerWidth>=900&&(JOKE[game]||{})[n];if(j&&meme(j[0],{gap:j[1]}))return;const s=n==="tie"?["scratch",{vol:.5}]:(SWAP[game]||{})[n];if(s&&innerWidth>=900&&FX.rec(s[0],s[1]))return;play(n,a)};
-  Object.assign(FX,{rec,air,meme,loop,scene,ready:()=>!!bufs[0],load,names:()=>Object.keys(AT),SCENES});
+  /* The trip's own moments: twists, surprises, cut-ins, votes, upgrades and the scenes between stops. {name: [recording, options, built-in sound when it isn't here]} */
+  const MOMENT={lean:["ui-blip",{vol:.35},"pop"],lead:["crowd-ohhh",{vol:.35},"pop"],tie:["crowd-gasp",{vol:.35},"tie"],hurry:["critical-alarm",{vol:.16,len:1.6},"tick"],heart1:["suspense-riser",{vol:.22,len:2.4},"pop"],
+    ship:["ship-pass-by",{vol:.3},"whoosh"],surprise:["ship-comms",{vol:.35},"swoosh"],turnout:["transition-magic",{vol:.35},"swoosh"],static:["glitch-static",{vol:.3,len:1.1},null],vote:["hud-data-scan",{vol:.28},"swoosh"],voted:["hud-target-lock",{vol:.4},"win"],
+    upgrade:["tech-power-up",{vol:.4},"power"],level:["ui-chime",{vol:.35},"pop"],
+    cruise:["ship-pass-by",{vol:.45}],rocks:["meteor-pass",{vol:.5}],chase:["rocket-whoosh",{vol:.45}],quarters:["ship-door",{vol:.4}],plot:["ship-computer",{vol:.32}],vault:["dragon-treasure",{vol:.4}],cat:["critical-alarm",{vol:.16,len:1.8}],suit:["tech-power-up",{vol:.4}],
+    tight:["drum-roll",{vol:.35,len:2.6}],spin:["glitch-warble",{vol:.45}],huddle:["ship-door",{vol:.4}],patch:["tech-text-glitch",{vol:.35}],limp:["powerdown",{vol:.4}],home:["ship-land",{vol:.4,len:4.5}]};
+  function moment(n){const m=MOMENT[n];if(!m){FX.play(n);return}if(innerWidth>=900&&FX.rec(m[0],m[1]))return;if(m[2])FX.play(m[2])}
+  /* What a place sounds like when a level moves a game there: quiet, under everything else. */
+  const PLACE={storm:["rain-loop",.4],haunt:["storm-loop",.1],snow:["wind-loop",.09],europa:["wind-loop",.09],dunes:["wind-loop",.1],cloud:["wind-loop",.07],crystal:["wind-loop",.05],volcano:["campfire-loop",.6],market:["campfire-loop",.35],harbor:["campfire-loop",.3],yard:["engine-hum-loop",.09],snowtrain:["engine-hum-loop",.11],academy:["engine-hum-loop",.06],dome:["cockpit-loop",.25],arcade:["cockpit-loop",.2],circuit:["cockpit-loop",.25]};
+  let bed=null,bedOf="",want="";
+  function place(id){want=id&&PLACE[id]?id:""}
+  setInterval(()=>{const id=innerWidth>=900&&FX.isOn()&&!document.hidden?want:"";if(bed&&bedOf!==id){bed.stop();bed=null;bedOf=""}if(id&&!bed){bed=loop(PLACE[id][0]);if(bed){bedOf=id;bed.vol(PLACE[id][1])}}},900);
+  Object.assign(FX,{moment,place,rec,air,meme,loop,scene,ready:()=>!!bufs[0],load,names:()=>Object.keys(AT),SCENES});
 })();

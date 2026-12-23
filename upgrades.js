@@ -40,7 +40,7 @@ function earn(won,top,times){
 function give(pid,n){const p=A.people().find(q=>q.pid===pid);if(!p)return;const c=all(),k=keyOf(p),x=c[k]=c[k]||{name:p.name,av:p.av,rank:0,xp:0,up:{},due:0};x.xp+=n;while(x.xp>=need(x.rank)){x.xp-=need(x.rank);x.rank++;x.due=(x.due||0)+1}if(x.due&&!(x.offer&&x.offer.length)){x.offer=offer(x,A.H&&A.H.game);if(!x.offer.length)x.due=0}S().set("crew",c)}
 /* a phone picked one */
 function take(p){const w=A.people().find(q=>q.pid===p.pid);if(!w)return;const c=all(),x=c[keyOf(w)];if(!x||!x.due||!(x.offer||[]).includes(p.id))return;
-  x.up[p.id]=(x.up[p.id]||0)+1;x.due--;x.offer=x.due?offer(x,A.H.game):null;if(x.offer&&!x.offer.length)x.due=0;S().set("crew",c);const u=def(p.id);toast(w,u);A.FX.play("power");A.broadcast();A.renderHost()}
+  x.up[p.id]=(x.up[p.id]||0)+1;x.due--;x.offer=x.due?offer(x,A.H.game):null;if(x.offer&&!x.offer.length)x.due=0;S().set("crew",c);const u=def(p.id);toast(w,u);(A.FX.moment||A.FX.play)("upgrade");A.broadcast();A.renderHost()}
 function toast(w,u){const b=document.createElement("div");b.className="up-toast";b.setAttribute("role","status");const t=document.createElement("p"),s=document.createElement("b");s.textContent=w.name+" got "+u.name;t.append(s,document.createTextNode(u.say));b.append(A.AV.el(w.av,"power","lg",w.name),t);document.body.append(b);setTimeout(()=>b.classList.add("out"),3800);setTimeout(()=>b.remove(),4300)}
 /* ---------- what the phones are told ---------- */
 function pub(){const c=all(),o={};A.people().forEach(p=>{const x=c[keyOf(p)];if(x)o[p.pid]={r:x.rank,x:x.xp,n:need(x.rank),g:x.got||0,u:x.up,o:x.due?x.offer:null}});return o}

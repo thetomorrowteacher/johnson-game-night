@@ -18,20 +18,19 @@ const LINES={
   lead:["New leader! Don't get comfortable.","Look who's up top!","Oh, so we're doing THIS now.","The view's nice up here, huh?","Somebody check that score. Check it again."],
   tie:["It's tied up! Nobody blink.","Dead even. Lord have mercy.","Same score. Different attitude."],
   last:["Ten seconds! Move!","Clock's about gone, y'all!","Now or never!","That's the clock. GO."],
-  hearts:["Last chance, family. No pressure. Some pressure.","This is the one. Sit up straight.","One heart left and I can hear it."],
-  cat:["","",""]
+  hearts:["Last chance, family. No pressure. Some pressure.","This is the one. Sit up straight.","One heart left and I can hear it."]
 };
 const pick=(k,extra)=>{const list=(extra||[]).concat(LINES[k]||[]);let s=A.store.get("beats",[]),p=list.filter(x=>!s.includes(x));if(!p.length){s=s.filter(x=>!list.includes(x));p=list}const x=A.shuffle(p)[0];A.store.set("beats",s.concat(x).slice(-60));return x};
 function clear(){if(box){box.remove();box=null}}
 /* somebody leans in from the bottom corner */
 function lean(who,mood,text,o){
   o=o||{};clear();if(!A.AV)return;const b=mk("div","beat "+(o.c||"")+(o.right?" right":""));b.setAttribute("aria-hidden","true");
-  b.append(A.AV.el(who.av||who,mood,"xl full",who.name||""));if(text)b.append(mk("p","",text));document.body.append(b);box=b;A.sound(o.sound||"pop");setTimeout(()=>{if(box===b){b.classList.add("out");setTimeout(()=>{if(box===b)clear()},400)}},o.ms||3800);
+  b.append(A.AV.el(who.av||who,mood,"xl full",who.name||""));if(text)b.append(mk("p","",text));document.body.append(b);box=b;A.sound(o.sound||"lean");setTimeout(()=>{if(box===b){b.classList.add("out");setTimeout(()=>{if(box===b)clear()},400)}},o.ms||3800);
 }
 /* Sahab walks along the bottom of the screen like nothing is going on */
 function stroll(){if(quiet)return;clear();const b=mk("div","beat-cat"+(Math.random()<.5?" back":""));b.setAttribute("aria-hidden","true");const i=mk("i");i.style.backgroundImage="url(avatars/sahab/"+(b.classList.contains("back")?"run-l":"run-r")+".webp)";b.append(i);document.body.append(b);box=b;setTimeout(()=>{if(box===b)clear()},9000)}
 /* the Banneker crosses behind everything */
-function fly(){if(quiet)return;clear();const b=mk("div","beat-ship");b.setAttribute("aria-hidden","true");const i=mk("img");i.src="avatars/ship/"+["core","rover","transport"][Math.floor(Math.random()*3)]+".webp";i.alt="";b.append(i);document.body.append(b);box=b;A.sound("whoosh");setTimeout(()=>{if(box===b)clear()},4200)}
+function fly(){if(quiet)return;clear();const b=mk("div","beat-ship");b.setAttribute("aria-hidden","true");const i=mk("img");i.src="avatars/ship/"+["core","rover","transport"][Math.floor(Math.random()*3)]+".webp";i.alt="";b.append(i);document.body.append(b);box=b;A.sound("ship");setTimeout(()=>{if(box===b)clear()},4200)}
 const crew=()=>A.shuffle((A.H.roster||[]).map(p=>A.who(p)));
 
 /* ---------- events ---------- */
@@ -68,10 +67,10 @@ function tools(){
 function event(){
   const H=A.H,t0=Date.now();const seen=A.store.get("events",[]);let pool=EVENTS.filter(e=>!seen.includes(e.t));if(!pool.length){A.store.set("events",[]);pool=EVENTS}
   const e=A.shuffle(pool)[0];A.store.set("events",A.store.get("events",[]).concat(e.t).slice(-EVENTS.length+2));
-  const SECS=14;A.hold(SECS*1000+1500);A.sound("shimmer");
+  const SECS=14;A.hold(SECS*1000+1500);A.sound("surprise");
   GN_GO.vote({eyebrow:"Meanwhile, on the ship",title:e.t,sub:e.s,secs:SECS,opts:e.o.map(o=>({label:o[0]})),done:k=>{if(A.H!==H)return;let r=e.o[k][1](tools());if(typeof r==="function")r=r();
     if(window.GN_SAGA&&GN_SAGA.note)try{GN_SAGA.note("event",{q:e.t,a:e.o[k][0]})}catch(x){}
-    A.after();lean(crew()[0]||"sahab",A.shuffle(["shock","win","talk","point"])[0],r,{c:"big",ms:5200,sound:"reveal"})}});
+    A.after();lean(crew()[0]||"sahab",A.shuffle(["shock","win","talk","point"])[0],r,{c:"big",ms:5200,sound:"turnout"})}});
 }
 /* ---------- the watch ---------- */
 function tick(){
@@ -83,11 +82,11 @@ function tick(){
   if(turned&&q.includes(H.phase)&&evented!==k&&now-began>20e3&&A.people().length&&Math.random()<.6){evented=k;return event()}
   if(BUSY.includes(H.game)||box)return;
   const left=((H.ext&&H.ext.endsAt>now?H.ext.endsAt:H.endsAt)||0)-now,w=k+"|"+H.phase;
-  if(left>7500&&left<10500&&warned!==w&&now-began>30e3){warned=w;next=Math.max(next,now+25e3);return lean(crew()[0],"shock",pick("last",own.last),{sound:"tick"})}
+  if(left>7500&&left<10500&&warned!==w&&now-began>30e3){warned=w;next=Math.max(next,now+25e3);return lean(crew()[0],"shock",pick("last",own.last),{sound:"hurry"})}
   const s=(H.roster||[]).map(p=>[p.pid,H.scores[p.pid]||0]).sort((a,b)=>b[1]-a[1]);
-  if(s.length>1&&s[0][1]>0){const l=s[0][1]===s[1][1]?"tie":s[0][0];if(l!==lead){const was=lead;lead=l;if(was&&now>next-22e3){next=now+45e3;const p=H.roster.find(x=>x.pid===l);return lean(p?A.who(p):crew()[0],p?"win":"shock",pick(p?"lead":"tie",own.lead),{right:true})}}}
+  if(s.length>1&&s[0][1]>0){const l=s[0][1]===s[1][1]?"tie":s[0][0];if(l!==lead){const was=lead;lead=l;if(was&&now>next-22e3){next=now+45e3;const p=H.roster.find(x=>x.pid===l);return lean(p?A.who(p):crew()[0],p?"win":"shock",pick(p?"lead":"tie",own.lead),{right:true,sound:p?"lead":"tie"})}}}
   if(now>next){next=now+55e3+Math.random()*40e3;const r=Math.random();
-    if(H.run&&H.run.hearts===1&&said!==k&&H.run.max>1){said=k;return lean(crew()[0],"think",pick("hearts"))}
+    if(H.run&&H.run.hearts===1&&said!==k&&H.run.max>1){said=k;return lean(crew()[0],"think",pick("hearts"),{sound:"heart1"})}
     if(r<.25)return stroll();if(r<.42)return fly();
     lean(crew()[0]||"sahab",A.shuffle(["talk","think","point","idle","sleuth"])[0],pick("idle",own.idle),{right:Math.random()<.5})}
 }

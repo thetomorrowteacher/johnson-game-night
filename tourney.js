@@ -244,7 +244,7 @@ function scene(kind,done){
   const nx=t&&kind!=="retry"&&kind!=="last"?t.plan[t.i+1]:null,n=H.run?H.run.hearts:3,cat=!!(H.run&&H.run.cat);
   const eyebrow=kind==="retry"?n+(n===1?" chance left":" chances left"):nx?"Stop "+(t.i+2)+" of "+t.n+": "+G(nx).name:kind==="last"?"All "+t.n+" stops done":G(H.game).name+", one more round";
   return A.CINE.play("leg",{game:"home",eyebrow,title:cat&&kind==="retry"?"Sahab took the hit":line[0],sub:cat&&kind==="retry"?"That one didn't cost you anything. The cat will remember this.":line[1],cue:"transition",sound:A.FX.isOn(),ms:reduce?2600:t?5600:3800,done,
-    build(box,mid){const st=mk("div","leg-stage");box.insertBefore(st,mid);s.draw(st,crew,t);if(kind==="retry"){const h=hearts(n,true);mid.append(h)}if(t)box.append(road(t,kind==="retry"?t.i:kind==="last"?t.n:t.i+1))}});
+    build(box,mid){const st=mk("div","leg-stage");box.insertBefore(st,mid);s.draw(st,crew,t);if(A.FX.moment)setTimeout(()=>A.FX.moment(s.id),350);if(kind==="retry"){const h=hearts(n,true);mid.append(h)}if(t)box.append(road(t,kind==="retry"?t.i:kind==="last"?t.n:t.i+1))}});
 }
 
 /* ---------- on the TV ---------- */

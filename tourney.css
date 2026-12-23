@@ -182,7 +182,7 @@ header.top .fs-btn{white-space:nowrap;flex:none}header.top .fs-label{white-space
 .beat p{margin:0 0 14vh;padding:1.3vh 2.2vh;border-radius:2.2vh 2.2vh 2.2vh .4vh;background:#fff8e6;color:#15130e;font-weight:700;font-size:clamp(1rem,2.6vh,1.8rem);line-height:1.2;box-shadow:0 .8vh 2.6vh rgba(0,0,0,.4);text-wrap:balance}
 .beat.right p{border-radius:2.2vh 2.2vh .4vh 2.2vh}.beat.big .av{width:22vh!important;height:44vh!important}.beat.big p{font-size:clamp(1.1rem,3.1vh,2.1rem);margin-bottom:18vh}
 .beat.out{opacity:0;transition:opacity .35s}
-.beat-cat,.beat-ship{position:fixed;left:0;z-index:34;pointer-events:none}.beat-cat{bottom:0}.beat-cat i{display:block;width:22vh;height:22vh;background-size:600% 100%;background-position:0 100%;margin-bottom:-1.2vh}
+.beat-cat,.beat-ship{position:fixed;left:0;z-index:34;pointer-events:none}.beat-ship{z-index:0}.beat-cat{bottom:0}.beat-cat i{display:block;width:22vh;height:22vh;background-size:600% 100%;background-position:0 100%;margin-bottom:-1.2vh}
 .beat-ship{top:14vh}.beat-ship img{display:block;height:11vh}
 @media (prefers-reduced-motion:no-preference){
   .tw-dark::after{animation:twLamp 9s ease-in-out infinite alternate}@keyframes twLamp{0%{transform:translate(-3%,-2%)}50%{transform:translate(3%,1%)}100%{transform:translate(-1%,3%)}}

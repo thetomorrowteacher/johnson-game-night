@@ -1339,7 +1339,7 @@ function renderHost(){
     document.querySelectorAll("#hostMain > .verdict, #hostMain > .big-msg").forEach(v=>{v.classList.add("big-in");v.style.animationDelay=Math.max(0,850-since)+"ms"});
 }
 function renderHostInner(){
-  WORLD.set(H.game,H.phase==="lobby"?null:worldVer(H.ext)||placeOf(H.level));FX.setGame(H.game);
+  WORLD.set(H.game,H.phase==="lobby"?null:worldVer(H.ext)||placeOf(H.level));if(FX.place)FX.place(H.phase==="lobby"||worldVer(H.ext)?null:placeOf(H.level));FX.setGame(H.game);
   const main=$("hostMain"),side=$("hostSide");main.textContent="";side.textContent="";
   const ph=phones();const G=GAMES[H.game];
   if(H.phase==="lobby"){
@@ -2287,9 +2287,10 @@ if(TOUR)TOUR.init({people,CPU,get H(){return H},get mode(){return mode},GAMES,PL
   /* pick the interrupted round back up when enough of its people are here: a function, or null */
   lost(g){const s=lostRound(g);return s&&Object.keys(matchSave(s)).length>=GAMES[g].min?()=>continueGame(g):null},watch(g){watchTut(g,true);return TUT.playing()},goLobby(g){setGame(g);toLobby(g);H.err="";setTag(GAMES[g].name+" · Room "+H.code);broadcast();saveHost();renderHost();Music.sync();setTimeout(()=>watchTut(g,true),900)}});
 if($("tripBtn"))$("tripBtn").onclick=()=>TOUR&&TOUR.showPick();
+const moment=n=>FX.moment?FX.moment(n):FX.play("pop");
 const inRound=()=>!!H&&mode==="host"&&!$("vHost").hidden&&H.phase!=="lobby"&&H.phase!=="result";
-if(TW)TW.init({get H(){return H},get mode(){return mode},store,shuffle,people,live:inRound,on:()=>!!(TOUR&&TOUR.on()),stop:()=>H.tour?H.tour.i:0,name:g=>GAMES[g].name,busy:v=>TOUR.busy(v),crewGame:g=>!!TOUR&&TOUR.crewGame(g)&&!TOUR.ownLives(g),sound:n=>FX.play(n)});
-if(BEATS)BEATS.init({get H(){return H},get mode(){return mode},PLUG,AV,store,shuffle,people,live:inRound,hold:holdClock,who:p=>avOf(p.pid),trip:()=>!!(TOUR&&TOUR.on()),sound:n=>FX.play(n),
+if(TW)TW.init({get H(){return H},get mode(){return mode},store,shuffle,people,live:inRound,on:()=>!!(TOUR&&TOUR.on()),stop:()=>H.tour?H.tour.i:0,name:g=>GAMES[g].name,busy:v=>TOUR.busy(v),crewGame:g=>!!TOUR&&TOUR.crewGame(g)&&!TOUR.ownLives(g),sound:n=>moment(n)});
+if(BEATS)BEATS.init({get H(){return H},get mode(){return mode},PLUG,AV,store,shuffle,people,live:inRound,hold:holdClock,who:p=>avOf(p.pid),trip:()=>!!(TOUR&&TOUR.on()),sound:n=>moment(n),
   busy:()=>dealing||H.revealing||GO.scenes()>0||GO.voting()||CINE.playing()||TUT.playing()||!!(LEAGUE&&LEAGUE.playing())||!!document.querySelector("dialog[open]"),
   standing:()=>TOUR.standing(),give:(p,n)=>TOUR.give(p,n),heart:n=>TOUR.heart(n),xp:(p,n)=>{if(UP)UP.give(p,n)},after:()=>{broadcast();renderHost();saveHost()}});
 /* ---------- boot ---------- */

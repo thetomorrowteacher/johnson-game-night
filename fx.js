@@ -60,6 +60,7 @@ window.GN_FX=(function(){
     rim:()=>notes([[415,0.4,0],[1130,0.3,0],[1890,0.16,0]],{type:"triangle",vol:0.13,attack:0.002}),
     board:()=>{tone(150,0.16,{slide:90,vol:0.3,type:"triangle",attack:0.002});noise(0.06,{vol:0.2,filter:1200,q:2})},
     dribble:()=>{tone(120,0.14,{slide:62,vol:0.34,attack:0.002});noise(0.04,{vol:0.1,filter:800,q:1})},
+    green:()=>{tone(880,0.5,{vol:0.22,type:"square"});tone(1320,0.5,{vol:0.12});noise(0.9,{vol:0.22,filter:200,sweep:2600,q:0.9})},
     /* on the run */
     hop:()=>tone(300,0.16,{slide:640,vol:0.13,type:"triangle"}),
     stomp:()=>{tone(240,0.12,{slide:90,vol:0.3,type:"square"});tone(520,0.12,{slide:880,vol:0.12,delay:0.06})},

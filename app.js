@@ -1774,7 +1774,7 @@ function onState(s){
   const prev=P.state;
   if(prev&&s.epoch<prev.epoch)return;
   if(prev&&(prev.round!==s.round||prev.game!==s.game)){P.first=null;P.final=null;P.myGuesses=[];P.vote=null}
-  paintGo(s.go);paintMini(s.mini);if(SAGA&&SAGA.phone)SAGA.phone(s.saga||null,d=>ch.send({type:"broadcast",event:"saga",payload:Object.assign({},d,{pid:P.pid})}).catch(()=>{}),P.pid);
+  paintGo(s.go);paintMini(s.mini);if(SAGA&&SAGA.phone)SAGA.phone(s.saga||null,d=>ch&&ch.send({type:"broadcast",event:"saga",payload:Object.assign({},d,{pid:P.pid})}).catch(()=>{}),P.pid);
   if(s.keep&&SAVE&&!P.gave&&isFamily(myAv(P.name))&&SAVE.copy()){P.gave=true;ch.send({type:"broadcast",event:"progress",payload:{pid:P.pid,x:SAVE.copy()}}).catch(()=>{})}
   P.state=s;P.slow=false;if(s.cup&&!(CUP&&CUP.play&&CUP.code!==s.cup.code))keepCup(s.cup);
   if(GAMES[s.game])setTag((notYet(s)?"The family trip":GAMES[s.game].name)+" · Room "+P.pin);

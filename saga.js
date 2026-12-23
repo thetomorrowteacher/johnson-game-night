@@ -215,12 +215,12 @@ function count(q,a,tr,r,big){const g=G();if(!g||!r)return;const k=(tr||"")[0];if
 /* The room hears what it did, somebody has an opinion, and now and then the people who lost the vote get a word in. */
 function after(text,tr,r){
   const k=(tr||"h")[0],s=[{k:"cap",text,act:k}];
-  if(r.by==="static")s.unshift({k:"say",...pickNobody()});
+  if(r.by==="static")s.unshift({k:"say",...pickNobody(r)});
   s.push(...say([one("react:"+k,TK.react[k])]));
   if(r.losers.length&&G().step++%2===0)s.push({k:"cap",clear:false,text:one("outv",TK.outvoted).replaceAll("{n}",r.losers[0].name)});
   return s.concat(clips(r.key));
 }
-const pickNobody=r=>{const [who,text]=r.split?one("disagree",TK.disagree):one("nobody",TK.nobody);return {who,text}};
+const pickNobody=r=>{const [who,text]=r&&r.split?one("disagree",TK.disagree):one("nobody",TK.nobody);return {who,text}};
 const clips=key=>REC()?REC().clips(key).slice(0,2).map(c=>({k:"cap",clear:false,eyebrow:c.name+" says",text:"“…”",clip:c.url,ms:7000,c:"voice"})):[];
 /* A decision's answers: its own two, a wild one that fits any question, and in the Drawing one that nobody knows. Each: [button, what it does, trait] */
 function answers(q){
@@ -301,7 +301,7 @@ async function redo(i){
 /* ---------- side quests ----------
    The challenge itself is one of the mini games (mini.js, window.GN_MINI). Without it, it's a guess between three cups. */
 async function play(q){
-  if(window.GN_MINI&&GN_MINI.play){try{const r=await GN_MINI.play({kind:q.kind,title:q.t,say:q.do,secs:30,from:"quest"});return r?r.won:null}catch(e){}}
+  if(window.GN_MINI&&GN_MINI.play){try{const r=await GN_MINI.play({kind:q.kind,title:q.t,sub:q.do,secs:30,from:"quest"});return r?r.won:null}catch(e){}}
   const good=Math.random()*3|0,r=await ask({id:"cup"+Date.now()%1e5,q:q.do,eyebrow:q.t,sub:"",fair:true,secs:14,size:"big",opts:["The left one","The middle one","The right one"].map(label=>({label}))});return r?r.pick===good:null;
 }
 async function quest(i){
@@ -309,6 +309,7 @@ async function quest(i){
   await scene([{k:"title",eyebrow:"Side quest",title:x.t,cue:"quest",ms:3000},...say(x.talk)]);
   const r=await decide(x.q,{id:"s"+i,eyebrow:x.t});if(!r||!G())return;
   await scene([{k:"cap",eyebrow:"Here's the hard part",text:x.do,cue:"question"}]);const won=await play(x);if(!G())return;
+  if(won==null)return scene([{k:"cap",text:"We let that one go. It waves. It'll be back.",cue:"n"}]);   // skipped, or nobody played
   if(won){change(s=>{s.items=s.items.concat(k)});G().won=(G().won||[]).concat(k);if(window.GN_UP&&GN_UP.give)crew().forEach(p=>{try{GN_UP.give(p.pid,8)}catch(e){}})}
   await scene([{k:"cap",text:won?x.win:x.lose,cue:won?"good":"bad",who2:crew().slice(0,4),mood:won?"win":"lose"},won&&{k:"title",eyebrow:"We're keeping this",title:x.item[0],sub:"It'll come in handy.",cue:"item",ms:3400}]);
 }
@@ -457,7 +458,7 @@ async function mid(x){
 /* Everybody gets one question that only they see. It comes back in the credits. */
 function secrets(){const g=G();if(!g||!g.did.cost)return {};const out={};crew().forEach(p=>{if(g.sec[p.name]==null)g.sec[p.name]=turn("secret",TK.SECRET);if(g.ans[p.name]==null)out[p.pid]=g.sec[p.name]});return out}
 function pub(){
-  const g=G();if(!g)return null;const s=sheet,rest=["lobby","result"].includes(A.H.phase)&&!s;
+  const g=G();if(!g)return null;const s=sheet,rest=["lobby","result"].includes(A.H.phase)&&!s&&!mini();
   return {e:where(g.n),t:ep().t,ask:s?{id:s.id,q:s.o.q,o:s.o.opts.map(x=>[x.label,x.sub||""]),secs:s.secs,strip:s.strip,say:!!s.o.say,done:s.closed,v:s.votes,r:s.rule||undefined}:null,
     sec:rest?secrets():null};
 }

@@ -1,4 +1,4 @@
-"""Cuts the figures that episodes.js uses out of Dot's packs, for the story shots.
+"""Cuts the figures that episodes.js uses out of Dot's packs, for the story shots, and the ones cast.js puts on stage.
    python3 tools/story-cast.py <folder with the unpacked packs, p00 to p06>
    Writes worlds/story/cast/<who>-<folder>-<number>.webp, trimmed, plus the ship backdrops the shots stand in front of."""
 import glob, os, re, sys
@@ -18,6 +18,8 @@ src = open(os.path.join(HERE, "episodes.js")).read() + open(os.path.join(HERE, "
 keys = set(re.findall(r'"((?:ennis|coral|essence|eden|sahab)/[\w-]+/\d\d)"', src))
 for who, folder in re.findall(r'WHO\+"/([\w-]+/\d\d)"|c\+"/([\w-]+/\d\d)"', src):
     keys |= {w + "/" + (who or folder) for w in ("ennis", "coral", "essence", "eden")}
+cast = open(os.path.join(HERE, "cast.js")).read()
+keys |= {"/".join(m) for m in re.findall(r'"(ennis|coral|essence|eden|sahab)-([a-z-]+)-(\d\d)"', cast)}
 total = 0
 for key in sorted(keys):
     who, folder, n = key.split("/")

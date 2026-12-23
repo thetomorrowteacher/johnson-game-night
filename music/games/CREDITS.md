@@ -1,5 +1,41 @@
 # Game music credits
 
+## Made with Suno
+
+Songs made on the Johnson family's [Suno](https://suno.com) Pro account and picked by Ennis on 2026-12-23, then cut into loops and one-offs. The full songs are not in this repository.
+
+| Song | Plays in | Files |
+|---|---|---|
+| Banneker 1 | The cockpit and the show opening | `home-main`, `home-theme`, `home-sting` |
+| Tweakin 1 | Tweakin, while the crew investigates | `glitch-main`, `glitch-intro`, `glitch-gotaway` |
+| Tweakin 2 | Tweakin, the vote and the reveal | `glitch-suspicion`, `glitch-peak`, `glitch-sting`, `glitch-win` |
+| Throne of Stars | Check Yaself | `chess-main`, `chess-peak`, `chess-intro`, `chess-sting`, `chess-win` |
+| The Static | Space Racer | `racer-main`, `racer-peak`, `racer-intro`, `racer-sting`, `racer-win` |
+| Spades 1 | Spades | `spades-main`, `spades-peak`, `spades-intro`, `spades-sting`, `spades-win` |
+
+These songs were made earlier on the same family account and kept on the family's own drive. Each was cut on 2026-12-23 into `main`, `peak`, `intro`, `sting` and `win`.
+
+| Song | Plays in | Files |
+|---|---|---|
+| Gamma Portals | Dungeons & Johnsons | `dnd-*` |
+| Alien Checkpoint | Run It Back | `runback-*` |
+| Gravity Glitch Gospel | Run the Block | `floor-*` |
+| Neon Halo | Buckets | `buckets-*` |
+| Orbital Mindstream | Stack | `uno-*` |
+| Quantum HUD Drift | Switch It | `ladder-*` |
+| Quantum Menu | Secret Agenda | `agenda-*` |
+| Glass Interface Drift | Vibe Check | `wave-*` |
+| Alien Heart Frequencies (1) | Flaugin | `flaugin-*` |
+| PS5 Hyperglass HUD | Locked In | `escape-*` |
+| Gravity In Slow Motion | Talmbout | `taboo-*` |
+| Alien Heart Frequencies | RuleBreakers | `rules-*` |
+| Neon Ghost in My Chest | Man Gone | `mafia-*` |
+| Gravity In Your Eyes | Parrot | `copycat-*` |
+
+These replace the ACE Music files of the same names listed further down. A few ACE cues are still in this folder but nothing plays them: `agenda-reward`, `agenda-transition`, `chess-reward`, `chess-transition`, `dnd-reward`, `dnd-transition`, `escape-reward`, `escape-transition`, `flaugin-gotaway`, `flaugin-reward`, `flaugin-suspicion`, `flaugin-transition`, `glitch-reward`, `glitch-transition`, `home-transition`.
+
+## Made with ACE Music
+
 AI-generated instrumental music made with [ACE Music](https://acemusic.ai).
 
 - **Model:** ACE Music V1 Flash (4-bit language model, MLX), `acemusic` 0.3.2

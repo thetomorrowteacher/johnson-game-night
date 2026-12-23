@@ -142,13 +142,14 @@ function play(ev){
     else if(e.k==="ko")S.fall(e.to)})};
   if(H){const u=U(H.by),f=U(H.to);
     if(on)S.strike(H.by,H.to,{stop:xz(H.r,H.c),per:110,max:650,land:()=>{if(H.miss)S.float(H.to,"miss","miss");else land()}});
-    K.FX.play(H.miss?"swoosh":H.crit?"solve":"pop");
+    const rec=(n,o)=>!!(K.FX.rec&&K.FX.rec(n,o));
+    if(H.miss)K.FX.play("swoosh");else{rec("chess-punch",{vol:.7,rate:.92+Math.random()*.16})||K.FX.play("pop");if(H.crit){K.FX.play("solve");rec("dragon-smash",{vol:.45,delay:.05})}}
     if(!ev.some(e=>e.k==="ko"))say(H.miss?nameU(u)+" swings and misses!":H.crit?"CRITICAL! "+nameU(u)+" lands a big one!":nameU(u)+" hits "+nameU(f),u.pid,H.miss?"shock":"point")}
-  else if(ev.some(e=>e.k==="power"&&e.name==="Storm")){if(on){const [a,b]=S.at(ev[0].id);S.blast(a,b,"#ff8ad8",1.9)}land()}
+  else if(ev.some(e=>e.k==="power"&&e.name==="Storm")){if(on){const [a,b]=S.at(ev[0].id);S.blast(a,b,"#ff8ad8",1.9)}if(K.FX.rec)K.FX.rec("thunder",{vol:.5});land()}
   ev.forEach(e=>{const u=e.id&&U(e.id);
     if(e.k==="move"&&on){const [a,b]=xz(e.r,e.c);S.move(e.id,a,b,{per:130,max:800,jump:e.jump?1.1:0});K.FX.play(e.jump?"whoosh":"tap")}
     else if(e.k==="take"&&on){const [a,b]=xz(e.r,e.c);S.move(e.id,a,b,{per:160})}
-    else if(e.k==="ko"){const by=U(e.by),to=U(e.to);big=1;say(e.was==="K"?nameU(by)+" takes the King!":nameU(by)+" takes "+K.nameOf(to.pid)+"'s "+T[e.was].name+"!",by.pid,"win");K.cue("hit","accept");if(on){const [a,b]=S.at(e.to);S.focus(a,b,1500,.4)}}
+    else if(e.k==="ko"){const by=U(e.by),to=U(e.to);big=1;say(e.was==="K"?nameU(by)+" takes the King!":nameU(by)+" takes "+K.nameOf(to.pid)+"'s "+T[e.was].name+"!",by.pid,"win");K.cue("hit","accept");if(e.was==="K"&&K.FX.rec)K.FX.rec("chess-cannon",{vol:.6,delay:.12});if(on){const [a,b]=S.at(e.to);S.focus(a,b,1500,.4)}}
     else if(e.k==="level"&&on){S.aura(e.id,"#f6c21c");S.float(e.id,"LEVEL "+e.lv,"heal");tagU(u)}
     else if(e.k==="power"){say(K.nameOf(u.pid)+": "+e.name+"!",u.pid,"power");K.cue("power","solve");if(on)S.aura(e.id,"#8fc4ff")}
     else if(e.k==="heal"&&on&&e.n){S.aura(e.to,"#7cffb0");S.setHp(e.to,e.hp);S.float(e.to,"+"+e.n,"heal")}

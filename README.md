@@ -23,7 +23,13 @@ Content for every game lives in `content.js`.
 
 - Theme music: "Game Show Grind" (`theme.mp3`), supplied by the Johnsons.
 - Announcer: Kenney Voiceover Pack #1 by Kenney Vleugels (kenney.nl), CC0, the same female/male voice clips PFLX uses in X-Live and Battle Arena (`announcer/`).
-- Sound effects are synthesized in the browser (`fx.js`), so there are no extra files.
+- Small sound effects are synthesized in the browser (`fx.js`). The big moments (fights, racing, the ship, weather, reveals, scene changes, winners) add recordings, played on the TV only (`sfx.js`), from three combined files:
+  - `sfx/sprite.mp3`: effects from the Adobe Animate 2021 library, one from [Mixkit](https://mixkit.co/license/#sfxFree) and seven made with ElevenLabs.
+  - `sfx/world.mp3`: ships, weather, scene changes, HUD and room sounds from Mixkit, and countdown sounds from PFLX that the Johnsons bought.
+  - `sfx/extra.mp3`: comedy sound bites from [Myinstants](https://www.myinstants.com) and similar. Their licenses are unknown, so take this file out before any commercial use (the top of `sfx.js` says how).
+
+  They are for use inside the game, not to be handed out as separate sounds.
+- The title film (`intro/adventures.mp4`) plays after "Come aboard", once per visit, and from "Watch the intro" in the cockpit. It is drawn in code with Dot's art (`tools/intro/`), with a cut of the ship's Suno theme and the family's ElevenLabs voice.
 
 ## Timers and settings
 Each game has its own house rules, saved on the device that hosts:
@@ -35,7 +41,7 @@ Each game has its own house rules, saved on the device that hosts:
 - Also per game: number of Flaugers or Parrots (6+ players), Tweakin details changed (1 to 3), RuleBreakers word/number mode and guesses (1 to 3).
 
 ## Music
-The cockpit, the opening and 15 of the games play recorded tracks from `music/games/`, made with [ACE Music](https://acemusic.ai) (see `music/games/CREDITS.md`). `score.js` lists them in `FILES` with the second where each loop closes or each hit lands. Buckets, Run It Back and Space Racer are played by the built-in band. Game Show Grind (`theme.mp3`) is the fallback for the home screen. Cuts from Lofi Gameshow, Spin the Wreck, Spin the Wreck 2 and Gravity Glitch (in `music/`) play under the lobby, the deal, the talking, voting and results, with short stingers for the deal, "go", votes and wins. Music only plays on the TV, never on phones.
+The cockpit, the opening and every game play recorded tracks from `music/games/`, made with [Suno](https://suno.com) and [ACE Music](https://acemusic.ai) (see `music/games/CREDITS.md`). `score.js` lists them in `FILES` with the second where each loop closes or each hit lands. `BEAT` holds the beat length of each cut from a full song, so scenes change on the beat. The built-in band covers any cue without a recording. Game Show Grind (`theme.mp3`) is the fallback for the home screen. Cuts from Lofi Gameshow, Spin the Wreck, Spin the Wreck 2 and Gravity Glitch (in `music/`) play under the lobby, the deal, the talking, voting and results, with short stingers for the deal, "go", votes and wins. Music only plays on the TV, never on phones.
 
 ## Intro, transitions and ratings
 - First visit each session plays the Adventures with the Johnsons logo scene (tap or any key skips), then the home screen.
@@ -73,10 +79,10 @@ Each newer game is a plugin in `games/` that registers on `window.GN_PLUGINS`; `
 - **Check Yaself** (`chess`): chess as a live role-playing battle. Every phone is one or more pieces, nobody waits for a turn (or pick Take turns), pieces fight, level up and use powers.
 
 Every game is its own place. **Adventures** (`dnd`, `glitch`, `escape`, `mafia`, `rules`, `runback`, `racer`) are trips The Banneker flies to; the rest are **game nights** that Morpheus builds on board. The pieces:
-- `worlds.js`: the 18 places, painted in code (`worlds/agenda.jpg` is the one painted picture). `world.js` shows them, adds the weather in the air, and runs arrivals and cut scenes.
+- `worlds.js`: the 18 places, painted in code. Flaugin and Secret Agenda happen in rooms of The Banneker that Dot painted (`worlds/rooms/`: `vault`, `deck`, `quarters`, `chamber`). `world.js` shows them, adds the weather in the air, and runs arrivals and cut scenes.
 - `missions.js`: what each game's cut scenes say and when: arrival, intro, reveals, wins and losses.
 - `score.js`: the music, background sound and cues for each game, which shift with the phase of the round.
-- `avatars/<id>/`: Dot's art for the family and Sahab. `face-<mood>.webp` for small spots, `<mood>.webp` for whole bodies, plus costumes (`hero`, `royal`, `sleuth`, `champ`). `avatars.js` picks the file; `FIT` says which costume a game wears.
+- `avatars/<id>/`: Dot's art for the family and Sahab. `face-<mood>.webp` for small spots, `<mood>.webp` for whole bodies, costumes (`hero`, `royal`, `sleuth`, `champ`), the action poses `run`, `land`, `leap`, `guard` and `surge`, and `walk.webp`, a walk of six frames side by side. `avatars.js` picks the file; `FIT` says which costume a game wears.
 - `avatars/ship/`: The Banneker as `core`, `rover` and `transport` with the crew inside, and `empty` for nights with guests. `worlds/story/`: the painted shots in the opening film.
 - `tutorials.js`: the how-to-play film for each game, drawn from its own world and the family cartoons (`avatars/`), with a voice reading in `voice/`.
 - `league.js`: the opening film and the "Brought back to Earth" facts.
@@ -93,4 +99,4 @@ On a TV or laptop the home screen is the ship's cockpit (`cockpit.js`, `cockpit.
 
 The opening plays once per visit, can be skipped, and is short on phones. People who ask their device for less motion get a still sky and no opening flight. The sky also stands behind every other screen that isn't inside a game's own world.
 
-`tools/title-cards.js` paints the title cards in `tiles/` from Dot's character packs (kept in Drive). Give each card its own scene and poses nobody else is using.
+`tools/title-cards.js` paints the title cards in `tiles/` from Dot's character packs (kept in Drive). Give each card its own scene and poses nobody else is using. `tools/new-poses.py` cuts the action poses, the walk and the rooms from the same packs, and `tools/story-cast.py` cuts the figures that `episodes.js`, `tutorials.js` and `cast.js` name.

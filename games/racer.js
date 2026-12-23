@@ -61,7 +61,7 @@ function setup(){
   const x=X(),k=K.H.code+"."+K.H.round+"."+x.n;if(simKey===k&&S)return;simKey=k;heard={};scrollTo(0,0);const race=x.races[x.n];inf=infos(race);
   S=RC.make({track:race.track,order:race.grid,cpu:Object.fromEntries(race.grid.filter(cpu).map(p=>[p,1])),laps:x.laps,chill:x.chill});if(back){S.load(back);S.wait=S.go?1:0;back=null}goAt=0;acc=0;paneKey="";view.start(S,inf);cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(loop);
 }
-function stop(){cancelAnimationFrame(raf);raf=0;S=null;simKey=""}
+function stop(){cancelAnimationFrame(raf);raf=0;hush();S=null;simKey=""}
 const cockpit=p=>X().many&&!!X().eye[p]&&!!wire&&wire.up(p);
 /* who gets a window on the TV right now */
 function layout(){
@@ -74,10 +74,11 @@ function layout(){
 }
 const say=(id,t,ms)=>panes.forEach(p=>{if(p.d&&(!id||p.d.id===id))p.d.say(t,ms)}),bigAll=(t,ms)=>{say(null,t,ms);if(ui)ui.big.say(t,ms)};
 function loop(now){
-  if(!S||!K.H||K.H.game!==ID||K.H.phase!=="race"){raf=0;return}raf=requestAnimationFrame(loop);
-  const dt=Math.min(.1,(now-last)/1000);last=now;if(document.hidden||!ui||!ui.wall.isConnected)return;const busy=K.CINE.playing();
+  if(!S||!K.H||K.H.game!==ID||K.H.phase!=="race"){raf=0;hush();return}raf=requestAnimationFrame(loop);
+  const dt=Math.min(.1,(now-last)/1000);last=now;if(document.hidden||!ui||!ui.wall.isConnected){hush();return}const busy=K.CINE.playing();
   if(!goAt&&!busy){goAt=now+3200;[3,2,1].forEach((n,i)=>setTimeout(()=>{if(S&&(!S.go||S.wait)){bigAll(String(n),800);K.FX.play("tick")}},200+i*1000))}
-  if(goAt&&(!S.go||S.wait)&&now>=goAt){if(!S.go)S.start();S.wait=0;bigAll("GO!",900);K.FX.play("green")}
+  if(goAt&&(!S.go||S.wait)&&now>=goAt){if(!S.go)S.start();S.wait=0;bigAll("GO!",900);K.FX.play("green");rec("racer-boost",{vol:.5,rate:.8})}
+  hum(busy);
   if(!busy&&!S.wait){
     for(const p in heard){const q=S.ships[p],i=q.in;if((i.x||i.b||i.d)&&now-heard[p]>(wire&&wire.up(p)?700:2600))S.input(p,{x:0,b:0,d:0,i:i.i})}
     acc+=dt;while(acc>=1/60){acc-=1/60;S.step(1/60)}events(now);
@@ -88,12 +89,22 @@ function loop(now){
     if(now-postAt>160){postAt=now;crew.forEach(p=>{if(!X().eye[p]||!X().many){const q=S.ships[p];wire.post(p,JSON.stringify({h:[q.place,q.lap,q.item?IK.indexOf(q.item):-1,+q.fuel.toFixed(2),(q.burn||q.boost>0?1:0)|(q.spin>0?2:0)|(q.cat>0?8:0),+q.end.toFixed(1)]}))}})}}
   if(S&&S.done)finish();
 }
+const rec=(n,o)=>!!(K.FX.rec&&K.FX.rec(n,o));
+/* One engine for the room: it follows whoever of us is going fastest, and idles on the grid. */
+let engine=null;
+function hum(quiet){
+  if(!K.FX.loop)return;if(!K.FX.isOn()){hush();return}if(!engine&&!(engine=K.FX.loop("racer-idle")))return;
+  let v=0,b=0;S.order.forEach(id=>{const q=S.ships[id];if(!q.cpu&&!q.end){v=Math.max(v,q.v||0);if(q.boost>0||q.burn)b=1}});
+  engine.rate(.8+Math.min(1,v/40)*.75+b*.22);engine.vol(quiet?.03:.13+Math.min(1,v/40)*.07+b*.05);
+}
+function hush(){if(engine){engine.stop();engine=null}}
+const RLOUD={pad:["racer-boost",{vol:.32,rate:1.25,len:.9}],boost:["racer-boost",{vol:.45}],wall:["dragon-hit",{vol:.45,rate:.8}]};
 const LOUD={pad:"zap",box:"record",boost:"whoosh",bump:"thud",wall:"thud",block:"popb",drift:"swoosh"};
 function events(now){
   S.ev.splice(0).forEach(([k,id,a,b])=>{
-    const me=id&&S.ships[id]&&!S.ships[id].cpu,s=LOUD[k];if(s&&me&&now-(fxAt[k]||0)>140){fxAt[k]=now;K.FX.play(s)}
+    const me=id&&S.ships[id]&&!S.ships[id].cpu,s=LOUD[k];if(s&&me&&now-(fxAt[k]||0)>140){fxAt[k]=now;const r=RLOUD[k];if(!r||!rec(r[0],r[1]))K.FX.play(s)}
     if(k==="box")view.burst(S,id,["#ffd23a","#fff"],8,6);else if(k==="bump"||k==="wall")view.burst(S,id,["#fff","#ffd23a"],6,6);else if(k==="pad")view.burst(S,id,["#5dffd8","#fff"],10,7);
-    if(k==="hit"){view.burst(S,id,["#ff7ad0","#fff","#ffd23a"],22,9);const loud=me||S.ships[b]&&!S.ships[b].cpu;if(loud)K.FX.play(a==="cat"?"boing":a==="bass"?"slam":"ouch");if(me)say(id,a==="cat"?"Sahab!":a==="bass"?"Bass drop!":"Hot grits!",1100);if(b&&b!==id)say(b,"Got "+inf[id].name+"!",1100)}
+    if(k==="hit"){view.burst(S,id,["#ff7ad0","#fff","#ffd23a"],22,9);const loud=me||S.ships[b]&&!S.ships[b].cpu;if(loud){K.FX.play(a==="cat"?"boing":a==="bass"?"slam":"ouch");if(a!=="cat")rec("racer-crash",{vol:.32,len:1.5})}if(me)say(id,a==="cat"?"Sahab!":a==="bass"?"Bass drop!":"Hot grits!",1100);if(b&&b!==id)say(b,"Got "+inf[id].name+"!",1100)}
     if(k==="block"&&me)say(id,"Blocked!",800);
     if(k==="use"&&me&&a==="warp"){K.FX.play("solve");say(id,"Warp!",900)}
     if(k==="lap"&&me){say(id,a===S.laps?"Last lap!":"Lap "+a,1200);if(a===S.laps&&!S.lastLap){S.lastLap=1;K.cue("danger","buzzer");K.Music.sync()}}
@@ -105,7 +116,7 @@ function board(){if(!ui||!ui.list)return;const t=S.rank().map(q=>q.id).join();if
 function finish(){
   const x=X();if(!x||K.H.phase!=="race")return;const R=S?S.rank():[],race=x.races[x.n];
   x.last=R.map((q,i)=>({id:q.id,name:inf[q.id].name,av:inf[q.id].av,end:q.end,pts:GP[i]||0}));x.lastTrack=race.track;x.lastHeat=race.heat;
-  R.forEach((q,i)=>{if(!q.cpu){x.pts[q.id]+=GP[i]||0;if(q.end&&(!x.best[q.id]||q.end<x.best[q.id]))x.best[q.id]=q.end}});cancelAnimationFrame(raf);raf=0;x.n++;
+  R.forEach((q,i)=>{if(!q.cpu){x.pts[q.id]+=GP[i]||0;if(q.end&&(!x.best[q.id]||q.end<x.best[q.id]))x.best[q.id]=q.end}});cancelAnimationFrame(raf);raf=0;hush();x.n++;
   if(x.n<x.races.length)return K.setPhase("between");
   const rp={},rk=rank(x);let pl=0;rk.forEach((p,i)=>{if(!i||x.pts[p]!==x.pts[rk[i-1]])pl=i;rp[p]=[5,3,2][pl]||1});K.addScores(rp);K.H.reveal={rp};K.setPhase("result");K.FX.confetti(180);
 }

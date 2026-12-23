@@ -140,6 +140,7 @@ ${seat("ennis","l in")}${seat("coral","r in")}${seat("essence","l out")}${seat("
   const [p,n]=box.querySelectorAll(".cpit-arrow");p.onclick=()=>choose(at-1,true);n.onclick=()=>choose(at+1,true);
   ui.go.onclick=()=>launch();ui.one.onclick=()=>launch(true);
   [["goJoin","Join with a PIN"],["boardBtn","Leaderboard"],["cupBtn","Tournament"],["leagueBtn","How it started"]].forEach(([id,s])=>{const o=document.getElementById(id);if(!o)return;const b=mk("button","");b.type="button";b.textContent=s;b.onclick=()=>o.click();$(".cpit-links",box).append(b)});
+  {const b=mk("button","");b.type="button";b.textContent="Watch the intro";b.onclick=()=>film(()=>b.focus({preventScroll:true}));$(".cpit-links",box).append(b)}
   document.addEventListener("keydown",e=>{if(!shell()||covered()||busy||e.metaKey||e.ctrlKey||e.altKey)return;
     if(e.key==="ArrowRight")choose(at+1,true);else if(e.key==="ArrowLeft")choose(at-1,true);else if(e.key==="Enter"&&(document.activeElement===document.body||!document.activeElement))launch();else return;e.preventDefault()});
 }
@@ -164,15 +165,17 @@ let slT=0;function slide(to){cancelAnimationFrame(slT);const s=ui.reel,a=s.scrol
 let nudT=0;function nudge(){if(busy)return;want=1.1;clearTimeout(nudT);nudT=setTimeout(()=>{if(!busy)want=.05},420);box.classList.remove("lean");void box.offsetWidth;box.classList.add("lean")}
 const CAT=["loaf","sit","over","nap","loaf"];let catI=0;
 const cat=k=>{ui.cat.src="cockpit/sahab-"+k+".webp";ui.cat.parentNode.dataset.pose=k};
-setInterval(()=>{if(!shell()||busy||document.hidden||covered())return;const n=performance.now();if(n>idle&&!reduce){choose(at+1,false);nudge();if(at%3===0)cat(CAT[++catI%CAT.length])}},700);
+setInterval(()=>{if(!shell()||busy||document.hidden||covered())return;const n=performance.now();if(n>passing){if(passing&&FX.rec)FX.rec(at%2?"ship-flyover":"meteor-pass",{vol:.22});passing=n+35000+Math.random()*40000}if(n>idle&&!reduce){choose(at+1,false);nudge();if(at%3===0)cat(CAT[++catI%CAT.length])}},700);
+/* now and then something flies past the window */
+let passing=0;
 function launch(one){
   if(busy)return;const d=list[at],b=one?d.one:d.host;if(!b)return;
   if(reduce)return b.click();
-  busy=true;want=2.6;box.classList.add("jump");cat("sit");FX.play("whoosh");if(SCORE&&SCORE.has("home"))SCORE.cue("home","transition");
+  busy=true;want=2.6;box.classList.add("jump");cat("sit");FX.play("whoosh");if(FX.rec)FX.rec(["flyby","rocket-whoosh","ship-pass-by"][at%3],{vol:.6})||FX.rec("flyby",{vol:.6});if(SCORE&&SCORE.has("home"))SCORE.cue("home","transition");
   const t0=performance.now(),T=1500;(function f(n){zoom=cl((n-t0)/T,0,1);if(zoom<1)return requestAnimationFrame(f);flash=1;b.click();zoom=0;busy=false;want=.05;box.classList.remove("jump")})(t0);
 }
 /* something is playing over the cockpit: a film, a tutorial, a scene change */
-const covered=()=>!!document.querySelector(".tut,.cine,.trans.go,dialog[open]");
+const covered=()=>!!document.querySelector(".tut,.cine,.trans.go,.cpit-film,dialog[open]");
 /* ---------- which screen is showing ---------- */
 let screen="";
 function layout(){
@@ -184,6 +187,23 @@ function view(id){screen=id;layout();run(playing||!document.body.classList.conta
 new MutationObserver(()=>{if(screen)run(playing||!document.body.classList.contains("in-world"))}).observe(document.body,{attributes:true,attributeFilter:["class"]});
 function sync(){if(!box||!wide())return;const m=[...document.querySelectorAll("#vHome .resume")];ui.msgs.querySelectorAll(".resume").forEach(e=>{if(m.length)e.remove()});m.forEach(e=>ui.msgs.append(e));
   const n=document.getElementById("homeNote"),o=$(".cpit-note",ui.msgs);if(o)o.remove();if(n&&n.textContent)ui.msgs.append(mk("p","resume cpit-note",n.textContent))}
+/* ---------- the title film: intro/adventures.mp4, drawn by tools/intro ---------- */
+const FILM="intro/adventures.mp4?v=1",SAID=[[.9,6.2,"In a universe right next door to ours… one family never, ever, misses game night."],[36.1,39.2,"Strap in, y'all. And somebody hold the cat."]];
+let reelV=null,filming=false;
+function getFilm(){if(!reelV){reelV=mk("video","");reelV.playsInline=true;reelV.preload="auto";reelV.src=FILM;reelV.setAttribute("aria-label","The title film for Adventures with the Johnsons")}return reelV}
+/* done(true) when it ran or was skipped, done(false) when it couldn't start in time */
+function film(done){
+  if(filming)return;filming=true;const v=getFilm(),o=mk("div","cpit-film"),c=mk("p","cpit-cap"),s=mk("button","cpit-skip","Skip");s.type="button";c.setAttribute("aria-live","polite");
+  let shown="",mark=-1,still=0,ran=false,wait=0;const sync=()=>document.dispatchEvent(new Event("gn:aboard"));
+  const end=ok=>{if(!filming)return;filming=false;clearInterval(wait);v.pause();document.removeEventListener("keydown",key,true);if(v.error)reelV=null;o.classList.add("out");setTimeout(()=>o.remove(),ok?450:0);done(ok);sync()};
+  const key=e=>{if(e.key==="Tab"||e.key==="f"||e.key==="F"||e.metaKey||e.ctrlKey)return;e.preventDefault();e.stopPropagation();if(e.repeat)return;end(true)};
+  o.append(v,c,s);document.body.append(o);s.onclick=()=>end(true);document.addEventListener("keydown",key,true);s.focus({preventScroll:true});sync();
+  v.onended=()=>end(true);v.muted=!FX.isOn();try{v.currentTime=0}catch(e){}
+  const p=v.play();if(p)p.catch(()=>{if(!filming)return;v.muted=true;v.play().catch(()=>end(false))});
+  wait=setInterval(()=>{const t=v.currentTime,l=SAID.find(q=>t>=q[0]&&t<q[1]),w=l?l[2]:"";v.muted=!FX.isOn();
+    if(w!==shown){shown=w;c.textContent=w;c.classList.toggle("in",!!w)}
+    if(t>mark+.01){mark=t;still=0;ran=ran||t>.2}else if(++still>(ran?60:50)||v.error)end(ran)},120);
+}
 /* ---------- the opening ---------- */
 let playing=false;
 const root=document.documentElement;
@@ -202,13 +222,14 @@ function intro(){
     [7000,()=>{cat("over");say("So we go get them. Anywhere in space. Any year there is.")}],[9800,()=>{busy=true;want=2.6;box.classList.add("jump");cat("sit");cue("transition");FX.play("whoosh");say("Hold on to the cat.")}],
     [12600,()=>{want=.05;flash=1;say("");box.classList.remove("jump");box.classList.add("title");FX.play("slam");cue("intro")}],[16400,end]];
   function cue(n){if(SCORE&&SCORE.has("home")&&FX.isOn())SCORE.cue("home",n)}
-  function board(){if(!live||ui.gate.hidden)return;ui.gate.hidden=true;FX.unlock&&FX.unlock();aboard();ui.skip.focus({preventScroll:true});if(!document.fullscreenElement&&root.requestFullscreen)root.requestFullscreen({navigationUI:"hide"}).catch(()=>{});steps.forEach(([ms,f])=>T.push(setTimeout(()=>{if(live)f()},ms)))}
-  want=.05;cat("nap");$(".btn-big",ui.gate).onclick=board;ui.skip.onclick=end;document.addEventListener("keydown",key,true);$(".btn-big",ui.gate).focus({preventScroll:true});
+  function board(){if(!live||ui.gate.hidden)return;ui.gate.hidden=true;FX.unlock&&FX.unlock();document.removeEventListener("keydown",key,true);if(!document.fullscreenElement&&root.requestFullscreen)root.requestFullscreen({navigationUI:"hide"}).catch(()=>{});
+    film(ok=>{if(ok){box.classList.remove("off","shut");end();flash=1;return}document.addEventListener("keydown",key,true);aboard();ui.skip.focus({preventScroll:true});steps.forEach(([ms,f])=>T.push(setTimeout(()=>{if(live)f()},ms)))})}
+  getFilm();want=.05;cat("nap");$(".btn-big",ui.gate).onclick=board;ui.skip.onclick=end;document.addEventListener("keydown",key,true);$(".btn-big",ui.gate).focus({preventScroll:true});
 }
 /* phones: the shutters open on the title, and that's it */
 function short(drop){
   const b=mk("div","cpit-short",`<div class="cpit-shut a">${TT}</div><div class="cpit-shut b"></div><div class="cpit-title"><img src="logo.png" alt=""><span>presents</span><b>Family Game Night</b></div>`);b.setAttribute("aria-hidden","true");document.body.append(b);document.body.classList.add("cpit-hush");drop();
   let done=false;const end=()=>{if(done)return;done=true;document.body.classList.remove("cpit-hush");b.classList.add("out");want=.05;setTimeout(()=>b.remove(),500)};want=1.6;setTimeout(()=>b.classList.add("open"),60);setTimeout(()=>{want=.05},1500);setTimeout(end,reduce?1400:3200);b.onclick=end;
 }
-return {view,sync,intro,wide,busy:()=>busy||playing,playing:()=>playing,waiting:()=>playing&&!ui.gate.hidden,games:list,_:{state:()=>({at,speed,on,res,busy,zoom})}};
+return {view,sync,intro,film,filming:()=>filming,wide,busy:()=>busy||playing,playing:()=>playing,waiting:()=>playing&&!ui.gate.hidden,games:list,_:{state:()=>({at,speed,on,res,busy,zoom})}};
 })();

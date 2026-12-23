@@ -125,7 +125,7 @@ function events(now){
 }
 function finish(clear){
   const x=X();if(!x||K.H.phase!=="run")return;if(S)push();x.clear=!!clear;x.gate=S?S.gate:0;const rp={},best=(k,n)=>{const m=Math.max(...x.order.map(p=>x[k][p]));if(m>0)x.order.filter(p=>x[k][p]===m).forEach(p=>{rp[p]=(rp[p]||0)+n})};
-  if(clear){x.order.forEach(p=>{rp[p]=3});if(!x.magnet){if(SV())SV().patch(ID,d=>{d.magnet=true});x.won=1}if(SV()&&SV().best(ID,x.stage,sum(x,"rec")))x.top=1}
+  if(clear){x.order.forEach(p=>{rp[p]=3});if(!x.magnet){if(SV())SV().patch(ID,d=>{d.magnet=true});x.won=1}if(SV()){const b=SV().beat(ID,x.stage),was=b&&b.best;if(SV().best(ID,x.stage,sum(x,"rec"))&&was)x.top=1}}
   best("rec",2);best("saves",1);best("bops",1);
   cancelAnimationFrame(raf);raf=0;hush();K.addScores(rp);K.H.reveal={rp};K.setPhase("result");if(clear)K.FX.confetti(180);
 }
@@ -145,6 +145,8 @@ function tipNow(f){
 function hud(){
   const x=X();if(!ui||!ui.bar||!ui.bar.isConnected||!S)return;const f=S.front(),end=S.A.a,b=S.boss;
   ui.zone.textContent=b?S.stage.boss.name:S.stage.zones[S.gate];ui.tip.textContent=tipNow(f);
+  /* the bar at the top of the page already shows the hearts, unless the game fills the screen */
+  const top=document.getElementById("tourHud");ui.lives.hidden=!!(top&&top.offsetParent);
   if(ui.lv!==S.lives){ui.lv=S.lives;ui.lives.textContent="♥".repeat(Math.max(0,S.lives))+"♡".repeat(Math.max(0,S.max-Math.max(0,S.lives)));ui.lives.setAttribute("aria-label",S.lives+" chances left")}
   ui.bar.hidden=!!b;ui.boss.hidden=!b;
   if(b)ui.hp.style.width=Math.max(0,b.hp/b.max*100)+"%";else{if(f)ui.fill.style.width=Math.min(100,Math.max(0,f.x/end*100))+"%"}

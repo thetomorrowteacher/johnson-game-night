@@ -1121,7 +1121,7 @@ function phaseFx(p,prev){
   TUT.stop();
   if(story(H.game)){
     const c=p==="lobby"?null:cineFor(p,prev);
-    if(c&&H.level&&(!prev||prev==="lobby"||prev==="result"))c[1].level=H.level;
+    if(c&&H.level&&(!prev||prev==="lobby"||prev==="result")&&c[1].title!==H.level.name)c[1].level=H.level;
     if(c){const ms=playCine(c[0],c[1]);if(!(PLUG[H.game]&&PLUG[H.game].cine))holdClock(ms)}else if(p!=="lobby"&&p!==prev)cue("transition");
     ANN.clear();
     if(p==="result"){const win=hostWon();setTimeout(()=>{if(win)FX.confetti()},c?Math.min(2400,(c[1].ms||3000)*.5):900)}

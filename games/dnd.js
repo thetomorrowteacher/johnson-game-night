@@ -206,12 +206,12 @@ function heroHit(e){
   if(many)return;
   const c=h&&h.cls;
   if(c==="wizard")rec("dragon-fireball",{vol:.4,len:1.4,rate:1.15})||K.FX.play("pop");
-  else if(c==="warrior"||c==="rogue"){rec("sword",{vol:.55,rate:.94+Math.random()*.14})||K.FX.play("pop");rec("dragon-hit",{vol:.4,delay:.05})}
+  else if(c==="warrior"||c==="rogue"){rec(Math.random()<.5?"sword-slash":"sword",{vol:.5,rate:.94+Math.random()*.14})||rec("sword",{vol:.5})||K.FX.play("pop");rec("dragon-hit",{vol:.4,delay:.05})}
   else rec("dragon-hit",{vol:.6,rate:.95+Math.random()*.15})||K.FX.play("pop");
   if(e.crit){K.FX.play("solve");rec("dragon-smash",{vol:.45,delay:.06})}
 }
 function foeHit(e,f){
-  const now=Date.now(),many=e.area&&now-lastHit<90;lastHit=now;if(e.miss)return K.FX.play("swoosh");if(many)return;
+  const now=Date.now(),many=e.area&&now-lastHit<90;lastHit=now;if(e.miss){if(!many&&!(f&&f.boss)&&rec("sword-parry",{vol:.4}))return;return K.FX.play("swoosh")}if(many)return;
   if(f&&f.boss)rec("dragon-fireball",{vol:.42,len:1.5})||K.FX.play("reject");else rec("chess-punch",{vol:.7})||K.FX.play("reject");
 }
 async function playback(ev,done){

@@ -165,11 +165,13 @@ let slT=0;function slide(to){cancelAnimationFrame(slT);const s=ui.reel,a=s.scrol
 let nudT=0;function nudge(){if(busy)return;want=1.1;clearTimeout(nudT);nudT=setTimeout(()=>{if(!busy)want=.05},420);box.classList.remove("lean");void box.offsetWidth;box.classList.add("lean")}
 const CAT=["loaf","sit","over","nap","loaf"];let catI=0;
 const cat=k=>{ui.cat.src="cockpit/sahab-"+k+".webp";ui.cat.parentNode.dataset.pose=k};
-setInterval(()=>{if(!shell()||busy||document.hidden||covered())return;const n=performance.now();if(n>idle&&!reduce){choose(at+1,false);nudge();if(at%3===0)cat(CAT[++catI%CAT.length])}},700);
+setInterval(()=>{if(!shell()||busy||document.hidden||covered())return;const n=performance.now();if(n>passing){if(passing&&FX.rec)FX.rec(at%2?"ship-flyover":"meteor-pass",{vol:.22});passing=n+35000+Math.random()*40000}if(n>idle&&!reduce){choose(at+1,false);nudge();if(at%3===0)cat(CAT[++catI%CAT.length])}},700);
+/* now and then something flies past the window */
+let passing=0;
 function launch(one){
   if(busy)return;const d=list[at],b=one?d.one:d.host;if(!b)return;
   if(reduce)return b.click();
-  busy=true;want=2.6;box.classList.add("jump");cat("sit");FX.play("whoosh");if(FX.rec)FX.rec("flyby",{vol:.6});if(SCORE&&SCORE.has("home"))SCORE.cue("home","transition");
+  busy=true;want=2.6;box.classList.add("jump");cat("sit");FX.play("whoosh");if(FX.rec)FX.rec(["flyby","rocket-whoosh","ship-pass-by"][at%3],{vol:.6})||FX.rec("flyby",{vol:.6});if(SCORE&&SCORE.has("home"))SCORE.cue("home","transition");
   const t0=performance.now(),T=1500;(function f(n){zoom=cl((n-t0)/T,0,1);if(zoom<1)return requestAnimationFrame(f);flash=1;b.click();zoom=0;busy=false;want=.05;box.classList.remove("jump")})(t0);
 }
 /* something is playing over the cockpit: a film, a tutorial, a scene change */

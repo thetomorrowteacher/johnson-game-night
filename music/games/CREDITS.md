@@ -13,7 +13,26 @@ Songs made on the Johnson family's [Suno](https://suno.com) Pro account and pick
 | The Static | Space Racer | `racer-main`, `racer-peak`, `racer-intro`, `racer-sting`, `racer-win` |
 | Spades 1 | Spades | `spades-main`, `spades-peak`, `spades-intro`, `spades-sting`, `spades-win` |
 
-These replace the ACE Music files of the same names listed further down.
+These songs were made earlier on the same family account and kept on the family's own drive. Each was cut on 2026-12-23 into `main`, `peak`, `intro`, `sting` and `win`.
+
+| Song | Plays in | Files |
+|---|---|---|
+| Gamma Portals | Dungeons & Johnsons | `dnd-*` |
+| Alien Checkpoint | Run It Back | `runback-*` |
+| Gravity Glitch Gospel | Run the Block | `floor-*` |
+| Neon Halo | Buckets | `buckets-*` |
+| Orbital Mindstream | Stack | `uno-*` |
+| Quantum HUD Drift | Switch It | `ladder-*` |
+| Quantum Menu | Secret Agenda | `agenda-*` |
+| Glass Interface Drift | Vibe Check | `wave-*` |
+| Alien Heart Frequencies (1) | Flaugin | `flaugin-*` |
+| PS5 Hyperglass HUD | Locked In | `escape-*` |
+| Gravity In Slow Motion | Talmbout | `taboo-*` |
+| Alien Heart Frequencies | RuleBreakers | `rules-*` |
+| Neon Ghost in My Chest | Man Gone | `mafia-*` |
+| Gravity In Your Eyes | Parrot | `copycat-*` |
+
+These replace the ACE Music files of the same names listed further down. A few ACE cues are still in this folder but nothing plays them: `agenda-reward`, `agenda-transition`, `chess-reward`, `chess-transition`, `dnd-reward`, `dnd-transition`, `escape-reward`, `escape-transition`, `flaugin-gotaway`, `flaugin-reward`, `flaugin-suspicion`, `flaugin-transition`, `glitch-reward`, `glitch-transition`, `home-transition`.
 
 ## Made with ACE Music
 

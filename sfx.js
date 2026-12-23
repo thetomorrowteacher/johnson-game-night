@@ -1,5 +1,9 @@
-/* Recorded sound effects for the big moments, on the TV only. All of them live in one file, sfx/sprite.mp3 (see CREDITS in README).
-     FX.rec(name, {vol, len, rate, delay})  one effect; returns false when it isn't ready, so the caller can fall back to a built-in sound
+/* Recorded sound effects for the big moments, on the TV only. They live in combined files (see the credits in README): sfx/sprite.mp3,
+   sfx/world.mp3 (ships, weather, scene changes, HUD and loops that play under a game; loaded last), and
+   sfx/extra.mp3 with the comedy and meme sounds from Myinstants, whose license is unknown. To take those out, delete the file, its
+   table (marked "extra") and its name in SRC (leave ""): every place that uses one falls back to the built-in sound or stays quiet.
+     FX.rec(name, {vol, len, rate, delay, from})  one effect; returns false when it isn't ready, so the caller can fall back to a built-in sound
+     FX.meme([names], {vol, gap})           the next of a few sound bites, or false when one played less than `gap` seconds ago (a joke told too often stops being one)
      FX.loop(name)                          a sound that keeps going: {vol(v), rate(r), stop()}, or null
      FX.scene(game, cue)                    what a game adds on top of its score at an intro, a reveal, a win and so on
    Phones never load the file. */
@@ -11,39 +15,58 @@
     "racer-crash":[48.25,4],"racer-idle":[53,8],"racer-rev":[61.75,7],"ship-alarm":[69.5,3.838],"ship-comms":[74,2.8],"ship-computer":[77.5,4],"ship-door":[82.25,.659],"ship-scan":[83.5,2.595],"ui-blip":[86.75,.153],
     "ui-chime":[87.5,.643],"ui-confirm":[88.75,.28],"win-firework":[89.75,4.793],cheer:[95.85,4.818],roar:[101.268,2.969],sword:[104.836,1],magic:[106.436,2],
     laugh:[109.036,2.879],scratch:[112.515,0.857],flyby:[113.972,2.689],thunder:[117.261,4.386]};
+  Object.assign(AT,{"ship-flyover":[0,9.0,2],"ship-pass-by":[9.5,2.991,2],"ship-land":[13.0,7.0,2],"meteor-pass":[20.5,3.0,2],"rocket-whoosh":[24.0,2.6,2],"transition-fast":[27.0,1.231,2],"transition-scifi":[28.75,1.091,2],"transition-tech":[30.25,1.636,2],"transition-magic":[32.25,2.6,2],"transition-air":[35.25,3.0,2],"transition-stutter":[38.75,2.2,2],"transition-glitch":[41.25,3.651,2],"transition-epic":[45.25,3.6,2],"thunder-close":[49.25,5.0,2],"thunder-fast":[54.75,4.0,2],"dragon-roar-big":[59.25,3.6,2],"dragon-fire-breath":[63.25,3.0,2],"crowd-victory":[66.75,7.0,2],"crowd-laugh-clap":[74.25,5.612,2],"crowd-ovation":[80.25,5.0,2],"party-cheer":[85.75,5.0,2],"metal-door":[91.25,2.516,2],"rain-loop":[94.4,12.0,2],"storm-loop":[107.15,12.0,2],"wind-loop":[119.9,11.078,2],"campfire-loop":[131.65,12.0,2],"hud-reject":[144.25,1.2,2],"hud-data-scan":[145.75,1.917,2],"hud-radar":[148.0,2.203,2],"hud-target-lock":[150.75,1.122,2],"hud-code-lock":[152.25,1.5,2],"hud-calculating":[154.25,1.6,2],"tech-power-up":[156.25,4.0,2],"tech-door-open":[160.75,1.6,2],"tech-sparks":[162.75,1.6,2],"tech-signal-lost":[164.75,2.5,2],"tech-text-glitch":[167.75,3.4,2],"critical-alarm":[171.5,3.062,2],"cockpit-loop":[175.15,12.0,2],"engine-hum-loop":[187.9,12.0,2],"tick-hi":[200.5,0.17,2],"tick-lo":[201.0,0.17,2],"heartbeat":[201.5,0.3,2],"riser":[202.25,5.14,2],"powerdown":[207.75,1.49,2],"alarm-ring":[209.75,1.75,2],"impact":[212.0,2.06,2]});/* world */
+  /* extra */
+  Object.assign(AT,{"air-horn":[0,2.274,1],"boing":[2.75,3.725,1],"buzzer-wrong":[7.0,1.053,1],"crickets":[8.5,4.851,1],"ding":[14.0,1.35,1],"drum-roll":[15.75,7.531,1],"gong":[23.75,4.164,1],"rimshot":[28.5,2.885,1],"sad-trombone":[32.0,2.541,1],"suspense-riser":[35.0,9.831,1],"sword-parry":[45.25,1.678,1],"sword-slash":[47.5,1.519,1],"tada":[49.5,1.774,1],"fahhh":[51.75,1.814,1],"fahhh-long":[54.0,1.859,1],"fahhh-original":[56.5,1.773,1],"vine-boom":[58.75,1.168,1],"bruh":[60.5,0.791,1],"huh":[61.75,0.302,1],"anime-wow":[62.5,3.998,1],"what-the-sigma":[67.0,1.395,1],"yippee":[69.0,1.647,1],"crowd-gasp":[71.25,1.033,1],"crowd-ohhh":[72.75,4.234,1],"metal-pipe":[77.5,2.61,1]});
   /* The score's own hit lands 1.72 seconds into a reveal (see REC in score.js), so whatever goes with it waits for that. */
   const HIT=1.72,WIN=[["cheer",.5,.5],["win-firework",.6,.45],["win-firework",2.1,.35]];
+  const LOSE=[["sad-trombone",.9,.4]],DARK=[["vine-boom",.1,.5]],FAH=["fahhh","fahhh-original","fahhh-long"];
+  const HORN=[["air-horn",.2,.32]].concat(WIN);
   const SCENES={
-    glitch:{intro:[["glitch-surge",.2,1.4]],transition:[["glitch-warble",0,.28]],danger:[["glitch-static",0,.28,1.6]],caught:[["glitch-cloak",.5,.25],["glitch-hit",HIT,.5]],gotaway:[["glitch-cloak",.5,.25],["glitch-static",HIT,.4]]},
-    flaugin:{intro:[["ship-alarm",.2,.3]],transition:[["ship-door",0,.45]],danger:[["ship-alarm",0,.2,1.9]],caught:[["ship-door",HIT,.5]],gotaway:[["ship-alarm",HIT,.3]]},
-    agenda:{intro:[["ship-comms",.2,.28]],transition:[["ship-door",0,.4]],caught:[["ship-scan",.2,.25,1.3]]},
-    copycat:{intro:[["ship-comms",.2,.2]],caught:[["glitch-hit",HIT,.35],["laugh",HIT+1.1,.3]]},
-    mafia:{danger:[["dragon-rumble",0,.3,3]],gotaway:[["thunder",HIT-.55,.45]]},
-    escape:{intro:[["ship-door",.3,.4]],transition:[["ship-door",0,.4]],danger:[["ship-alarm",0,.25,1.9]],reward:[["dragon-treasure",0,.3]]},
-    dnd:{intro:[["dragon-rumble",0,.35]],danger:[["dragon-rumble",0,.3,2.6],["roar",.45,.6]],reward:[["dragon-treasure",.1,.35]],power:[["magic",0,.45]],lose:[["dragon-rumble",.2,.4]]},
-    chess:{intro:[["chess-bell",.6,.45]],transition:[["chess-bell",0,.4,2.5]],hit:[["chess-capture",0,.5]],danger:[["chess-bell",0,.45,2.5]],power:[["magic",0,.4]]},
-    racer:{intro:[["racer-rev",0,.35,6]],danger:[["ship-alarm",0,.2,1.9]]},
-    runback:{intro:[["ship-computer",.2,.2,2.5]],danger:[["dragon-rumble",0,.35,3],["ship-alarm",.2,.2,1.9]],win:[["dragon-explosion",0,.5]].concat(WIN)},
-    ladder:{intro:[["glitch-surge",.2,1.1]]},uno:{intro:[["glitch-surge",.2,1.1]]},taboo:{intro:[["ship-comms",.2,.25],["laugh",1.6,.22]]},rules:{intro:[["ship-scan",.2,.22]]},floor:{danger:[["ship-alarm",0,.18,1.9]]}
+    glitch:{intro:[["glitch-surge",.2,1.4]],transition:[["transition-glitch",0,.32]],danger:[["tech-signal-lost",0,.35]],caught:[["suspense-riser",0,.4,2,4.4],["glitch-hit",HIT,.5]],gotaway:[["glitch-cloak",.5,.25],["glitch-static",HIT,.4]],lose:DARK},
+    flaugin:{intro:[["ship-alarm",.2,.3]],transition:[["ship-door",0,.45]],danger:[["critical-alarm",0,.2,2.2]],caught:[["riser",0,.3,1.72,3.4],["ship-door",HIT,.5]],gotaway:[["ship-alarm",HIT,.3],["crowd-gasp",HIT+.1,.45]],lose:DARK},
+    agenda:{intro:[["ship-comms",.2,.28],["hud-data-scan",2.4,.25]],transition:[["ship-door",0,.4],["hud-radar",.5,.25]],caught:[["drum-roll",0,.5,3.4,4.07]]},
+    copycat:{intro:[["ship-comms",.2,.2]],caught:[["vine-boom",HIT,.5],["rimshot",HIT+.7,.3],["laugh",HIT+1.4,.3]]},
+    buckets:{win:[["air-horn",.2,.3],["crowd-victory",.4,.45],["win-firework",.6,.4]],transition:[["transition-fast",0,.35]],lose:[[FAH,0,.4]]},
+    uno:{transition:[["transition-scifi",0,.5]],intro:[["glitch-surge",.2,1.1]],lose:[[FAH,0,.4]]},
+    wave:{transition:[["transition-magic",0,.35]],win:[["crowd-ovation",.4,.6],["win-firework",.6,.4]],lose:[[["bruh","huh","what-the-sigma"],0,.4],["crickets",1.4,.5,3]],reward:[["tada",0,.35]]},
+    spades:{win:[["party-cheer",.4,.55],["win-firework",.6,.45]],reward:[["tada",0,.3]]},
+    mafia:{intro:[["thunder-close",.2,.4]],transition:[["thunder-fast",0,.28]],danger:[["dragon-rumble",0,.3,3]],gotaway:[["thunder",HIT-.55,.45]],lose:DARK},
+    escape:{intro:[["tech-door-open",.3,.45],["hud-code-lock",1.8,.35]],transition:[["ship-door",0,.4]],danger:[["ship-alarm",0,.25,1.9]],reward:[["dragon-treasure",0,.3]]},
+    dnd:{intro:[["dragon-rumble",0,.35],["dragon-roar-big",1.2,.4]],transition:[["transition-epic",0,.35]],danger:[["dragon-rumble",0,.3,2.6],["roar",.45,.6]],reward:[["dragon-treasure",.1,.35]],power:[["magic",0,.45]],lose:[["dragon-rumble",.2,.4]]},
+    chess:{intro:[["chess-bell",.6,.45]],transition:[["chess-bell",0,.4,2.5]],hit:[["chess-capture",0,.5],[["crowd-ohhh"],.5,.3]],danger:[["chess-bell",0,.45,2.5]],power:[["magic",0,.4]]},
+    racer:{win:HORN,transition:[["rocket-whoosh",0,.4]],intro:[["racer-rev",0,.35,6],["ship-pass-by",2.2,.5]],danger:[["ship-alarm",0,.2,1.9]]},
+    runback:{lose:[["powerdown",0,.45]],intro:[["tech-power-up",.2,.3]],danger:[["dragon-rumble",0,.35,3],["ship-alarm",.2,.2,1.9]],win:[["dragon-explosion",0,.5]].concat(WIN)},
+    ladder:{transition:[["transition-stutter",0,.35]],lose:[["powerdown",0,.4]],intro:[["tech-text-glitch",.2,.35]]},
+    taboo:{win:[["crowd-laugh-clap",.3,.9],["win-firework",.6,.4]],transition:[["transition-tech",0,.6]],intro:[["ship-comms",.2,.25],["laugh",1.6,.22]]},
+    rules:{transition:[["transition-air",0,.35]],intro:[["gong",.3,.4]],caught:[["drum-roll",0,.45,3.4,4.07]]},
+    floor:{win:HORN,transition:[["transition-fast",0,.35]],danger:[["ship-alarm",0,.18,1.9]]}
   };
-  let buf=null,asked=false,seq=0;
+  const SRC=["sfx/sprite.mp3?v=2","sfx/extra.mp3?v=1","sfx/world.mp3?v=1"],bufs=[null,null,null];
+  let asked=false,seq=0,game=null;
   function load(){
-    if(asked)return;asked=true;const b=FX.bus();if(!b){asked=false;return}
-    fetch("sfx/sprite.mp3?v=1").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(d=>b.ctx.decodeAudioData(d)).then(x=>{buf=x}).catch(()=>{setTimeout(()=>{asked=false},20000)});
+    if(asked||innerWidth<900)return;asked=true;const b=FX.bus();if(!b){asked=false;return}
+    SRC.forEach((u,i)=>{if(u&&!bufs[i])new Promise(r=>setTimeout(r,i*2500)).then(()=>fetch(u)).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(d=>b.ctx.decodeAudioData(d)).then(x=>{bufs[i]=x}).catch(()=>{setTimeout(()=>{asked=false},20000)})});
   }
   function rec(name,o){
-    const a=AT[name];o=o||{};if(!a||!FX.isOn())return false;if(!buf){load();return false}
+    const a=AT[name];o=o||{};if(!a||!FX.isOn())return false;const buf=bufs[a[2]||0];if(!buf){load();return false}
     const b=FX.bus();if(!b)return false;
-    const c=b.ctx,t=c.currentTime+(o.delay||0),r=o.rate||1,len=Math.min(o.len||99,a[1]/r),fade=Math.min(.35,len*.3),v=o.vol==null?.6:o.vol;
+    const c=b.ctx,t=c.currentTime+(o.delay||0),r=o.rate||1,from=o.from||0,len=Math.min(o.len||99,(a[1]-from)/r),fade=Math.min(.35,len*.3),v=o.vol==null?.6:o.vol;
     const s=c.createBufferSource(),g=c.createGain();s.buffer=buf;s.playbackRate.value=r;
     g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(v,t+len-fade);g.gain.linearRampToValueAtTime(0,t+len);
-    s.connect(g);g.connect(b.out);s.start(t,a[0],len*r+.02);s.onended=()=>g.disconnect();return true;
+    s.connect(g);g.connect(b.out);s.start(t,a[0]+from,len*r+.02);s.onended=()=>g.disconnect();return true;
   }
+  let memeAt=0;const memeN={};
+  function meme(l,o){const now=Date.now();o=o||{};if(now-memeAt<(o.gap||9)*1000)return false;const k=l.join(),i=memeN[k]==null?Math.random()*l.length|0:memeN[k];if(!rec(l[i%l.length],{vol:o.vol||.4,delay:o.delay}))return false;memeAt=now;memeN[k]=i+1;return true}
+  /* A room's own sound for the score to play under a game, or null until it is here. */
+  const AIR={home:["cockpit-loop",.45],agenda:["engine-hum-loop",.07],flaugin:["engine-hum-loop",.08],glitch:["rain-loop",.55],mafia:["storm-loop",.13],rules:["wind-loop",.11],chess:["wind-loop",.09],spades:["campfire-loop",.9]};
+  function air(id,to){const q=AIR[id],a=q&&AT[q[0]],b=a&&bufs[a[2]];if(!b)return null;const s=to.context.createBufferSource(),g=to.context.createGain();s.buffer=b;s.loop=true;s.loopStart=a[0];s.loopEnd=a[0]+a[1];g.gain.value=q[1];s.connect(g);g.connect(to);s.start(0,a[0]+Math.random()*a[1]);return s}
+  air.has=id=>!!(AIR[id]&&AT[AIR[id][0]]&&bufs[AT[AIR[id][0]][2]]);
   /* The end is mixed into the start, so the loop has no seam. */
   const loops={},going=new Set();
   document.addEventListener("visibilitychange",()=>{if(document.hidden)going.forEach(l=>l.vol(0))});
   function loop(name){
-    const a=AT[name];if(!a||!FX.isOn())return null;if(!buf){load();return null}
+    const a=AT[name];if(!a||!FX.isOn())return null;const buf=bufs[0];if(!buf){load();return null}
     const b=FX.bus();if(!b)return null;const c=b.ctx,R=buf.sampleRate;
     if(!loops[name]){const from=Math.round((a[0]+.5)*R),n=Math.round((a[1]-1)*R),x=Math.round(.8*R),d=buf.getChannelData(0),L=c.createBuffer(1,n-x,R),o=L.getChannelData(0);
       for(let i=0;i<n-x;i++){const k=i/x;o[i]=i<x?d[from+i]*Math.sqrt(k)+d[from+n-x+i]*Math.sqrt(1-k):d[from+i]}loops[name]=L}
@@ -51,11 +74,20 @@
     const me={vol(v){if(live)g.gain.setTargetAtTime(v,c.currentTime,.12)},rate(r){if(live)s.playbackRate.setTargetAtTime(r,c.currentTime,.15)},stop(){if(!live)return;live=false;going.delete(me);g.gain.setTargetAtTime(0,c.currentTime,.12);s.stop(c.currentTime+.8)}};going.add(me);return me;
   }
   function scene(game,cue){
-    if(!FX.isOn())return;load();const l=(SCENES[game]||{})[cue]||(cue==="win"&&game!=="home"?WIN:null);if(!l)return;
+    if(!FX.isOn())return;load();const l=(SCENES[game]||{})[cue]||(cue==="win"&&game!=="home"?WIN:cue==="lose"&&game!=="home"?LOSE:null);if(!l)return;
     const me=cue==="hit"||cue==="reward"||cue==="power"?seq:++seq;
-    l.forEach(([n,at,v,len])=>{if(at<.05)FX.rec(n,{vol:v,len});else setTimeout(()=>{if(me===seq&&!document.hidden)FX.rec(n,{vol:v,len})},at*1000)});
+    l.forEach(([n,at,v,len,from])=>{const go=()=>Array.isArray(n)?meme(n,{vol:v}):FX.rec(n,{vol:v,len,from});if(at<.05)go();else setTimeout(()=>{if(me===seq&&!document.hidden)go()},at*1000)});
   }
-  /* a tie stops the record */
-  const play=FX.play;FX.play=(n,a)=>{if(n==="tie"&&rec("scratch",{vol:.5}))return;play(n,a)};
-  Object.assign(FX,{rec,loop,scene,ready:()=>!!buf,load,names:()=>Object.keys(AT),SCENES});
+  /* Small sounds a game swaps for a recording: a bell and a buzzer in the quiz games, HUD ticks for a clock. A tie stops the record anywhere. */
+  const DING=["ding",{vol:.35}],BUZZ=["buzzer-wrong",{vol:.32}],BEEP=["tick-hi",{vol:.25}],TICK=["tick-lo",{vol:.3}];
+  const SWAP={
+    taboo:{accept:DING,buzzer:BUZZ,tick:BEEP},floor:{accept:DING,buzzer:BUZZ,tick:BEEP},rules:{accept:DING,buzzer:BUZZ},
+    ladder:{tick:BEEP,reject:["hud-reject",{vol:.35}]},uno:{tick:BEEP,buzzer:["crowd-ohhh",{vol:.35}]},wave:{accept:["yippee",{vol:.35}]},
+    agenda:{tick:TICK},escape:{tick:TICK,buzzer:["alarm-ring",{vol:.35}],accept:["hud-target-lock",{vol:.4}]},
+    racer:{boing:["boing",{vol:.35,len:1.2}]},buckets:{boing:["boing",{vol:.3,len:1}]},runback:{boing:["boing",{vol:.25,len:.8}]}};
+  /* What gets a joke instead, now and then: [sound bites, seconds between two]. */
+  const JOKE={floor:{reject:[FAH]},taboo:{buzzer:[["fahhh","bruh","fahhh-original"],20]},escape:{reject:[["bruh","fahhh","metal-pipe"],25]},ladder:{lose:[["what-the-sigma","huh"]]}};
+  const play=FX.play,setGame=FX.setGame;FX.setGame=id=>{game=id;setGame(id)};
+  FX.play=(n,a)=>{const j=innerWidth>=900&&(JOKE[game]||{})[n];if(j&&meme(j[0],{gap:j[1]}))return;const s=n==="tie"?["scratch",{vol:.5}]:(SWAP[game]||{})[n];if(s&&innerWidth>=900&&FX.rec(s[0],s[1]))return;play(n,a)};
+  Object.assign(FX,{rec,air,meme,loop,scene,ready:()=>!!bufs[0],load,names:()=>Object.keys(AT),SCENES});
 })();

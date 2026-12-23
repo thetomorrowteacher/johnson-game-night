@@ -14,9 +14,10 @@ const R=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join("");
 const SCENES=window.GN_SCENES||{};
 /* small things in the air, one kind for each world */
 const AIR={glitch:"rain",dnd:"ember",chess:"bit",uno:"bit",ladder:"bit",copycat:"spore",mafia:"spore",wave:"spore",rules:"sand",spades:"ember",floor:"spore",taboo:"spore",flaugin:"dust",agenda:"dust",buckets:"dust",runback:"dust",racer:"dust"};
-function air(id){const k=AIR[id];if(!k||reduce)return "";const n=k==="rain"?34:18,sp={rain:[.6,.5],ember:[6,6],bit:[5,5],spore:[9,9],sand:[2.4,2.6],dust:[14,10]}[k];
+function air(id,v){const k=v&&PL()&&PL().has(v)?PL().air(v):AIR[id];if(!k||reduce)return "";const n=k==="rain"?34:18,sp={rain:[.6,.5],ember:[6,6],bit:[5,5],spore:[9,9],sand:[2.4,2.6],dust:[14,10]}[k];
   return `<div class="w-fx ${k}">${R(n,i=>`<i style="left:${(rnd(i,7)*104-2).toFixed(1)}%;top:${k==="rain"?-14:(rnd(i,6)*100).toFixed(1)}%;animation-delay:-${(rnd(i,8)*(sp[0]+sp[1])).toFixed(2)}s;animation-duration:${(sp[0]+rnd(i,9)*sp[1]).toFixed(2)}s"></i>`)}</div>`}
-const pic=(id,v)=>!has(id)?"":PAINTED[id]?`<img src="${PAINTED[id]}" alt="">${OVER[id]||""}`:SCENES[id](v);
+const PL=()=>window.GN_PLACES;
+const pic=(id,v)=>!has(id)?"":v&&PL()&&PL().has(v)?PL().art(v):PAINTED[id]?`<img src="${PAINTED[id]}" alt="">${OVER[id]||""}`:SCENES[id](v);
 const has=id=>!!(SCENES[id]||PAINTED[id]);
 let box=null,cur=null;
 /* v: which version of the place, when a game has more than one (the room in Locked In, the story in Dungeons & Johnsons) */
@@ -27,7 +28,7 @@ function set(id,v){
   document.body.classList.toggle("in-world",!!id);
   if(!box){box=document.createElement("div");box.id="world";box.setAttribute("aria-hidden","true");document.body.prepend(box)}
   box.textContent="";if(!id)return;
-  box.innerHTML=pic(id,v)+air(id);
+  box.innerHTML=pic(id,v)+air(id,v);
 }
 return {set,get:()=>cur,version:()=>ver,has,art:(id,v)=>pic(id,v===undefined&&id===cur?ver:v),PAINTED};
 })();
@@ -82,7 +83,7 @@ function show(kind,o){
   const mid=mk("div","cine-mid");
   const who=(kind==="intro"?mixUp(o.who||[]):o.who||[]).slice(0,kind==="intro"?8:6),moods=mixUp(MOODS[kind]||MOODS.reveal),late=pickN(moods.length);
   box.classList.add("va"+pickN(4),"vb"+pickN(3),"vc"+pickN(3));
-  if(who.length&&AV){const row=mk("div","cine-cast n"+who.length);who.forEach((p,i)=>{const c=mk("figure");c.style.setProperty("--i",i);const m=o.mood||(kind==="intro"&&AV.FIT[o.game])||moods[(i+late)%moods.length];c.append(AV.el(p.av,m,"xl full",p.name),mk("figcaption","",p.name));row.append(c)});mid.append(row)}
+  if(who.length&&AV){const row=mk("div","cine-cast n"+who.length);who.forEach((p,i)=>{const c=mk("figure");c.style.setProperty("--i",i);const m=o.mood||(kind==="intro"&&AV.FIT[o.game])||moods[(i+late)%moods.length];if(window.GN_UP&&GN_UP.ready()&&GN_UP.has(p,"glow"))c.classList.add("glowing");c.append(AV.el(p.av,m,"xl full",p.name),mk("figcaption","",p.name));row.append(c)});mid.append(row)}
   const skip=mk("p","cine-skip","Skip: tap here, press Enter, or use your phone");
   const words=mk("div","cine-words");
   if(o.eyebrow)words.append(mk("p","eyebrow",o.eyebrow));

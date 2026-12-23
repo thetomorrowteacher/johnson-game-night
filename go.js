@@ -29,7 +29,7 @@ function vote(o){
     if(all.length&&all.every(p=>v[p.pid]!=null)&&ends-Date.now()>1300){from=Date.now();ends=from+1300}}
   const tick=setInterval(()=>{const now=Date.now();fill.style.transform="scaleX("+Math.max(0,Math.min(1,(ends-now)/(ends-from)))+")";if(now>=ends)finish()},100);
   function finish(i){
-    if(over)return;if(i==null){const c=o.opts.map((_,j)=>Object.values(v).filter(q=>q===j).length),m=Math.max(...c),best=c.map((q,j)=>q===m?j:-1).filter(j=>j>=0);i=best[Math.floor(Math.random()*best.length)]}
+    if(over)return;if(i==null){const c=o.opts.map((_,j)=>Object.keys(v).reduce((n,p)=>n+(v[p]===j?window.GN_UP&&GN_UP.has(p,"loud")?2:1:0),0)),m=Math.max(...c),best=c.map((q,j)=>q===m?j:-1).filter(j=>j>=0);i=best[Math.floor(Math.random()*best.length)]}
     over=true;clearInterval(tick);poll=null;const at=stack.indexOf(x);if(at>=0)stack.splice(at,1);sync();
     if(i<0){box.remove();return}
     cards.forEach((b,j)=>b.classList.add(j===i?"won":"lost"));A.sound("win");setTimeout(()=>{box.remove();o.done(i)},quiet?500:1300);

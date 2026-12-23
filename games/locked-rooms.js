@@ -1,0 +1,117 @@
+/* More rooms for Locked In (games/locked.js). Same shape as the first three.
+   place: the painted world behind the room (places.js). answer for colors uses R Y G B, first to last.
+   Every lock has one answer only, and nobody can solve it from one phone. */
+window.GN_ROOMS={
+sub:{name:"The Quiet Submarine",where:["Under Coral City","2210, forty minutes of air"],emoji:"🌊",place:"trench",story:"A little yellow submarine sank a mile down with the family inside. The engine works. The computer has locked itself and won't say why. Get it talking before the air runs out!",
+ beats:[["The lights are on","Something outside the window blinked. It has one very large eye."],["The pump starts","It's warm now. Sahab is staring at the big eye. The big eye is staring at Sahab.","point"],["The radio crackles","Somebody else is on this channel. They hang up."],["We have power","The big thing outside is under us. It's… pushing us up?"]],
+ last:"Everybody pull the big lever!",win:"You pop out of the water like a cork. Far below, one giant eye winks.",lose:"The rescue boat found you. They will never let you forget it.",puzzles:[
+ {title:"The Depth Gauge",type:"digits",len:4,scene:"The gauge is broken. Type how deep you are, in 4 digits.",
+  clues:["The sub started at 1,200 feet.","Then it sank 350 more.","Then it floated up 100.","Type four digits, no comma."],answer:"1450",hints:["Start at 1200 and go down first.","1550, then up 100."]},
+ {title:"The Captain's Log",type:"word",scene:"Five lines in the captain's log. Every line starts with a big blue letter.",
+  clues:["Line one: “Whales sang all night.” Line two: “Air is fine.”","Line three: “Tuesday, saw a squid.” Line four: “Everyone is hungry.”","Line five: “Rust on the door.” Read only the blue letters."],answer:"WATER",hints:["The blue letters are the first letters.","W-A-T-…"]},
+ {title:"The Air Tanks",type:"digits",len:3,scene:"Three tanks, three dials. Each dial wants one number.",
+  clues:["Tank one is twice tank three.","Tank two is tank one plus one.","Tank three is the number of wheels on a tricycle."],answer:"673",hints:["Start with tank three. It's a 3.","Tank one is 6."]},
+ {title:"Sonar Song",type:"colors",len:4,scene:"The sonar has four lights: Red, Gold, Green and Blue. It wants them in the order the whale sang.",
+  clues:["Blue is last.","Red comes right before Gold.","Green is not first."],answer:"RYGB",hints:["Blue is last, so three spots are left.","Green isn't first, so Red is."]},
+ {title:"The Final Hatch",type:"word",scene:"A sign over the hatch says: “I get wetter the more I dry.”",
+  clues:["There's one hanging in the bathroom.","It's soft, and usually folded.","It has five letters and starts with T."],answer:"TOWEL",hints:["You use it after a bath.","TOW-…"]}
+]},
+train:{name:"The Night Train",where:["Car Nine","Somewhere in the snow, 1931"],emoji:"🚂",place:"snowtrain",story:"The train is going too fast, and somebody has locked the way to the front. There are five doors between you and the brakes. The next stop is a cliff.",
+ beats:[["Car eight","Everybody in here is asleep. All at once. That isn't normal."],["The dining car","Sahab found the salmon. Sahab is staying with the salmon.","win"],["The mail car","One envelope has your name on it. It's empty."],["The coal car","It's loud, it's hot, and you can see the bridge."]],
+ last:"Everybody on the brake!",win:"The train stops with one wheel over the edge. The conductor wakes up and asks for your tickets.",lose:"The train jumps the gap and lands on the other side. Nobody can explain it. Nobody wants to.",puzzles:[
+ {title:"Ticket Punch",type:"digits",len:3,scene:"The door wants the number of tonight's train, punched one hole at a time.",
+  clues:["The first digit is how many cars are behind you. You're in car nine, and there are eleven cars.","The second digit is the same as the last one.","The last digit is half of ten."],answer:"255",hints:["Eleven cars, take away nine.","Half of ten goes in twice."]},
+ {title:"The Sleeping Porter",type:"word",scene:"The porter talks in his sleep, but he says everything backwards: “RETTUB.”",
+  clues:["Read it from the end to the start.","It's in the dining car, next to the bread.","It's yellow and it melts."],answer:"BUTTER",hints:["Start with the last letter, B.","BUT-…"]},
+ {title:"Station Clock",type:"digits",len:4,scene:"The mail car opens at the time the train reaches the bridge. Four digits, like 0130.",
+  clues:["The train left at 10:50 at night.","It takes 2 hours and 25 minutes to get to the bridge.","The clock starts over at midnight.","Use four digits. One in the morning is 01."],answer:"0115",hints:["10:50 plus two hours is 12:50.","12:50 plus 25 minutes is…"]},
+ {title:"Signal Lamps",type:"colors",len:4,scene:"Four signal lamps hang by the coal car: Red, Gold, Green and Blue. Light them in order.",
+  clues:["Red is not next to Gold.","Gold is second.","Green is first."],answer:"GYBR",hints:["Green, then Gold.","Red can't touch Gold, so it goes last."]},
+ {title:"The Brake Wheel",type:"word",scene:"Painted on the brake: “The more you take away from me, the bigger I get.”",
+  clues:["You dig one.","There's one in a doughnut.","Four letters."],answer:"HOLE",hints:["It's in the middle of a doughnut.","HO-…"]}
+]},
+academy:{name:"Detention at Orbit Academy",where:["Orbit Academy","Friday, after the last bell"],emoji:"🛰️",place:"academy",story:"The school computer thinks it's still 8 in the morning. All the doors are locked and the lunch robots are coming back out. Fix the clock before you have to do Friday again.",
+ beats:[["Out of homeroom","The bell rang. It's not supposed to ring."],["The library's open","Sahab is on the return cart, and Sahab has been returned.","idle"],["The gym lights up","There's a dance set up for next week. The disco ball is judging you."],["The office","The principal's chair turns around. It's a lunch robot. It has one question: “Milk?”"]],
+ last:"Everybody push the big red bell!",win:"The clock jumps forward. It's the weekend. The whole school floats home.",lose:"Good morning, students. It's Friday. Again.",puzzles:[
+ {title:"Homeroom Locker",type:"digits",len:3,scene:"One locker is humming. It needs three numbers.",
+  clues:["First: the number of planets in our solar system.","Second: the number of sides on a triangle.","Third: a dozen, minus five."],answer:"837",hints:["Eight planets. Sorry, Pluto.","A dozen is 12."]},
+ {title:"Word of the Day",type:"word",scene:"The board says YET with a big circle around it, and four blanks underneath.",
+  clues:["It's what your brain does when you keep trying.","It rhymes with “show”, and starts like “green”.","It has four letters."],answer:"GROW",hints:["Starts like green: G-R.","Plants do it too."]},
+ {title:"Fraction Pizza",type:"digits",len:2,scene:"The lunch robot has a pizza with 24 slices, and one question: how many are left? Two digits.",
+  clues:["The twins ate one half of the pizza.","Then the teacher ate two slices.","The robot started with 24 slices."],answer:"10",hints:["Half of 24 is 12.","12 minus 2."]},
+ {title:"The Science Lights",type:"colors",len:4,scene:"Four beakers: Red, Gold, Green and Blue. Pour them in the right order, or it bubbles.",
+  clues:["Gold is third.","Blue comes right after Red.","Green is not first."],answer:"RBYG",hints:["Blue comes right after Red, and Gold is in the third spot.","Red, Blue, Gold…"]},
+ {title:"The Principal's Password",type:"word",scene:"The password hint says: “What has a spine but no bones?”",
+  clues:["You can borrow it.","It has pages.","Four letters, and two of them are the same."],answer:"BOOK",hints:["The library is full of them.","B-O-…"]}
+]},
+suncourt:{name:"The Sun Court",where:["The Sun Court","Ten minutes before the eclipse"],emoji:"☀️",place:"temple",story:"Every hundred years the sun goes out over this temple, and the last door opens for one minute. The family is on the wrong side of five locks. Get to that door before the light goes.",
+ beats:[["The first stone turns","The floor is warm. It shouldn't be."],["The snakes are painted on","Sahab checked every single one.","point"],["The mirror room","For a second, there was one extra person in the mirror."],["The long stairs","The sky is getting dark around the edges."]],
+ last:"Everybody push the sun stone!",win:"The door opens on a garden nobody has seen in a hundred years. You have one minute. You take a picture.",lose:"The door closes. See you in a hundred years.",puzzles:[
+ {title:"The Counting Stones",type:"digits",len:4,scene:"Four piles of stones. The door wants all four numbers.",
+  clues:["The first pile has 2 stones. Every pile is double the one before.","There are four piles, but the last number is only its last digit.","The third pile is 8."],answer:"2486",hints:["2, 4, 8, and then sixteen.","Sixteen ends in 6."]},
+ {title:"The Shadow Word",type:"word",scene:"The sun makes a shadow on the wall, and the shadow makes letters: D U S N I L A. The door wants the first word hiding in there: the thing every shadow needs.",
+  clues:["It's three letters long.","The letters are next to each other, but in the wrong order: U, S, N.","It's in the sky. For now."],answer:"SUN",hints:["Start with S.","Look up."]},
+ {title:"The Mirror Lock",type:"digits",len:3,scene:"The lock is written in a mirror. You need the number the mirror sees.",
+  clues:["The stone says 308.","A mirror reads from the other end.","Zeros and eights look the same both ways, and the 3 only turns around."],answer:"803",hints:["Read it from the right to the left.","8, then 0, …"]},
+ {title:"The Four Feathers",type:"colors",len:4,scene:"Four feathers go on the crown: Red, Gold, Green and Blue, left to right.",
+  clues:["Red and Blue are on the ends.","Gold is next to Red.","Blue is on the left."],answer:"BGYR",hints:["Blue on the left, Red on the right.","Gold is next to Red."]},
+ {title:"The Last Door",type:"word",scene:"Over the door: “I follow you all day, and leave when the light does.”",
+  clues:["Everybody has one.","It's darker than you are and it never talks.","It has six letters and starts with SH."],answer:"SHADOW",hints:["Look at the ground behind you.","SHA-…"]}
+]},
+arcade:{name:"The Lost Arcade",where:["The Lost Arcade","Inside the machine, level 99"],emoji:"🕹️",place:"arcade",story:"The family got pulled into the oldest game in the arcade. The only way out is the high score screen, and somebody named NUL has held it since 1985.",
+ beats:[["Player one, ready","Your hands have pixels."],["A bonus life","Sahab is a very small, very angry spaceship now.","point"],["The boss room","The boss is on lunch. There's a sign."],["The score screen","NUL is typing something. NUL is typing… “hello?”"]],
+ last:"Everybody mash the button!",win:"NEW HIGH SCORE. You fall out onto sticky carpet, and a machine says thank you.",lose:"GAME OVER. Insert coin. Anybody have a coin?",puzzles:[
+ {title:"Insert Coins",type:"digits",len:2,scene:"The machine wants the exact number of coins. Two digits.",
+  clues:["One player costs 3 coins.","Four players are playing.","The machine always keeps 2 extra."],answer:"14",hints:["Three coins, four times.","12 plus 2."]},
+ {title:"The Secret Move",type:"word",scene:"Four buttons have letters on them: E, L, R and U. Press them in the right order and they spell the way out.",
+  clues:["R is first, and U is right after it.","L is not last.","It's something you're supposed to follow."],answer:"RULE",hints:["Put the buttons in order: R, U, …","A teacher has a list of them."]},
+ {title:"High Score Table",type:"digits",len:4,scene:"Beat the high score by exactly one hundred points.",
+  clues:["NUL has the top score.","NUL has 500 more than BEE.","BEE has twice what CAT has.","CAT has 2,000."],answer:"4600",hints:["BEE has 4,000.","NUL has 4,500. Add 100."]},
+ {title:"Simon's Cousin",type:"colors",len:4,scene:"Four big buttons light up: Red, Gold, Green and Blue. You only saw parts of the pattern.",
+  clues:["The pattern ends on Green.","Gold lights up some time before Red.","Blue lights up right after Gold."],answer:"YBRG",hints:["Green is last. Gold and Blue go together.","Gold, Blue, …"]},
+ {title:"Type Your Name",type:"word",scene:"The screen says: “Say what the player says when the player is done, spelled the way a friend says it.”",
+  clues:["Two letters, twice, with nothing in the middle.","It's a short way to say “good game”, said two times.","G is the only letter."],answer:"GGGG",hints:["Good game is two G's.","Say it twice."]}
+]},
+library:{name:"The Endless Library",where:["The Endless Library","Aisle 9,999"],emoji:"📚",place:"library",story:"A book in this library has the end of everybody's story in it. Somebody in a plum-gray coat checked it out and never brought it back. Find their hiding place before closing time.",
+ beats:[["The card catalog","Nine cards are missing. Always nine."],["The quiet aisle","It got so quiet that Sahab's purring has an echo.","idle"],["The reading room","Nine tall chairs. One is still warm."],["The staff door","Somebody drew an eye on it. It's closed. The eye, not the door."]],
+ last:"Everybody grab the book!",win:"You turn to the last page. It says: “To be continued.” Good.",lose:"The lights go out, one aisle at a time. Somebody turns a page.",puzzles:[
+ {title:"The Call Number",type:"digits",len:3,scene:"Find the shelf. You need the three-digit number on the spine.",
+  clues:["It's between 390 and 400.","All the digits are odd.","The last digit is the same as the first."],answer:"393",hints:["It starts 3-9.","The last digit matches the first."]},
+ {title:"Overdue",type:"word",scene:"Four overdue books: “Ghosts at Sea”, “Rats!”, “Apples and Pears”, “Yesterday”. The drawer wants a color.",
+  clues:["Use the first letter of each title.","Keep them in order.","It's the color of the visitor's coat, mixed with plum."],answer:"GRAY",hints:["G-R-…","It's not quite black and not quite white."]},
+ {title:"Page Turner",type:"digits",len:3,scene:"The book is stuck. Type the page the bookmark is on.",
+  clues:["The book has 300 pages.","The reader stopped exactly halfway.","Then the cat turned back 15 pages."],answer:"135",hints:["Half of 300 is 150.","150 minus 15."]},
+ {title:"The Colored Spines",type:"colors",len:4,scene:"Four books go back on the shelf, left to right: Red, Gold, Green and Blue.",
+  clues:["Gold is not on an end.","Red is right after Gold.","Green is somewhere before Gold, and Blue is last."],answer:"GYRB",hints:["Blue is last.","Green, Gold, …"]},
+ {title:"The Whisper Lock",type:"word",scene:"The last lock says: “If you say my name, I'm gone.”",
+  clues:["Every library has it.","It's what's left when nobody talks.","It has seven letters and starts with S."],answer:"SILENCE",hints:["Shh.","SIL-…"]}
+]},
+carnival:{name:"Carnival Comet",where:["Carnival Comet","The last night for 76 years"],emoji:"🎪",place:"carnival",story:"The comet leaves in minutes and the family is locked behind the big tent. The clown who had the keys has been laughing for an hour, and nobody told a joke.",
+ beats:[["Under the tent","The popcorn is still popping. Nobody plugged it in."],["The mirror maze","One of the mirrors waved second.","shock"],["The prize booth","Sahab is sitting with the stuffed cats. You counted. There's one too many.","idle"],["The big wheel","From the top you can see your ship. It's very small and very far."]],
+ last:"Everybody ring the bell!",win:"The gate swings open and the clown bows. “Best crowd in 76 years.”",lose:"The comet takes off. On the bright side: free rides until 2286.",puzzles:[
+ {title:"Guess the Jellybeans",type:"digits",len:3,scene:"A jar of jellybeans and three guesses on a card. The lock wants the real number.",
+  clues:["Unc guessed 200. That was 40 too many.","Auntie guessed 150. That was 10 too few.","The kid guessed 160 and is being very loud about it."],answer:"160",hints:["200 minus 40.","Listen to the kid."]},
+ {title:"The Clown's Joke",type:"word",scene:"“What kind of music do balloons hate?” The lock wants the answer.",
+  clues:["It's also what a balloon does when you poke it.","It's three letters and reads the same both ways.","It's on the radio all day."],answer:"POP",hints:["Bang!","P-O-…"]},
+ {title:"Ring Toss",type:"digits",len:2,scene:"Type the winning score. Two digits.",
+  clues:["Red bottles are worth 5. Three rings landed on red.","Blue bottles are worth 10. Two rings landed on blue.","One ring landed on the clown. That's minus 1."],answer:"34",hints:["15 plus 20.","35, and don't forget the clown."]},
+ {title:"Parade of Balloons",type:"colors",len:4,scene:"Four balloons go up on the rope: Red, Gold, Green and Blue, bottom to top.",
+  clues:["Red is right in between Gold and Green.","Blue is on the bottom.","Gold is on top."],answer:"BGRY",hints:["Blue on the bottom, Gold on top.","Red is between Gold and Green."]},
+ {title:"The Fortune Teller",type:"word",scene:"The machine drops a card: “I'm always coming, but I never get here.”",
+  clues:["It's the day after today.","Your homework is always due then.","It has eight letters and starts with TOM."],answer:"TOMORROW",hints:["Not today…","TOMOR-…"]}
+]},
+icefall:{name:"Icefall Base",where:["Icefall, Europa","Outside: 260 below"],emoji:"❄️",place:"europa",story:"The heat went off at Icefall Base and the doors froze shut. Whoever was here before you left in a hurry and left the soup on. Get the heat back before the soup freezes.",
+ beats:[["The mud room","Two sets of boots by the door. Three sets of tracks."],["The radio room","The radio only gets one song, very slow. Sahab is dancing, very slow.","win"],["The lab","Something in the tank waves at you with all of its arms."],["The boiler room","You can hear it now. It isn't broken. It's holding its breath."]],
+ last:"Everybody turn the big valve!",win:"The pipes knock, the lights warm up, and somebody finally eats the soup.",lose:"You all have to share one blanket. Honestly, it's not the worst night.",puzzles:[
+ {title:"Thermometer",type:"digits",len:2,scene:"The door opens at the right temperature. Two digits.",
+  clues:["It was 70 degrees at lunch.","It dropped 5 degrees every hour.","Lunch was six hours ago."],answer:"40",hints:["Five degrees, six times.","70 minus 30."]},
+ {title:"Dots and Dashes",type:"word",scene:"The radio beeps in Morse code:  ···   ———   ···",
+  clues:["Three dots is an S.","Three dashes is an O.","It's what ships send when they need help."],answer:"SOS",hints:["Dots, dashes, dots.","S-O-…"]},
+ {title:"The Sample Shelf",type:"digits",len:4,scene:"Four jars of ice, four numbers on the lock. Smallest to biggest.",
+  clues:["The jars weigh 7, 1, 9 and 4.","The lock wants the lightest one first.","Each jar is one digit."],answer:"1479",hints:["Start with 1.","1, 4, …"]},
+ {title:"Northern Lights",type:"colors",len:4,scene:"The sky over the base has four stripes: Red, Gold, Green and Blue, from the ground up.",
+  clues:["Green touches the ground.","Red is higher than Gold, and Gold is higher than Blue.","Every color is used once."],answer:"GBYR",hints:["Green is first.","Blue, then Gold, then Red."]},
+ {title:"The Boiler",type:"word",scene:"On the boiler: “Feed me and I live. Give me a drink and I die.”",
+  clues:["It's hot.","It eats wood and paper.","Four letters."],answer:"FIRE",hints:["Marshmallows love it.","FI-…"]}
+]}
+};

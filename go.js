@@ -23,7 +23,7 @@ function vote(o){
   const box=mk("div","go-vote n"+o.opts.length);box.setAttribute("role","dialog");box.setAttribute("aria-label",o.title);
   const row=mk("div","gv-row"),bar=mk("div","gv-bar"),fill=mk("i");bar.append(fill);
   const cards=o.opts.map((q,i)=>{const b=mk("button","gv-card");b.type="button";if(q.img){const im=mk("img");im.src=q.img;im.alt="";b.append(im)}b.append(mk("b","",q.label));if(q.sub)b.append(mk("span","",q.sub));const w=mk("div","gv-who");b.append(w);b.w=w;b.onclick=()=>finish(i);row.append(b);return b});
-  box.append(mk("p","eyebrow",o.eyebrow||"The family decides"),mk("h2","gv-title",o.title));if(o.sub)box.append(mk("p","gv-sub",o.sub));box.append(row,bar,mk("p","gv-note","Vote on your phone. Most votes wins."));document.body.append(box);
+  box.append(mk("p","eyebrow",o.eyebrow||"The family decides"),mk("h2","gv-title",o.title));if(o.sub)box.append(mk("p","gv-sub",o.sub));box.append(row,bar,mk("p","gv-note","Vote on your phone. Most votes wins."));document.body.append(box);if(window.GN_FX&&GN_FX.moment)GN_FX.moment("vote");
   stack.push(x);sync();
   function cast(pid,i){if(over||!pid)return;v[pid]=i;const all=A.humans();cards.forEach((b,j)=>{b.w.textContent="";all.filter(p=>v[p.pid]===j).forEach(p=>b.w.append(A.face(p)))});
     if(all.length&&all.every(p=>v[p.pid]!=null)&&ends-Date.now()>1300){from=Date.now();ends=from+1300}}
@@ -32,7 +32,7 @@ function vote(o){
     if(over)return;if(i==null){const c=o.opts.map((_,j)=>Object.keys(v).reduce((n,p)=>n+(v[p]===j?window.GN_UP&&GN_UP.has(p,"loud")?2:1:0),0)),m=Math.max(...c),best=c.map((q,j)=>q===m?j:-1).filter(j=>j>=0);i=best[Math.floor(Math.random()*best.length)]}
     over=true;clearInterval(tick);poll=null;const at=stack.indexOf(x);if(at>=0)stack.splice(at,1);sync();
     if(i<0){box.remove();return}
-    cards.forEach((b,j)=>b.classList.add(j===i?"won":"lost"));A.sound("win");setTimeout(()=>{box.remove();o.done(i)},quiet?500:1300);
+    cards.forEach((b,j)=>b.classList.add(j===i?"won":"lost"));window.GN_FX&&GN_FX.moment?GN_FX.moment("voted"):A.sound("win");setTimeout(()=>{box.remove();o.done(i)},quiet?500:1300);
   }
   poll={end:finish};return poll;
 }

@@ -37,8 +37,10 @@ function cfgRows(box,c,set,segRow){
 function pickPuzzles(c){
   /* SHOE → FORK (from the video) comes first the first time 4-letter words come up; after that, puzzles don't repeat until all are used. */
   const used=K.H.ladderUsed=K.H.ladderUsed||[];const out=[];
+  /* path: "long" only gives the longest climbs, "short" the quick ones */
+  const fits=p=>!c.path||(c.path==="long"?p.length>=(p[0].length>4?7:p[0].length>3?6:5):p.length<=(p[0].length>4?5:4));
   for(let i=0;i<(c.count||3);i++){
-    const n=String(c.len||[3,4,5][i%3]);let pool=PUZ[n].filter(p=>!used.includes(p.join(" ")));
+    const n=String(c.up?Math.min(5,3+Math.floor(i*3/(c.count||3))):c.len||[3,4,5][i%3]);let pool=PUZ[n].filter(p=>!used.includes(p.join(" ")));const fit=pool.filter(fits);if(fit.length)pool=fit;
     if(!pool.length){K.H.ladderUsed=used.filter(k=>k.split(" ")[0].length!==Number(n));pool=PUZ[n].slice()}
     const shoe=pool.find(p=>p[0]==="shoe");const p=shoe||pool[K.rnd(pool.length)];
     used.push(p.join(" "));out.push(p);

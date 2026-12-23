@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Audiowide&family=Black+Ops+One&family=Bungee&family=Orbitron:wght@900&family=Pirata+One&family=Press+Start+2P&family=Righteous&family=Zen+Dots&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Audiowide&family=Black+Ops+One&family=Bungee&family=Orbitron:wght@900&family=Oxanium:wght@800&family=Pirata+One&family=Press+Start+2P&family=Righteous&family=Zen+Dots&display=swap">
 <style>
 /* Layout: a lavender-to-sky "game table" with white playing cards; phones get one column, the host/TV screen widens to two. */
 :root{
@@ -797,6 +797,39 @@ button.uc{cursor:pointer;transition:transform .12s ease}
   .duel-clock.hurry.on{animation:shake .5s ease infinite}
 }
 
+/* ---------- Get It Together (word sort) ---------- */
+.so-top{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap}.so-top.phone{justify-content:space-between}.so-top.phone .timer:not(.hurry){color:#fff}.so-top .so-btns{margin-left:auto}
+.so-lives{display:inline-flex;gap:5px;font-size:1.7rem;line-height:1}.so-lives i{font-style:normal;color:rgba(255,255,255,.28)}.so-lives i.on{color:#ff6b7a}
+.so-note{margin:0;font-weight:800;font-size:1.05rem;color:#fff}.so-note.ok{color:#a8ffcf}.so-note.no{color:#ffd0a8}
+.so-shelves{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.so-shelf{border-radius:var(--r);background:rgba(8,22,40,.82);box-shadow:inset 0 0 0 2px rgba(150,215,255,.35);padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.so-shelf.lit{background:var(--sky);box-shadow:0 0 34px color-mix(in srgb,var(--sky) 60%,transparent)}
+.so-shelf.shut{opacity:.42}.so-shelf.bad{box-shadow:inset 0 0 0 3px #ff9a6b}
+.so-name{display:flex;align-items:center;gap:8px;color:#fff;font-weight:800;min-height:2.3em;text-align:left;line-height:1.12}
+.so-name i{font-style:normal;font-family:var(--display);flex:none;width:1.8em;height:1.8em;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16)}
+.so-name b{overflow-wrap:anywhere}.so-grid .so-name b.long{font-size:.83em}.so-grid .so-name b.xl{font-size:.74em}.so-grid .so-name{gap:5px}.so-grid .so-name i{width:1.5em;height:1.5em}.so-name b.none{opacity:.72;font-weight:600}.so-shelf.lit .so-name{color:#0b1e33}.so-shelf.lit .so-name i{background:#0b1e33;color:#fff}
+.so-slots{display:flex;flex-direction:column;gap:6px}
+.so-w{display:flex;align-items:center;justify-content:center;text-align:center;min-height:2.5em;padding:3px 8px;border:0;border-radius:6px;background:#f4fbff;color:#0b1e33;font-family:var(--body);font-weight:800;font-size:1.05rem;line-height:1.08;box-shadow:0 3px 0 rgba(0,0,0,.3);min-width:0}
+.so-w.long{font-size:.86rem}.so-w.empty{background:none;box-shadow:inset 0 0 0 2px rgba(150,215,255,.24)}.so-w.off{opacity:.55;background:#ffd9c4}
+.so-air{display:flex;flex-wrap:wrap;gap:12px 16px;justify-content:center;padding:4px 0}
+.so-w.float{padding:3px 16px}
+.so-told{margin:0;align-self:center;padding:.35em 1em;border-radius:99px;background:rgba(6,16,30,.85);font-weight:800;color:var(--sky)}
+.so-answers{display:grid;gap:8px}.so-answers>div{padding:8px 12px;border-radius:6px;background:var(--soft);border-left:6px solid var(--berry);display:flex;flex-direction:column}.so-answers>div.lit{border-color:#1f8f5a}.so-answers b{font-size:.85rem}
+.so-said{margin:0;display:flex;flex-wrap:wrap;gap:8px 12px;font-family:var(--display);font-size:clamp(1.3rem,3vw,2.2rem);line-height:1.1}
+.so-said .wait{opacity:.4}.so-said .lost{opacity:.6}.so-door .so-said{color:var(--sky);justify-content:center}
+.so-step{margin:0;font-weight:800;color:#fff;text-align:center}
+.so-hand{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.2em,1fr));gap:9px}
+.so-hand .so-w{min-height:54px;cursor:pointer}.so-hand .so-w.ear{box-shadow:0 0 0 3px #ff9a6b,0 0 18px #ff9a6b}.so-hand .so-w.sel{background:var(--sky);transform:translateY(-4px);box-shadow:0 0 0 3px #fff,0 9px 16px rgba(0,0,0,.45)}
+.so-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.so-grid .so-name{border:0;border-radius:0;box-shadow:none;background:none;padding:0;width:100%;min-height:44px;font:800 .95rem/1.12 var(--body);cursor:pointer}.so-grid .so-name:disabled{cursor:default;opacity:1}.so-grid .so-name small{margin-left:auto;font-size:.76rem;font-weight:800;opacity:.85}
+.so-grid.aim .so-shelf:not(.lit):not(.shut){box-shadow:inset 0 0 0 3px var(--sky);cursor:pointer}
+.so-grid .so-w{min-height:36px;font-size:.92rem}.so-grid .so-w.long{font-size:.76rem}.so-grid button.so-w{min-height:44px;cursor:pointer}
+.so-lock{min-height:54px;border:3px dashed #ff9a6b;border-radius:var(--r);background:rgba(60,20,10,.72);color:#ffe3d3;font:800 1rem/1.15 var(--body);padding:8px 12px;cursor:pointer}.so-lock:disabled{opacity:.6;cursor:default}.so-lock:not(:disabled){background:#a83214;color:#fff;border-style:solid}
+.so-vote{display:grid;gap:12px}.so-vote .lit{outline:4px solid #fff;outline-offset:3px}
+@media (prefers-reduced-motion:no-preference){.so-w.float{animation:soFloat 6s ease-in-out infinite}.so-air.dark .so-w{animation-name:soDim}.so-shelf.bad{animation:soShake .5s}}
+@keyframes soFloat{0%,100%{transform:translate(0,0) rotate(-2deg)}30%{transform:translate(7px,-9px) rotate(1.5deg)}65%{transform:translate(-6px,6px) rotate(-1deg)}}
+@keyframes soDim{0%,100%{transform:translate(0,0);opacity:.35}50%{transform:translate(4px,-7px);opacity:.7}}
+@keyframes soShake{0%,100%{transform:none}20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
 /* ---------- Switch It (word ladder) ---------- */
 .lad-tiles{display:inline-flex;gap:4px}
 .lad-tiles .lt{width:34px;height:40px;border-radius:8px;background:#fffaee;color:var(--felt);font-family:var(--display);font-size:1.3rem;display:grid;place-items:center;box-shadow:0 3px 0 rgba(0,0,0,.3);padding:0}
@@ -850,11 +883,12 @@ button.uc{cursor:pointer;transition:transform .12s ease}
   .lad-lane.done{animation:pop .5s ease both}
 }
 </style>
-<link rel="stylesheet" href="story.css?v=202612301800">
-<link rel="stylesheet" href="cockpit.css?v=202612301800">
-<link rel="stylesheet" href="cast.css?v=202612301800">
-<link rel="stylesheet" href="tourney.css?v=202612301800">
-<link rel="stylesheet" href="side.css?v=202612301800">
+<link rel="stylesheet" href="story.css?v=202612302200">
+<link rel="stylesheet" href="cockpit.css?v=202612302200">
+<link rel="stylesheet" href="cast.css?v=202612302200">
+<link rel="stylesheet" href="tourney.css?v=202612302200">
+<link rel="stylesheet" href="side.css?v=202612302200">
+<link rel="stylesheet" href="games/ride.css?v=202612302200">
 </head>
 <body>
 <script>try{if(!sessionStorage.getItem("gn:intro")&&!/[?&]pin=/i.test(location.search)&&!/^#[A-Za-z]{4}$/.test(location.hash))document.documentElement.classList.add("intro-on")}catch(e){}</script>
@@ -957,22 +991,48 @@ button.uc{cursor:pointer;transition:transform .12s ease}
         </div>
         <div class="game-body">
           <h3 class="game-name">Run It <span>Back</span></h3>
-          <p class="game-desc">The whole crew runs, jumps and bounces across a scrapyard in Saturn's rings, all on the TV at once. Pick a power, ride Sahab, pop your people out of bubbles, and take down Scrap Daddy.</p>
+          <p class="game-desc">The whole crew runs, jumps and bounces through 30 stages in 15 worlds, all on the TV at once. Pick a power, ride Sahab, pop your people out of bubbles, and beat the boss at the end.</p>
           <p class="seats">1 to 30 players, 8 running at once</p>
           <div class="row"><button data-host="runback">Host on the TV</button></div>
+        </div>
+      </article>
+      <article class="game-tile" data-game="sort">
+        <div class="game-art parallax" data-parallax aria-hidden="true">
+          <img class="parallax-img" src="tiles/sort.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
+          <span class="place-tag">The Floating Archive, 2391</span>
+          <span class="art-tag">Four words, one shelf</span>
+        </div>
+        <div class="game-body">
+          <h3 class="game-name">Get It <span>Together</span></h3>
+          <p class="game-desc">The Static knocked out the gravity, and every word floated off its shelf. Everybody holds different words, so talk it out and sort them four by four before the air runs out. Ten wings, ten tricks, and one word in each that belongs nowhere.</p>
+          <p class="seats">2 to 30 players</p>
+          <div class="row"><button data-host="sort">Host on the TV</button></div>
         </div>
       </article>
       <article class="game-tile" data-game="racer">
         <div class="game-art parallax" data-parallax aria-hidden="true">
           <img class="parallax-img" src="tiles/racer.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
-          <span class="place-tag">Three worlds, one road</span>
+          <span class="place-tag">Thirteen worlds, one road</span>
           <span class="art-tag">Tilt your phone to steer</span>
         </div>
         <div class="game-body">
           <h3 class="game-name">Space <span>Racer</span></h3>
-          <p class="game-desc">Race through Neo Memphis, Saturn and Junkanoo Cay. Turn your phone like a steering wheel, slide through the bends to fill your boost, spill hot grits behind you, and send Sahab to sit on the leader's windshield.</p>
+          <p class="game-desc">Thirteen courses, from Neo Memphis and the Moon to Mansa Musa's Timbuktu and Big Mama's backyard. Turn your phone like a steering wheel, flip off the ramps, throw a house slipper, and send Sahab to sit on the leader's windshield.</p>
           <p class="seats">1 to 30 players, 8 on the grid</p>
           <div class="row"><button data-host="racer">Host on the TV</button></div>
+        </div>
+      </article>
+      <article class="game-tile" data-game="ride">
+        <div class="game-art parallax" data-parallax aria-hidden="true">
+          <img class="parallax-img" src="tiles/ride.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
+          <span class="place-tag">Your living room, for now</span>
+          <span class="art-tag">Your phone sees through the walls</span>
+        </div>
+        <div class="game-body">
+          <h3 class="game-name">Ride <span>Out</span></h3>
+          <p class="game-desc">The couch is the ride. Point your phone's camera around the room and the walls, the floor and the ceiling break away to twenty different worlds. Lean together, zap what climbs in, and get everybody home.</p>
+          <p class="seats">1 to 30 players</p>
+          <div class="row"><button data-host="ride">Host on the TV</button><a class="btn-chalk" href="ride.html">Ride alone on this phone</a></div>
         </div>
       </article>
     </div>
@@ -1313,51 +1373,70 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="bg.js?v=202612301800"></script>
-<script src="fx.js?v=202612301800"></script>
-<script src="sfx.js?v=202612301800"></script>
-<script src="avatars.js?v=202612301800"></script>
-<script src="worlds.js?v=202612301800"></script>
-<script src="places.js?v=202612301800"></script>
-<script src="save.js?v=202612301800"></script>
-<script src="go.js?v=202612301800"></script>
-<script src="world.js?v=202612301800"></script>
-<script src="cast.js?v=202612301800"></script>
-<script src="missions.js?v=202612301800"></script>
-<script src="league.js?v=202612301800"></script>
-<script src="score.js?v=202612301800"></script>
-<script src="cockpit.js?v=202612301800"></script>
-<script src="episodes.js?v=202612301800"></script>
-<script src="tutorials.js?v=202612301800"></script>
-<script src="content.js?v=202612301800"></script>
-<script src="games/taboo.js?v=202612301800"></script>
-<script src="games/wave.js?v=202612301800"></script>
-<script src="games/mafia.js?v=202612301800"></script>
-<script src="games/spades.js?v=202612301800"></script>
-<script src="games/stack.js?v=202612301800"></script>
-<script src="games/locked.js?v=202612301800"></script>
-<script src="games/stage3d.js?v=202612301800"></script>
-<script src="games/dnd-stories.js?v=202612301800"></script>
-<script src="games/dnd.js?v=202612301800"></script>
-<script src="games/chess.js?v=202612301800"></script>
-<script src="games/floor.js?v=202612301800"></script>
-<script src="games/ladder-words.js?v=202612301800"></script>
-<script src="games/ladder.js?v=202612301800"></script>
-<script src="games/buckets.js?v=202612301800"></script>
-<script src="link.js?v=202612301800"></script>
-<script src="games/run-sim.js?v=202612301800"></script>
-<script src="games/run3d.js?v=202612301800"></script>
-<script src="games/runback.js?v=202612301800"></script>
-<script src="games/race-sim.js?v=202612301800"></script>
-<script src="games/race3d.js?v=202612301800"></script>
-<script src="games/racer.js?v=202612301800"></script>
-<script src="levels.js?v=202612301800"></script>
-<script src="cpu.js?v=202612301800"></script>
-<script src="upgrades.js?v=202612301800"></script>
-<script src="side-text.js?v=202612301800"></script>
-<script src="side-games.js?v=202612301800"></script>
-<script src="side.js?v=202612301800"></script>
-<script src="tourney.js?v=202612301800"></script>
-<script src="app.js?v=202612301800"></script>
+<script src="bg.js?v=202612302200"></script>
+<script src="fx.js?v=202612302200"></script>
+<script src="sfx.js?v=202612302200"></script>
+<script src="avatars.js?v=202612302200"></script>
+<script src="worlds.js?v=202612302200"></script>
+<script src="places.js?v=202612302200"></script>
+<script src="save.js?v=202612302200"></script>
+<script src="go.js?v=202612302200"></script>
+<script src="world.js?v=202612302200"></script>
+<script src="cast.js?v=202612302200"></script>
+<script src="missions.js?v=202612302200"></script>
+<script src="league.js?v=202612302200"></script>
+<script src="score.js?v=202612302200"></script>
+<script src="cockpit.js?v=202612302200"></script>
+<script src="episodes.js?v=202612302200"></script>
+<script src="tutorials.js?v=202612302200"></script>
+<script src="content.js?v=202612302200"></script>
+<script src="levels.js?v=202612302200"></script>
+<script src="content-more.js?v=202612302200"></script>
+<script src="games/taboo.js?v=202612302200"></script>
+<script src="games/wave.js?v=202612302200"></script>
+<script src="games/mafia.js?v=202612302200"></script>
+<script src="games/spades.js?v=202612302200"></script>
+<script src="games/stack.js?v=202612302200"></script>
+<script src="games/locked-rooms.js?v=202612302200"></script>
+<script src="games/locked.js?v=202612302200"></script>
+<script src="games/stage3d.js?v=202612302200"></script>
+<script src="games/dnd-stories.js?v=202612302200"></script>
+<script src="games/dnd-more.js?v=202612302200"></script>
+<script src="games/dnd.js?v=202612302200"></script>
+<script src="games/chess.js?v=202612302200"></script>
+<script src="games/floor-trivia.js?v=202612302200"></script>
+<script src="games/floor.js?v=202612302200"></script>
+<script src="games/ladder-words.js?v=202612302200"></script>
+<script src="games/ladder.js?v=202612302200"></script>
+<script src="games/sort-words.js?v=202612302200"></script>
+<script src="games/sort.js?v=202612302200"></script>
+<script src="games/buckets.js?v=202612302200"></script>
+<script src="link.js?v=202612302200"></script>
+<script src="games/run-stages.js?v=202612302200"></script>
+<script src="games/run-more.js?v=202612302200"></script>
+<script src="games/run-sim.js?v=202612302200"></script>
+<script src="games/run-cpu.js?v=202612302200"></script>
+<script src="games/run-worlds.js?v=202612302200"></script>
+<script src="games/run3d.js?v=202612302200"></script>
+<script src="games/runback.js?v=202612302200"></script>
+<script src="games/race-sim.js?v=202612302200"></script>
+<script src="games/race-worlds.js?v=202612302200"></script>
+<script src="games/race3d.js?v=202612302200"></script>
+<script src="games/race-sound.js?v=202612302200"></script>
+<script src="games/racer.js?v=202612302200"></script>
+<script src="games/ride-sim.js?v=202612302200"></script>
+<script src="games/ride-worlds.js?v=202612302200"></script>
+<script src="games/ride3d.js?v=202612302200"></script>
+<script src="games/ride-ar.js?v=202612302200"></script>
+<script src="games/ride.js?v=202612302200"></script>
+<script src="cpu.js?v=202612302200"></script>
+<script src="upgrades.js?v=202612302200"></script>
+<script src="twists.js?v=202612302200"></script>
+<script src="beats.js?v=202612302200"></script>
+<script src="side-text.js?v=202612302200"></script>
+<script src="side.js?v=202612302200"></script>
+<script src="side-games.js?v=202612302200"></script>
+<script src="tourney.js?v=202612302200"></script>
+<script src="app.js?v=202612302200"></script>
 </body>
 </html>

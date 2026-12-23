@@ -17,11 +17,12 @@ These songs were made earlier on the same family account and kept on the family'
 
 | Song | Plays in | Files |
 |---|---|---|
-| Gamma Portals | Dungeons & Johnsons | `dnd-*` |
+| Gamma Portals | Dungeons & Johnsons; other parts of it in Get It Together | `dnd-*`, `sort-*` |
 | Alien Checkpoint | Run It Back | `runback-*` |
 | Gravity Glitch Gospel | Run the Block | `floor-*` |
 | Neon Halo | Buckets | `buckets-*` |
 | Orbital Mindstream | Stack | `uno-*` |
+| Orbital Mindstream, other parts of the song | Ride Out | `ride-*` |
 | Quantum HUD Drift | Switch It | `ladder-*` |
 | Quantum Menu | Secret Agenda | `agenda-*` |
 | Glass Interface Drift | Vibe Check | `wave-*` |

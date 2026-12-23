@@ -64,7 +64,7 @@ body:not(.staged) #cast{display:none}
 @media (prefers-reduced-motion:no-preference){
   .oc-p{transition:left .7s cubic-bezier(.3,1.1,.4,1),bottom .8s cubic-bezier(.3,1.2,.4,1),height .6s cubic-bezier(.3,1.3,.4,1)}
   .oc-p.walking{transition:left var(--t,1s) linear,bottom var(--t,1s) linear,height var(--t,1s) linear}
-  .av-run{animation:avRun .3s ease-in-out infinite alternate}
+  .av-run{animation:avRun6 .5s steps(6) infinite}
   .oc-body{animation:ocBreathe 3.4s ease-in-out infinite;animation-delay:calc(var(--s)*-3s);transition:filter .4s}
   .oc-light{transition:opacity .5s}.oc-mark{transition:opacity .2s,transform .35s cubic-bezier(.3,1.7,.5,1)}
   .oc-p.enter .oc-body{animation:ocIn .8s cubic-bezier(.2,1.2,.4,1) both}
@@ -146,6 +146,16 @@ body:not(.staged) #cast{display:none}
 .staged[data-game=floor][data-stage=line] #vHost .big-msg{font-size:clamp(1.4rem,2.8vw,2.6rem)}
 .staged[data-game=floor][data-stage=line] #vHost .floor-picks{flex-direction:row;flex-wrap:wrap}
 .staged[data-game=floor] #cast.m-line{--h:36vh}
+/* Get It Together: the shelves take the width of the TV, the family stands low in front of them */
+.staged[data-game=sort] #cast.m-line{--h:24vh}.staged[data-game=sort] #cast.m-line:is([style*="--n: 9"],[style*="--n: 10"],[style*="--n: 11"]){--h:20vh}
+.staged[data-game=sort] #vHost .tv-grid:has(#hostSide:empty){grid-template-columns:minmax(0,1fr)}.staged[data-game=sort] #hostSide:empty{display:none!important}
+.staged[data-game=sort] #vHost .so-note{font-size:clamp(1.1rem,1.7vw,2rem)}.staged[data-game=sort] #vHost .so-lives{font-size:clamp(1.7rem,2.6vw,3rem)}
+.staged[data-game=sort] #vHost .so-shelves .so-w{font-size:clamp(1rem,1.65vw,2rem);min-height:4.7vh}.staged[data-game=sort] #vHost .so-shelves .so-w.long{font-size:clamp(.86rem,1.3vw,1.6rem)}
+.staged[data-game=sort] #vHost .so-name{font-size:clamp(1rem,1.5vw,1.8rem);min-height:2.24em}
+.staged[data-game=sort] #vHost .so-w.float{font-size:clamp(1rem,1.5vw,1.8rem)}.staged[data-game=sort] #vHost .so-shelf{padding:8px 10px;gap:6px}
+.staged[data-game=sort] #vHost .so-told{font-size:clamp(1rem,1.5vw,1.8rem)}.staged[data-game=sort] #vHost .so-answers{grid-template-columns:1fr 1fr;font-size:clamp(1rem,1.25vw,1.5rem)}
+.staged[data-game=sort] #vHost .so-door .so-said{justify-content:flex-start;font-size:clamp(2.6rem,6vw,7rem);text-shadow:0 0 30px color-mix(in srgb,var(--sky) 70%,transparent)}.staged[data-game=sort] #vHost .so-door+.sub{font-size:clamp(1.1rem,1.6vw,1.9rem);max-width:34em}
+.staged[data-game=sort] #vHost .so-shelf:not(.lit){background:rgba(6,16,30,.9)}
 /* Locked In: the lock is bolted to the wall in front of us */
 .staged[data-game=escape] #vHost .esc-card{border-radius:10px;border:4px solid #7b8794;background:linear-gradient(135deg,#3d4650,#1d2228 55%,#333b45);box-shadow:inset 0 0 0 3px #11151a,0 18px 40px rgba(0,0,0,.6)}
 .staged[data-game=escape] #vHost .esc-story{max-width:54vw;text-shadow:0 2px 8px #000}
@@ -160,5 +170,5 @@ body:not(.staged) #cast{display:none}
 .staged #vHost .esc-card>small{color:#ffc09a}.staged #vHost .turn-log .k-buzz b{color:#ffb3b3}.staged #vHost .turn-log .k-got b{color:#9dffb9}
 .staged[data-stage=backs] #vHost #hostMain>.sub{align-self:flex-start;max-width:46vw;padding:.5em .8em;border-radius:8px;background:rgba(8,6,16,.72);text-shadow:none}
 
-.av-run{display:block;aspect-ratio:1;background:50% 100%/contain no-repeat}
-@keyframes avRun{from{margin-bottom:0}to{margin-bottom:1.6vh}}
+.av-run{display:block;aspect-ratio:1;background:0 100%/600% 100% no-repeat}
+@keyframes avRun6{to{background-position:120% 100%}}

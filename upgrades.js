@@ -28,10 +28,10 @@ function crew(id){if(!A||!A.H)return 0;const r=A.H.phase==="lobby"?A.phones():A.
 /* three to pick from: one from the game just played when it has any, the rest from the list, never one that is full */
 function offer(c,g){const open=u=>(c.up[u.id]||0)<(u.max||1),own=A.shuffle((A.PLUG[g]&&A.PLUG[g].upgrades||[]).filter(open)).slice(0,1);return own.concat(A.shuffle(LIST.filter(open))).slice(0,3).map(u=>u.id)}
 /* after every round. won: did the crew win, null when people played against each other. best: who scored the most */
-function earn(won,top){
+function earn(won,top,times){
   const H=A.H,c=all(),news=[];
   H.roster.filter(p=>!p.cpu).forEach(p=>{const k=keyOf(p),x=c[k]=c[k]||{name:p.name,av:p.av,rank:0,xp:0,up:{},due:0};x.name=p.name;x.av=p.av;
-    const got=Math.round((10+(won?10:0)+(top.includes(p.pid)?8:0))*(1+.15*(x.up.study||0)));x.xp+=got;x.got=got;
+    const got=Math.round((10+(won?10:0)+(top.includes(p.pid)?8:0))*(1+.15*(x.up.study||0))*(times||1));x.xp+=got;x.got=got;
     while(x.xp>=need(x.rank)){x.xp-=need(x.rank);x.rank++;x.due=(x.due||0)+1;news.push(p.pid)}
     if(x.due&&!(x.offer&&x.offer.length)){x.offer=offer(x,H.game);if(!x.offer.length)x.due=0}});
   S().set("crew",c);return news;
@@ -40,7 +40,7 @@ function earn(won,top){
 function give(pid,n){const p=A.people().find(q=>q.pid===pid);if(!p)return;const c=all(),k=keyOf(p),x=c[k]=c[k]||{name:p.name,av:p.av,rank:0,xp:0,up:{},due:0};x.xp+=n;while(x.xp>=need(x.rank)){x.xp-=need(x.rank);x.rank++;x.due=(x.due||0)+1}if(x.due&&!(x.offer&&x.offer.length)){x.offer=offer(x,A.H&&A.H.game);if(!x.offer.length)x.due=0}S().set("crew",c)}
 /* a phone picked one */
 function take(p){const w=A.people().find(q=>q.pid===p.pid);if(!w)return;const c=all(),x=c[keyOf(w)];if(!x||!x.due||!(x.offer||[]).includes(p.id))return;
-  x.up[p.id]=(x.up[p.id]||0)+1;x.due--;x.offer=x.due?offer(x,A.H.game):null;if(x.offer&&!x.offer.length)x.due=0;S().set("crew",c);const u=def(p.id);toast(w,u);A.FX.play("power");A.broadcast();A.renderHost()}
+  x.up[p.id]=(x.up[p.id]||0)+1;x.due--;x.offer=x.due?offer(x,A.H.game):null;if(x.offer&&!x.offer.length)x.due=0;S().set("crew",c);const u=def(p.id);toast(w,u);(A.FX.moment||A.FX.play)("upgrade");A.broadcast();A.renderHost()}
 function toast(w,u){const b=document.createElement("div");b.className="up-toast";b.setAttribute("role","status");const t=document.createElement("p"),s=document.createElement("b");s.textContent=w.name+" got "+u.name;t.append(s,document.createTextNode(u.say));b.append(A.AV.el(w.av,"power","lg",w.name),t);document.body.append(b);setTimeout(()=>b.classList.add("out"),3800);setTimeout(()=>b.remove(),4300)}
 /* ---------- what the phones are told ---------- */
 function pub(){const c=all(),o={};A.people().forEach(p=>{const x=c[keyOf(p)];if(x)o[p.pid]={r:x.rank,x:x.xp,n:need(x.rank),g:x.got||0,u:x.up,o:x.due?x.offer:null}});return o}

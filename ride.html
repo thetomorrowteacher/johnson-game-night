@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1a1238">
+<title>Ride Out | Johnson Family Game Night</title>
+<meta name="description" content="The couch is the ride. Your phone's camera shows the room, and the ride breaks through the walls.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="games/ride.css?v=202612302200">
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}body{background:linear-gradient(#1a1238,#070414) fixed #070414;color:#fff;font:600 1.05rem/1.45 Figtree,system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+h1,h2{font-family:var(--display);font-weight:400;line-height:1.05;margin:0}h1{font-size:clamp(2.6rem,13vw,4.6rem);color:#ffd23a;text-shadow:0 5px 0 #c2286e}h2{font-size:1.5rem}
+p{margin:.5em 0;text-wrap:pretty}a{color:#ffd23a}.quiet{color:#dccbf0}
+.go{display:block;width:100%;min-height:64px;margin:14px 0 8px;padding:14px 18px;border:0;border-radius:18px;background:#ffd23a;color:#241038;font:400 1.35rem/1.1 var(--display);box-shadow:0 6px 0 #9a5a10}.go.alt{background:none;color:#fff;box-shadow:inset 0 0 0 3px #fff;font:800 1.05rem/1.2 inherit}
+button{cursor:pointer;font:inherit}button:focus-visible,a:focus-visible{outline:4px solid #35f0ff;outline-offset:3px}
+#rides{list-style:none;margin:14px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+#rides button{width:100%;height:100%;min-height:76px;padding:12px 14px;border:0;border-radius:16px;text-align:left;background:#2a1c52;color:#fff}#rides b{display:block;font:400 1.08rem/1.15 var(--display)}#rides span{display:block;color:#dccbf0;font-size:.95rem;margin-top:4px}#rides button[aria-pressed=true]{background:#ffd23a;color:#241038}#rides button[aria-pressed=true] span{color:#4a2a10}#rides .home::after{content:"Home safe";display:inline-block;margin-top:6px;font-size:.85rem;font-weight:800;color:#5dffb0}#rides [aria-pressed=true].home::after{color:#14502f}
+#exit{position:fixed;z-index:50;top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));min-height:44px;padding:8px 18px;border:0;border-radius:99px;background:rgba(7,4,20,.78);color:#fff;font-weight:800;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body data-game="ride">
+<main>
+  <section id="pick">
+    <h1>Ride Out</h1>
+    <p>Sit on the couch. Your phone's camera shows the room, and the ride breaks through your walls, your floor and your ceiling.</p>
+    <button class="go" id="cam">Open my camera</button>
+    <p class="quiet">Your phone will ask for the camera and for motion. Say yes to both. The picture stays on this phone.</p>
+    <button class="go alt" id="nocam">Ride without the camera</button>
+    <h2 id="rh">Pick a ride</h2>
+    <ul id="rides" aria-labelledby="rh"></ul>
+    <p><a href="./">Back to Game Night</a></p>
+  </section>
+  <section id="end" hidden>
+    <h1 id="endT" tabindex="-1"></h1>
+    <p id="endP"></p>
+    <button class="go" id="next">Next ride</button>
+    <button class="go alt" id="again">Same ride again</button>
+    <button class="go alt" id="menu">Pick another ride</button>
+  </section>
+  <p id="err" role="alert" hidden></p>
+</main>
+<button id="exit" hidden>Get off</button>
+<script src="fx.js?v=202612302200"></script>
+<script src="games/ride-sim.js?v=202612302200"></script>
+<script src="games/ride-worlds.js?v=202612302200"></script>
+<script src="games/ride3d.js?v=202612302200"></script>
+<script src="games/ride-ar.js?v=202612302200"></script>
+<script src="games/ride.js?v=202612302200"></script>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id),RD=GN_RIDE,AR=GN_RIDEAR,get=(k,d)=>{try{return JSON.parse(localStorage.getItem("flaudjer:ro:"+k))||d}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem("flaudjer:ro:"+k,JSON.stringify(v))}catch(e){}};
+let pick=RD.fresh(get("seen",[])),me=null,S=null,busy=false,lock=null;const home=get("home",{});
+/* the song, from the same files the TV uses */
+const song=new Audio(),LOOP={main:39.33,peak:19.66};let part="";song.preload="none";song.volume=.45;
+function play(p){if(part===p)return;part=p;if(!p){song.pause();return}song.src="music/games/ride-"+p+".mp3?v=2";song.currentTime=0;song.play().catch(()=>{})}
+song.addEventListener("timeupdate",()=>{if(LOOP[part]&&song.currentTime>LOOP[part])song.currentTime-=LOOP[part]});song.addEventListener("ended",()=>{if(LOOP[part]){song.currentTime=0;song.play().catch(()=>{})}});
+function list(){$("rides").textContent="";RD.LEVELS.forEach(l=>{const li=document.createElement("li"),b=document.createElement("button"),n=document.createElement("b"),s=document.createElement("span");b.type="button";n.textContent=l.name;s.textContent=l.where+". "+l.say;b.append(n,s);b.setAttribute("aria-pressed",String(l.id===pick));if(home[l.id])b.className="home";b.onclick=()=>{pick=l.id;list();$("rides").children[RD.LEVELS.indexOf(l)].firstChild.focus()};li.append(b);$("rides").append(li)})}
+function awake(){if(navigator.wakeLock&&!lock)navigator.wakeLock.request("screen").then(l=>{lock=l;l.addEventListener("release",()=>{lock=null})}).catch(()=>{})}
+async function open(cam){
+  if(busy)return;busy=true;$("err").hidden=true;GN_FX.unlock();
+  /* iPhones only let a page start music later if it was touched inside the tap */
+  song.muted=true;song.src="music/games/ride-main.mp3?v=2";song.play().then(()=>{if(!part)song.pause();song.muted=false}).catch(()=>{song.muted=false});
+  const q=GN_RIDESEAT.seat({onHits:(h,m)=>{if(S)S.input("me",h,m)}});let r;try{r=await q.open(cam)}catch(e){r={view:false}}busy=false;
+  if(!r.view){$("err").hidden=false;$("err").textContent="This phone's browser can't draw the ride. Update it, or try another phone.";return}
+  me=q;document.body.append(q.box);$("exit").hidden=false;awake();load();me.map(ride);if(cam&&!r.cam){$("err").hidden=false;$("err").textContent="The camera was off, so you got a painted living room. To use your own room, allow the camera for this site in your browser's settings."}
+}
+let params=null;function load(){params={l:pick,s:1+Math.floor(Math.random()*1e6),n:1,len:80,w:1};me.load(params,String(Math.random()));me.who(0,["You"])}
+function ride(){
+  const R=me.made;S=RD.game(R,["me"]);window.__solo=()=>({S,R,me});let peak=0;play("main");me.ride();me.snap(S.snap());
+  let acc=0;me.local(dt=>{
+    if(!S)return;S.step(dt);acc+=dt;S.ev.splice(0).forEach(([k,a])=>{if(k==="heart"||k==="boss"||k==="hurt")acc=1});if(!peak&&S.t>R.boss[0]-.2){peak=1;play("peak")}
+    if(acc>.12||S.done||S.over){acc=0;me.snap(S.snap())}if((S.done||S.over)&&!S.end){S.end=1;const g=S;setTimeout(()=>{if(S===g)finish()},g.over?1900:500)}
+  });
+}
+function finish(){
+  const lost=!!S.over,p=S.pts.me,g=S.got.me;S=null;me.close();me=null;play("");if(!lost){song.src="music/games/ride-win.mp3?v=2";song.play().catch(()=>{});home[pick]=1;put("home",home)}else GN_FX.play("lose");
+  const seen=get("seen",[]).filter(x=>x!==pick);seen.push(pick);put("seen",seen);$("exit").hidden=true;$("pick").hidden=true;$("end").hidden=false;
+  $("endT").textContent=lost?"The Static got the couch":"Home safe!";const n=Object.keys(home).length;$("endP").textContent=p+" points. You zapped "+g.bug+(g.bug===1?" bug":" bugs")+" and put out "+g.node+" of the Static's lights. "+(lost?"The living room's fine. Run it back.":n<RD.LEVELS.length?n+" of "+RD.LEVELS.length+" rides done.":"That's every ride there is!");$("endT").focus();scrollTo(0,0);
+}
+let camOn=true;
+$("cam").onclick=()=>{camOn=true;open(true)};$("nocam").onclick=()=>{camOn=false;open(false)};
+$("again").onclick=()=>{$("end").hidden=true;$("pick").hidden=false;open(camOn)};$("next").onclick=()=>{pick=RD.fresh(get("seen",[]),[pick]);$("end").hidden=true;$("pick").hidden=false;list();open(camOn)};
+const menu=()=>{pick=RD.fresh(get("seen",[]));list();$("end").hidden=true;$("pick").hidden=false};$("menu").onclick=menu;
+$("exit").onclick=()=>{S=null;if(me)me.close();me=null;play("");$("exit").hidden=true;menu()};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)song.pause();else if(me){if(part)song.play().catch(()=>{});me.play();awake()}});
+list();
+})();
+</script>
+</body>
+</html>

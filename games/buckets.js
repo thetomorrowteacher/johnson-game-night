@@ -25,6 +25,8 @@ const PLANETS={
   sun:{name:"Solar Deck",at:"Way too close to the Sun",g:40,feel:"Everything you've got",say:"Four times Earth. Shoot it like it owes you money.",floor:["#a3370c","#3a0d02"],line:"#ffe45a",rim:"#ffffff",place:"volcano"},
   reef:{name:"The Blue Hole",at:"Andros, a hundred feet down",g:2.4,feel:"Slow and easy",say:"Underwater. Everything takes its time.",floor:["#0f6f86","#04263a"],line:"#8affea",rim:"#ffd23a",place:"reef"}
 };
+/* planets that borrow a painted world (places.js) for their background */
+window.GN_PLANET_PLACES=Object.assign(window.GN_PLANET_PLACES||{},Object.fromEntries(Object.entries(PLANETS).filter(p=>p[1].place).map(p=>[p[0],p[1].place])));
 /* the worlds of this level, or the usual four */
 const TOURS=()=>{const l=K.H.level;return l&&l.tour?l.tour.filter(p=>PLANETS[p]):[]};
 const SPOTS={free:{name:"Free throw",D:4.6},three:{name:"Three",D:6.75},deep:{name:"Way downtown",D:9.2}};

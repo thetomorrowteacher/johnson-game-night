@@ -49,14 +49,20 @@ nassau:{name:"Nassau Treasure",where:["Nassau Harbour","1718, one hour before hi
   clues:["It's Bahamian lemonade.","It's made with limes, not lemons.","It starts with SW."],answer:"SWITCHA",hints:["SWIT-…","SWITCH + A."]}
 ]}
 };
+Object.assign(ROOMS,window.GN_ROOMS||{});  /* locked-rooms.js */
 const ROOM_ORDER=Object.keys(ROOMS);
+/* rooms without a drawing of their own borrow a painted world (places.js) */
+window.GN_PLANET_PLACES=Object.assign(window.GN_PLANET_PLACES||{},Object.fromEntries(ROOM_ORDER.filter(r=>ROOMS[r].place).map(r=>[r,ROOMS[r].place])));
+const LEVELS=ROOM_ORDER.map(r=>({id:r,name:ROOMS[r].name,say:ROOMS[r].where[1]+". Five locks, one way out.",place:ROOMS[r].place||null,set:{room:r}})).concat([
+  {id:"rush",name:"Eight Minutes",say:"Any room, but the clock is mean.",set:{room:"next",time:480}},
+  {id:"cold",name:"No Free Hints",say:"Any room. Every hint costs two minutes.",set:{room:"next",hint:120}}]);
 const COLORS={R:{name:"Red",hex:"#c8211a"},Y:{name:"Gold",hex:"#e0a800"},G:{name:"Green",hex:"#2f9a2b"},B:{name:"Blue",hex:"#2f6fd0"}};
 let K=null;
 const X=()=>K.H&&K.H.ext;
 const norm=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
 
 function cfgRows(box,c,set,segRow){
-  box.append(segRow("Room",[["kitchen","🍗 Big Mama's Kitchen"],["studio","🎙️ Soulsville Station"],["nassau","🏝️ Nassau Treasure"],["next","Next one"]],c.room,set("room")));
+  box.append(segRow("Room",[["next","Next one"]].concat(ROOM_ORDER.map(r=>[r,ROOMS[r].emoji+" "+ROOMS[r].name])),c.room,set("room")));
   box.append(segRow("Time",[[480,"8 min"],[720,"12 min"],[900,"15 min"],[1200,"20 min"]],c.time,set("time")));
   box.append(segRow("Each hint costs",[[0,"Free"],[30,"30 sec"],[60,"1 min"]],c.hint,set("hint")));
 }
@@ -281,7 +287,7 @@ window.GN_PLUGINS[ID]={
   config:{name:"Locked In",min:2,local:false,seg:null,timer:0,timerLabel:"",
     sub:{host:"Open a room. Everyone's phone gets different secret clues."},
     rules:["Locked In: brain rot for focused. You'll need to be.","The whole family is on one team, racing the clock to crack 5 locks.","Every phone gets DIFFERENT secret clues for each lock. Read yours out loud and put the pieces together.","Type the code on any phone. Wrong tries are free; hints and skips cost time.","Crack a lock in under 90 seconds with no hint to earn a time freeze.","The last door takes everybody: hold your button at the same time.","Escape: +3 each. Escape with half the time left: +1 more."]},
-  defaults:{room:"next",time:720,hint:60},
+  levels:LEVELS,defaults:{room:"next",time:720,hint:60},
   startPhase:"intro",cardPhases:["intro","solve","result"],
   init(core){K=core;setInterval(tick,250)},
   cpu,

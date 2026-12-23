@@ -75,7 +75,7 @@ const LEVELS=[
  L("schools","School's In","How people learn, and how schools got here","academy","learning classroom schoolhist hbcu civics grammar roots coding geometry"),
  L("lab","The Lab","Goggles on. Don't touch anything glowing","circuit","science elements body space weather coding ai invent dinos"),
  L("culture","For the Culture","Black history, hip-hop, soul and who said what","beale","blackhist hiphop soul slang hbcu books stage invent movies2 design"),
- L("roots","Home Again","Memphis, the islands and Bangkok","harbor","home memphis caribbean thailand worldfood soul slang folktales"),
+ L("roots","Home Again","Memphis, the islands and Thailand","harbor","home memphis caribbean thailand worldfood soul slang folktales"),
  L("tour","World Tour","Passports out","market","capitals africa landmarks hello worldfood geo thailand caribbean ancient"),
  L("numbers","Number Crunch","No phones. Well, that phone","circuit","math percent geometry roman time money chessq"),
  L("words","Word Nerds","Say it right or give up the roof","library","synonyms opposites roots idioms grammar letter books slang hello"),

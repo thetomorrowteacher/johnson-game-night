@@ -202,7 +202,7 @@ let catAt=0;
 function tick(){
   const h=K&&K.H,x=h&&h.game===ID&&h.phase==="battle"&&K.mode==="host"?h.ext:null;if(!x||x.won!=null)return;const now=Date.now();if(now<x.start){hud();return}
   const back=comeBack(x,now);if(back.length)play(back);
-  if(now>x.nextChest){x.nextChest=now+18000+d(6000);const q=dropChest(x);if(q){const [a,b]=xz(q.r,q.c);if(S&&!noStage){S.chest(q.id,a,b);S.move("sahab",a>0?1.5:-1.5,5.1,{max:1400});S.float("sahab","oops","miss")}else flatBoard();
+  if(now>x.nextChest){x.nextChest=now+(x.rain>1?6000:x.rain?10000:18000)+d(x.rain?3000:6000);const q=dropChest(x);if(q){const [a,b]=xz(q.r,q.c);if(S&&!noStage){S.chest(q.id,a,b);S.move("sahab",a>0?1.5:-1.5,5.1,{max:1400});S.float("sahab","oops","miss")}else flatBoard();
     say(["Sahab knocked something off the wall. It's a chest!","Sahab slipped, and a chest fell on the board!","Sahab pushed a chest over the edge. On purpose."][x.seq%3],null,"cat");K.FX.play("deal");push()}}
   if(x.endsAt&&!x.late&&x.mins>1&&now>x.endsAt-60000){x.late=1;say("LAST MINUTE! Hits land harder, and guards can't cover the King!",null,"cat");K.cue("danger","reject");push()}
   if(x.endsAt&&now>x.endsAt)return finish();

@@ -458,7 +458,7 @@ async function mid(x){
 /* Everybody gets one question that only they see. It comes back in the credits. */
 function secrets(){const g=G();if(!g||!g.did.cost)return {};const out={};crew().forEach(p=>{if(g.sec[p.name]==null)g.sec[p.name]=turn("secret",TK.SECRET);if(g.ans[p.name]==null)out[p.pid]=g.sec[p.name]});return out}
 function pub(){
-  const g=G();if(!g)return null;const s=sheet,rest=["lobby","result"].includes(A.H.phase)&&!s;
+  const g=G();if(!g)return null;const s=sheet,rest=["lobby","result"].includes(A.H.phase)&&!s&&!mini();
   return {e:where(g.n),t:ep().t,ask:s?{id:s.id,q:s.o.q,o:s.o.opts.map(x=>[x.label,x.sub||""]),secs:s.secs,strip:s.strip,say:!!s.o.say,done:s.closed,v:s.votes,r:s.rule||undefined}:null,
     sec:rest?secrets():null};
 }

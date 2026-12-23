@@ -981,7 +981,7 @@ function resumeRoom(h){
   clearInterval(hostBeat);hostBeat=setInterval(broadcast,4000);
   clearInterval(hostKeep);hostKeep=setInterval(()=>{if(H)api({action:"touch",code:H.code,hostToken:H.hostToken}).catch(()=>{})},10*60*1000);
   clearInterval(hostTick);hostTick=setInterval(()=>{hostClockTick();hostAuto();autoSave();leakTick();if(CPU)CPU.tick();if(GO)GO.sync()},250);
-  mode="host";setTag(GAMES[H.game].name+" · Room "+H.code);show("vHost");renderHost();setTimeout(()=>watchTut(H&&H.game,true),900);
+  mode="host";setTag((H.tour&&TOUR&&TOUR.open()?"The family trip":GAMES[H.game].name)+" · Room "+H.code);show("vHost");renderHost();setTimeout(()=>watchTut(H&&H.game,true),900);
 }
 function hostClockTick(){
   if(!H||!H.clock)return;
@@ -1291,6 +1291,8 @@ function scoreboard(){
 }
 /* The storyline (episodes.js): the chapter in the lobby, and how it ended once the round is over. */
 const EP=window.GN_EP||null;
+/* before the first stop nobody has picked a game yet: show tonight's episode instead */
+function tripCard(){const e=SAGA&&SAGA.lobby&&SAGA.lobby();return e?el("div",{class:"ep-card"},el("p",{class:"ep-ch",text:e.title}),el("p",{class:"ep-say",text:e.eyebrow+". "+e.say})):null}
 function epCard(g){const e=EP&&EP.of(g);return e?el("div",{class:"ep-card"},el("p",{class:"ep-ch",text:e.ch}),el("p",{class:"ep-say",text:e.say.join(" ")})):null}
 /* won: true, false, or null when the game itself has to say. */
 function epWon(main){
@@ -1352,7 +1354,7 @@ function renderHostInner(){
     if(H.savedNote)main.append(el("p",{class:"status on-felt saved-note",role:"status",text:H.savedNote}));
     add(main,savedPanel());main.append(castPanel(ph));
     const go=el("button",{class:"btn-big deal-go",text:dealing?"Dealing…":ph.length<G.min?"Need "+(G.min-ph.length)+" more to start":trip?"Start now with "+ph.length:(H.game==="rules"?"Open the gate":"Deal the cards"),onclick:trip?TOUR.takeOff:hostDeal});go.disabled=ph.length<G.min||dealing;
-    if(trip){main.append(go,errLine(),TOUR.tripPanel(),el("div",{class:"row"},TUT.has(H.game)?el("button",{class:"btn-chalk btn-small",text:"Watch how to play",onclick:()=>watchTut(H.game)}):null,el("button",{class:"btn-chalk btn-small",text:"End the trip",onclick:TOUR.end}),el("button",{class:"btn-chalk btn-small",text:"Close room",onclick:closeRoom})));add(side,joinCard(),epCard(H.game));return}
+    if(trip){main.append(go,errLine(),TOUR.tripPanel(),el("div",{class:"row"},TUT.has(H.game)?el("button",{class:"btn-chalk btn-small",text:"Watch how to play",onclick:()=>watchTut(H.game)}):null,el("button",{class:"btn-chalk btn-small",text:"End the trip",onclick:TOUR.end}),el("button",{class:"btn-chalk btn-small",text:"Close room",onclick:closeRoom})));add(side,joinCard(),TOUR.open()?tripCard():epCard(H.game));return}
     main.append(go,errLine());add(main,levelRow(H.game));if(SIDE&&people().length)main.append(el("div",{class:"row"},el("button",{class:"btn-felt",type:"button",text:"Play five mini games",onclick:()=>SIDE.mix(5)})));main.append(el("p",{class:"sub",text:"Game"}),gameSwitcher(),el("div",{class:"row"},
       TUT.has(H.game)?el("button",{class:"btn-chalk btn-small",text:"Watch how to play",onclick:()=>watchTut(H.game)}):null,
       el("button",{class:"btn-chalk btn-small",text:"Game settings",onclick:()=>{openSetup()}}),
@@ -1765,6 +1767,8 @@ const CARD_PHASES=["cards","clues","talk","vote","final","guess"];
 function paintGo(b){if(GO)GO.paint(P&&!P.closed?b:null,d=>{FX.play("swoosh");FX.vibrate(20);if(ch&&P)ch.send({type:"broadcast",event:"go",payload:{pid:P.pid,k:d.k,i:d.i}}).catch(()=>{})})}
 /* the pad of a mini game, over whatever the phone was showing */
 function paintMini(m){if(MINI&&P)MINI.phone(P.closed?null:m||null,d=>{if(ch&&P)ch.send({type:"broadcast",event:"mini",payload:Object.assign({},d,{pid:P.pid})}).catch(()=>{})},P.pid)}
+/* a trip that hasn't picked its first stop: the game in the room is only a placeholder */
+const notYet=s=>!!(s&&s.tour&&s.tour.t&&s.tour.t.open);
 function onState(s){
   if(!P||!s||s.code!==P.pin)return;
   const prev=P.state;
@@ -1773,7 +1777,7 @@ function onState(s){
   paintGo(s.go);paintMini(s.mini);if(SAGA&&SAGA.phone)SAGA.phone(s.saga||null,d=>ch.send({type:"broadcast",event:"saga",payload:Object.assign({},d,{pid:P.pid})}).catch(()=>{}),P.pid);
   if(s.keep&&SAVE&&!P.gave&&isFamily(myAv(P.name))&&SAVE.copy()){P.gave=true;ch.send({type:"broadcast",event:"progress",payload:{pid:P.pid,x:SAVE.copy()}}).catch(()=>{})}
   P.state=s;P.slow=false;if(s.cup&&!(CUP&&CUP.play&&CUP.code!==s.cup.code))keepCup(s.cup);
-  if(GAMES[s.game])setTag(GAMES[s.game].name+" · Room "+P.pin);
+  if(GAMES[s.game])setTag((notYet(s)?"The family trip":GAMES[s.game].name)+" · Room "+P.pin);
   const inRound=Array.isArray(s.roster)&&s.roster.some(r=>r.pid===P.pid);
   if(inRound&&(PLUG[s.game]?(PLUG[s.game].cardPhases||[]).includes(s.phase):s.game!=="rules"&&CARD_PHASES.includes(s.phase))&&(!P.card||P.card.round!==s.round||P.card.game!==s.game)&&!P.fetching)fetchCard();
   // re-send anything the TV may have missed
@@ -1880,7 +1884,7 @@ function renderPlayerInner(){
   const G=GAMES[s.game]||GAMES.flaugin;
   const inRound=s.roster.some(r=>r.pid===P.pid);
   if(s.phase==="lobby"){
-    v.append(el("p",{class:"eyebrow",text:"Up next: "+G.name}),el("p",{class:"big-msg",text:"You're in!"}),hello);const ep=EP&&EP.of(s.game);if(ep)v.append(el("div",{class:"ep-card"},el("p",{class:"ep-ch",text:ep.ch}),el("p",{class:"ep-say",text:ep.you})));v.append(el("p",{class:"sub",text:"The game starts when the TV deals."}));
+    const ny=notYet(s);v.append(el("p",{class:"eyebrow",text:ny?"The family votes on the first stop":"Up next: "+G.name}),el("p",{class:"big-msg",text:"You're in!"}),hello);const ep=!ny&&EP&&EP.of(s.game);if(ep)v.append(el("div",{class:"ep-card"},el("p",{class:"ep-ch",text:ep.ch}),el("p",{class:"ep-say",text:ep.you})));v.append(el("p",{class:"sub",text:ny?"The vote shows up right here once the crew is in.":"The game starts when the TV deals."}));
     if(twin())v.append(el("p",{class:"status on-felt",text:"Another phone is playing as "+P.name+" too. If that isn't you, tap Switch player."}));
     add(v,s.cup?cupPanel(s.cup,{me:P.name,max:8}):null,nightPanel(s.night,{me:P.name,max:8}));
     v.append(el("div",{class:"row"},el("button",{class:"btn-chalk btn-small",text:"All-time leaderboard",onclick:()=>openBoard("all")})));
@@ -2275,7 +2279,7 @@ let tripNext=null;
 /* A room from earlier tonight is used again, so nobody has to type a new PIN. */
 function launchTrip(t,run){
   const g0=t.plan[t.i]||t.plan[0];setGame(g0);mode="host";const old=store.get("host",null);
-  const land=()=>{H.tour=t;toLobby(g0);H.run=run||null;setTag(GAMES[H.game].name+" · Room "+H.code);saveHost();document.body.classList.add("tv");show("vHost");broadcast();renderHost();Music.sync();setTimeout(()=>watchTut(H&&H.game,true),900)};
+  const land=()=>{H.tour=t;toLobby(g0);H.run=run||null;setTag((TOUR.open()?"The family trip":GAMES[H.game].name)+" · Room "+H.code);saveHost();document.body.classList.add("tv");show("vHost");broadcast();renderHost();Music.sync();setTimeout(()=>watchTut(H&&H.game,true),900)};
   if(H)return land();
   if(!sb){mode="home";$("homeNote").textContent="The live game server didn't load. Refresh and try again.";if(window.GN_SHIP)GN_SHIP.sync();return}
   if(old&&Date.now()-old.at<12*3600e3){resumeRoom(Object.assign({},old,{tour:t,run:run||null}));saveHost();return}

@@ -313,7 +313,7 @@ function paintHud(){
 const crewGame=g=>{const p=A.PLUG[g];return p&&p.won?p.crew!==false:["flaugin","copycat","glitch","rules","mafia","escape","dnd","runback"].includes(g)};
 
 /* ---------- on the phones ---------- */
-function pub(){const H=A.H,t=T(),r=H.run;return {h:r&&(crewGame(H.game)||r.own)?r.hearts:null,m:r&&r.max||3,won:r?r.won:null,lv:H.level?{name:H.level.name,say:H.level.say,place:H.level.place||null}:null,tw:TW()&&H.phase!=="lobby"?TW().pub():null,t:t?{n:t.n,i:t.i,stop:t.stop,done:t.done,next:t.plan[t.i+1]&&t.stop==="won"?G(t.plan[t.i+1]).name:"",rows:board(t).slice(0,12).map(p=>[p.name,p.av,p.pts,p.wins,t.log.length])}:null}}
+function pub(){const H=A.H,t=T(),r=H.run;return {h:r&&(crewGame(H.game)||r.own)?r.hearts:null,m:r&&r.max||3,won:r?r.won:null,lv:H.level?{name:H.level.name,say:H.level.say,place:H.level.place||null}:null,tw:TW()&&H.phase!=="lobby"?TW().pub():null,t:t?{n:t.n,i:t.i,stop:t.stop,done:t.done,open:open()&&H.phase==="lobby"||undefined,next:t.plan[t.i+1]&&t.stop==="won"?G(t.plan[t.i+1]).name:"",rows:board(t).slice(0,12).map(p=>[p.name,p.av,p.pts,p.wins,t.log.length])}:null}}
 function phone(v,s,me){
   const o=s.tour;if(!o)return;const t=o.t,res=s.phase==="result";
   if(s.phase==="lobby"&&t&&!t.done)v.prepend(el("p",{class:"eyebrow",text:"The family trip · Stop "+(t.i+1)+" of "+t.n}));

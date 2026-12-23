@@ -506,7 +506,7 @@ function card(){
 function reset(){DB().del("saga")}
 /* something the family decided outside the story (beats.js): it goes in the credits too */
 function note(kind,x){const g=on()&&G();if(g&&x&&x.q&&g.picks.length<24){g.picks.push({q:String(x.q),a:String(x.a),tr:"",by:"",no:[]});A.saveHost()}}
-function lobby(){const t=T();return t&&t.season&&!t.done&&!t.opened?{eyebrow:where(season().n),title:epOf(season().n).t}:null}
+function lobby(){const t=T();return t&&t.season&&!t.done&&!t.opened?{eyebrow:where(season().n),title:epOf(season().n).t,say:epOf(season().n).open[0]}:null}
 return {init(a){A=a;clearInterval(ticker);ticker=setInterval(tick,250);if(REC())REC().init(a)},begin,between,finale,phase,pub,act,phone,card,lobby,lineId,reset,hush,chan,note,
   _:{get A(){return A},season,epOf,ask,scene,doors,G,busy,deal,split,later,quest,timeTrip,skip:()=>stage&&stage.end()}};
 })();

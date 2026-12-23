@@ -45,7 +45,7 @@ function deal(level){
   if(LIST[id].away&&window.GN_PLACES){const all=Object.keys(GN_PLACES.all).filter(p=>!level||p!==level.place),p=all[Math.floor(Math.random()*all.length)];if(level)level=Object.assign({},level,{place:p})}
   return level;
 }
-const TIMES=["study","turn","ask","timer","time","clock","day","mins"];
+const TIMES=["study","turn","ask","timer","time","clock","day","mins","air"];
 /* after everything else has had its say about the settings */
 function cfg(c){const t=get();if(t&&t.clock)TIMES.forEach(k=>{if(typeof c[k]==="number"&&c[k]>0)c[k]=k==="mins"?Math.max(2,Math.round(c[k]*t.clock)):Math.max(5,Math.round(c[k]*t.clock))});return c}
 /* what a loss does to the chances: {cost, free} */

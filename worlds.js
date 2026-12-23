@@ -20,7 +20,7 @@ const hover=(x,y,s,c,d)=>`<g class="w-drift" style="animation-duration:${d}s;ani
 const dome=(x,y,r,c)=>`<path d="M${x-r} ${y}A${r} ${r} 0 0 1 ${x+r} ${y}Z" fill="${c}" opacity=".18"/><path d="M${x-r} ${y}A${r} ${r} 0 0 1 ${x+r} ${y}M${x-r*.5} ${y}Q${x-r*.45} ${y-r*.75} ${x} ${y-r}Q${x+r*.45} ${y-r*.75} ${x+r*.5} ${y}" fill="none" stroke="${c}" stroke-width="4" opacity=".6"/>`;
 
 const S={
-/* ---------- aboard The Banniker ---------- */
+/* ---------- aboard The Banneker ---------- */
 /* Flaugin: the ship's lounge on red alert. Somebody aboard can't be trusted */
 flaugin:()=>svg(lg("a","#1d1220","#070409",1)+rg("red","#ff1f3a",.8)+lg("w","#0b1440","#2a0f4c",0)+rg("warm","#ffab4a",.55)+rg("neb","#b04bff",.55)+rg("cy","#28d7ff",.5)+rg("halo","#7cc4ff",.6),
   `${back}<path d="M0 0H1600V110Q800 30 0 110Z" fill="#0d0a14"/><path d="M250 84Q800 26 1350 84" stroke="#28d7ff" stroke-width="7" fill="none"/>

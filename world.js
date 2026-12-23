@@ -34,13 +34,13 @@ window.GN_CINE=(function(){
 "use strict";
 const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 let box=null,t=0,after=null,t2=0;
-const CUE={intro:"intro",act:"transition",reveal:"danger",win:"win",lose:"lose",power:"power",reward:"reward"};
+const CUE={intro:"intro",act:"transition",reveal:"reveal",win:"win",lose:"lose",power:"power",reward:"reward"};
 const LEN={boot:3200,intro:5200,act:1900,reveal:4600,win:5600,lose:4600,power:2000,reward:2200};
 const mk=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 /* o: {game,title,sub,eyebrow,who:[{av,name}],mood,ms,cue,done,where,sahab: the mood of the family cat, who strolls in from the side} */
 /* The Johnsons travel through space and time: every story game is a stop on the trip. `where` is [place, when]. */
 function sky(){const s=mk("div","warp-sky");for(let i=0;i<28;i++){const st=mk("i");st.style.cssText=`--a:${(i*137.5%360).toFixed(1)}deg;animation-delay:-${(i*.37%1.1).toFixed(2)}s`;s.append(st)}return s}
-/* The Banniker, the family ship: whoever is riding sits under the canopy, and Sahab is losing the fight with the hood. */
+/* The Banneker, the family ship: whoever is riding sits under the canopy, and Sahab is losing the fight with the hood. */
 /* When only the family is aboard, the whole crew is in the picture already. Guests get a seat in the open one. form: core, rover or transport */
 function car(who,form){
   const AV=window.GN_AV;
@@ -83,7 +83,7 @@ function show(kind,o){
   if(o.sahab&&AV){const c=mk("div","cine-cat");c.append(AV.el("sahab",o.sahab,"xl full"));box.append(c)}
   document.body.append(box);
   let ms=o.ms||(o.tone?5600:LEN[kind])||3000;if(reduce)ms=Math.min(ms,2600);
-  const cue=o.cue===undefined?CUE[kind]:o.cue;if(cue&&o.sound!==false&&S&&S.has(o.game))S.cue(o.game,cue);
+  const cue=o.cue===undefined?CUE[kind]:o.cue;if(cue&&o.sound!==false&&S&&S.has(o.game))S.cue(o.game,cue,ms/1000);
   after=o.done||null;box.addEventListener("click",()=>stop());
   t=setTimeout(stop,ms);return ms;
 }

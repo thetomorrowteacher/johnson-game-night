@@ -1,5 +1,5 @@
 /* Where every game happens, and the cut scene for each moment of it.
-   kind "trip": The Banniker flies the crew there. "night": it starts on the ship and Morpheus builds the place around them.
+   kind "trip": The Banneker flies the crew there. "night": it starts on the ship and Morpheus builds the place around them.
    place: [where, when]. Games in games/*.js that bring their own cine(phase, before) use those scenes and take only the kind from here.
    GN_MISSION.cine(phase, before, h) returns [kind, options] for GN_CINE.play, or null. h is what app.js lends it: H, nameOf, cast, plug. */
 window.GN_MISSION=(function(){

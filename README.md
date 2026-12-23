@@ -35,7 +35,7 @@ Each game has its own house rules, saved on the device that hosts:
 - Also per game: number of Flaugers or Parrots (6+ players), Tweakin details changed (1 to 3), RuleBreakers word/number mode and guesses (1 to 3).
 
 ## Music
-Game Show Grind plays on the home screen. Cuts from Lofi Gameshow, Spin the Wreck, Spin the Wreck 2 and Gravity Glitch (in `music/`) play under the lobby, the deal, the talking, voting and results, with short stingers for the deal, "go", votes and wins. Music only plays on the TV, never on phones.
+The cockpit, the opening and 15 of the games play recorded tracks from `music/games/`, made with [ACE Music](https://acemusic.ai) (see `music/games/CREDITS.md`). `score.js` lists them in `FILES` with the second where each loop closes or each hit lands. Buckets, Run It Back and Space Racer are played by the built-in band. Game Show Grind (`theme.mp3`) is the fallback for the home screen. Cuts from Lofi Gameshow, Spin the Wreck, Spin the Wreck 2 and Gravity Glitch (in `music/`) play under the lobby, the deal, the talking, voting and results, with short stingers for the deal, "go", votes and wins. Music only plays on the TV, never on phones.
 
 ## Intro, transitions and ratings
 - First visit each session plays the Adventures with the Johnsons logo scene (tap or any key skips), then the home screen.
@@ -72,12 +72,12 @@ Each newer game is a plugin in `games/` that registers on `window.GN_PLUGINS`; `
 - **Dungeons & Johnsons** (`dnd`): a team storyline adventure in the spirit of tabletop role-playing. Three stories, six heroes, votes, big-die rolls and fights on a 3D stage. Stories live in `games/dnd-stories.js`.
 - **Check Yaself** (`chess`): chess as a live role-playing battle. Every phone is one or more pieces, nobody waits for a turn (or pick Take turns), pieces fight, level up and use powers.
 
-Every game is its own place. **Adventures** (`dnd`, `glitch`, `escape`, `mafia`, `rules`, `runback`, `racer`) are trips The Banniker flies to; the rest are **game nights** that Morpheus builds on board. The pieces:
+Every game is its own place. **Adventures** (`dnd`, `glitch`, `escape`, `mafia`, `rules`, `runback`, `racer`) are trips The Banneker flies to; the rest are **game nights** that Morpheus builds on board. The pieces:
 - `worlds.js`: the 18 places, painted in code (`worlds/agenda.jpg` is the one painted picture). `world.js` shows them, adds the weather in the air, and runs arrivals and cut scenes.
 - `missions.js`: what each game's cut scenes say and when: arrival, intro, reveals, wins and losses.
 - `score.js`: the music, background sound and cues for each game, which shift with the phase of the round.
 - `avatars/<id>/`: Dot's art for the family and Sahab. `face-<mood>.webp` for small spots, `<mood>.webp` for whole bodies, plus costumes (`hero`, `royal`, `sleuth`, `champ`). `avatars.js` picks the file; `FIT` says which costume a game wears.
-- `avatars/ship/`: The Banniker as `core`, `rover` and `transport` with the crew inside, and `empty` for nights with guests. `worlds/story/`: the painted shots in the opening film.
+- `avatars/ship/`: The Banneker as `core`, `rover` and `transport` with the crew inside, and `empty` for nights with guests. `worlds/story/`: the painted shots in the opening film.
 - `tutorials.js`: the how-to-play film for each game, drawn from its own world and the family cartoons (`avatars/`), with a voice reading in `voice/`.
 - `league.js`: the opening film and the "Brought back to Earth" facts.
 - `tiles/`: home screen pictures, made from the world and the cartoons.
@@ -87,7 +87,7 @@ The server function source lives in `supabase/functions/gamenight/index.ts` (act
 ## Background and motion
 `bg.js` keeps the mood of the screen; its old drifting background is off now that the ship draws the sky (`cockpit.js`). Screen changes rotate between bar, iris, stripe and curtain transitions. Everything respects reduced-motion settings.
 
-## The home screen: the Banniker's cockpit
+## The home screen: the Banneker's cockpit
 
 On a TV or laptop the home screen is the ship's cockpit (`cockpit.js`, `cockpit.css`): the crew from behind in their seats, space and other times going past the window, and each game a place on the flight console. Arrow keys, clicks or taps pick a place and Enter flies there, which presses that game's own button in `index.html`. Left alone, the ship drifts on to the next place by itself. Phones and tall screens see the same sky above the list of games. A new game needs only its `.game-tile` article; its place and year come from `missions.js`, and Morpheus' line about it from `LINES` in `cockpit.js`.
 

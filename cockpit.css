@@ -1,4 +1,4 @@
-/* The Banniker: the sky behind every screen that isn't inside a game, the ship's colors, and the cockpit home screen (cockpit.js). */
+/* The Banneker: the sky behind every screen that isn't inside a game, the ship's colors, and the cockpit home screen (cockpit.js). */
 #sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;display:none}
 .in-ship #sky{display:block}
 .in-ship #bgfx{display:none}

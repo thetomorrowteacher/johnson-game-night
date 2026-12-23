@@ -2055,6 +2055,7 @@ var Music=(function(){
     if(ph==="cards")return "quiet";if(ph==="vote"||ph==="final"||ph==="guess")return g==="glitch"||g==="flaugin"?"peak":"tension";
     const c=clockSeg(H.clock);return g==="glitch"||g==="flaugin"||g==="copycat"?(c&&c.k==="open"?"tension":"main"):(c&&c.k==="open"&&c.secs&&H.leakN>1?"tension":"main");
   }
+  const SHIP=window.GN_SHIP;
   function scene(){
     if(!on||mode==="player")return [null,0];
     if(mode==="host"&&H&&!vis("vSetup")&&!vis("vHome")){
@@ -2075,6 +2076,7 @@ var Music=(function(){
       if(vis("vGuess"))return [null,0];
       if(vis("vResult"))return ["party",0.33];
     }
+    if(SHIP&&SHIP.waiting())return [null,0];   // the opening starts when somebody comes aboard
     return ["theme",0.45];
   }
   function ramp(name,target){
@@ -2091,7 +2093,9 @@ var Music=(function(){
     btn.setAttribute("aria-pressed",String(on));btn.title=on?"Turn music off (M)":"Turn music on (M)";
     let [track,vol]=unlocked?scene():[null,0];
     const pt=unlocked?part():null;SCORE.volume(window.__gnAnnTalking?0.3:1);
-    if(pt){track=null;if(on)SCORE.go(H.game,pt);else SCORE.stop()}else SCORE.stop();
+    if(pt){track=null;if(on)SCORE.go(H.game,pt);else SCORE.stop()}
+    else if(track==="theme"&&SCORE.FILES&&SCORE.FILES.home){track=null;if(on)SCORE.go("home",SHIP&&SHIP.playing()?"opening":vis("vHome")?"main":"quiet");else SCORE.stop()}
+    else SCORE.stop();
     const duck=(window.__gnAnnTalking?0.35:1)*(Date.now()<stingUntil?0.18:1);
     if(track!==current){
       if(track&&(track==="party"||track==="deal")&&decks[track])decks[track].currentTime=0;  // these start from the top each time
@@ -2107,6 +2111,7 @@ var Music=(function(){
     stingUntil=Date.now()+st[1]-600;sync();setTimeout(sync,st[1]-500);
     return true;
   }
+  document.addEventListener("gn:aboard",()=>sync());
   function unlock(){if(unlocked)return;unlocked=true;SCORE.unlock();sync()}
   ["pointerdown","keydown"].forEach(t=>document.addEventListener(t,unlock,{capture:true}));
   btn.addEventListener("click",()=>{on=!on;store.set("music",on);unlocked=true;sync()});

@@ -16,7 +16,7 @@ const ITEMS={
   grits:{name:"Hot Grits",say:"Spill them behind you. Slippery!"},
   bass:{name:"Bass Drop",say:"Shakes everybody close in front of you."},
   sahab:{name:"Sahab",say:"That cat jumps on the leader's windshield."},
-  warp:{name:"Warp",say:"The Banniker pulls you forward."}
+  warp:{name:"Warp",say:"The Banneker pulls you forward."}
 };
 const built={};
 function track(id){

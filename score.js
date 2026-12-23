@@ -7,41 +7,62 @@
    Recorded tracks (ACE Music) in music/games/ take over from the built-in players wherever they are listed in FILES. */
 window.GN_SCORE=(function(){
 "use strict";
-/* recorded cues that exist, for example {dnd:{main:1,peak:1,intro:1}} -> music/games/dnd-main.mp3 */
-const FILES={};
+/* The recorded tracks: glitch.main is music/games/glitch-main.mp3. For the beds (main, suspicion, peak) the number is the second where
+   the loop closes, for the one-offs it is the second where the big moment lands. A cue without a recording is played by the built-in band. */
+const FILES={
+  home:{main:44.898,theme:46,transition:1.74,sting:2.01},
+  agenda:{main:66.339,peak:31.119,intro:5.25,transition:0.85,sting:0.54,reward:0.69,win:7.04},
+  chess:{main:64.02,peak:42.668,intro:5.34,transition:1.25,sting:6.87,reward:2.4,win:10.56},
+  copycat:{main:57.08,peak:38.418,sting:6.1},
+  dnd:{main:70.864,peak:29.683,intro:7.41,transition:1.42,sting:4.6,reward:4.96,win:5},
+  escape:{main:44,peak:45.512,intro:12.03,transition:2.9,sting:6.02,reward:1.78,win:2.06},
+  flaugin:{main:49.418,suspicion:48.924,peak:37.106,intro:9.24,transition:1.53,sting:6.13,gotaway:3.1,reward:1.18,win:12.26},
+  floor:{main:64.124,peak:37.44,sting:5.64},
+  glitch:{main:70.156,suspicion:48.804,peak:45.033,intro:9.2,transition:2.47,sting:5.42,gotaway:3.35,reward:5.6,win:10.83},
+  ladder:{main:51.942,peak:50.136,sting:3.29},
+  mafia:{main:76.351,peak:46.385,sting:3.4},
+  rules:{main:63.605,peak:42.898,sting:4.52},
+  spades:{main:70.415,peak:47.956,sting:5.54},
+  taboo:{main:48.2,peak:27.403,sting:5.43},
+  uno:{main:67.112,peak:42.558,sting:1.82},
+  wave:{main:54.002,peak:45.576,sting:3.14}
+};
 const PHRYG=[0,1,3,5,7,8,10],MINOR=[0,2,3,5,7,8,10],MAJOR=[0,2,4,5,7,9,11],DORIAN=[0,2,3,5,7,9,10];
 /* root: MIDI note. prog: chord degrees, one per bar. motif: [step (16ths), scale degree, length in steps].
    k/s/h: kick, snare, hat patterns over 16 steps. x: the game's own percussion. */
 const SUITES={
-  glitch:{bpm:84,root:50,scale:MINOR,prog:[0,5,3,4],motif:[[0,0,3],[3,2,3],[6,4,4],[10,3,2],[12,2,4]],lead:"ghost",chord:"strings",bass:"synth",swing:0,air:"rain",spark:"zap",dark:1,
+  /* the ship itself: the opening and the cockpit */
+  home:{bpm:85.5,root:50,scale:MINOR,prog:[0,5,2,6],motif:[[0,0,3],[3,4,3],[6,7,2],[8,6,4],[12,4,4]],lead:"brass",chord:"strings",bass:"808",swing:0,air:"hum",spark:"sonar",
+    k:"x.....x.x.......",s:"....x.......x...",h:"x.x.x.x.x.x.x.x.",x:["tick8","x...x...x...x..."]},
+  glitch:{bpm:88,root:52,scale:MINOR,prog:[0,5,3,4],motif:[[0,0,3],[3,2,3],[6,4,4],[10,3,2],[12,2,4]],lead:"ghost",chord:"strings",bass:"synth",swing:0,air:"rain",spark:"zap",dark:1,
     k:"x.....x...x.....",s:"....x.......x..x",h:"x.x.x.x.x.x.x.x.",x:["heart","x.......x......."]},
-  escape:{bpm:100,root:52,scale:MINOR,prog:[0,0,3,4],motif:[[0,0,2],[2,0,2],[4,2,2],[6,3,2],[8,4,3],[12,6,4]],lead:"clav",chord:"stab",bass:"synth",swing:.08,
+  escape:{bpm:120,root:48,scale:MINOR,prog:[0,0,3,4],motif:[[0,0,2],[2,0,2],[4,2,2],[6,3,2],[8,4,3],[12,6,4]],lead:"clav",chord:"stab",bass:"synth",swing:.08,
     k:"x..x..x.x..x....",s:"....x.......x...",h:"xxx.xxx.xxx.xxxx",x:["clock","x...o...x...o..."],air:"hum",spark:"creak"},
-  agenda:{bpm:92,root:48,scale:MINOR,prog:[0,5,1,4],motif:[[0,4,2],[2,5,2],[4,4,4],[8,2,2],[10,1,2],[12,0,4]],lead:"vibes",chord:"trem",bass:"upright",swing:.12,
+  agenda:{bpm:112,root:52,scale:MINOR,prog:[0,5,1,4],motif:[[0,4,2],[2,5,2],[4,4,4],[8,2,2],[10,1,2],[12,0,4]],lead:"vibes",chord:"trem",bass:"upright",swing:.12,
     k:"x.......x.......",s:"............x...",h:"..x...x...x...x.",x:["bongo","x.ox..xox.o.x.oo"],air:"hum",spark:"sonar"},
-  dnd:{bpm:96,root:45,scale:DORIAN,prog:[0,6,3,4],motif:[[0,0,4],[4,4,4],[8,3,2],[10,4,2],[12,6,4]],lead:"flute",chord:"strings",bass:"808",swing:0,
+  dnd:{bpm:84,root:50,scale:MINOR,prog:[0,6,3,4],motif:[[0,0,4],[4,4,4],[8,3,2],[10,4,2],[12,6,4]],lead:"flute",chord:"strings",bass:"808",swing:0,
     k:"x.....x.x.......",s:"....x.......x...",h:"x.x.x.xxx.x.x.x.",x:["tom","x..............x"],air:"wind",spark:"chime"},
-  chess:{bpm:110,root:43,scale:MINOR,prog:[0,5,6,4],motif:[[0,0,3],[3,0,1],[4,4,4],[8,5,2],[10,4,2],[12,2,4]],lead:"brass",chord:"strings",bass:"808",swing:0,
+  chess:{bpm:90,root:48,scale:MINOR,prog:[0,5,6,4],motif:[[0,0,3],[3,0,1],[4,4,4],[8,5,2],[10,4,2],[12,2,4]],lead:"brass",chord:"strings",bass:"808",swing:0,
     k:"x..x....x.x.....",s:"....x..x....x.xx",h:"x.xxx.x.x.xxx.xx",x:["line","x.xxx.xxx.xxxxxx"],air:"grid",spark:"blip"},
-  flaugin:{bpm:76,root:45,scale:PHRYG,prog:[0,1,0,5],motif:[[0,0,4],[6,1,2],[8,0,4],[13,4,3]],lead:"ghost",chord:"strings",bass:"808",swing:0,air:"hum",spark:"vent",dark:1,
+  flaugin:{bpm:78,root:48,scale:MINOR,prog:[0,1,0,5],motif:[[0,0,4],[6,1,2],[8,0,4],[13,4,3]],lead:"ghost",chord:"strings",bass:"808",swing:0,air:"hum",spark:"vent",dark:1,
     k:"x.........x.....",s:"............x...",h:"..............x.",x:["heart","x.......x......."]},
-  mafia:{bpm:70,root:47,scale:MINOR,prog:[0,5,3,4],motif:[[0,4,4],[4,3,2],[6,2,2],[8,0,6]],lead:"ghost",chord:"strings",bass:"upright",swing:.1,air:"night",spark:"deep",dark:1,
+  mafia:{bpm:66,root:50,scale:MINOR,prog:[0,5,3,4],motif:[[0,4,4],[4,3,2],[6,2,2],[8,0,6]],lead:"ghost",chord:"strings",bass:"upright",swing:.1,air:"night",spark:"deep",dark:1,
     k:"x.......x.......",s:"............x...",h:"....x.......x...",x:["tom","x.....o....x...."]},
-  rules:{bpm:92,root:46,scale:PHRYG,prog:[0,1,5,4],motif:[[0,0,2],[2,1,2],[4,2,4],[8,1,2],[10,0,2],[12,4,4]],lead:"flute",chord:"strings",bass:"808",swing:0,air:"wind",spark:"gong",
+  rules:{bpm:100,root:45,scale:MINOR,prog:[0,1,5,4],motif:[[0,0,2],[2,1,2],[4,2,4],[8,1,2],[10,0,2],[12,4,4]],lead:"flute",chord:"strings",bass:"808",swing:0,air:"wind",spark:"gong",
     k:"x..x....x.x.....",s:"....x.......x...",h:"x.xxx.xxx.xxx.xx",x:["bongo","x..ox.o.x..ox.oo"]},
-  copycat:{bpm:112,root:48,scale:MAJOR,prog:[0,3,4,0],motif:[[0,0,2],[3,2,2],[6,4,2],[8,5,2],[10,4,2],[12,2,4]],lead:"pan",chord:"keys",bass:"upright",swing:.06,air:"jungle",spark:"squawk",
+  copycat:{bpm:118,root:53,scale:MAJOR,prog:[0,3,4,0],motif:[[0,0,2],[3,2,2],[6,4,2],[8,5,2],[10,4,2],[12,2,4]],lead:"pan",chord:"keys",bass:"upright",swing:.06,air:"jungle",spark:"squawk",
     k:"x..x....x..x....",s:"....x..x....x..x",h:"x.x.x.x.x.x.x.x.",x:["cow","x..x..x...x.x..."]},
-  taboo:{bpm:104,root:50,scale:DORIAN,prog:[0,3,0,4],motif:[[0,0,2],[2,2,1],[4,4,2],[7,3,1],[8,2,2],[12,0,3]],lead:"clav",chord:"stab",bass:"synth",swing:.1,air:"city",spark:"radio",
+  taboo:{bpm:104,root:43,scale:MINOR,prog:[0,3,0,4],motif:[[0,0,2],[2,2,1],[4,4,2],[7,3,1],[8,2,2],[12,0,3]],lead:"clav",chord:"stab",bass:"synth",swing:.1,air:"city",spark:"radio",
     k:"x..x..x...x.....",s:"....x.......x...",h:"x.x.x.xxx.x.x.xx",x:["cow","....x.......x..."]},
-  wave:{bpm:78,root:52,scale:MAJOR,prog:[0,5,3,4],motif:[[0,4,4],[4,2,4],[8,1,4],[12,2,4]],lead:"vibes",chord:"strings",bass:"808",swing:0,air:"dream",spark:"chime",
+  wave:{bpm:80,root:50,scale:MAJOR,prog:[0,5,3,4],motif:[[0,4,4],[4,2,4],[8,1,4],[12,2,4]],lead:"vibes",chord:"strings",bass:"808",swing:0,air:"dream",spark:"chime",
     k:"x.........x.....",s:"........x.......",h:"....x.......x...",x:["vinyl","................"]},
-  spades:{bpm:88,root:48,scale:DORIAN,prog:[0,3,1,4],motif:[[0,4,2],[2,3,2],[4,2,3],[8,0,2],[11,2,1],[12,4,4]],lead:"vibes",chord:"keys",bass:"upright",swing:.2,air:"grill",spark:"laugh",
+  spades:{bpm:92,root:45,scale:DORIAN,prog:[0,3,1,4],motif:[[0,4,2],[2,3,2],[4,2,3],[8,0,2],[11,2,1],[12,4,4]],lead:"vibes",chord:"keys",bass:"upright",swing:.2,air:"grill",spark:"laugh",
     k:"x.....xx..x.....",s:"....x.......x...",h:"x.xxx.xxx.xxx.xx",x:["bongo","..x...o...x..oo."]},
-  uno:{bpm:138,root:45,scale:MINOR,prog:[0,5,6,4],motif:[[0,0,1],[2,2,1],[4,4,1],[6,7,1],[8,4,2],[12,2,2]],lead:"chip",chord:"stab",bass:"chipb",swing:0,air:"grid",spark:"blip",
+  uno:{bpm:108,root:52,scale:MINOR,prog:[0,5,6,4],motif:[[0,0,1],[2,2,1],[4,4,1],[6,7,1],[8,4,2],[12,2,2]],lead:"chip",chord:"stab",bass:"chipb",swing:0,air:"grid",spark:"blip",
     k:"x...x...x...x...",s:"....x.......x...",h:"..x...x...x...x.",x:["tick8","x.xxx.x.x.xxx.x."]},
-  floor:{bpm:118,root:45,scale:MINOR,prog:[0,5,2,6],motif:[[0,0,3],[3,2,3],[6,4,2],[8,6,4],[12,4,4]],lead:"brass",chord:"strings",bass:"synth",swing:0,air:"city",spark:"siren",
+  floor:{bpm:128,root:50,scale:MINOR,prog:[0,5,2,6],motif:[[0,0,3],[3,2,3],[6,4,2],[8,6,4],[12,4,4]],lead:"brass",chord:"strings",bass:"synth",swing:0,air:"city",spark:"siren",
     k:"x...x...x...x...",s:"....x.......x...",h:"..x...x...x...x.",x:["cow","x..x..x..x..x.x."]},
-  ladder:{bpm:108,root:50,scale:DORIAN,prog:[0,4,3,0],motif:[[0,0,2],[2,2,2],[4,4,2],[6,6,2],[8,7,4]],lead:"chip",chord:"keys",bass:"synth",swing:.05,air:"grid",spark:"zap",
+  ladder:{bpm:110,root:53,scale:MAJOR,prog:[0,4,3,0],motif:[[0,0,2],[2,2,2],[4,4,2],[6,6,2],[8,7,4]],lead:"chip",chord:"keys",bass:"synth",swing:.05,air:"grid",spark:"zap",
     k:"x.....x.x.......",s:"....x.......x...",h:"x.x.x.x.x.x.x.xx",x:["tick8","x..x..x.x..x..x."]},
   buckets:{bpm:94,root:41,scale:DORIAN,prog:[0,0,3,4],motif:[[0,4,2],[3,3,1],[4,4,2],[8,6,2],[10,4,2],[13,2,3]],lead:"brass",chord:"stab",bass:"808",swing:.14,air:"crowd",spark:"horn",
     k:"x..x..x...x.x...",s:"....x.......x...",h:"x.xxx.xxx.xxx.xx",x:["line","....x.......x.x."]},
@@ -119,17 +140,19 @@ function wash(A,type,f,q,v,hz2,depth){if(!longN){longN=C.createBuffer(1,C.sample
   const s=C.createBufferSource(),b=C.createBiquadFilter(),g=C.createGain();s.buffer=longN;s.loop=true;b.type=type;b.frequency.value=f;b.Q.value=q;g.gain.value=v;s.connect(b);b.connect(g);g.connect(A.out);s.start(0,Math.random()*3);A.n.push(s);
   if(hz2){const l=C.createOscillator(),lg=C.createGain();l.frequency.value=hz2;lg.gain.value=v*depth;l.connect(lg);lg.connect(g.gain);l.start();A.n.push(l)}}
 function drone(A,f,v){const g=C.createGain(),x=lp(240,1,g);g.gain.value=v;g.connect(A.out);[f,f*1.006,f*1.5].forEach(q=>{const o=C.createOscillator();o.type="sawtooth";o.frequency.value=q;o.connect(x);o.start();A.n.push(o)})}
+/* the lowest note of the suite, so the hum of a place is in tune with its music */
+const low=A=>hz((A.id?SUITES[A.id].root:45)%12+24+(A.id&&SUITES[A.id].root%12<5?12:0));
 const AIRS={
   rain(A){wash(A,"highpass",2600,.5,.09,.13,.3);wash(A,"lowpass",300,.7,.16,.07,.5)},
-  hum(A){drone(A,49,.09);wash(A,"bandpass",420,.8,.05,.09,.4)},
+  hum(A){drone(A,low(A),.09);wash(A,"bandpass",420,.8,.05,.09,.4)},
   night(A){wash(A,"lowpass",520,.6,.3,.11,.8);wash(A,"bandpass",4600,22,.12,7,.9)},
   wind(A){wash(A,"bandpass",520,2.2,.2,.08,.8);wash(A,"bandpass",980,5,.06,.13,.9)},
   jungle(A){wash(A,"bandpass",5200,18,.12,9,.9);wash(A,"bandpass",3300,24,.09,5,.9);wash(A,"lowpass",400,.6,.1)},
   city(A){wash(A,"lowpass",260,.7,.3,.06,.4);wash(A,"bandpass",900,1,.03,.1,.6)},
-  dream(A){wash(A,"bandpass",700,1.4,.08,.05,.8);drone(A,82,.03)},
+  dream(A){wash(A,"bandpass",700,1.4,.08,.05,.8);drone(A,low(A)*2,.03)},
   grill(A){wash(A,"highpass",4200,.5,.035,11,.9);wash(A,"bandpass",520,1.2,.06,.4,.5)},
   crowd(A){wash(A,"bandpass",760,.7,.16,.07,.8);wash(A,"bandpass",1500,1.6,.05,.31,.9)},
-  grid(A){drone(A,55,.05);wash(A,"highpass",6500,.4,.012)}
+  grid(A){drone(A,low(A),.05);wash(A,"highpass",6500,.4,.012)}
 };
 const rn=(a,b)=>a+Math.random()*(b-a);
 const SPARK={
@@ -171,24 +194,33 @@ function step(now){
     c.t+=st;c.n++;
   }
 }
-function fade(c){const L=mixOf(c);c.lpf.frequency.cancelScheduledValues(C.currentTime);c.lpf.frequency.linearRampToValueAtTime(L.cut&&c.file&&!FILES[c.id].suspicion?L.cut:18000,C.currentTime+1.2);if(FILES[c.id])bed(c)}
-const bufs={};
-function load(id,name){const k=id+"-"+name;if(!bufs[k])bufs[k]=fetch("music/games/"+k+".mp3").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>C.decodeAudioData(b)).catch(()=>null);return bufs[k]}
+/* recorded beds have fewer layers than the band, so quiet scenes play them from the next room */
+const NEXTDOOR={quiet:[.42,1500],main:[.82,18000],tension:[.8,1100],after:[.6,18000]};
+function fade(c){const F=FILES[c.id],n=F&&(c.scene==="tension"&&F.suspicion?null:NEXTDOOR[c.scene])||[1,18000],t=C.currentTime;
+  c.lpf.frequency.cancelScheduledValues(t);c.lpf.frequency.setValueAtTime(c.lpf.frequency.value,t);c.lpf.frequency.exponentialRampToValueAtTime(n[1],t+1.2);
+  c.lvl.gain.cancelScheduledValues(t);c.lvl.gain.setValueAtTime(c.lvl.gain.value,t);c.lvl.gain.linearRampToValueAtTime(n[0],t+1.2);if(F)bed(c)}
+let bufs={};
+const BED=["main","suspicion","peak"],LAP=1.5;
+/* close the loop: the bars after the loop point are laid over the opening bars, so the repeat can't be heard */
+function lap(b,end){const sr=b.sampleRate,L=Math.round(end*sr),n=Math.min(Math.round(LAP*sr),b.length-L);if(n<sr*.2)return;for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++){const k=i/n*Math.PI/2;d[i]=d[i]*Math.sin(k)+d[L+i]*Math.cos(k)}}}
+function load(id,name){const k=id+"-"+name;if(!bufs[k]){const e=bufs[k]={b:null};e.p=fetch("music/games/"+k+".mp3").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>C.decodeAudioData(b)).then(b=>{if(BED.includes(name))lap(b,FILES[id][name]);return e.b=b}).catch(()=>null)}return bufs[k].p}
+/* fetch a game's other recordings one by one while people are joining, and let go of the last game's */
+async function stock(id){Object.keys(bufs).forEach(k=>{if(k.split("-")[0]!==id)delete bufs[k]});for(const n of Object.keys(FILES[id]||{})){if(!cur||cur.id!==id)return;await load(id,n)}}
 /* recorded beds: crossfade, and keep the place in the bar when the scene changes */
 function bed(c){
-  const F=FILES[c.id],want=c.scene==="peak"&&F.peak?"peak":c.scene==="tension"&&F.suspicion?"suspicion":F.main?"main":null;if(!want||c.playing===want)return;c.playing=want;
-  load(c.id,want).then(b=>{if(!b||cur!==c||c.playing!==want)return;c.file=true;const now=C.currentTime,s=C.createBufferSource(),g=C.createGain();s.buffer=b;s.loop=true;
-    g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.8,now+1.1);s.connect(g);g.connect(c.lpf);
-    const bar=240/c.S.bpm;s.start(now,((now-c.t0)%(bar*4))%b.duration);
+  const F=FILES[c.id],want=c.scene==="opening"&&F.theme?"theme":c.scene==="peak"&&F.peak?"peak":c.scene==="tension"&&F.suspicion?"suspicion":F.main?"main":null;if(!want||c.playing===want)return;c.playing=want;
+  load(c.id,want).then(b=>{if(!b||cur!==c||c.playing!==want)return;c.file=true;const now=C.currentTime,s=C.createBufferSource(),g=C.createGain(),bar=240/c.S.bpm;s.buffer=b;if(BED.includes(want)){s.loop=true;s.loopStart=0;s.loopEnd=F[want]}
+    g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.8,now+1.1);s.connect(g);g.connect(c.lvl);
+    s.start(now,want==="theme"?0:((now-c.t0)%(bar*4)+bar*4)%(bar*4));
     if(c.src){const o=c.src;o.g.gain.cancelScheduledValues(now);o.g.gain.setValueAtTime(o.g.gain.value,now);o.g.gain.exponentialRampToValueAtTime(.0001,now+1.3);o.s.stop(now+1.4)}c.src={s,g}});
 }
 function go(id,scene){
   const S=SUITES[id];if(!S)return stop();if(!ctx())return;
   if(cur&&cur.id===id){if(cur.scene!==scene&&cur.next!==scene)cur.next=scene;else if(cur.scene===scene)cur.next=null;return}
   stop();echo.delayTime.value=60/S.bpm*.75;
-  const out=C.createGain(),lpf=C.createBiquadFilter();lpf.type="lowpass";lpf.frequency.value=18000;lpf.connect(out);out.connect(bus);out.gain.setValueAtTime(.0001,C.currentTime);out.gain.exponentialRampToValueAtTime(1,C.currentTime+1.2);
-  cur={id,S,scene,next:null,out:lpf,end:out,lpf,n:0,t:C.currentTime+.12,t0:C.currentTime+.12,file:false};
-  if(FILES[id])fade(cur);airOn(id);
+  const out=C.createGain(),lpf=C.createBiquadFilter(),lvl=C.createGain();lvl.connect(lpf);lpf.type="lowpass";lpf.frequency.value=18000;lpf.connect(out);out.connect(bus);out.gain.setValueAtTime(.0001,C.currentTime);out.gain.exponentialRampToValueAtTime(1,C.currentTime+1.2);
+  cur={id,S,scene,next:null,out:lpf,end:out,lpf,lvl,n:0,t:C.currentTime+.12,t0:C.currentTime+.12,file:false};
+  if(FILES[id])fade(cur);stock(id);airOn(id);
   clearInterval(timer);timer=setInterval(()=>{if(cur&&C.state==="running"){if(cur.t<C.currentTime-.5)cur.t=C.currentTime+.05;step(C.currentTime)}},50);
 }
 function stop(){airOff();if(!cur)return;const c=cur;cur=null;clearInterval(timer);const t=C.currentTime;c.end.gain.cancelScheduledValues(t);c.end.gain.setValueAtTime(Math.max(.0001,c.end.gain.value),t);c.end.gain.exponentialRampToValueAtTime(.0001,t+.7);setTimeout(()=>{if(c.src)try{c.src.s.stop()}catch(e){}c.end.disconnect()},900)}
@@ -216,22 +248,31 @@ const CUES={
     boom(S,t+st*32,1,to);[0,2,4,7,9].forEach(k=>{VOICE.brass(hz(deg(S,k,1)+12),t+st*32,st*10,.32,to);VOICE.bell(hz(deg(S,k,1)+24),t+st*(32+k*.3),st*10,.25,to)});return st*48},
   lose(S,t,to,st){[4,3,2].forEach((d,i)=>VOICE[S.lead==="clav"?"mute":S.lead](hz(deg(S,d)+12),t+i*st*3,st*2.6,.6,to));const f=hz(S.root),g=env(t+st*9,.04,st*9,.35,to,.5),x=lp(900,2,g),o=osc("sawtooth",f*1.06,t+st*9,st*9,x);o.frequency.linearRampToValueAtTime(f*.86,t+st*18);DR.tom(t+st*9,.8,to);return st*22}
 };
-const REC={caught:"sting",gotaway:"gotaway",boot:"transition",intro:"intro",transition:"transition",reward:"reward",win:"win",power:"sting",hit:"sting"};
+CUES.reveal=CUES.danger;
+/* which recording a cue uses, the second at which its big moment has to land (0: play it from the top), and how long it may ring on */
+const REC={caught:["sting",1.72,3.4],gotaway:["gotaway",1.72,5.2],reveal:["sting",.9,3.6],intro:["intro",1.2,9],transition:["transition",.9,1.6],reward:["reward",0,3.2],win:["win",0,14]};
 let cueOut=null;
-function cue(id,name){
+/* secs: how long the picture stays up, if the cue belongs to one */
+function cue(id,name,secs){
   const S=SUITES[id];if(!S||!CUES[name]||!ctx())return 0;
-  const st=60/S.bpm/4,out=C.createGain();out.gain.value=.6;out.connect(bus);
+  const st=60/S.bpm/4,out=C.createGain(),F=FILES[id],R=name==="intro"&&F&&!F.intro?["sting",id==="home"?.15:1.2,4.2]:REC[name],rec=R&&F&&F[R[0]]?bufs[id+"-"+R[0]]:null,b=rec&&rec.b;out.gain.value=.6;out.connect(bus);
   /* land on the beat if the bed is playing */
-  let t=C.currentTime+.03;if(cur&&cur.id===id&&C.state==="running"){const b=st*2,k=(t-cur.t0)/b;t=cur.t0+Math.ceil(k)*b}
-  if(cueOut&&name!=="hit"&&name!=="reward"){const o=cueOut;o.gain.setValueAtTime(o.gain.value,C.currentTime);o.gain.linearRampToValueAtTime(.0001,C.currentTime+.25)}
-  cueOut=out;let len=6;
-  if(FILES[id]&&FILES[id][REC[name]]){load(id,REC[name]).then(b=>{if(!b){CUES[name](S,t,out,st);return}if(name==="caught"||name==="gotaway"){hearts(t,out);t+=1.7}const s=C.createBufferSource();s.buffer=b;s.connect(out);s.start(Math.max(t,C.currentTime))});len=FILES[id][REC[name]]>1?FILES[id][REC[name]]:6}
-  else len=CUES[name](S,t,out,st);
-  dip(len*1000*(name==="hit"?.3:.8),["win","lose","intro","caught","gotaway"].includes(name)?.05:.3);
+  let t=C.currentTime+.03;if(!b&&cur&&cur.id===id&&C.state==="running"){const q=st*2,k=(t-cur.t0)/q;t=cur.t0+Math.ceil(k)*q}
+  if(cueOut&&name!=="hit"&&name!=="reward"){const o=cueOut;o.gain.cancelScheduledValues(C.currentTime);o.gain.setValueAtTime(o.gain.value,C.currentTime);o.gain.linearRampToValueAtTime(.0001,C.currentTime+.25)}
+  cueOut=out;let len;
+  if(b){const at=R[1]?F[R[0]]:0,from=Math.max(0,at-R[1]),wait=Math.max(0,R[1]-at),s=C.createBufferSource();
+    len=Math.min(b.duration-from+wait,R[1]+R[2],name==="intro"&&secs?Math.max(3,secs+.6):99);
+    s.buffer=b;s.connect(out);out.gain.setValueAtTime(from?.0001:.95,t+wait);if(from)out.gain.exponentialRampToValueAtTime(.95,t+wait+.18);out.gain.setValueAtTime(.95,t+len-1);out.gain.exponentialRampToValueAtTime(.0001,t+len);
+    s.start(t+wait,from);s.stop(t+len+.1);if(name==="caught"||name==="gotaway")hearts(t,out)}
+  else{len=CUES[name](S,t,out,st);if(R&&F&&F[R[0]])load(id,R[0])}
+  dip(len*1000*(name==="hit"?.3:b?.72:.8),["win","lose","intro","caught","gotaway"].includes(name)?.05:.3);
   setTimeout(()=>out.disconnect(),(len+4)*1000);
   return len;
 }
-return {go,cue,stop,has:id=>!!SUITES[id],unlock:ctx,playing:()=>cur&&{id:cur.id,scene:cur.next||cur.scene},
+return {go,cue,stop,
+  /* get a suite's recordings ready before anything plays */
+  prep(id){if(ctx())Object.keys(FILES[id]||{}).forEach(n=>load(id,n))},
+  has:id=>!!SUITES[id],unlock:ctx,playing:()=>cur&&{id:cur.id,scene:cur.next||cur.scene},
   volume(v){if(v===vol)return;vol=v;if(bus)bus.gain.linearRampToValueAtTime(v,C.currentTime+.35)},SUITES,FILES,
   /* render a cue or a scene to samples (for checking levels) */
   async _bounce(id,what,secs){const keep=[C,bus,wet,echo,noiseB,cur];C=null;const A=window.AudioContext;window.AudioContext=function(){return new OfflineAudioContext(2,44100*secs,44100)};

@@ -1,5 +1,21 @@
 # Game music credits
 
+## Made with Suno
+
+Songs made on the Johnson family's [Suno](https://suno.com) Pro account and picked by Ennis on 2026-12-23, then cut into loops and one-offs. The full songs are not in this repository.
+
+| Song | Plays in | Files |
+|---|---|---|
+| Banneker 1 | The cockpit and the show opening | `home-main`, `home-theme`, `home-sting` |
+| Tweakin 1 | Tweakin, while the crew investigates | `glitch-main`, `glitch-intro`, `glitch-gotaway` |
+| Tweakin 2 | Tweakin, the vote and the reveal | `glitch-suspicion`, `glitch-peak`, `glitch-sting`, `glitch-win` |
+| Throne of Stars | Check Yaself | `chess-main`, `chess-peak`, `chess-intro`, `chess-sting`, `chess-win` |
+| The Static | Space Racer | `racer-main`, `racer-peak`, `racer-intro`, `racer-sting`, `racer-win` |
+
+These replace the ACE Music files of the same names listed further down.
+
+## Made with ACE Music
+
 AI-generated instrumental music made with [ACE Music](https://acemusic.ai).
 
 - **Model:** ACE Music V1 Flash (4-bit language model, MLX), `acemusic` 0.3.2

@@ -4,37 +4,46 @@
      GN_SCORE.go(game, scene)  keep playing `scene` (see SCENES), changing over on the next bar
      GN_SCORE.cue(game, name)  a one-off: intro, transition, hit, reward, power, danger, win, lose
      GN_SCORE.stop()
-   Recorded tracks (ACE Music) in music/games/ take over from the built-in players wherever they are listed in FILES. */
+   Recorded tracks (Suno and ACE Music) in music/games/ take over from the built-in players wherever they are listed in FILES. */
 window.GN_SCORE=(function(){
 "use strict";
 /* The recorded tracks: glitch.main is music/games/glitch-main.mp3. For the beds (main, suspicion, peak) the number is the second where
    the loop closes, for the one-offs it is the second where the big moment lands. A cue without a recording is played by the built-in band. */
 const FILES={
-  home:{main:44.898,theme:46,transition:1.74,sting:2.01},
+  home:{main:83.21,theme:52,sting:2.01},
   agenda:{main:66.339,peak:31.119,intro:5.25,transition:0.85,sting:0.54,reward:0.69,win:7.04},
-  chess:{main:64.02,peak:42.668,intro:5.34,transition:1.25,sting:6.87,reward:2.4,win:10.56},
+  chess:{main:75.81,peak:25.27,intro:5.34,sting:6.87,win:.01},
   copycat:{main:57.08,peak:38.418,sting:6.1},
   dnd:{main:70.864,peak:29.683,intro:7.41,transition:1.42,sting:4.6,reward:4.96,win:5},
   escape:{main:44,peak:45.512,intro:12.03,transition:2.9,sting:6.02,reward:1.78,win:2.06},
   flaugin:{main:49.418,suspicion:48.924,peak:37.106,intro:9.24,transition:1.53,sting:6.13,gotaway:3.1,reward:1.18,win:12.26},
   floor:{main:64.124,peak:37.44,sting:5.64},
-  glitch:{main:70.156,suspicion:48.804,peak:45.033,intro:9.2,transition:2.47,sting:5.42,gotaway:3.35,reward:5.6,win:10.83},
+  glitch:{main:47.99,suspicion:21.1,peak:21.1,intro:9.2,sting:5.42,gotaway:3.35,win:.01},
   ladder:{main:51.942,peak:50.136,sting:3.29},
   mafia:{main:76.351,peak:46.385,sting:3.4},
+  racer:{main:64,peak:42.67,intro:7.2,sting:5.42,win:.01},
   rules:{main:63.605,peak:42.898,sting:4.52},
   spades:{main:70.415,peak:47.956,sting:5.54},
   taboo:{main:48.2,peak:27.403,sting:5.43},
   uno:{main:67.112,peak:42.558,sting:1.82},
   wave:{main:54.002,peak:45.576,sting:3.14}
 };
+/* Songs that were cut into beds. Their parts can have different tempos, so the length of a beat is kept for each: a change waits for
+   the next beat of the bed that is playing, and a bed that comes back goes on from the bar where it left off. */
+const BEAT={
+  home:{main:60/92.3},
+  glitch:{main:60/80.02,suspicion:60/91,peak:60/91},
+  chess:{main:60/75.98,peak:60/75.98},
+  racer:{main:60/90,peak:60/90}
+};
 const PHRYG=[0,1,3,5,7,8,10],MINOR=[0,2,3,5,7,8,10],MAJOR=[0,2,4,5,7,9,11],DORIAN=[0,2,3,5,7,9,10];
 /* root: MIDI note. prog: chord degrees, one per bar. motif: [step (16ths), scale degree, length in steps].
    k/s/h: kick, snare, hat patterns over 16 steps. x: the game's own percussion. */
 const SUITES={
   /* the ship itself: the opening and the cockpit */
-  home:{bpm:85.5,root:50,scale:MINOR,prog:[0,5,2,6],motif:[[0,0,3],[3,4,3],[6,7,2],[8,6,4],[12,4,4]],lead:"brass",chord:"strings",bass:"808",swing:0,air:"hum",spark:"sonar",
+  home:{bpm:92.3,root:50,scale:MINOR,prog:[0,5,2,6],motif:[[0,0,3],[3,4,3],[6,7,2],[8,6,4],[12,4,4]],lead:"brass",chord:"strings",bass:"808",swing:0,air:"hum",spark:"sonar",
     k:"x.....x.x.......",s:"....x.......x...",h:"x.x.x.x.x.x.x.x.",x:["tick8","x...x...x...x..."]},
-  glitch:{bpm:88,root:52,scale:MINOR,prog:[0,5,3,4],motif:[[0,0,3],[3,2,3],[6,4,4],[10,3,2],[12,2,4]],lead:"ghost",chord:"strings",bass:"synth",swing:0,air:"rain",spark:"zap",dark:1,
+  glitch:{bpm:91,root:50,scale:MINOR,prog:[0,5,3,4],motif:[[0,0,3],[3,2,3],[6,4,4],[10,3,2],[12,2,4]],lead:"ghost",chord:"strings",bass:"synth",swing:0,air:"rain",spark:"zap",dark:1,
     k:"x.....x...x.....",s:"....x.......x..x",h:"x.x.x.x.x.x.x.x.",x:["heart","x.......x......."]},
   escape:{bpm:120,root:48,scale:MINOR,prog:[0,0,3,4],motif:[[0,0,2],[2,0,2],[4,2,2],[6,3,2],[8,4,3],[12,6,4]],lead:"clav",chord:"stab",bass:"synth",swing:.08,
     k:"x..x..x.x..x....",s:"....x.......x...",h:"xxx.xxx.xxx.xxxx",x:["clock","x...o...x...o..."],air:"hum",spark:"creak"},
@@ -42,7 +51,7 @@ const SUITES={
     k:"x.......x.......",s:"............x...",h:"..x...x...x...x.",x:["bongo","x.ox..xox.o.x.oo"],air:"hum",spark:"sonar"},
   dnd:{bpm:84,root:50,scale:MINOR,prog:[0,6,3,4],motif:[[0,0,4],[4,4,4],[8,3,2],[10,4,2],[12,6,4]],lead:"flute",chord:"strings",bass:"808",swing:0,
     k:"x.....x.x.......",s:"....x.......x...",h:"x.x.x.xxx.x.x.x.",x:["tom","x..............x"],air:"wind",spark:"chime"},
-  chess:{bpm:90,root:48,scale:MINOR,prog:[0,5,6,4],motif:[[0,0,3],[3,0,1],[4,4,4],[8,5,2],[10,4,2],[12,2,4]],lead:"brass",chord:"strings",bass:"808",swing:0,
+  chess:{bpm:76,root:50,scale:MINOR,prog:[0,5,6,4],motif:[[0,0,3],[3,0,1],[4,4,4],[8,5,2],[10,4,2],[12,2,4]],lead:"brass",chord:"strings",bass:"808",swing:0,
     k:"x..x....x.x.....",s:"....x..x....x.xx",h:"x.xxx.x.x.xxx.xx",x:["line","x.xxx.xxx.xxxxxx"],air:"grid",spark:"blip"},
   flaugin:{bpm:78,root:48,scale:MINOR,prog:[0,1,0,5],motif:[[0,0,4],[6,1,2],[8,0,4],[13,4,3]],lead:"ghost",chord:"strings",bass:"808",swing:0,air:"hum",spark:"vent",dark:1,
     k:"x.........x.....",s:"............x...",h:"..............x.",x:["heart","x.......x......."]},
@@ -68,7 +77,7 @@ const SUITES={
     k:"x..x..x...x.x...",s:"....x.......x...",h:"x.xxx.xxx.xxx.xx",x:["line","....x.......x.x."]},
   runback:{bpm:126,root:43,scale:MINOR,prog:[0,5,3,6],motif:[[0,0,2],[2,2,1],[3,4,3],[8,6,2],[10,4,2],[12,7,4]],lead:"brass",chord:"stab",bass:"synth",swing:.06,air:"grid",spark:"zap",
     k:"x...x..xx...x...",s:"....x.......x..x",h:"x.xxx.xxx.xxx.xx",x:["cow","..x...x...x..x.."]},
-  racer:{bpm:138,root:40,scale:MINOR,prog:[0,5,6,3],motif:[[0,0,1],[2,3,1],[4,4,2],[7,3,1],[8,7,3],[12,4,2]],lead:"brass",chord:"stab",bass:"synth",swing:.03,air:"grid",spark:"zap",
+  racer:{bpm:90,root:45,scale:MINOR,prog:[0,5,6,3],motif:[[0,0,1],[2,3,1],[4,4,2],[7,3,1],[8,7,3],[12,4,2]],lead:"brass",chord:"stab",bass:"synth",swing:.03,air:"grid",spark:"zap",
     k:"x...x...x...x.x.",s:"....x.......x...",h:"xxx.xxx.xxx.xxxx",x:["line","..x..x..x..x..x."]}
 };
 /* what plays in each kind of scene */
@@ -210,9 +219,11 @@ async function stock(id){Object.keys(bufs).forEach(k=>{if(k.split("-")[0]!==id)d
 function bed(c){
   const F=FILES[c.id],want=c.scene==="opening"&&F.theme?"theme":c.scene==="peak"&&F.peak?"peak":c.scene==="tension"&&F.suspicion?"suspicion":F.main?"main":null;if(!want||c.playing===want)return;c.playing=want;
   load(c.id,want).then(b=>{if(!b||cur!==c||c.playing!==want)return;c.file=true;const now=C.currentTime,s=C.createBufferSource(),g=C.createGain(),bar=240/c.S.bpm;s.buffer=b;if(BED.includes(want)){s.loop=true;s.loopStart=0;s.loopEnd=F[want]}
-    g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.8,now+1.1);s.connect(g);g.connect(c.lvl);
-    s.start(now,want==="theme"?0:((now-c.t0)%(bar*4)+bar*4)%(bar*4));
-    if(c.src){const o=c.src;o.g.gain.cancelScheduledValues(now);o.g.gain.setValueAtTime(o.g.gain.value,now);o.g.gain.exponentialRampToValueAtTime(.0001,now+1.3);o.s.stop(now+1.4)}c.src={s,g}});
+    const beats=BEAT[c.id],old=c.src;let at=want==="theme"?0:((now-c.t0)%(bar*4)+bar*4)%(bar*4),go=now;
+    if(beats&&want!=="theme"){c.left=c.left||{};if(old&&beats[old.want]){const q=beats[old.want],pos=(old.at+Math.max(0,now-old.go))%F[old.want];go=now+(q-pos%q)%q;c.left[old.want]=Math.floor((pos+go-now)/(q*4))*q*4%F[old.want]}at=c.left[want]||0}
+    g.gain.setValueAtTime(.0001,go);g.gain.exponentialRampToValueAtTime(.8,go+(beats?.35:1.1));s.connect(g);g.connect(c.lvl);
+    s.start(go,at);
+    if(c.src){const o=c.src;o.g.gain.cancelScheduledValues(now);o.g.gain.setValueAtTime(o.g.gain.value,now);o.g.gain.setValueAtTime(o.g.gain.value,go);o.g.gain.exponentialRampToValueAtTime(.0001,go+1.3);o.s.stop(go+1.4)}c.src={s,g,want,at,go}});
 }
 function go(id,scene){
   const S=SUITES[id];if(!S)return stop();if(!ctx())return;

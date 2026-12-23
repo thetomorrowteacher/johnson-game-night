@@ -42,6 +42,16 @@ Game Show Grind plays on the home screen. Cuts from Lofi Gameshow, Spin the Wrec
 - Red, gold and green bars sweep between screens, with title cards for each step: round, clues/debate, vote, reveal, and the next game.
 - 5-star rating for each game, on its tile on the home screen, on players' phones after a round, and after one-phone rounds. One rating per device per game; stored in `gamenight_game_ratings`. The best-rated game gets a "Top rated" ribbon and a line under the title.
 
+## Logging in and leaderboards
+- Players tap their character to log in. The phone remembers it (`flaudjer:av`, `flaudjer:myName`); guests type a name.
+- Tonight's leaderboard lives on the TV for as long as the room is open, survives a reload, and shows in the lobby on the TV and on phones.
+- The all-time leaderboard is stored in `gamenight_scores`, one row per person per finished round. A family character is one person on every phone; guests go by name. Rounds that fail to save wait on the TV and are sent again.
+
+## Tournaments and friends
+- A tournament runs tonight until somebody ends it, or for 3 days, a week or a month. It can have a planned list of games or count anything you play. While one is on, every finished round on that TV counts.
+- Each has a 5-letter code. Any TV can open it with the code and keep playing. Only the TV that started it can end it. Stored in `gamenight_cups`; its rounds are rows in `gamenight_scores` with that `cup`.
+- Guests who have played before, on this phone or on the all-time leaderboard, are one tap away when joining. Most games take up to 30 phones; Spades seats 4 and Stack seats 10.
+
 ## Newer games (games/*.js)
 Each newer game is a plugin in `games/` that registers on `window.GN_PLUGINS`; `app.js` hands it a small toolkit (`CORE`).
 - **Talmbout** (`taboo`): Taboo-style. Team Red vs. Team Green; the describer and the other team see the card on their phones; the other team buzzes banned words.
@@ -51,13 +61,19 @@ Each newer game is a plugin in `games/` that registers on `window.GN_PLUGINS`; `
 - **Stack** (`uno`): Uno-style. The TV shows the draw and play piles; hands stay on phones. Stack +2s and +4s, play doubles and triples, call last card or get caught.
 - **Run the Block** (`floor`): like the TV show The Floor. Everyone owns a square and a category on the TV; the randomizer picks a challenger who duels a neighbor on chess clocks (multiple choice on phones, pass costs 3 seconds); the winner takes the loser's squares.
 - **Switch It** (`ladder`): a word ladder race. Go from the START word to the GOAL word (like SHOE → FORK) by changing one letter at a time, and every step has to be a real word. Players race on their phones solo or as Team Red vs Team Green; the TV shows the race and gold match meters, never the words, until the reveal shows everyone's ladder next to the shortest one. 191 checked puzzles of 3, 4 and 5 letters.
-- **Locked In** (`escape`): team escape room against the clock. Every phone gets different secret clues. Rooms: Big Mama's Kitchen, the Memphis Studio, Nassau Treasure.
+- **Locked In** (`escape`): team escape room against the clock. Every phone gets different secret clues. Rooms: Big Mama's Moon Kitchen, Soulsville Station, Nassau Treasure.
 - **Dungeons & Johnsons** (`dnd`): a team storyline adventure in the spirit of tabletop role-playing. Three stories, six heroes, votes, big-die rolls and fights on a 3D stage. Stories live in `games/dnd-stories.js`.
 - **Check Yaself** (`chess`): chess as a live role-playing battle. Every phone is one or more pieces, nobody waits for a turn (or pick Take turns), pieces fight, level up and use powers.
 
-The first five games to get their own world (`dnd`, `chess`, `glitch`, `escape`, `agenda`) share four helpers: `avatars.js` (the family and Saheb), `world.js` (backdrops and cut scenes), `league.js` (the League of Space and Time Travel Education Corps opening film and the "Brought back to Earth" facts) and `score.js` (one connected score: intro, scenes, transitions, tension, win, reward). `games/stage3d.js` draws the 3D stage and falls back to a flat view without WebGL. Tutorials are in `tutorials.js`, with voice clips in `voice/`.
+Every game is its own place. **Adventures** (`dnd`, `glitch`, `escape`, `mafia`, `rules`) are trips The Banniker flies to; the other ten are **game nights** that Morpheus builds on board. The pieces:
+- `worlds.js`: the 15 places, painted in code (`worlds/agenda.jpg` is the one painted picture). `world.js` shows them, adds the weather in the air, and runs arrivals and cut scenes.
+- `missions.js`: what each game's cut scenes say and when: arrival, intro, reveals, wins and losses.
+- `score.js`: the music, background sound and cues for each game, which shift with the phase of the round.
+- `tutorials.js`: the how-to-play film for each game, drawn from its own world and the family cartoons (`avatars/`), with a voice reading in `voice/`.
+- `league.js`: the opening film and the "Brought back to Earth" facts.
+- `tiles/`: home screen pictures, made from the world and the cartoons.
 
-The server function source lives in `supabase/functions/gamenight/index.ts` (actions: create, join, touch, deal, dealCards, setCards, card, reveal, ratings, rate).
+The server function source lives in `supabase/functions/gamenight/index.ts` (actions: create, join, touch, deal, dealCards, setCards, card, reveal, ratings, rate, score, leaders, cupStart, cup, cupEnd). Its table changes are in `supabase/migrations/`.
 
 ## Background and motion
 `bg.js` draws the animated background (drifting color lights, floating suits, stars and dice) and changes mood with the game. Screen changes rotate between bar, iris, stripe and curtain transitions. Everything respects reduced-motion settings.

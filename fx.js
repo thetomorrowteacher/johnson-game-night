@@ -55,7 +55,24 @@ window.GN_FX=(function(){
     tie:()=>{tone(260,0.18,{slide:560,vol:0.2});tone(560,0.22,{slide:240,vol:0.2,delay:0.18})},
     swoosh:()=>noise(0.25,{vol:0.12,filter:2400,sweep:600,q:0.6})
   };
-  function play(name,arg){if(!on||!S[name])return;try{S[name](arg)}catch(e){}}
+  /* Some games answer in their own voice: a pulse and heavy locks where nobody can be trusted, chip sounds inside the console. */
+  const heart=v=>{tone(66,0.16,{slide:38,vol:v});tone(58,0.18,{slide:34,vol:v*0.7,delay:0.17})};
+  const clunk=(f,v)=>{noise(0.05,{vol:v,filter:f,q:5});tone(f/5,0.14,{slide:f/9,vol:v*0.8,type:"triangle"})};
+  const chip=(a,o)=>notes(a,Object.assign({type:"square",vol:0.09},o));
+  const LOOK={
+    dark:{tick:()=>heart(0.5),vote:()=>{clunk(900,0.3);clunk(500,0.26)},pop:()=>clunk(700,0.22),join:()=>{noise(0.3,{vol:0.14,filter:600,sweep:2400,q:2});notes([[294,0.12,0.1],[440,0.22,0.2]],{type:"triangle",vol:0.16})},
+      flip:()=>{tone(1400,0.05,{type:"square",vol:0.05});tone(900,0.3,{slide:2100,vol:0.05,delay:0.05});noise(0.12,{vol:0.1,filter:3000,q:2,delay:0.3})},
+      deal:()=>{for(let i=0;i<4;i++)setTimeout(()=>clunk(600+i*70,0.16),i*110)},whoosh:()=>{noise(0.7,{vol:0.2,filter:240,sweep:1400,q:1.4});tone(70,0.7,{slide:46,vol:0.2})},
+      buzzer:()=>{for(let i=0;i<3;i++){tone(780,0.2,{type:"sawtooth",slide:560,vol:0.12,delay:i*0.26})}},reject:()=>{tone(150,0.35,{type:"sawtooth",vol:0.14,slide:70});noise(0.2,{vol:0.12,filter:1200,q:3})},
+      lose:()=>{tone(220,1.4,{type:"sawtooth",slide:80,vol:0.13,vib:5});heart(0.4)}},
+    chip:{tap:()=>chip([[880,0.03,0]],{vol:0.06}),pop:()=>chip([[523,0.04,0],[784,0.05,0.04]]),join:()=>chip([[392,0.06,0],[523,0.06,0.07],[784,0.12,0.14]]),vote:()=>chip([[988,0.05,0],[1319,0.12,0.06]]),
+      accept:()=>chip([[659,0.05,0],[988,0.12,0.05]]),reject:()=>chip([[196,0.1,0],[147,0.18,0.1]]),solve:()=>chip([[523,0.06,0],[659,0.06,0.06],[784,0.06,0.12],[1047,0.2,0.18]]),flip:()=>chip([[330,0.03,0],[494,0.04,0.03]]),
+      deal:()=>chip([0,1,2,3,4,5].map(i=>[330+i*55,0.03,i*0.06])),whoosh:()=>{tone(160,0.35,{type:"square",slide:1300,vol:0.07})},swoosh:()=>{tone(900,0.25,{type:"square",slide:220,vol:0.06})},
+      win:()=>chip([[523,0.09,0],[659,0.09,0.09],[784,0.09,0.18],[1047,0.09,0.27],[1319,0.3,0.36]]),lose:()=>chip([[494,0.12,0],[440,0.12,0.13],[392,0.12,0.26],[262,0.4,0.39]]),tick:()=>chip([[1568,0.025,0]],{vol:0.05})}
+  };
+  const LOOKS={flaugin:"dark",glitch:"dark",mafia:"dark",chess:"chip",uno:"chip",ladder:"chip"};
+  let look=null,route=null;
+  function play(name,arg){if(!on||!S[name])return;if(route&&route(name))return;try{(look&&look[name]||S[name])(arg)}catch(e){}}
   function vibrate(p){try{if(on&&navigator.vibrate)navigator.vibrate(p)}catch(e){}}
 
   /* confetti in the family colors */
@@ -85,6 +102,8 @@ window.GN_FX=(function(){
   return {
     play,vibrate,confetti,countUp,reduce,
     unlock(){ac()},
+    /* setGame: which game's sounds to use. setRoute: lets the page hand a sound to the score instead (return true when it did). */
+    setGame(id){look=LOOK[LOOKS[id]]||null},setRoute(f){route=f},
     isOn(){return on},
     setOn(v){on=!!v;try{localStorage.setItem(KEY,JSON.stringify(on))}catch(e){}},
     setQuiet(q){quiet=q}

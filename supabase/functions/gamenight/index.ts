@@ -1,12 +1,14 @@
 // Johnson Family Game Night server: room codes, player tokens, each phone's private card, and star ratings per game.
 // Deployed as the `gamenight` edge function on the PFLX Applications Supabase project.
 // Auth is per-room tokens (host token, per-player token), so verify_jwt is off.
-// Tables: public.gamenight_rooms / gamenight_players / gamenight_game_ratings (RLS on, no browser access).
+// Tables: public.gamenight_rooms / gamenight_players / gamenight_game_ratings / gamenight_scores / gamenight_cups (RLS on, no browser access).
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
-const ROOMS = "gamenight_rooms", PLAYERS = "gamenight_players", RATINGS = "gamenight_game_ratings";
+const ROOMS = "gamenight_rooms", PLAYERS = "gamenight_players", RATINGS = "gamenight_game_ratings", SCORES = "gamenight_scores", CUPS = "gamenight_cups";
+// Family characters count as one person on every phone. Everyone else goes by the name they typed.
+const FAMILY = ["ennis", "coral", "essence", "eden"];
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -14,13 +16,14 @@ const CORS = {
 };
 const PIN = "ABCDEFGHJKMNPQRSTUVWXYZ";
 // Games whose private cards the TV builds (everything except Flaugin, which the server deals itself).
-const GAMES = ["copycat", "glitch", "agenda", "rules", "taboo", "wave", "mafia", "spades", "uno", "escape", "floor", "ladder", "dnd", "chess"];
+const GAMES = ["copycat", "glitch", "agenda", "rules", "taboo", "wave", "mafia", "spades", "uno", "escape", "floor", "ladder", "dnd", "chess", "buckets", "runback", "racer"];
 const ALL_GAMES = ["flaugin", ...GAMES];
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 const err = (msg: string, status = 400) => json({ error: msg }, status);
 const tok = () => { const a = new Uint8Array(18); crypto.getRandomValues(a); return btoa(String.fromCharCode(...a)).replace(/[^A-Za-z0-9]/g, ""); };
 const rint = (n: number) => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
 const cleanCode = (c: unknown) => String(c ?? "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
+const cleanCup = (c: unknown) => { const s = String(c ?? "").toUpperCase().replace(/[^A-Z]/g, ""); return s.length === 5 ? s : ""; };
 const cleanDevice = (d: unknown) => { const s = String(d ?? "").toLowerCase(); return /^[a-z0-9]{12,48}$/.test(s) ? s : ""; };
 
 // Weighted pick without replacement. The TV sends fairness weights for the whole night
@@ -51,6 +54,25 @@ async function hostRoom(code: string, hostToken: unknown) {
 async function validPlayers(code: string, ids: string[]) {
   const { data: ps } = await db.from(PLAYERS).select("id").eq("room", code).in("id", ids);
   return !!ps && ps.length === ids.length;
+}
+
+type Cup = { code: string; name: string; games: string[]; ends_at: string | null; ended_at: string | null; created_at: string };
+const cupOver = (c: Cup) => !!c.ended_at || !!c.ends_at && Date.parse(c.ends_at) <= Date.now();
+async function getCup(code: string) {
+  if (!code) return null;
+  const { data, error } = await db.from(CUPS).select("code,name,games,ends_at,ended_at,created_at").eq("code", code).maybeSingle();
+  if (error) throw error;
+  return data as Cup | null;
+}
+// What every screen shows about a tournament. Never includes the token that can end it.
+async function cupSummary(c: Cup) {
+  const [a, b] = await Promise.all([db.rpc("gamenight_cup_leaders", { p_cup: c.code }), db.rpc("gamenight_cup_games", { p_cup: c.code })]);
+  if (a.error || b.error) throw a.error || b.error;
+  return {
+    code: c.code, name: c.name, games: c.games, start: c.created_at, ends: c.ends_at, over: cupOver(c),
+    rows: (a.data ?? []).map((r: Record<string, unknown>) => [r.name, r.av, Number(r.points), Number(r.wins), Number(r.rounds)]),
+    played: Object.fromEntries((b.data ?? []).map((r: Record<string, unknown>) => [r.game, Number(r.rounds)])),
+  };
 }
 
 // Per game: average, count and this device's own rating. "top" is the best average (more ratings breaks a tie).
@@ -214,6 +236,61 @@ Deno.serve(async (req) => {
       const { error } = await db.from(RATINGS).upsert({ device, game, stars, updated_at: new Date().toISOString() }, { onConflict: "device,game" });
       if (error) throw error;
       return json(await ratingSummary(device));
+    }
+
+    // All-time leaderboard. The TV sends each finished round once; `n` counts up per room, so a repeat of the same round changes nothing.
+    if (action === "score") {
+      const code = cleanCode(body.code);
+      const room = await hostRoom(code, body.hostToken);
+      if (!room) return err("Not the host of this room.", 403);
+      const game = String(body.game ?? ""), n = Math.floor(Number(body.n));
+      if (!ALL_GAMES.includes(game)) return err("Unknown game.");
+      if (!(n >= 1 && n <= 1000)) return err("Bad round.");
+      const list = Array.isArray(body.results) ? body.results.slice(0, 30) as Record<string, unknown>[] : [];
+      const cup = await getCup(cleanCup(body.cup)), cupCode = cup && !cupOver(cup) ? cup.code : null;
+      const rows: Record<string, unknown>[] = [], seen = new Set<string>();
+      for (const x of list) {
+        const name = String(x?.name ?? "").trim().replace(/\s+/g, " ").slice(0, 14), av = String(x?.av ?? "").replace(/[^a-z]/g, "").slice(0, 16);
+        const who = FAMILY.includes(av) ? av : "g:" + name.toLowerCase();
+        const points = Math.min(50, Math.max(0, Math.round(Number(x?.pts)) || 0));
+        if (!name || seen.has(who)) continue;
+        seen.add(who); rows.push({ session: code + ":" + room.created_at, n, who, name, av, game, points, win: x?.win === true, cup: cupCode });
+      }
+      if (!rows.length) return err("Bad results.");
+      const { error } = await db.from(SCORES).upsert(rows, { onConflict: "session,n,who", ignoreDuplicates: true });
+      if (error) throw error;
+      return json({ ok: true });
+    }
+    if (action === "leaders") {
+      const { data, error } = await db.rpc("gamenight_leaders");
+      if (error) throw error;
+      return json({ rows: (data ?? []).map((r: Record<string, unknown>) => [r.name, r.av, Number(r.points), Number(r.wins), Number(r.rounds)]) });
+    }
+
+    // Tournaments. The TV that starts one keeps the token; anybody with the 5-letter code can look, and any TV can play rounds in it.
+    if (action === "cupStart") {
+      const name = String(body.name ?? "").trim().replace(/\s+/g, " ").slice(0, 32) || "Family Tournament";
+      const games = Array.isArray(body.games) ? body.games.map(String).filter((g) => ALL_GAMES.includes(g)).slice(0, 40) : [];
+      const days = Math.min(92, Math.max(0, Math.round(Number(body.days)) || 0));
+      for (let i = 0; i < 12; i++) {
+        let code = ""; for (let k = 0; k < 5; k++) code += PIN[rint(PIN.length)];
+        const token = tok();
+        const { error } = await db.from(CUPS).insert({ code, token, name, games, ends_at: days ? new Date(Date.now() + days * 86400000).toISOString() : null });
+        if (!error) return json({ token, cup: await cupSummary((await getCup(code))!) });
+      }
+      return err("Couldn't start the tournament. Try again.", 503);
+    }
+    if (action === "cup" || action === "cupEnd") {
+      const code = cleanCup(body.cup);
+      if (!code) return err("A tournament code is 5 letters.");
+      if (action === "cupEnd") {
+        const { data, error } = await db.from(CUPS).update({ ended_at: new Date().toISOString() }).eq("code", code).eq("token", String(body.token ?? "")).is("ended_at", null).select("code");
+        if (error) throw error;
+        if (!data?.length) return err("Only the TV that started this tournament can end it.", 403);
+      }
+      const cup = await getCup(code);
+      if (!cup) return err("No tournament with that code.", 404);
+      return json({ cup: await cupSummary(cup) });
     }
 
     return err("Unknown action");

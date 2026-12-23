@@ -20,7 +20,7 @@ const X=()=>K&&K.H&&K.H.ext;
 const d=n=>1+Math.floor(Math.random()*n),inside=(r,c)=>r>=0&&r<8&&c>=0&&c<8;
 const live=x=>x.units.filter(u=>!u.dead),at=(x,r,c)=>x.units.find(u=>!u.dead&&u.r===r&&u.c===c);
 const king=(x,t)=>x.units.find(u=>u.t===t&&u.k==="K");
-const cat=(m,c)=>window.GN_AV?GN_AV.el("saheb",m,c):K.el("span");
+const cat=(m,c)=>window.GN_AV?GN_AV.el("sahab",m,c):K.el("span");
 
 /* ---------- rules (shared by the TV and the phones) ---------- */
 const DI=[[1,0],[-1,0],[0,1],[0,-1]],DD=[[1,1],[1,-1],[-1,1],[-1,-1]],DN=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
@@ -173,8 +173,8 @@ let catAt=0;
 function tick(){
   const h=K&&K.H,x=h&&h.game===ID&&h.phase==="battle"&&K.mode==="host"?h.ext:null;if(!x||x.won!=null)return;const now=Date.now();if(now<x.start){hud();return}
   const back=comeBack(x,now);if(back.length)play(back);
-  if(now>x.nextChest){x.nextChest=now+18000+d(6000);const q=dropChest(x);if(q){const [a,b]=xz(q.r,q.c);if(S&&!noStage){S.chest(q.id,a,b);S.move("saheb",a>0?1.5:-1.5,5.1,{max:1400});S.float("saheb","oops","miss")}else flatBoard();
-    say(["Saheb knocked something off the wall. It's a chest!","Saheb slipped, and a chest fell on the board!","Saheb pushed a chest over the edge. On purpose."][x.seq%3],null,"cat");K.FX.play("deal");push()}}
+  if(now>x.nextChest){x.nextChest=now+18000+d(6000);const q=dropChest(x);if(q){const [a,b]=xz(q.r,q.c);if(S&&!noStage){S.chest(q.id,a,b);S.move("sahab",a>0?1.5:-1.5,5.1,{max:1400});S.float("sahab","oops","miss")}else flatBoard();
+    say(["Sahab knocked something off the wall. It's a chest!","Sahab slipped, and a chest fell on the board!","Sahab pushed a chest over the edge. On purpose."][x.seq%3],null,"cat");K.FX.play("deal");push()}}
   if(x.endsAt&&!x.late&&x.mins>1&&now>x.endsAt-60000){x.late=1;say("LAST MINUTE! Hits land harder, and guards can't cover the King!",null,"cat");K.cue("danger","reject");push()}
   if(x.endsAt&&now>x.endsAt)return finish();
   if(x.mode==="turns"){const on=K.phones().map(p=>p.pid),T0=x.teams[x.turn],done=T0.every(id=>(x.used[id]||0)>=quota(x.teams,id)||!on.includes(id))&&Object.keys(x.used).length;if(done||now>x.turnEnds){x.turn=1-x.turn;x.tn++;x.used={};x.turnEnds=now+30000;K.FX.play("whoosh");push()}}
@@ -199,7 +199,7 @@ function stage(x){
   if(!wrap)wrap=K.el("div",{class:"rpg-stage"});
   if(!S&&!noStage&&!window.GN_STAGE)noStage=true;
   if(!S&&!noStage&&!asked){asked=1;GN_STAGE.load().then(s=>{if(!s)throw new Error("no 3D here");S=s;if(K.H&&K.H.game===ID&&K.mode==="host")K.renderHost()}).catch(()=>{noStage=true;if(K.H&&K.H.game===ID)K.renderHost()})}
-  if(S&&built!==K.H.round+"|"+(x.start?1:0)+K.H.code){built=K.H.round+"|"+(x.start?1:0)+K.H.code;S.board(COL);x.units.forEach(u=>place(u));x.chests.forEach(q=>S.chest(q.id,...xz(q.r,q.c)));S.add("saheb",{kind:"saheb",x:0,z:5.1,rot:.2,name:"Saheb",cls:"cat"})}
+  if(S&&built!==K.H.round+"|"+(x.start?1:0)+K.H.code){built=K.H.round+"|"+(x.start?1:0)+K.H.code;S.board(COL);x.units.forEach(u=>place(u));x.chests.forEach(q=>S.chest(q.id,...xz(q.r,q.c)));S.add("sahab",{kind:"sahab",x:0,z:5.1,rot:.2,name:"Sahab",cls:"cat"})}
   return wrap;
 }
 function hud(){
@@ -221,7 +221,7 @@ function renderHost(main,side){
   const w=stage(x);w.className="rpg-stage ck p-"+ph;const top=el("div",{class:"rpg-top"}),low=el("div",{class:"rpg-low"});
   const team=t=>el("div",{class:"ck-team ck-t"+t},el("b",{text:TEAM[t]}),el("span",{class:"ck-bar"},el("u")),el("small",{text:""}));
   if(ph==="muster"){
-    top.append(el("p",{class:"eyebrow",text:"The Checkered Moon"}),el("p",{class:"big-msg",text:"Two halves of one crown."}));
+    top.append(el("p",{class:"eyebrow",text:"The Battle Grid"}),el("p",{class:"big-msg",text:"Two halves of one crown."}));
     low.append(el("div",{class:"ck-sides"},...[0,1].map(t=>el("div",{class:"panel ck-side t"+t},el("h3",{text:TEAM[t]+" crown"}),el("div",{class:"chips"},...x.teams[t].map(id=>{const mine=x.units.filter(u=>u.pid===id);return el("span",{class:"chip face"+(x.in[id]?" on":"")},K.pic(id,x.in[id]?"win":"idle","sm"),document.createTextNode(K.nameOf(id)+" "+mine.slice(0,4).map(u=>T[u.k].e+"\uFE0E").join("")+(mine.length>4?" +"+(mine.length-4):"")))}))))));
   }else{
     top.append(el("div",{id:"ckHud",class:"ck-hud"},team(0),el("div",{class:"ck-clock"}),team(1)));
@@ -234,7 +234,7 @@ function renderHost(main,side){
 function renderEnd(main,side,x){
   const el=K.el;main.append(el("p",{class:"verdict win",text:TEAM[x.won]+" takes the board!"}),
     el("p",{class:"reveal-line",text:(x.how==="king"?K.nameOf(x.slayer)+" took the King. ":"When the dust settled, the "+TEAM[x.won]+" King was standing taller. ")+"Then somebody held the two halves side by side, and they clicked. It was one crown the whole time."}),
-    el("p",{class:"reveal-line cat"},cat("idle","sm"),el("span",{text:"Saheb is the one who knocked it off the shelf. Saheb is not going to bring it up."})));
+    el("p",{class:"reveal-line cat"},cat("idle","sm"),el("span",{text:"Sahab is the one who knocked it off the shelf. Sahab is not going to bring it up."})));
   const all=x.teams[0].concat(x.teams[1]),ul=el("ul",{class:"turn-log"});all.sort((a,b)=>x.st[b].dmg+x.st[b].ko*8-x.st[a].dmg-x.st[a].ko*8).forEach(id=>{const s=x.st[id],t=x.teams[0].includes(id)?0:1;ul.append(el("li",{class:t===x.won?"k-got":""},el("span",{},K.pic(id,t===x.won?"win":"lose","sm"),document.createTextNode(" "+K.nameOf(id)+" · "+TEAM[t]+(id===x.mvp?" · MVP":""))),el("b",{text:s.ko+" taken · "+s.dmg+" damage"+(s.heal?" · "+s.heal+" healed":"")})))});
   main.append(el("div",{class:"panel"},el("h3",{text:"The battle"}),ul));
   const sb=K.scoreboard();sb.append(el("p",{class:"sub",style:"font-size:.82rem",text:"Win: +3 each. MVP: +2. Took the King: +2."}));side.append(sb,window.GN_LEAGUE&&GN_LEAGUE.lesson(ID,K.H.round)||"");K.resultFooter(main);
@@ -331,9 +331,9 @@ window.GN_PLUGINS[ID]={
   auto(ph){const x=X();if(!x||ph!=="muster")return null;return {secs:30,all:K.allIn(K.H.roster.map(r=>r.pid),id=>x.in[id]),wait:900,label:"The battle starts",go:begin}},
   cine(ph){
     const x=X();if(!x)return null;
-    if(ph==="muster")return ["intro",{eyebrow:"Tonight's battle",title:"The Checkered Moon",sub:"One crown broke in two, and both halves say they're in charge. The board decides.",who:K.cineCast(x.teams[0].concat(x.teams[1])),saheb:"lose",where:["The Checkered Moon","The night the two crowns met"]}];
+    if(ph==="muster")return ["intro",{eyebrow:"Tonight's battle",title:"The Battle Grid",sub:"One crown broke in two, and both halves say they're in charge. The board decides.",who:K.cineCast(x.teams[0].concat(x.teams[1])),sahab:"lose",where:["The Battle Grid","Inside the console"]}];
     if(ph==="battle")return ["act",{title:"Check yaself!",cue:"transition",ms:1700}];
-    if(ph==="result")return ["win",{eyebrow:"The battle is over",title:TEAM[x.won]+" wins!",sub:"Then the two halves clicked together. It was one crown the whole time.",who:K.cineCast(x.teams[x.won]),saheb:"idle",ms:6500}];
+    if(ph==="result")return ["win",{eyebrow:"The battle is over",title:TEAM[x.won]+" wins!",sub:"Then the two halves clicked together. It was one crown the whole time.",who:K.cineCast(x.teams[x.won]),sahab:"idle",ms:6500}];
     return null;
   },
   score(ph){const x=X();if(ph==="muster"||!x)return "quiet";if(ph==="result")return "after";return x.late||x.check[0]||x.check[1]?"peak":"main"},

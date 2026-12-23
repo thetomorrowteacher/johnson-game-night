@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Cinzel:wght@900&family=Orbitron:wght@900&family=Pirata+One&family=Special+Elite&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Audiowide&family=Black+Ops+One&family=Bungee&family=Orbitron:wght@900&family=Pirata+One&family=Press+Start+2P&family=Righteous&family=Zen+Dots&display=swap">
 <style>
 /* Layout: a lavender-to-sky "game table" with white playing cards; phones get one column, the host/TV screen widens to two. */
 :root{
@@ -233,6 +233,26 @@ body.at-home header.top .logo{visibility:hidden}
 .game-art.parallax::after{content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(21,19,14,.55) 100%),linear-gradient(90deg,rgba(200,33,26,.18),transparent 30%,transparent 70%,rgba(47,154,43,.18))}
 .game-art .art-tag{position:absolute;left:14px;bottom:12px;z-index:1;font-family:var(--display);font-size:clamp(.95rem,3.4vw,1.25rem);line-height:1.1;color:var(--sky);text-shadow:2px 2px 0 var(--berry),0 2px 10px rgba(0,0,0,.6);transform:translate3d(var(--tx,0px),var(--ty,0px),0);transition:transform .25s ease-out}
+.game-art .place-tag{position:absolute;right:12px;top:12px;z-index:1;padding:4px 11px;border-radius:999px;background:rgba(6,5,18,.72);font-family:var(--body);font-size:.8rem;font-weight:800;color:#fff;text-shadow:none}
+.seats{margin:0;font-size:.85rem;font-weight:800;color:var(--muted)}
+.cup-form{display:flex;flex-direction:column;gap:18px}
+.cup-form>label,.cup-block{display:flex;flex-direction:column;gap:8px;font-weight:800}
+.cup-form input{flex:none}
+.cup-form .status{margin:0;font-weight:600}
+.cup-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.cup-pick button{position:relative;padding:0;border-radius:12px;overflow:hidden;background:var(--felt);color:var(--chalk);box-shadow:none;font-size:.85rem;text-align:left}
+.cup-pick img{display:block;width:100%;aspect-ratio:12/7;object-fit:cover}
+.cup-pick span{display:block;padding:7px 10px}
+.cup-pick button[aria-pressed=true]{outline:3px solid var(--lav);outline-offset:-3px}
+.cup-pick i{position:absolute;right:6px;top:6px;min-width:1.7em;line-height:1.7em;text-align:center;border-radius:999px;background:var(--lav);color:#fff;font-style:normal;font-weight:800}
+.cup-road{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.cup-road li{padding:6px 12px;border-radius:999px;font-weight:700;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.cup-road li.did{opacity:.6;text-decoration:line-through}
+.cup-road li.now{background:var(--sky);color:var(--felt)}
+.cup-code{font-family:var(--display);letter-spacing:.12em;font-size:1.5rem}
+.shelf-head{display:flex;flex-direction:column;gap:2px;margin-top:10px}
+.shelf-head .sub{margin:0}
+.shelf-head .shelf-label{margin:0;font-size:1.6rem;letter-spacing:0}
 @media (prefers-reduced-motion:reduce){.parallax-img,.game-art .art-tag{transition:none}}
 
 /* Full-screen toggle */
@@ -854,7 +874,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
   .lad-lane.done{animation:pop .5s ease both}
 }
 </style>
-<link rel="stylesheet" href="story.css?v=202612222300">
+<link rel="stylesheet" href="story.css?v=202612230300">
 </head>
 <body>
 <div id="intro" class="intro" aria-hidden="true">
@@ -882,180 +902,215 @@ button.uc{cursor:pointer;transition:transform .12s ease}
       <p class="hub-presents">presents</p>
       <h1 class="hub-title">Family Game Night</h1>
       <p class="sub">Pick a game for the TV, then everyone joins on their own phone.</p>
-      <button class="btn-chalk btn-small" id="leagueBtn" type="button">Watch how it started</button>
+      <div class="row hero-row"><button class="btn-chalk btn-small" id="boardBtn" type="button">Leaderboard</button>
+      <button class="btn-chalk btn-small" id="cupBtn" type="button">Tournament</button>
+      <button class="btn-chalk btn-small" id="leagueBtn" type="button">Watch how it started</button></div>
       <p class="top-line" id="topLine" hidden></p>
     </div>
     <button class="fs-hero" id="fsHero" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Go full screen</span><small>or press F</small></button>
     <button class="join-hero" id="goJoin"><b>Join a game</b><span>Got a PIN from the TV? Tap here and type it in.</span></button>
-    <h2 class="shelf-label">Tonight's games</h2>
+    <div class="shelf-head"><h2 class="shelf-label">Adventures</h2><p class="sub">The Banniker flies there.</p></div>
     <div class="shelf">
       <article class="game-tile" data-game="dnd">
         <div class="game-art parallax" data-parallax aria-hidden="true">
-          <img class="parallax-img" src="art-dnd.jpg" alt="" width="1200" height="700" decoding="async">
+          <img class="parallax-img" src="tiles/dnd.jpg" alt="" width="1200" height="700" decoding="async">
+          <span class="place-tag">Planet Hickory, New Memphis or Andros Prime</span>
           <span class="art-tag">Roll for it</span>
         </div>
         <div class="game-body">
           <h3 class="game-name">Dungeons <span>&amp; Johnsons</span></h3>
-          <p class="game-desc">One story, one team. Pick a hero, vote on the plan, roll the 20-sided die and take on the boss together, or find out why the boss is so mad. 2 to 30 players, about 15 minutes.</p>
+          <p class="game-desc">One story, one team. Pick a hero, vote on the plan, roll the 20-sided die and take on the boss together, or find out why the boss is so mad.</p>
+          <p class="seats">2 to 30 players · 15 minutes</p>
           <div class="row"><button data-host="dnd">Host on the TV</button></div>
-        </div>
-      </article>
-      <article class="game-tile" data-game="chess">
-        <div class="game-art parallax" data-parallax aria-hidden="true">
-          <img class="parallax-img" src="art-chess.jpg" alt="" width="1200" height="700" decoding="async">
-          <span class="art-tag">Two crowns, one board</span>
-        </div>
-        <div class="game-body">
-          <h3 class="game-name">Check <span>Yaself</span></h3>
-          <p class="game-desc">Chess with no turns. Every phone is a live piece on one big battlefield. Move, fight, level up, use your power and knock out the other team’s King. 2 to 30 players.</p>
-          <div class="row"><button data-host="chess">Host on the TV</button></div>
-        </div>
-      </article>
-      <article class="game-tile" data-game="flaugin">
-        <div class="game-art parallax" data-parallax aria-hidden="true">
-          <img class="parallax-img" src="flaudjer-cat.jpg" alt="" width="1200" height="940" loading="eager" decoding="async">
-          <span class="art-tag">One of you is flaugin’</span>
-        </div>
-        <div class="game-body">
-          <h3 class="game-name">Flau<span>gin</span></h3>
-          <p class="define"><i>Flaugin’</i> <span class="say">say it: <b>FLAW</b>-jin</span> (adj.) Memphis slang for lying, fronting, faking it. A <i>Flauger</i> (<b>FLAW</b>-jer) is the one doing it.</p>
-          <p class="game-desc">Everyone gets the secret word except whoever’s flaugin’. Give one-word clues, sniff out the Flauger, and vote them out. 3 to 30 players.</p>
-          <div class="row"><button data-host="flaugin">Host on the TV</button><button class="btn-ghost" data-local="flaugin">One-phone game</button></div>
-        </div>
-      </article>
-      <article class="game-tile" data-game="copycat">
-        <div class="game-art parallax" data-parallax aria-hidden="true">
-          <img class="parallax-img" src="art-copycat.svg" alt="" width="1200" height="700" decoding="async">
-          <span class="art-tag">Somebody’s mission is different</span>
-        </div>
-        <div class="game-body">
-          <h3 class="game-name">Par<span>rot</span></h3>
-          <p class="game-desc">Everyone gets a secret mission for the debate on the TV, except the Parrot, whose mission is a little different. The Parrot has to parrot everyone else and act natural. Find them and vote them out. 3 to 30 players.</p>
-          <div class="row"><button data-host="copycat">Host on the TV</button><button class="btn-ghost" data-local="copycat">One-phone game</button></div>
         </div>
       </article>
       <article class="game-tile" data-game="glitch">
         <div class="game-art parallax" data-parallax aria-hidden="true">
-          <img class="parallax-img" src="art-glitch.svg" alt="" width="1200" height="700" decoding="async">
+          <img class="parallax-img" src="tiles/glitch.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
+          <span class="place-tag">Neo Memphis, 2147</span>
           <span class="art-tag">Somebody’s tweakin’</span>
         </div>
         <div class="game-body">
           <h3 class="game-name">Tweak<span>in</span></h3>
           <p class="define"><i>Tweakin’</i> <span class="say">say it: <b>TWEE</b>-kin</span> Black American slang for acting off or getting it wrong.</p>
-          <p class="game-desc">Everyone reads the same case file, but one file has two details changed, and nobody knows whose. Ask questions, compare stories, and catch who’s tweakin’. 3 to 30 players.</p>
+          <p class="game-desc">Everyone reads the same case file, but one file has two details changed, and nobody knows whose. Ask questions, compare stories, and catch who’s tweakin’.</p>
+          <p class="seats">3 to 30 players</p>
           <div class="row"><button data-host="glitch">Host on the TV</button><button class="btn-ghost" data-local="glitch">One-phone game</button></div>
         </div>
       </article>
-      <article class="game-tile" data-game="agenda">
+      <article class="game-tile" data-game="escape">
         <div class="game-art parallax" data-parallax aria-hidden="true">
-          <img class="parallax-img" src="art-agenda.svg" alt="" width="1200" height="700" decoding="async">
-          <span class="art-tag">Everyone wants something</span>
-        </div>
-        <div class="game-body">
-          <h3 class="game-name">Secret <span>Agenda</span></h3>
-          <p class="game-desc">The family has to make a decision. Everyone has a secret goal: get the beach picked, keep pizza off the table, make two people change their minds. Negotiate, then vote. 3 to 30 players.</p>
-          <div class="row"><button data-host="agenda">Host on the TV</button></div>
-        </div>
-      </article>
-      <article class="game-tile" data-game="rules">
-        <div class="game-art parallax" data-parallax aria-hidden="true">
-          <img class="parallax-img" src="art-rules.svg" alt="" width="1200" height="700" decoding="async">
-          <span class="art-tag">Crack the secret rule</span>
-        </div>
-        <div class="game-body">
-          <h3 class="game-name">Rule<span>Breakers</span></h3>
-          <p class="game-desc">The gate only lets certain words or numbers through. Test your guesses on your phone, watch what gets ACCEPTED, and be first to crack the rule. 2 to 30 players.</p>
-          <div class="row"><button data-host="rules">Host on the TV</button></div>
-        </div>
-      </article>
-      <article class="game-tile" data-game="taboo">
-        <div class="game-art parallax" data-parallax aria-hidden="true">
-          <img class="parallax-img" src="art-taboo.svg" alt="" width="1200" height="700" decoding="async">
-          <span class="art-tag">Say it without saying it</span>
-        </div>
-        <div class="game-body">
-          <h3 class="game-name">Talm<span>bout</span></h3>
-          <p class="define"><i>Talmbout</i> <span class="say">say it: <b>TALM</b>-bout</span> as in “what you talmbout?”</p>
-          <p class="game-desc">Team Red vs. Team Green. Describe the word on your phone without saying it or any banned word, while the other team watches your card and hits BUZZ. 4 to 30 players.</p>
-          <div class="row"><button data-host="taboo">Host on the TV</button></div>
-        </div>
-      </article>
-          <article class="game-tile" data-game="wave">
-        <div class="game-art parallax" data-parallax aria-hidden="true">
-          <img class="parallax-img" src="art-wave.svg" alt="" width="1200" height="700" decoding="async">
-          <span class="art-tag">Read the room</span>
-        </div>
-        <div class="game-body">
-          <h3 class="game-name">Vibe <span>Check</span></h3>
-          <p class="game-desc">One player sees a secret spot on a dial, like Cold to Hot, and gives a single clue. Everyone slides their guess on their phone, then the TV spins the reveal. 3 to 30 players.</p>
-          <div class="row"><button data-host="wave">Host on the TV</button></div>
-        </div>
-      </article>
-          <article class="game-tile" data-game="mafia">
-        <div class="game-art parallax" data-parallax aria-hidden="true">
-          <img class="parallax-img" src="art-mafia.svg" alt="" width="1200" height="700" decoding="async">
-          <span class="art-tag">Somebody in this house is an Opp</span>
-        </div>
-        <div class="game-body">
-          <h3 class="game-name">Man <span>Gone</span></h3>
-          <p class="define"><i>Bush crack, man gone</i> Bahamian for “when trouble starts, run.”</p>
-          <p class="game-desc">Secret roles on every phone. At night the Opps snatch somebody, Big Mama keeps someone safe, and the Nosy Neighbor peeks in a window. By day, talk it out and vote. 5 to 30 players.</p>
-          <div class="row"><button data-host="mafia">Host on the TV</button></div>
-        </div>
-      </article>
-          <article class="game-tile" data-game="spades">
-        <div class="game-art parallax" data-parallax aria-hidden="true">
-          <img class="parallax-img" src="art-spades.svg" alt="" width="1200" height="700" decoding="async">
-          <span class="art-tag">Big Joker, Little Joker, deuce</span>
-        </div>
-        <div class="game-body">
-          <h3 class="game-name">Spa<span>des</span></h3>
-          <p class="game-desc">The cookout classic. Four phones, partners across, bid your books and run the table. House rules: Big Joker, Little Joker, then the 2♠ are the top spades. 4 players (others can watch).</p>
-          <div class="row"><button data-host="spades">Host on the TV</button></div>
-        </div>
-      </article>
-          <article class="game-tile" data-game="uno">
-        <div class="game-art parallax" data-parallax aria-hidden="true">
-          <img class="parallax-img" src="art-stack.svg" alt="" width="1200" height="700" decoding="async">
-          <span class="art-tag">Pass the pain</span>
-        </div>
-        <div class="game-body">
-          <h3 class="game-name">Sta<span>ck</span></h3>
-          <p class="game-desc">The cookout card game. Match colors and numbers, stack +2s and +4s until somebody breaks, and drop doubles and triples. The TV holds the piles; your hand stays on your phone. 2 to 10 players.</p>
-          <div class="row"><button data-host="uno">Host on the TV</button></div>
-        </div>
-      </article>
-          <article class="game-tile" data-game="escape">
-        <div class="game-art parallax" data-parallax aria-hidden="true">
-          <img class="parallax-img" src="art-escape.svg" alt="" width="1200" height="700" decoding="async">
+          <img class="parallax-img" src="tiles/escape.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
+          <span class="place-tag">The Moon, Saturn or old Nassau</span>
           <span class="art-tag">5 locks. 1 clock.</span>
         </div>
         <div class="game-body">
           <h3 class="game-name">Locked <span>In</span></h3>
           <p class="define"><i>Locked in</i> brain rot for focused. You'll need to be.</p>
-          <p class="game-desc">A family escape room. Every phone gets different secret clues, so you have to talk and put the pieces together to crack 5 locks before time runs out. Three rooms: Big Mama's Kitchen, the Memphis Studio and Nassau Treasure. 2 to 30 players.</p>
+          <p class="game-desc">A family escape room. Every phone gets different secret clues, so you have to talk and put the pieces together to crack 5 locks before time runs out. Three rooms: Big Mama's Moon Kitchen, Soulsville Station and Nassau Treasure.</p>
+          <p class="seats">2 to 30 players</p>
           <div class="row"><button data-host="escape">Host on the TV</button></div>
         </div>
       </article>
-          <article class="game-tile" data-game="floor">
+      <article class="game-tile" data-game="mafia">
         <div class="game-art parallax" data-parallax aria-hidden="true">
-          <img class="parallax-img" src="art-floor.svg" alt="" width="1200" height="700" decoding="async">
+          <img class="parallax-img" src="tiles/mafia.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
+          <span class="place-tag">Junkanoo Cay, after dark</span>
+          <span class="art-tag">Somebody in this house is an Opp</span>
+        </div>
+        <div class="game-body">
+          <h3 class="game-name">Man <span>Gone</span></h3>
+          <p class="define"><i>Bush crack, man gone</i> Bahamian for “when trouble starts, run.”</p>
+          <p class="game-desc">Secret roles on every phone. At night the Opps snatch somebody, Big Mama keeps someone safe, and the Nosy Neighbor peeks in a window. By day, talk it out and vote.</p>
+          <p class="seats">5 to 30 players</p>
+          <div class="row"><button data-host="mafia">Host on the TV</button></div>
+        </div>
+      </article>
+      <article class="game-tile" data-game="rules">
+        <div class="game-art parallax" data-parallax aria-hidden="true">
+          <img class="parallax-img" src="tiles/rules.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
+          <span class="place-tag">The Gate of Kesh</span>
+          <span class="art-tag">Crack the secret rule</span>
+        </div>
+        <div class="game-body">
+          <h3 class="game-name">Rule<span>Breakers</span></h3>
+          <p class="game-desc">The gate only lets certain words or numbers through. Test your guesses on your phone, watch what gets ACCEPTED, and be first to crack the rule.</p>
+          <p class="seats">2 to 30 players</p>
+          <div class="row"><button data-host="rules">Host on the TV</button></div>
+        </div>
+      </article>
+    </div>
+    <div class="shelf-head"><h2 class="shelf-label">Game night on The Banniker</h2><p class="sub">Morpheus builds a new place around you.</p></div>
+    <div class="shelf">
+      <article class="game-tile" data-game="flaugin">
+        <div class="game-art parallax" data-parallax aria-hidden="true">
+          <img class="parallax-img" src="tiles/flaugin.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
+          <span class="place-tag">The ship's lounge, on red alert</span>
+          <span class="art-tag">One of you is flaugin’</span>
+        </div>
+        <div class="game-body">
+          <h3 class="game-name">Flau<span>gin</span></h3>
+          <p class="define"><i>Flaugin’</i> <span class="say">say it: <b>FLAW</b>-jin</span> (adj.) Memphis slang for lying, fronting, faking it. A <i>Flauger</i> (<b>FLAW</b>-jer) is the one doing it.</p>
+          <p class="game-desc">Everyone gets the secret word except whoever’s flaugin’. Give one-word clues, sniff out the Flauger, and vote them out.</p>
+          <p class="seats">3 to 30 players</p>
+          <div class="row"><button data-host="flaugin">Host on the TV</button><button class="btn-ghost" data-local="flaugin">One-phone game</button></div>
+        </div>
+      </article>
+      <article class="game-tile" data-game="agenda">
+        <div class="game-art parallax" data-parallax aria-hidden="true">
+          <img class="parallax-img" src="tiles/agenda.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
+          <span class="place-tag">The Core Hub</span>
+          <span class="art-tag">Everyone wants something</span>
+        </div>
+        <div class="game-body">
+          <h3 class="game-name">Secret <span>Agenda</span></h3>
+          <p class="game-desc">The family has to make a decision. Everyone has a secret goal: get the beach picked, keep pizza off the table, make two people change their minds. Negotiate, then vote.</p>
+          <p class="seats">3 to 30 players</p>
+          <div class="row"><button data-host="agenda">Host on the TV</button></div>
+        </div>
+      </article>
+      <article class="game-tile" data-game="chess">
+        <div class="game-art parallax" data-parallax aria-hidden="true">
+          <img class="parallax-img" src="tiles/chess.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
+          <span class="place-tag">The Battle Grid</span>
+          <span class="art-tag">Two crowns, one board</span>
+        </div>
+        <div class="game-body">
+          <h3 class="game-name">Check <span>Yaself</span></h3>
+          <p class="game-desc">Chess with no turns. Every phone is a live piece on one big battlefield. Move, fight, level up, use your power and knock out the other team’s King.</p>
+          <p class="seats">2 to 30 players</p>
+          <div class="row"><button data-host="chess">Host on the TV</button></div>
+        </div>
+      </article>
+      <article class="game-tile" data-game="spades">
+        <div class="game-art parallax" data-parallax aria-hidden="true">
+          <img class="parallax-img" src="tiles/spades.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
+          <span class="place-tag">Cookout on the Moon</span>
+          <span class="art-tag">Big Joker, Little Joker, deuce</span>
+        </div>
+        <div class="game-body">
+          <h3 class="game-name">Spa<span>des</span></h3>
+          <p class="game-desc">The cookout classic. Four phones, partners across, bid your books and run the table. House rules: Big Joker, Little Joker, then the 2♠ are the top spades.</p>
+          <p class="seats">4 players · others can watch</p>
+          <div class="row"><button data-host="spades">Host on the TV</button></div>
+        </div>
+      </article>
+      <article class="game-tile" data-game="uno">
+        <div class="game-art parallax" data-parallax aria-hidden="true">
+          <img class="parallax-img" src="tiles/uno.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
+          <span class="place-tag">Level 7</span>
+          <span class="art-tag">Pass the pain</span>
+        </div>
+        <div class="game-body">
+          <h3 class="game-name">Sta<span>ck</span></h3>
+          <p class="game-desc">The cookout card game. Match colors and numbers, stack +2s and +4s until somebody breaks, and drop doubles and triples. The TV holds the piles; your hand stays on your phone.</p>
+          <p class="seats">2 to 10 players</p>
+          <div class="row"><button data-host="uno">Host on the TV</button></div>
+        </div>
+      </article>
+      <article class="game-tile" data-game="copycat">
+        <div class="game-art parallax" data-parallax aria-hidden="true">
+          <img class="parallax-img" src="tiles/copycat.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
+          <span class="place-tag">Planet Polly</span>
+          <span class="art-tag">Somebody’s mission is different</span>
+        </div>
+        <div class="game-body">
+          <h3 class="game-name">Par<span>rot</span></h3>
+          <p class="game-desc">Everyone gets a secret mission for the debate on the TV, except the Parrot, whose mission is a little different. The Parrot has to parrot everyone else and act natural. Find them and vote them out.</p>
+          <p class="seats">3 to 30 players</p>
+          <div class="row"><button data-host="copycat">Host on the TV</button><button class="btn-ghost" data-local="copycat">One-phone game</button></div>
+        </div>
+      </article>
+      <article class="game-tile" data-game="taboo">
+        <div class="game-art parallax" data-parallax aria-hidden="true">
+          <img class="parallax-img" src="tiles/taboo.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
+          <span class="place-tag">Say Less City, 2199</span>
+          <span class="art-tag">Say it without saying it</span>
+        </div>
+        <div class="game-body">
+          <h3 class="game-name">Talm<span>bout</span></h3>
+          <p class="define"><i>Talmbout</i> <span class="say">say it: <b>TALM</b>-bout</span> as in “what you talmbout?”</p>
+          <p class="game-desc">Team Red vs. Team Green. Describe the word on your phone without saying it or any banned word, while the other team watches your card and hits BUZZ.</p>
+          <p class="seats">4 to 30 players</p>
+          <div class="row"><button data-host="taboo">Host on the TV</button></div>
+        </div>
+      </article>
+      <article class="game-tile" data-game="wave">
+        <div class="game-art parallax" data-parallax aria-hidden="true">
+          <img class="parallax-img" src="tiles/wave.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
+          <span class="place-tag">Inside Morpheus’ dream</span>
+          <span class="art-tag">Read the room</span>
+        </div>
+        <div class="game-body">
+          <h3 class="game-name">Vibe <span>Check</span></h3>
+          <p class="game-desc">One player sees a secret spot on a dial, like Cold to Hot, and gives a single clue. Everyone slides their guess on their phone, then the TV spins the reveal.</p>
+          <p class="seats">3 to 30 players</p>
+          <div class="row"><button data-host="wave">Host on the TV</button></div>
+        </div>
+      </article>
+      <article class="game-tile" data-game="floor">
+        <div class="game-art parallax" data-parallax aria-hidden="true">
+          <img class="parallax-img" src="tiles/floor.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
+          <span class="place-tag">Neo Nassau, 2180</span>
           <span class="art-tag">Take every square</span>
         </div>
         <div class="game-body">
           <h3 class="game-name">Run the <span>Block</span></h3>
-          <p class="game-desc">Everybody owns a square and a category. The randomizer picks a challenger to battle a neighbor in rapid-fire picture and trivia rounds on chess clocks. The winner takes the loser's squares. Last one standing runs the block. 3 to 30 players.</p>
+          <p class="game-desc">Everybody owns a square and a category. The randomizer picks a challenger to battle a neighbor in rapid-fire picture and trivia rounds on chess clocks. The winner takes the loser's squares. Last one standing runs the block.</p>
+          <p class="seats">3 to 30 players</p>
           <div class="row"><button data-host="floor">Host on the TV</button></div>
         </div>
       </article>
       <article class="game-tile" data-game="ladder">
         <div class="game-art parallax" data-parallax aria-hidden="true">
-          <img class="parallax-img" src="art-ladder.svg" alt="" width="1200" height="700" decoding="async">
+          <img class="parallax-img" src="tiles/ladder.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
+          <span class="place-tag">The Motherboard</span>
           <span class="art-tag">One letter at a time</span>
         </div>
         <div class="game-body">
           <h3 class="game-name">Switch <span>It</span></h3>
-          <p class="game-desc">Get from SHOE to FORK by changing one letter at a time, and every step has to be a real word. Race on your phones (or in two teams) while the TV shows how close everyone is. 2 to 30 players.</p>
+          <p class="game-desc">Get from SHOE to FORK by changing one letter at a time, and every step has to be a real word. Race on your phones (or in two teams) while the TV shows how close everyone is.</p>
+          <p class="seats">2 to 30 players</p>
           <div class="row"><button data-host="ladder">Host on the TV</button></div>
         </div>
       </article>
@@ -1199,6 +1254,20 @@ button.uc{cursor:pointer;transition:transform .12s ease}
     </div>
   </section>
 
+  <!-- LEADERBOARD -->
+  <section id="vBoard" hidden>
+    <h2>Leaderboard</h2>
+    <div id="boardBox" class="lb-box"></div>
+    <button class="btn-chalk btn-small" id="boardBack" type="button">Back</button>
+  </section>
+
+  <!-- TOURNAMENT -->
+  <section id="vCup" hidden>
+    <h2 id="cupTitle">Tournament</h2>
+    <div id="cupBox" class="lb-box"></div>
+    <button class="btn-chalk btn-small" id="cupBack" type="button">Back</button>
+  </section>
+
   <!-- HOST / TV -->
   <section id="vHost" hidden>
     <div class="tv-grid">
@@ -1210,14 +1279,17 @@ button.uc{cursor:pointer;transition:transform .12s ease}
   <!-- JOIN -->
   <section id="vJoin" hidden>
     <div>
-      <h2>Join a game</h2>
-      <p class="sub">Type the PIN on the big screen and the name everyone calls you.</p>
+      <h2 id="joinTitle">Who's playing?</h2>
+      <p class="sub" id="joinSub">Tap your character. This phone will remember you.</p>
     </div>
+    <div id="joinWho" class="cast-who"></div>
     <form class="panel" id="joinForm">
       <label for="joinPin"><h3>Room PIN</h3></label>
       <input type="text" id="joinPin" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD" style="font-family:var(--display);font-size:2rem;letter-spacing:.2em;text-transform:uppercase;text-align:center">
-      <label for="joinName"><h3>Your name</h3></label>
-      <input type="text" id="joinName" maxlength="14" autocomplete="off" placeholder="Eden">
+      <div id="joinNameRow">
+        <label for="joinName"><h3>Your name</h3></label>
+        <input type="text" id="joinName" maxlength="14" autocomplete="off" placeholder="Cousin Ray">
+      </div>
       <button type="submit" class="btn-big" id="joinBtn">Join</button>
       <p class="status" id="joinStatus"></p>
     </form>
@@ -1231,27 +1303,29 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="bg.js?v=202612222300"></script>
-<script src="fx.js?v=202612222300"></script>
-<script src="avatars.js?v=202612222300"></script>
-<script src="world.js?v=202612222300"></script>
-<script src="league.js?v=202612222300"></script>
-<script src="score.js?v=202612222300"></script>
-<script src="tutorials.js?v=202612222300"></script>
-<script src="content.js?v=202612222300"></script>
-<script src="games/taboo.js?v=202612222300"></script>
-<script src="games/wave.js?v=202612222300"></script>
-<script src="games/mafia.js?v=202612222300"></script>
-<script src="games/spades.js?v=202612222300"></script>
-<script src="games/stack.js?v=202612222300"></script>
-<script src="games/locked.js?v=202612222300"></script>
-<script src="games/stage3d.js?v=202612222300"></script>
-<script src="games/dnd-stories.js?v=202612222300"></script>
-<script src="games/dnd.js?v=202612222300"></script>
-<script src="games/chess.js?v=202612222300"></script>
-<script src="games/floor.js?v=202612222300"></script>
-<script src="games/ladder-words.js?v=202612222300"></script>
-<script src="games/ladder.js?v=202612222300"></script>
-<script src="app.js?v=202612222300"></script>
+<script src="bg.js?v=202612230300"></script>
+<script src="fx.js?v=202612230300"></script>
+<script src="avatars.js?v=202612230300"></script>
+<script src="worlds.js?v=202612230300"></script>
+<script src="world.js?v=202612230300"></script>
+<script src="missions.js?v=202612230300"></script>
+<script src="league.js?v=202612230300"></script>
+<script src="score.js?v=202612230300"></script>
+<script src="tutorials.js?v=202612230300"></script>
+<script src="content.js?v=202612230300"></script>
+<script src="games/taboo.js?v=202612230300"></script>
+<script src="games/wave.js?v=202612230300"></script>
+<script src="games/mafia.js?v=202612230300"></script>
+<script src="games/spades.js?v=202612230300"></script>
+<script src="games/stack.js?v=202612230300"></script>
+<script src="games/locked.js?v=202612230300"></script>
+<script src="games/stage3d.js?v=202612230300"></script>
+<script src="games/dnd-stories.js?v=202612230300"></script>
+<script src="games/dnd.js?v=202612230300"></script>
+<script src="games/chess.js?v=202612230300"></script>
+<script src="games/floor.js?v=202612230300"></script>
+<script src="games/ladder-words.js?v=202612230300"></script>
+<script src="games/ladder.js?v=202612230300"></script>
+<script src="app.js?v=202612230300"></script>
 </body>
 </html>

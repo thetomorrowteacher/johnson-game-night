@@ -30,7 +30,7 @@ const dice=a=>{let t=a[2]||0;for(let i=0;i<a[0];i++)t+=d(a[1]);return t};
 const alive=x=>x.foes.filter(f=>f.hp>0);
 const list=x=>x.order.map(id=>x.heroes[id]);
 const up=x=>list(x).filter(h=>h.hp>0);
-const cat=(m,c)=>window.GN_AV?GN_AV.el("saheb",m,c):K.el("span");
+const cat=(m,c)=>window.GN_AV?GN_AV.el("sahab",m,c):K.el("span");
 const node=x=>D.STORIES[x.story].nodes[x.at];
 const nm=h=>h.name;
 
@@ -116,7 +116,7 @@ function resolve(x,acts){
   };
   list(x).forEach(h=>h.def=0);
   if(x.ambush&&x.round===1){say("say",{t:"They were waiting for you!"});foes();heroes()}else{heroes();foes()}
-  if(alive(x).length&&!up(x).length&&!x.saved&&x.diff<1.2){x.saved=true;list(x).forEach(h=>{h.hp=Math.ceil(h.max*.6)});say("saheb",{hp:.6})}
+  if(alive(x).length&&!up(x).length&&!x.saved&&x.diff<1.2){x.saved=true;list(x).forEach(h=>{h.hp=Math.ceil(h.max*.6)});say("sahab",{hp:.6})}
   x.edge=x.ambush=0;
   return ev;
 }
@@ -229,9 +229,9 @@ async function playback(ev,done){
       setTimeout(()=>{if(me===playId)K.FX.play(e.miss?"swoosh":"reject")},e.area?0:Math.min(500,unit*.45));
       await wait(e.area?110:unit*.85);
     }
-    else if(e.k==="saheb"){
-      if(on){S.focus(-1.5,1,2400,.5);S.aura("saheb","#f6c21c")}
-      K.playCine("power",{eyebrow:"Everybody is down",title:"Saheb said get up",sub:"Saheb knocks one last potion off a high shelf. It rains on the whole family.",who:[],saheb:"point",mood:"power",ms:3800,cue:"reward"});
+    else if(e.k==="sahab"){
+      if(on){S.focus(-1.5,1,2400,.5);S.aura("sahab","#f6c21c")}
+      K.playCine("power",{eyebrow:"Everybody is down",title:"Sahab said get up",sub:"Sahab knocks one last potion off a high shelf. It rains on the whole family.",who:[],sahab:"point",mood:"power",ms:3800,cue:"reward"});
       await wait(3600);if(on)list(x).forEach(h=>{S.rise(h.pid);S.setHp(h.pid,h.hp/h.max)});
     }
   }
@@ -255,11 +255,11 @@ function dress(x,ph){
   if(!S)return;const N=node(x);const fight=N.t==="fight"&&x.foes.length&&(ph==="battle"||ph==="resolve"||ph==="mercy"||(ph==="check"||ph==="outcome")&&x.foes.length&&x.round);
   const set=ph==="heroes"?"tavern":ph==="level"?castSet:N.set;const key=[K.H.round,ph==="heroes"?"h":ph==="level"?castKey.split("|")[1]:x.at,fight?x.fight:""].join("|");
   if(key!==castKey&&!(ph==="resolve"&&castKey)){castKey=key;if(ph!=="level"){castSet=set;S.set(set)}
-    if(ph!=="heroes"&&ph!=="level"||ph==="level"&&!S.has(x.order[0])){list(x).forEach((h,i)=>addHero(x,h,i));S.add("saheb",{kind:"saheb",x:fight?-.1:.9,z:fight?1.35:1.2,rot:fight?.7:-.3,name:"Saheb",cls:"cat"})}
+    if(ph!=="heroes"&&ph!=="level"||ph==="level"&&!S.has(x.order[0])){list(x).forEach((h,i)=>addHero(x,h,i));S.add("sahab",{kind:"sahab",x:fight?-.1:.9,z:fight?1.35:1.2,rot:fight?.7:-.3,name:"Sahab",cls:"cat"})}
     if(fight)x.foes.forEach((f,i)=>{if(f.hp<=0)return;const [a,b]=f.boss?[3.2,-.3]:spot(i,x.foes.length,1);S.add(f.id,{kind:f.k,x:a,z:b,rot:-Math.PI/2,name:f.name,cls:"foe"+(f.boss?" boss":"")})});
   }
   if(ph==="heroes")x.order.forEach((id,i)=>{const h=x.heroes[id];if(h&&(!S.has(id)||x.shown&&x.shown[id]!==h.cls)){(x.shown=x.shown||{})[id]=h.cls;addHero(x,h,i,true)}});
-  if(ph==="heroes"&&!S.has("saheb"))S.add("saheb",{kind:"saheb",x:.7,z:1.1,rot:.1,name:"Saheb",cls:"cat"});
+  if(ph==="heroes"&&!S.has("sahab"))S.add("sahab",{kind:"sahab",x:.7,z:1.1,rot:.1,name:"Sahab",cls:"cat"});
   if(ph!=="resolve"){list(x).forEach(h=>{if(!h||!S.has(h.pid))return;S.setHp(h.pid,h.hp/h.max)});x.foes.forEach(f=>{if(S.has(f.id))S.setHp(f.id,f.hp/f.max)})}
 }
 let castSet="tavern";
@@ -315,7 +315,7 @@ function renderHost(main,side){
 const LV={hp:["Tougher","+6 max HP"],dmg:["Stronger","+2 damage every hit"],sp:["Gifted","+1 special move every fight"]};
 function renderEnd(main,side,x,ST){
   const el=K.el;main.append(el("p",{class:"verdict "+(x.won?"win":"lose"),text:x.won?(x.ending==="mercy"?"Y'all made a friend.":"Y'all did it!"):"The adventure ends here… tonight."}),el("p",{class:"reveal-line",text:x.text}),
-    el("p",{class:"reveal-line cat"},cat(x.won?"win":"idle","sm"),el("span",{text:x.won?ST.saheb:"Saheb is already at the trailhead, waiting for you to try again."})));
+    el("p",{class:"reveal-line cat"},cat(x.won?"win":"idle","sm"),el("span",{text:x.won?ST.sahab:"Sahab is already at the trailhead, waiting for you to try again."})));
   const ul=el("ul",{class:"turn-log"});list(x).slice().sort((a,b)=>score(b)-score(a)).forEach(h=>ul.append(el("li",{class:x.quest[h.pid]?"k-got":""},el("span",{},K.pic(h.pid,x.won?"win":"lose","sm"),document.createTextNode(" "+h.name+" the "+CLASSES[h.cls].name+(h.pid===x.mvp?" · MVP":""))),el("b",{text:QUESTS[x.quests[h.pid]][0]+(x.quest[h.pid]?" ✓":" ✗")}))));
   main.append(el("div",{class:"panel"},el("h3",{text:"Secret quests"}),ul));
   const sb=K.scoreboard();sb.append(el("p",{class:"sub",style:"font-size:.82rem",text:"Win: +3 each. Loss: +1 each. MVP: +2. Secret quest: +2."}));side.append(sb,window.GN_LEAGUE&&GN_LEAGUE.lesson("dnd",x.story)||"");K.resultFooter(main);
@@ -427,12 +427,12 @@ window.GN_PLUGINS[ID]={
   deal,pub,onAct,auto,renderHost,renderPlayer,update,
   cine(ph,prev){
     const x=X();if(!x)return null;const ST=D.STORIES[x.story],N=node(x),all=()=>K.cineCast(x.order);
-    if(ph==="heroes")return ["intro",{eyebrow:"Tonight's adventure",title:ST.name,sub:ST.blurb,who:all(),saheb:"think",where:ST.where}];
+    if(ph==="heroes")return ["intro",{eyebrow:"Tonight's adventure",title:ST.name,sub:ST.blurb,who:all(),sahab:"think",where:ST.where}];
     if(ph==="story")return ["act",{eyebrow:"Chapter "+x.step,title:N.title}];
-    if(ph==="battle"&&x.round===1){const b=x.foes.find(f=>f.boss);return b?["reveal",{eyebrow:"The boss",title:b.name,sub:N.text,who:[],ms:5200,cue:"danger",saheb:"shock"}]:["act",{eyebrow:"Chapter "+x.step,title:N.title,cue:"danger"}]}
-    if(ph==="level")return ["reward",{eyebrow:"Fight won",title:"Level up!",who:K.cineCast(up(x).slice().sort((a,b)=>score(b)-score(a)).slice(0,1).map(h=>h.pid)),mood:"win",saheb:"win"}];
+    if(ph==="battle"&&x.round===1){const b=x.foes.find(f=>f.boss);return b?["reveal",{eyebrow:"The boss",title:b.name,sub:N.text,who:[],ms:5200,cue:"danger",sahab:"shock"}]:["act",{eyebrow:"Chapter "+x.step,title:N.title,cue:"danger"}]}
+    if(ph==="level")return ["reward",{eyebrow:"Fight won",title:"Level up!",who:K.cineCast(up(x).slice().sort((a,b)=>score(b)-score(a)).slice(0,1).map(h=>h.pid)),mood:"win",sahab:"win"}];
     if(ph==="mercy")return ["act",{title:"One chance",cue:"transition"}];
-    if(ph==="result")return x.won?["win",{eyebrow:ST.name,title:x.ending==="mercy"?"A new friend":"Victory!",sub:ST.saheb,who:all(),saheb:"win",ms:6500}]:["lose",{eyebrow:ST.name,title:"Not tonight",sub:x.text,who:all(),saheb:"idle"}];
+    if(ph==="result")return x.won?["win",{eyebrow:ST.name,title:x.ending==="mercy"?"A new friend":"Victory!",sub:ST.sahab,who:all(),sahab:"win",ms:6500}]:["lose",{eyebrow:ST.name,title:"Not tonight",sub:x.text,who:all(),sahab:"idle"}];
     return null;
   },
   score(ph){const x=X();if(!x||ph==="heroes")return "quiet";if(ph==="result")return "after";if(ph==="battle"||ph==="resolve"){const b=x.foes.find(f=>f.boss);return b?"peak":"tension"}return ph==="mercy"||ph==="check"?"tension":"main"},

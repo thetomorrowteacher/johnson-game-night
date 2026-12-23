@@ -5,7 +5,7 @@
 window.GN_MISSION=(function(){
 "use strict";
 const M={
-  buckets:{kind:"night"},runback:{kind:"trip"},racer:{kind:"trip"},dnd:{kind:"trip"},escape:{kind:"trip"},chess:{kind:"night"},
+  buckets:{kind:"night"},runback:{kind:"trip"},racer:{kind:"trip"},sort:{kind:"trip"},dnd:{kind:"trip"},escape:{kind:"trip"},chess:{kind:"night"},
   glitch:{kind:"trip",place:["Neo Memphis","2147. It never stops raining"],eyebrow:h=>"Case "+h.H.round+" · Johnson Detective Agency",title:h=>h.H.meta.title,sub:"Somebody in this room has the wrong story.",sahab:"think"},
   mafia:{kind:"trip",place:["Junkanoo Cay","An ocean world, after dark"],eyebrow:"Lights out on the island",title:"Somebody here is an Opp",sub:"Lock your door. Check your secret role. Trust nobody.",sahab:"shock"},
   rules:{kind:"trip",place:["The Gate of Kesh","A desert world with two suns"],eyebrow:h=>"The gate · Round "+h.H.round,title:"It only opens for the rule",sub:"Send it words. Watch what it lets through.",sahab:"think"},

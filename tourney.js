@@ -111,9 +111,28 @@ function step(){
   }
   return null;
 }
-function takeOff(){const t=T();t.crew=A.people().map(p=>A.whoKey(p.av,p.name));
-  if(t.i||t.opened||!saga("begin"))return A.hostDeal();
-  t.opened=true;story("begin",{id:t.at,stops:t.plan.slice(),crew:A.phones().map(p=>({pid:p.pid,name:p.name,av:p.av,cpu:!!p.cpu}))},()=>A.hostDeal())}
+/* The first take-off: the cold open in a season, then the family votes for the first stop. */
+const open=()=>on()&&!T().i&&!T().routed;
+function takeOff(){const t=T();if(moving||GO().voting())return;t.crew=A.people().map(p=>A.whoKey(p.av,p.name));
+  if(!open())return A.hostDeal();
+  t.routed=true;const was=t.plan[0];story("begin",{id:t.at,stops:t.plan.slice(),options:routes(0),crew:A.phones().map(p=>({pid:p.pid,name:p.name,av:p.av,cpu:!!p.cpu}))},r=>route(0,r,()=>{if(t.plan[0]===was&&!A.watch(was))A.hostDeal();else begin()}))}
+/* ---------- the family picks the way ---------- */
+const GO=()=>window.GN_GO;
+/* Three games for a stop, each a different kind of night. The one the trip had in mind is always one of them. */
+function routes(i){const t=T(),n=Math.max(A.phones().length,2),out=[t.plan[i]],used=t.plan.slice(0,i),seen=A.store.get("tour:seen",[]);
+  const all=A.shuffle(Object.keys(A.GAMES)).filter(g=>fits(g,n)&&!used.includes(g)).sort((a,b)=>seen.lastIndexOf(a)-seen.lastIndexOf(b));
+  for(const g of all){if(out.length>2)break;if(!out.includes(g)&&!out.some(o=>KIND[o]===KIND[g]))out.push(g)}
+  return A.shuffle(out)}
+const TEASE={talk:"Somebody's hiding something",word:"Think fast, talk faster",table:"Everybody to the table",big:"An adventure"};
+/* r: what the story said, {next: game id} when its choice already picked the way. */
+function route(i,r,next){const t=T();if(r&&r.next&&G(r.next)){t.plan[i]=r.next;return next()}
+  const o=routes(i);if(o.length<2||!A.people().length)return next();moving=true;const h=A.H;
+  GO().vote({eyebrow:"Stop "+(i+1)+" of "+t.n,title:i?"Where to next?":"Where to first?",opts:o.map(g=>({label:G(g).name,sub:TEASE[KIND[g]]||"",img:"tiles/"+g+".jpg"})),secs:18,done:k=>{moving=false;if(A.H!==h)return;t.plan[i]=o[k];A.saveHost();next()}})}
+/* Another round of the same game: the family picks which level. */
+function pickLevel(next){const H=A.H,g=H.game,seen=A.store.get("lv:"+g,[]),all=A.levelsOf(g).filter(l=>!(l.min>A.phones().length));
+  const list=A.shuffle(all.filter(l=>!seen.includes(l.id))).concat(A.shuffle(all.filter(l=>seen.includes(l.id)&&l.id!==(H.level||{}).id))).slice(0,3);
+  if(list.length<2||!A.people().length||A.store.get("lvpick:"+g,"")&&!on())return next();moving=true;
+  GO().vote({eyebrow:G(g).name,title:"Which one next?",opts:list.map(l=>({label:l.name,sub:l.say})),secs:14,done:k=>{moving=false;if(A.H!==H)return;H.nextLevel=list[k].id;next()}})}
 let moving=false;
 /* ---------- the season (saga.js) ----------
    In season mode a trip is an episode: GN_SAGA plays the cold open, a story choice between stops and the ending. Each is a promise; the trip waits for it.
@@ -122,21 +141,21 @@ const S=()=>window.GN_SAGA||null;
 const saga=f=>!!(S()&&S()[f]&&T()&&T().season);
 function story(f,o,next){
   if(!saga(f)||moving)return next();moving=true;const h=A.H;let over=false,guard=0;
-  const go=()=>{if(over)return;over=true;clearTimeout(guard);moving=false;A.saveHost();if(A.H===h)next()};
-  guard=setTimeout(go,8*60e3);
-  try{Promise.resolve(S()[f](o)).then(go,go)}catch(e){go()}
+  const go=r=>{if(over)return;over=true;clearTimeout(guard);moving=false;A.saveHost();if(A.H===h)next(r)};
+  guard=setTimeout(()=>go(),8*60e3);
+  try{Promise.resolve(S()[f](o)).then(go,()=>go())}catch(e){go()}
 }
 const stops=t=>t.log.map(l=>({game:l.g,level:l.lv,won:l.won}));
 /* A scene, then whatever comes after it. Nothing else can move the room while it runs. */
 function then(kind,f){if(moving)return;moving=true;const h=A.H;const go=()=>{if(!moving)return;moving=false;if(A.H===h)f()};if(!scene(kind,go))go()}
 function onward(){const t=T();if(!t||moving)return;
   if(t.i+1>=t.n)return then("last",()=>story("finale",{stops:stops(t),standings:board(t)},finale));
-  const p=t.log[t.log.length-1]||{};story("between",{i:t.i,n:t.n,prev:{game:p.g,won:p.won},next:t.plan[t.i+1]},()=>then(t.log.length&&t.log[t.log.length-1].won===false?"limp":"next",()=>{t.i++;fitStop();begin()}));
+  const p=t.log[t.log.length-1]||{};story("between",{i:t.i,n:t.n,prev:{game:p.g,won:p.won},next:t.plan[t.i+1],options:saga("between")?routes(t.i+1):[]},r=>route(t.i+1,r,()=>then(t.log.length&&t.log[t.log.length-1].won===false?"limp":"next",()=>{t.i++;fitStop();begin()})));
 }
-function retry(){const H=A.H;if(A.phones().length<G(H.game).min){A.renderHost();return}then("retry",()=>A.hostDeal())}
+function retry(){const H=A.H;if(A.phones().length<G(H.game).min){A.renderHost();return}pickLevel(()=>then("retry",()=>A.hostDeal()))}
 function moreChances(){const H=A.H,t=T();H.run.hearts=MAX;if(t)t.stop="retry";retry()}
 function moveOn(){finishStop(false);onward()}
-function nextRound(){then("round",()=>A.hostDeal())}
+function nextRound(){pickLevel(()=>then("round",()=>A.hostDeal()))}
 function finale(){
   const H=A.H,t=T();t.done=true;t.end=Date.now();const b=board(t);H.run=null;A.goLobby(H.game);
   const w=b.filter(r=>b[0]&&r.pts===b[0].pts);A.FX.confetti(200);
@@ -186,7 +205,7 @@ function scene(kind,done){
   const b=t?board(t):[],close=b.length>1&&b[0].pts-b[1].pts<=3&&b[0].pts>0;
   const last=t&&t.log[t.log.length-1];
   const list=SCENES.filter(s=>s.k.includes(kind)&&(!s.close||close)&&(!s.win||last&&last.won!==false));
-  const s=SCENES.find(x=>x.id===turnOf("legs",list.map(x=>x.id))),line=s.say[Number(turnOf("legsay:"+s.id,s.say.map((_,i)=>i)))];
+  const id=turnOf("legs",list.map(x=>x.id)),s=SCENES.find(x=>x.id===id),line=s.say[Number(turnOf("legsay:"+s.id,s.say.map((_,i)=>i)))];
   const nx=t&&kind!=="retry"&&kind!=="last"?t.plan[t.i+1]:null,n=H.run?H.run.hearts:MAX;
   const eyebrow=kind==="retry"?n+(n===1?" chance left":" chances left"):nx?"Stop "+(t.i+2)+" of "+t.n+": "+G(nx).name:kind==="last"?"All "+t.n+" stops done":G(H.game).name+", one more round";
   return A.CINE.play("leg",{game:"home",eyebrow,title:line[0],sub:line[1],cue:"transition",sound:A.FX.isOn(),ms:reduce?2600:t?5600:3800,done,
@@ -201,7 +220,7 @@ function lobbyTop(main){
   const t=T();if(!t)return false;
   if(t.done){const b=board(t);main.append(el("p",{class:"eyebrow",text:"The trip is over"}),el("p",{class:"big-msg",text:b[0]?b.length>1&&b[1].pts===b[0].pts?"It's a tie at the top!":b[0].name+" wins the trip!":"Home safe"}),tripPanel(),
     el("p",{class:"sub",text:"Go again? The whole crew is still on board."}),el("div",{class:"row trip-again"},...[3,5,7].map(n=>el("button",{class:"btn-felt",type:"button",text:n+" stops",onclick:()=>start(n,t.season)})),el("button",{class:"btn-chalk btn-small",type:"button",text:"Pick one game",onclick:end})));return true}
-  main.append(el("p",{class:"eyebrow",text:"The family trip · Stop "+(t.i+1)+" of "+t.n}),el("p",{class:"big-msg",text:G(t.plan[t.i]).name}));return false;
+  main.append(el("p",{class:"eyebrow",text:"The family trip · Stop "+(t.i+1)+" of "+t.n}),el("p",{class:"big-msg",text:open()?"Grab your phones!":G(t.plan[t.i]).name}));if(open())main.append(el("p",{class:"sub",text:"Once the crew is in, everybody votes on where we go first."}));return false;
 }
 /* A question for the whole room, answered on any phone (go.js). */
 function choices(){
@@ -268,5 +287,5 @@ function showPick(){
   if(hasS)box.append(modes,slot);box.append(row,note,one);setMode(hasS&&A.store.get("trip:mode","season")==="season"?"season":"free");pick.append(bg,crew,box);document.body.append(pick);
   document.addEventListener("keydown",keys,true);setTimeout(()=>{if(pick)row.children[1].focus({preventScroll:true})},60);A.FX.play("swoosh");
 }
-return {init(a){A=a;if(S()&&S().init)S().init(A)},on,choices,step,dealt,settle,footer,lobbyTop,tripPanel,pub,phone,showPick,hidePick,picking:()=>!!pick,paintHud,hearts,end,begin,crewWon,moving:()=>moving,set:g=>{const p=A.PLUG[g];return on()&&T().plan[T().i]===g?Object.assign({},SET[g],p&&p.tour&&p.tour.set):null},_:{plan,scene,SCENES,onward,retry}};
+return {open,takeOff,init(a){A=a;if(S()&&S().init)S().init(A)},on,choices,step,dealt,settle,footer,lobbyTop,tripPanel,pub,phone,showPick,hidePick,picking:()=>!!pick,paintHud,hearts,end,begin,crewWon,moving:()=>moving,set:g=>{const p=A.PLUG[g];return on()&&T().plan[T().i]===g?Object.assign({},SET[g],p&&p.tour&&p.tour.set):null},_:{plan,scene,SCENES,onward,retry}};
 })();

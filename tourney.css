@@ -118,3 +118,31 @@
 body.has-go #vPlayer{padding-bottom:110px}
 .cine-skip{position:absolute;right:2.4vw;top:2.2vh;z-index:9;margin:0;padding:.7vh 1.8vh;border-radius:99px;background:rgba(5,3,20,.72);color:#fff8e6;font-weight:800;font-size:clamp(.85rem,1.9vh,1.2rem)}
 @media (prefers-reduced-motion:no-preference){#goBar{animation:goIn .28s cubic-bezier(.2,1.2,.4,1) both}@keyframes goIn{from{transform:translateY(100%)}}}
+
+/* small differences every time a scene plays (world.js picks one of each) */
+@media (prefers-reduced-motion:no-preference){
+.cine.vb1 .cine-rays{animation-direction:reverse}.cine.vb2 .cine-rays{opacity:.45;filter:hue-rotate(40deg)}
+.cine.vc0 .cine-world{animation:vPush 9s ease-out both}.cine.vc1 .cine-world{animation:vPull 9s ease-out both}.cine.vc2 .cine-world{animation:vPan 9s ease-out both}
+.cine.va1 .cine-title span{animation-name:vDrop}.cine.va2 .cine-title span{animation-name:vSide}.cine.va3 .cine-title span{animation-name:vTurn}
+@keyframes vPush{from{transform:scale(1.02)}to{transform:scale(1.14)}}@keyframes vPull{from{transform:scale(1.16)}to{transform:scale(1.03)}}@keyframes vPan{from{transform:scale(1.12) translateX(-2.5%)}to{transform:scale(1.12) translateX(2.5%)}}
+@keyframes vDrop{from{opacity:0;transform:translateY(-1.1em)}}@keyframes vSide{from{opacity:0;transform:translateX(-1.2em) skewX(18deg)}}@keyframes vTurn{from{opacity:0;transform:rotate(-14deg) scale(1.5)}}
+}
+
+/* the family votes (go.js) */
+.go-vote{position:fixed;inset:0;z-index:85;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.8vh;padding:4vh 4vw;background:radial-gradient(circle at 50% 30%,rgba(36,24,80,.94),rgba(5,3,18,.97));color:#fff8e6;text-align:center}
+.gv-title{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(2rem,8vh,5rem);line-height:1.05;text-wrap:balance}.gv-sub{margin:0;font-weight:700;font-size:clamp(1.05rem,2.8vh,1.8rem);max-width:36em;text-wrap:balance}
+.gv-row{display:flex;gap:2.4vw;justify-content:center;align-self:stretch;margin-top:1vh}
+.gv-card{flex:1 1 0;max-width:42vh;display:flex;flex-direction:column;align-items:center;gap:.8vh;padding:1.4vh 1.4vh 2vh;border:0;border-radius:2.4vh;background:#fff8e6;color:#15130e;font:inherit;cursor:pointer;box-shadow:0 .9vh 0 rgba(0,0,0,.5)}
+.gv-card>img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:1.6vh}.gv-card>b{font-family:var(--display);font-weight:400;font-size:clamp(1.2rem,3.4vh,2.2rem);line-height:1.1;text-wrap:balance}.gv-card>span{font-weight:700;font-size:clamp(.95rem,2.2vh,1.35rem);text-wrap:balance}
+.go-vote.n2 .gv-card{max-width:58vh}.gv-card:focus-visible{outline:.5vh solid #43e0ff;outline-offset:.4vh}
+.gv-who{display:flex;justify-content:center;flex-wrap:wrap;gap:.6vh;min-height:8vh;margin-top:auto}.gv-who .av{width:8vh;height:8vh}
+.gv-card.won{background:#ffc62e}.gv-card.lost{opacity:.35}
+.gv-bar{width:min(60vw,90vh);height:1.4vh;border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden}.gv-bar i{display:block;height:100%;background:#ffc62e;transform-origin:left}.gv-note{margin:0;font-weight:700;font-size:clamp(.95rem,2.2vh,1.35rem)}
+#goBar.vote{top:0;flex-direction:column;flex-wrap:nowrap;justify-content:center;background:rgba(8,5,26,.97);overflow:auto;padding-top:calc(16px + env(safe-area-inset-top))}
+#goBar .gb-title{margin:0 0 6px;font-family:var(--display);font-size:1.8rem;line-height:1.1;color:#fff8e6;text-align:center;text-wrap:balance}
+#goBar .gb-card{flex:0 0 auto;display:flex;align-items:center;gap:14px;min-height:92px;padding:10px 14px;border:0;border-radius:18px;background:#fff8e6;color:#15130e;text-align:left;font:inherit}
+#goBar .gb-card img{width:96px;height:72px;object-fit:cover;border-radius:12px;flex:none}#goBar .gb-card span{display:flex;flex-direction:column;gap:3px}#goBar .gb-card b{font-size:1.25rem}#goBar .gb-card small{font-size:1rem;font-weight:600}
+#goBar .gb-card[aria-pressed=true]{background:#ffc62e;box-shadow:0 0 0 4px #fff}
+@media (prefers-reduced-motion:no-preference){.go-vote{animation:cFade .25s ease both}.gv-card{animation:gvUp .5s cubic-bezier(.2,1.25,.4,1) both}.gv-card:nth-child(2){animation-delay:.08s}.gv-card:nth-child(3){animation-delay:.16s}.gv-card.won{animation:gvWin .6s ease both}
+@keyframes gvUp{from{opacity:0;transform:translateY(9vh)}}@keyframes gvWin{40%{transform:scale(1.09)}}}
+@media (max-width:700px){.gv-row{flex-direction:column;gap:12px}.gv-card{max-width:none}.gv-card>img{display:none}}

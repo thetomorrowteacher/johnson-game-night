@@ -257,7 +257,7 @@ function cfg(g){const c=cfgBase(g);if(H&&H.game===g&&mode!=="local"){if(H.level&
    A new one comes up each round, and none comes back until the rest have had a turn, on this TV. min: how many players it needs. */
 const levelsOf=g=>(PLUG[g]&&PLUG[g].levels)||(window.GN_LEVELS||{})[g]||[];
 function pickLevel(g,n){
-  const all=levelsOf(g);if(!all.length)return null;const want=TOUR&&TOUR.on()?"":store.get("lvpick:"+g,"");
+  const all=levelsOf(g);if(!all.length)return null;const asked=H&&H.nextLevel&&all.find(l=>l.id===H.nextLevel);if(H)H.nextLevel=null;if(asked&&!(asked.min>n))return asked;const want=TOUR&&TOUR.on()?"":store.get("lvpick:"+g,"");
   const one=all.find(l=>l.id===want);if(one&&!(one.min>n))return one;
   const list=all.filter(l=>!(l.min>n)),seen=store.get("lv:"+g,[]);let pool=list.filter(l=>!seen.includes(l.id));
   if(!pool.length){store.set("lv:"+g,seen.slice(-1));pool=list.filter(l=>l.id!==seen[seen.length-1]);if(!pool.length)pool=list}
@@ -881,7 +881,7 @@ function leaveLive(){
   TUT.stop();CINE.stop(true);WORLD.set(null);
   clearInterval(hostBeat);clearInterval(hostTick);clearInterval(hostKeep);clearInterval(pTimer);
   if(ch){try{sb.removeChannel(ch)}catch(e){}ch=null}
-  H=null;P=null;$("conn").hidden=true;if(GO)GO.paint(null);
+  H=null;P=null;$("conn").hidden=true;if(GO){GO.stopVote();GO.paint(null)}
 }
 function setConn(on){$("conn").hidden=false;$("conn").classList.toggle("on",on);$("conn").lastChild.textContent=on?"Live":"Reconnecting…"}
 
@@ -950,7 +950,7 @@ function nextStep(){
   if(H.phase==="lobby"&&!(TOUR&&TOUR.on())&&!H.savedNote&&people().length&&phones().length>=GAMES[H.game].min)return {key:"deal|"+H.epoch,label:"Start "+GAMES[H.game].name,run:hostDeal};
   return null;
 }
-if(GO){GO.base=nextStep;GO.init({live:()=>!!(ch&&H&&mode==="host"),sound:()=>FX.play("swoosh"),tell:p=>ch.send({type:"broadcast",event:"gobar",payload:{b:p}}).catch(()=>{})})}
+if(GO){GO.base=nextStep;GO.init({live:()=>!!(ch&&H&&mode==="host"),humans:people,face:p=>avEl(p.av,"idle","",p.name),sound:n=>FX.play(n||"swoosh"),tell:p=>ch.send({type:"broadcast",event:"gobar",payload:{b:p}}).catch(()=>{})})}
 const seasonOn=()=>!!(H&&H.tour&&H.tour.season);
 function resumeRoom(h){
   keepAwake();document.body.classList.add("tv");
@@ -1022,7 +1022,7 @@ function hostAuto(){
   const key=[H.epoch,H.phase,H.voteRound,H.clock?H.clock.i:0,H.tie].join("|");
   if(key!==H.autoKey){H.autoKey=key;H.autoAt=Date.now();H.allAt=0;H.hold=false}
   /* a scene or a tutorial on the screen doesn't use up the wait after it */
-  if((H.phase==="result"||H.phase==="lobby")&&(CINE.playing()||TOUR&&TOUR.moving()||LEAGUE&&LEAGUE.playing())){H.autoAt=Date.now();H.allAt=0;return}
+  if((H.phase==="result"||H.phase==="lobby")&&(CINE.playing()||GO&&GO.voting()||TOUR&&TOUR.moving()||LEAGUE&&LEAGUE.playing())){H.autoAt=Date.now();H.allAt=0;return}
   const a=autoStep(),bar=$("autoBar");
   if(!a||H.hold){if(bar&&!a)bar.remove();return}
   const now=Date.now();if(a.all){if(!H.allAt)H.allAt=now}else H.allAt=0;
@@ -1263,6 +1263,7 @@ function watchTut(g,first){
   if(LEAGUE&&LEAGUE.playing())return;
   if(first&&LEAGUE&&window.GN_WORLD&&GN_WORLD.has(g)&&H&&mode==="host"&&H.phase==="lobby"&&H.game===g&&!store.get("leagueSeen",0)){store.set("leagueSeen",1);return watchLeague(()=>watchTut(H&&H.game,true))}
   if(!H||mode!=="host"||H.phase!=="lobby"||H.game!==g||!TUT.has(g)||TUT.playing())return;
+  if(first&&TOUR&&TOUR.open())return;   /* the family hasn't picked the first stop yet */
   /* Once a game night: a night runs until six in the morning. */
   const night=new Date(Date.now()-216e5).toDateString(),seen=store.get("tutSeen",{});if(first&&seen[g]===night)return;seen[g]=night;store.set("tutSeen",seen);
   window.__gnAnnTalking=true;Music.sync();
@@ -1339,7 +1340,7 @@ function renderHostInner(){
     main.append(el("p",{class:"sub",text:trip?"We take off by ourselves once the whole crew is in. Computer players sit in any seat that's still empty.":G.min+" to 30 players. Late arrivals join the next round."}));
     if(H.savedNote)main.append(el("p",{class:"status on-felt saved-note",role:"status",text:H.savedNote}));
     add(main,savedPanel());main.append(castPanel(ph));
-    const go=el("button",{class:"btn-big deal-go",text:dealing?"Dealing…":ph.length<G.min?"Need "+(G.min-ph.length)+" more to start":trip?"Start now with "+ph.length:(H.game==="rules"?"Open the gate":"Deal the cards"),onclick:hostDeal});go.disabled=ph.length<G.min||dealing;
+    const go=el("button",{class:"btn-big deal-go",text:dealing?"Dealing…":ph.length<G.min?"Need "+(G.min-ph.length)+" more to start":trip?"Start now with "+ph.length:(H.game==="rules"?"Open the gate":"Deal the cards"),onclick:trip?TOUR.takeOff:hostDeal});go.disabled=ph.length<G.min||dealing;
     if(trip){main.append(go,errLine(),TOUR.tripPanel(),el("div",{class:"row"},TUT.has(H.game)?el("button",{class:"btn-chalk btn-small",text:"Watch how to play",onclick:()=>watchTut(H.game)}):null,el("button",{class:"btn-chalk btn-small",text:"End the trip",onclick:TOUR.end}),el("button",{class:"btn-chalk btn-small",text:"Close room",onclick:closeRoom})));add(side,joinCard(),epCard(H.game));return}
     main.append(go,errLine());add(main,levelRow(H.game));main.append(el("p",{class:"sub",text:"Game"}),gameSwitcher(),el("div",{class:"row"},
       TUT.has(H.game)?el("button",{class:"btn-chalk btn-small",text:"Watch how to play",onclick:()=>watchTut(H.game)}):null,
@@ -2257,7 +2258,7 @@ if(CPU)CPU.init({get H(){return H},get mode(){return mode},GAMES,PLUG,AV,FX,EV,e
   busy:()=>$("vHost").hidden||dealing||H.revealing||CINE.playing()||TUT.playing()||!!(LEAGUE&&LEAGUE.playing())||!!document.querySelector("dialog[open]")});
 if(TOUR)TOUR.init({people,CPU,get H(){return H},get mode(){return mode},GAMES,PLUG,AV,FX,CINE,el,store,shuffle,phones,whoKey,leaderList,saveHost,broadcast,renderHost,hostDeal,launch:launchTrip,
   ready:()=>!$("vHome").hidden&&!document.querySelector(".cine,.tut,dialog[open]"),
-  goLobby(g){setGame(g);toLobby(g);H.err="";setTag(GAMES[g].name+" · Room "+H.code);broadcast();saveHost();renderHost();Music.sync();setTimeout(()=>watchTut(g,true),900)}});
+  levelsOf,watch(g){watchTut(g,true);return TUT.playing()},goLobby(g){setGame(g);toLobby(g);H.err="";setTag(GAMES[g].name+" · Room "+H.code);broadcast();saveHost();renderHost();Music.sync();setTimeout(()=>watchTut(g,true),900)}});
 if($("tripBtn"))$("tripBtn").onclick=()=>TOUR&&TOUR.showPick();
 /* ---------- boot ---------- */
 const qs=new URLSearchParams(location.search);

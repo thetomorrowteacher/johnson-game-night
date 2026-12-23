@@ -48,6 +48,9 @@ function whiteCat(x,y,s,rot,u){const pic=toon("sahab");if(pic){on(x,y+Math.sin(u
   g.fillStyle="#e58a80";g.beginPath();g.moveTo(-8,-28);g.lineTo(8,-28);g.lineTo(0,-19);g.closePath();g.fill();g.lineWidth=4;g.beginPath();g.moveTo(0,-19);g.quadraticCurveTo(-9,-8,-18,-14);g.moveTo(0,-19);g.quadraticCurveTo(9,-8,18,-14);g.stroke()})}
 /* The cartoons, soft at the bottom edge like everywhere else in the game. Seats five and six stay simple drawings: they're the guests. */
 const CAST=["ennis","coral","essence","eden"],cut={};
+/* What is different about this showing: who plays which part, how the camera drifts, and which way the colors sweep in. */
+let VAR={cam:0,wipe:0,spin:1,seed:0};
+function vary(){const r=n=>Math.floor(Math.random()*n);VAR={cam:r(5),wipe:r(4),spin:Math.random()<.5?-1:1,seed:r(40)};for(let i=3;i>0;i--){const j=r(i+1);[CAST[i],CAST[j]]=[CAST[j],CAST[i]]}}
 function toon(id,mood){const key=id+(mood||"");if(cut[key])return cut[key].ok?cut[key]:mood?toon(id):null;const c=cut[key]=document.createElement("canvas"),i=new Image();i.onload=()=>{c.width=i.naturalWidth;c.height=i.naturalHeight;const q=c.getContext("2d");q.drawImage(i,0,0);if(id!=="sahab"){const m=q.createLinearGradient(0,c.height*.82,0,c.height);m.addColorStop(0,"rgba(0,0,0,0)");m.addColorStop(1,"#000");q.globalCompositeOperation="destination-out";q.fillStyle=m;q.fillRect(0,0,c.width,c.height)}c.ok=1};i.src=id==="sahab"?"avatars/sahab.webp":GN_AV.src(id,mood||"idle");return null}
 /* dress: the costume of the place, worn unless the face matters more. The rest of the time nobody holds the same face for two scenes. */
 let dress="",sceneNo=0;const CALM=["","think","win","power"];
@@ -251,7 +254,8 @@ function title(p,k){
   const hit=t0+.13+L.length*st;ring(W/2,560,at(k,hit,hit+.3),p.hi,1100);burst(W/2,560,at(k,hit,hit+.45),[p.hi,GOLD,RED,GREEN],56,1100);
   return at(k,hit,hit+.12);
 }
-function wipe(x){if(x<=0||x>=1)return;const cs=[RED,GOLD,GREEN,INK];cs.forEach((c,i)=>{const p=io(cl(x*1.5-i*.1));const p2=io(cl(x*1.5-.45-i*.06));g.save();g.transform(1,0,-.3,1,150,0);g.fillStyle=c;const a=mix(-1200,W+900,p2),b=mix(-1200,W+900,p);g.fillRect(a,i*225-(i?0:900),b-a,i===0||i===3?1125:225);g.restore()})}
+function wipe(x){if(x<=0||x>=1)return;const sets=[[RED,GOLD,GREEN,INK],[INK,PLUM,GOLD,RED],[GREEN,INK,BLUE,GOLD],[ORANGE,CREAM,INK,PLUM]],cs=sets[VAR.wipe];if(VAR.spin<0){g.save();g.translate(W,0);g.scale(-1,1);wipeIn(x,cs);g.restore()}else wipeIn(x,cs)}
+function wipeIn(x,cs){cs.forEach((c,i)=>{const p=io(cl(x*1.5-i*.1));const p2=io(cl(x*1.5-.45-i*.06));g.save();g.transform(1,0,-.3,1,150,0);g.fillStyle=c;const a=mix(-1200,W+900,p2),b=mix(-1200,W+900,p);g.fillRect(a,i*225-(i?0:900),b-a,i===0||i===3?1125:225);g.restore()})}
 
 /* ---------- the story shots ---------- */
 let SK=0,EP=null;
@@ -288,23 +292,26 @@ function warm(id){const e=window.GN_EP&&GN_EP.of(id);if(!e)return;const was=[g,U
 const DRESS={dnd:"hero",chess:"royal",glitch:"sleuth",floor:"champ"};
 
 /* ---------- player ---------- */
+/* How fast the reading goes, and how many seconds the picture holds after each scene. */
+const PACE=.88,REST=1.25;
 let cur=null;
-function frame(id,t,cv){
-  const r=reel(id),p=r.p,c=r.cut,end=c[c.length-1],n0=r.e?2:0;let i=c.findIndex(e=>t<e);if(i<0)i=c.length-1;const a=i?c[i-1]:0,d=c[i]-a;let k=cl((t-a)/d);U=t;if(reduce)k=Math.max(.93,k)*.97;
+/* u: seconds on the wall, so things keep breathing while the voice rests. rest: 0 to 1 through the pause after scene n. */
+function frame(id,t,cv,u,rest,n){
+  const r=reel(id),p=r.p,c=r.cut,end=c[c.length-1],n0=r.e?2:0;let i=c.findIndex(e=>t<e);if(i<0)i=c.length-1;if(rest!=null)i=rest<.62?n:Math.min(n+1,c.length-1);const a=i?c[i-1]:0,d=c[i]-a;let k=rest!=null?(rest<.62||n===c.length-1?1:0):cl((t-a)/d);U=u==null?t:u;if(reduce)k=Math.max(.93,k)*.97;
   SK=k;EP=p;sceneNo=i;dress=DRESS[id]||"";
   g=cv.getContext("2d");g.setTransform(1,0,0,1,0,0);g.fillStyle=p.bg[1];g.fillRect(0,0,cv.width,cv.height);
   const s=Math.min(cv.width/W,cv.height/H);g.setTransform(s,0,0,s,(cv.width-W*s)/2,(cv.height-H*s)/2);
-  g.save();g.translate(W/2,H/2);const z=reduce?1:1+.035*k;g.scale(z,z);g.translate(-W/2,-H/2);
+  g.save();g.translate(W/2,H/2);const z=reduce?1:[1+.035*k,1.045-.035*k,1.03,1.03,1.02+.02*k][VAR.cam];g.scale(z,z);if(!reduce){if(VAR.cam===2||VAR.cam===3)g.translate((VAR.cam===2?1:-1)*mix(-18,18,k),0);if(VAR.cam===4)g.rotate(VAR.spin*mix(-.008,.008,k))}g.translate(-W/2,-H/2);
   if(i<n0){g.save();GN_EP.shots(id,KIT)[i](k);g.restore()}else if(i===n0)title(p,k);else{sky(p.bg[0],p.bg[1]);place(p.veil||.62);rays(W/2,H/2,p.hi,.05);dust(p.hi);p.s[i-n0-1](k)}
   g.restore();if(!i&&n0)tape(r.e.ch,k);
-  if(!reduce)c.slice(0,-1).forEach(e=>wipe((t-e+.28)/.75));
+  if(!reduce){if(rest!=null){if(n<c.length-1)wipe((rest-.24)/.76)}else if(u==null)c.slice(0,-1).forEach(e=>wipe((t-e+.28)/.75))}
   const f=Math.max(1-t/.35,(t-end+.3)/.3);if(f>0){g.setTransform(1,0,0,1,0,0);g.fillStyle="rgba(0,0,0,"+cl(f)+")";g.fillRect(0,0,cv.width,cv.height)}
   return i;
 }
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 function stop(){if(!cur)return;const c=cur;cur=null;cancelAnimationFrame(c.raf);clearTimeout(c.guard);if(c.off)c.off();if(c.audio){c.audio.pause();c.audio.src=""}document.removeEventListener("keydown",c.key,true);document.body.classList.remove("tut-on");c.box.remove();if(c.back&&c.back.isConnected)c.back.focus({preventScroll:true});if(c.o.onEnd)c.o.onEnd()}
 function play(id,o){
-  const p=T[id];if(!p)return false;stop();o=o||{};const r=reel(id),L=r.L,hasStory=!!r.e;setPlace(id);p.veil=id==="glitch"||id==="escape"?.78:0;if(id==="runback")CAST.forEach((c,i)=>["idle","power","win","point","shock"].forEach(m=>body(i,0,0,1,m,0,0)));EP=p;warm(id);CAST.concat("sahab").forEach(c=>{toon(c);if(c!=="sahab")["shock","lose","point","think","win","power"].forEach(m=>toon(c,m))});
+  const p=T[id];if(!p)return false;stop();o=o||{};vary();const r=reel(id),L=r.L,hasStory=!!r.e;setPlace(id);p.veil=id==="glitch"||id==="escape"?.78:0;if(id==="runback")CAST.forEach((c,i)=>["idle","power","win","point","shock"].forEach(m=>body(i,0,0,1,m,0,0)));EP=p;warm(id);CAST.concat("sahab").forEach(c=>{toon(c);if(c!=="sahab")["shock","lose","point","think","win","power"].forEach(m=>toon(c,m))});
   /* the game's own lettering and colors, when its room is already open */
   if(document.body.dataset.game===id){const c=getComputedStyle(document.body),v=n=>c.getPropertyValue(n).trim();FACE=v("--display")||FACE;p.hi=v("--sky")||p.hi;p.bg=[v("--bg")||p.bg[0],v("--bg2")||p.bg[1]]}
   const box=el("div","tut");box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");box.setAttribute("aria-label","How to play "+p.name);
@@ -321,23 +328,28 @@ function play(id,o){
   const goBtn=t=>{if(c.off)c.off();if(window.GN_GO)c.off=GN_GO.add({label:t,run:next})};
   c.key=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();stop()}else if(e.key===" "||e.key==="Enter"){e.preventDefault();e.stopPropagation();if(!e.repeat)next()}else if(e.key==="Tab"){e.preventDefault();skip.focus()}};document.addEventListener("keydown",c.key,true);skip.focus({preventScroll:true});
   function size(){const d=Math.min(1.5,window.devicePixelRatio||1),w=Math.round(box.clientWidth*d),h=Math.round(box.clientHeight*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}}
-  const end=r.cut[r.cut.length-1],voice=src=>{const v=new Audio(src);v.preload="auto";return v};
+  const end=r.cut[r.cut.length-1],voice=src=>{const v=new Audio(src);v.preload="auto";v.defaultPlaybackRate=v.playbackRate=PACE;v.preservesPitch=true;return v};
   const reads=o.sound===false?[]:[hasStory?voice("voice/story-"+id+".mp3?v=1"):null,voice("voice/"+id+".mp3?v=1")];
-  let last=0;
+  let last=0,rest=null;const born=performance.now();   /* rest: the pause after a scene {n, at} */
   /* Two readings back to back: the story (0) and how to play (1). Each one starts its own clock at `from`. */
-  function part(n){if(c.audio)c.audio.pause();c.seg=n;c.from=n?L:0;c.t0=performance.now();c.mute=false;last=c.from;const a=c.audio=reads[n]||null;if(a)a.play().catch(()=>{if(c.audio===a)c.audio=null});if(n)skip.textContent="Skip";goBtn(n?"Skip how to play":"Skip the story")}
+  function part(n){rest=null;if(c.audio)c.audio.pause();c.seg=n;c.from=n?L:0;c.t0=performance.now();c.mute=false;last=c.from;const a=c.audio=reads[n]||null;if(a)a.play().catch(()=>{if(c.audio===a)c.audio=null});if(n)skip.textContent="Skip";goBtn(n?"Skip how to play":"Skip the story")}
   part(hasStory?0:1);
   const loop=now=>{if(cur!==c)return;
     /* the voice is the clock while it plays; the wall clock covers silence, a slow load or a blocked sound */
-    const wall=Math.max(0,(now-c.t0)/1000);let t=wall;const a=c.audio;
+    const u=(now-born)/1000,ends=r.cut;
+    if(rest){const x=(now-rest.at)/(REST*1000);if(x<1){size();const i=frame(id,last,cv,u,x,rest.n);cap.textContent=r.say[x<.62?rest.n:Math.min(rest.n+1,ends.length-1)];if(i!==c.scene){c.scene=i;if(o.fx)o.fx("swoosh")}c.raf=requestAnimationFrame(loop);return}
+      const n=rest.n;rest=null;if(n===ends.length-1)return stop();if(c.seg===0&&n===1)part(1);else{last=ends[n];c.t0=now-(last-c.from)*1000/(c.audio?1:PACE);const a=c.audio;if(a)a.play().catch(()=>{if(c.audio===a)c.audio=null})}}
+    const wall=Math.max(0,(now-c.t0)/1000*(c.audio?1:PACE));let t=wall;const a=c.audio;
     if(a&&!a.ended&&!a.paused&&a.currentTime>0){t=a.currentTime;if(Math.abs(t+c.from-last)<.25&&t+c.from<last)t=last-c.from;c.t0=now-t*1000}
     else if(a&&!a.error&&a.currentTime===0&&wall<1.5){t=0}
     else if(a&&a.currentTime===0&&wall>=1.5&&!c.mute){c.mute=true;a.pause();c.audio=null;c.t0=now;t=0}
-    t+=c.from;if(c.seg===0&&t>=L){part(1);t=L}
+    t+=c.from;
+    /* the end of a scene: the voice rests, the picture holds, then the next one sweeps in */
+    const n=ends.findIndex(e=>last<e-.001&&t>=e-.1);if(n>=0){if(a)a.pause();last=ends[n];rest={n,at:now};c.raf=requestAnimationFrame(loop);return}
     last=t;size();
-    const i=frame(id,t,cv);if(i!==c.scene){c.scene=i;cap.textContent=r.say[i];if(o.fx)o.fx(i?"swoosh":"whoosh")}
+    const i=frame(id,t,cv,u);if(i!==c.scene){c.scene=i;cap.textContent=r.say[i];if(o.fx)o.fx(i?"swoosh":"whoosh")}
     r.cut.forEach((e,n)=>{const s=n?r.cut[n-1]:0;dots[n].style.transform="scaleX("+cl((t-s)/(e-s))+")"});
-    if(t>=end)return stop();c.raf=requestAnimationFrame(loop)};
+    if(t>=end+2)return stop();c.raf=requestAnimationFrame(loop)};
   c.raf=requestAnimationFrame(loop);
   return true;
 }

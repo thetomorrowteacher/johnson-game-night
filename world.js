@@ -40,6 +40,10 @@ const GO=()=>window.GN_GO;
 const CUE={leg:"transition",intro:"intro",act:"transition",reveal:"reveal",win:"win",lose:"lose",power:"power",reward:"reward"};
 const LEN={leg:7000,beat:4200,boot:4400,intro:7000,act:2400,reveal:5200,win:6400,lose:5200,power:2200,reward:2600};
 const mk=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+/* No two showings are quite alike: who stands where, how they stand, how the title lands, how the light turns, which way the camera leans. */
+const pickN=n=>Math.floor(Math.random()*n);
+const MOODS={intro:["land","guard","leap","surge","point","think","power","win"],win:["surge","leap","win","power"],act:["walk","run","guard","point"],lose:["lose","shock"],reveal:["shock"],power:["surge","power"]};
+const mixUp=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=pickN(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 /* o: {game,title,sub,eyebrow,who:[{av,name}],mood,ms,cue,done,where,sahab: the mood of the family cat, who strolls in from the side} */
 /* The Johnsons travel through space and time: every story game is a stop on the trip. `where` is [place, when]. */
 function sky(){const s=mk("div","warp-sky");for(let i=0;i<28;i++){const st=mk("i");st.style.cssText=`--a:${(i*137.5%360).toFixed(1)}deg;animation-delay:-${(i*.37%1.1).toFixed(2)}s`;s.append(st)}return s}
@@ -76,8 +80,9 @@ function show(kind,o){
   if(window.GN_WORLD&&GN_WORLD.has(o.game)){const w=mk("div","cine-world");w.innerHTML=GN_WORLD.art(o.game);box.append(w)}
   box.append(mk("div","cine-rays"),mk("i","bar top"),mk("i","bar bottom"));
   const mid=mk("div","cine-mid");
-  const who=(o.who||[]).slice(0,kind==="intro"?8:6);
-  if(who.length&&AV){const row=mk("div","cine-cast n"+who.length);who.forEach((p,i)=>{const c=mk("figure");c.style.setProperty("--i",i);const m=o.mood||(kind==="intro"&&AV.FIT[o.game])||(kind==="win"?["surge","leap","win"][i%3]:kind==="lose"?"lose":kind==="power"?"surge":kind==="intro"?["land","guard","leap","surge"][i%4]:kind==="act"?"walk":"shock");c.append(AV.el(p.av,m,"xl full",p.name),mk("figcaption","",p.name));row.append(c)});mid.append(row)}
+  const who=(kind==="intro"?mixUp(o.who||[]):o.who||[]).slice(0,kind==="intro"?8:6),moods=mixUp(MOODS[kind]||MOODS.reveal),late=pickN(moods.length);
+  box.classList.add("va"+pickN(4),"vb"+pickN(3),"vc"+pickN(3));
+  if(who.length&&AV){const row=mk("div","cine-cast n"+who.length);who.forEach((p,i)=>{const c=mk("figure");c.style.setProperty("--i",i);const m=o.mood||(kind==="intro"&&AV.FIT[o.game])||moods[(i+late)%moods.length];c.append(AV.el(p.av,m,"xl full",p.name),mk("figcaption","",p.name));row.append(c)});mid.append(row)}
   const skip=mk("p","cine-skip","Skip: tap here, press Enter, or use your phone");
   const words=mk("div","cine-words");
   if(o.eyebrow)words.append(mk("p","eyebrow",o.eyebrow));

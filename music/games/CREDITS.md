@@ -22,6 +22,7 @@ These songs were made earlier on the same family account and kept on the family'
 | Gravity Glitch Gospel | Run the Block | `floor-*` |
 | Neon Halo | Buckets | `buckets-*` |
 | Orbital Mindstream | Stack | `uno-*` |
+| Orbital Mindstream, other parts of the song | Ride Out | `ride-*` |
 | Quantum HUD Drift | Switch It | `ladder-*` |
 | Quantum Menu | Secret Agenda | `agenda-*` |
 | Glass Interface Drift | Vibe Check | `wave-*` |

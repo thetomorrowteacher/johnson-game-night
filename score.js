@@ -22,6 +22,7 @@ const FILES={
   ladder:{main:43.64,peak:17.455,intro:3,sting:4,win:.01},
   mafia:{main:56.47,peak:22.59,intro:3,sting:4,win:.01},
   racer:{main:64,peak:42.67,intro:7.2,sting:5.42,win:.01},
+  ride:{main:39.33,peak:19.66,intro:3,sting:4,win:.01},
   rules:{main:56.89,peak:28.45,intro:3,sting:4,win:.01},
   spades:{main:40.79,peak:27.19,intro:7.9,sting:5.42,win:.01},
   taboo:{main:46.08,peak:46.08,intro:3,sting:4,win:.01},
@@ -37,6 +38,7 @@ const BEAT={
   glitch:{main:60/80.02,suspicion:60/91,peak:60/91},
   chess:{main:60/75.98,peak:60/75.98},
   racer:{main:60/90,peak:60/90},
+  ride:{main:60/97.65,peak:60/97.65},
   spades:{main:60/141.2,peak:60/141.2},
   dnd:{main:60/96,peak:60/96},
   runback:{main:60/90,peak:60/90},
@@ -94,6 +96,8 @@ const SUITES={
     k:"x..x..x...x.x...",s:"....x.......x...",h:"x.xxx.xxx.xxx.xx",x:["line","....x.......x.x."]},
   runback:{bpm:90,root:41,scale:MINOR,prog:[0,5,3,6],motif:[[0,0,2],[2,2,1],[3,4,3],[8,6,2],[10,4,2],[12,7,4]],lead:"brass",chord:"stab",bass:"synth",swing:.06,air:"grid",spark:"zap",
     k:"x...x..xx...x...",s:"....x.......x..x",h:"x.xxx.xxx.xxx.xx",x:["cow","..x...x...x..x.."]},
+  ride:{bpm:97.65,root:43,scale:DORIAN,prog:[0,3,4,0],motif:[[0,0,2],[3,2,1],[4,4,2],[8,5,1],[10,4,2],[12,7,4]],lead:"brass",chord:"stab",bass:"synth",swing:.05,air:"grid",spark:"zap",
+    k:"x..x..x.x..x....",s:"....x.......x...",h:"x.xxx.xxx.xxx.xx",x:["line","..x...x...x..x.."]},
   racer:{bpm:90,root:45,scale:MINOR,prog:[0,5,6,3],motif:[[0,0,1],[2,3,1],[4,4,2],[7,3,1],[8,7,3],[12,4,2]],lead:"brass",chord:"stab",bass:"synth",swing:.03,air:"grid",spark:"zap",
     k:"x...x...x...x.x.",s:"....x.......x...",h:"xxx.xxx.xxx.xxxx",x:["line","..x..x..x..x..x."]}
 };

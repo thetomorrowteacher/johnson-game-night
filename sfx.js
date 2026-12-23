@@ -36,6 +36,7 @@
     dnd:{intro:[["dragon-rumble",0,.35],["dragon-roar-big",1.2,.4]],transition:[["transition-epic",0,.35]],danger:[["dragon-rumble",0,.3,2.6],["roar",.45,.6]],reward:[["dragon-treasure",.1,.35]],power:[["magic",0,.45]],lose:[["dragon-rumble",.2,.4]]},
     chess:{intro:[["chess-bell",.6,.45]],transition:[["chess-bell",0,.4,2.5]],hit:[["chess-capture",0,.5],[["crowd-ohhh"],.5,.3]],danger:[["chess-bell",0,.45,2.5]],power:[["magic",0,.4]]},
     racer:{win:HORN,transition:[["rocket-whoosh",0,.4]],intro:[["racer-rev",0,.35,6],["ship-pass-by",2.2,.5]],danger:[["ship-alarm",0,.2,1.9]]},
+    ride:{transition:[["rocket-whoosh",0,.4]],danger:[["ship-alarm",0,.2,1.9]]},
     runback:{lose:[["powerdown",0,.45]],intro:[["tech-power-up",.2,.3]],danger:[["dragon-rumble",0,.35,3],["ship-alarm",.2,.2,1.9]],win:[["dragon-explosion",0,.5]].concat(WIN)},
     ladder:{transition:[["transition-stutter",0,.35]],lose:[["powerdown",0,.4]],intro:[["tech-text-glitch",.2,.35]]},
     taboo:{win:[["crowd-laugh-clap",.3,.9],["win-firework",.6,.4]],transition:[["transition-tech",0,.6]],intro:[["ship-comms",.2,.25],["laugh",1.6,.22]]},

@@ -853,6 +853,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <link rel="stylesheet" href="story.css?v=202612291000">
 <link rel="stylesheet" href="cockpit.css?v=202612291000">
 <link rel="stylesheet" href="cast.css?v=202612291000">
+<link rel="stylesheet" href="games/ride.css?v=202612291000">
 </head>
 <body>
 <script>try{if(!sessionStorage.getItem("gn:intro")&&!/[?&]pin=/i.test(location.search)&&!/^#[A-Za-z]{4}$/.test(location.hash))document.documentElement.classList.add("intro-on")}catch(e){}</script>
@@ -971,6 +972,19 @@ button.uc{cursor:pointer;transition:transform .12s ease}
           <p class="game-desc">Race through Neo Memphis, Saturn and Junkanoo Cay. Turn your phone like a steering wheel, slide through the bends to fill your boost, spill hot grits behind you, and send Sahab to sit on the leader's windshield.</p>
           <p class="seats">1 to 30 players, 8 on the grid</p>
           <div class="row"><button data-host="racer">Host on the TV</button></div>
+        </div>
+      </article>
+      <article class="game-tile" data-game="ride">
+        <div class="game-art parallax" data-parallax aria-hidden="true">
+          <img class="parallax-img" src="tiles/ride.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
+          <span class="place-tag">Your living room, for now</span>
+          <span class="art-tag">Your phone sees through the walls</span>
+        </div>
+        <div class="game-body">
+          <h3 class="game-name">Ride <span>Out</span></h3>
+          <p class="game-desc">The couch is the ride. Point your phone's camera around the room and the walls, the floor and the ceiling break away to ten different worlds. Lean together, zap what climbs in, and get everybody home.</p>
+          <p class="seats">1 to 30 players</p>
+          <div class="row"><button data-host="ride">Host on the TV</button><a class="btn-chalk" href="ride.html">Ride alone on this phone</a></div>
         </div>
       </article>
     </div>
@@ -1346,6 +1360,10 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <script src="games/race-sim.js?v=202612291000"></script>
 <script src="games/race3d.js?v=202612291000"></script>
 <script src="games/racer.js?v=202612291000"></script>
+<script src="games/ride-sim.js?v=202612291000"></script>
+<script src="games/ride3d.js?v=202612291000"></script>
+<script src="games/ride-ar.js?v=202612291000"></script>
+<script src="games/ride.js?v=202612291000"></script>
 <script src="app.js?v=202612291000"></script>
 </body>
 </html>

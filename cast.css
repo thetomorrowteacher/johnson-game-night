@@ -154,3 +154,5 @@ body:not(.staged) #cast{display:none}
 .staged .esc-hold{background:rgba(8,12,18,.72)}.staged .esc-hold.full{background:rgba(20,70,45,.8)}
 .staged[data-stage=versus] #vHost .duel-clue{min-height:min(200px,24vh);padding:14px}.staged[data-stage=versus] #vHost .duel-clue:not(.emoji) span{font-size:clamp(1.8rem,min(4.6vw,6.6vh),4.4rem)}.staged[data-stage=versus] #vHost .duel-opt{padding:10px}
 .staged[data-game=agenda] #vHost .opt{font-size:clamp(1rem,1.7vw,1.7rem);hyphens:none;overflow-wrap:normal}
+.staged #vHost .esc-card>small{color:#ffc09a}.staged #vHost .turn-log .k-buzz b{color:#ffb3b3}.staged #vHost .turn-log .k-got b{color:#9dffb9}
+.staged[data-stage=backs] #vHost #hostMain>.sub{align-self:flex-start;max-width:46vw;padding:.5em .8em;border-radius:8px;background:rgba(8,6,16,.72);text-shadow:none}

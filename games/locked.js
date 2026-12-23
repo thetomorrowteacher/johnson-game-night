@@ -71,9 +71,10 @@ async function deal(ids){
     if(N>=C){const j=(k+pi)%N;mine.push(pz.clues[j%C])}
     else{for(let j=0;j<C;j++)if((j+pi)%N===k)mine.push(pz.clues[j])}
     return mine;})}});
+  const said={};order.forEach(p=>{if(K.cpu.is(p))said[p]=cards[p].clues});
   const r=await K.api({action:"dealCards",code:K.H.code,hostToken:K.H.hostToken,game:ID,cards});
   K.H.round=r.round;
-  K.H.ext={room,idx:0,endsAt:0,total:c.time||720,hintCost:c.hint==null?60:c.hint,hints:0,tries:[],solved:[],started:0,lastSec:null,won:null,flash:null,at:0,freeze:0,frozen:0,last:false,hold:{},full:0};
+  K.H.ext={room,idx:0,endsAt:0,total:c.time||720,hintCost:c.hint==null?60:c.hint,hints:0,tries:[],solved:[],started:0,lastSec:null,won:null,flash:null,at:0,freeze:0,frozen:0,last:false,hold:{},full:0,said};
 }
 /* Time left. While the clock is frozen it holds still. */
 const leftOf=x=>(x.endsAt-Math.max(Date.now(),x.frozen||0))/1000;
@@ -125,6 +126,18 @@ function onAct(p){
     x.tries.push({a:String(p.answer).slice(0,20).toUpperCase(),by:p.pid,at:Date.now()});x.tries=x.tries.slice(-6);x.flash={k:"wrong",at:Date.now()};
     K.FX.play("reject");K.broadcast();K.renderHost();
   }
+}
+/* A computer player reads its clues out on the TV and leaves the thinking to the family. If a lock stays shut, it finds a hint. */
+function cpu(pid){
+  const x=X();if(!x||K.H.phase!=="solve"||x.won!==null)return null;
+  if(x.last)return !x.hold[pid]&&Date.now()>x.at&&K.cpu.soon(pid,"hold",.6,2)?{type:"hold",on:true}:null;
+  if(!K.cpu.humans(K.H.roster.map(r=>r.pid)).length&&K.cpu.soon(pid,"solo"+x.idx,8,20))return {type:"try",idx:x.idx,answer:ROOMS[x.room].puzzles[x.idx].answer};
+  return null;
+}
+/* what the computer players found, for the TV */
+function saidPanel(x){
+  const rows=Object.entries(x.said||{}).map(([p,c])=>[p,(c[x.idx]||[])]).filter(r=>r[1].length);if(!rows.length||x.last)return null;
+  return K.el("div",{class:"panel cpu-log"},K.el("h3",{text:"What the computer players found"}),K.el("ul",null,...rows.map(([p,c])=>K.el("li",null,K.el("b",{text:K.nameOf(p)+": "}),K.el("span",{text:c.map(q=>typeof q==="string"?q:q.text||"").join(" ")})))));
 }
 function tick(){
   const h=K&&K.H;if(!h||h.game!==ID||h.phase!=="solve"){document.body.classList.remove("last-min");return}const x=h.ext;if(!x||!x.endsAt)return;
@@ -186,6 +199,7 @@ function renderHost(main,side){
     const pz=R.puzzles[x.idx];const fl=x.flash&&Date.now()-x.flash.at<1600?x.flash.k:null;
     main.append(el("div",{class:"esc-head"},el("p",{class:"eyebrow",text:R.name+" · lock "+(x.idx+1)+" of "+R.puzzles.length}),progress(p)),
       el("div",{class:"esc-card"+(fl==="wrong"?" shake-it":fl==="open"?" card-in":"")},el("small",{text:typeLabel(pz.type)}),el("b",{text:pz.title}),el("p",{text:pz.scene}),lockFace(pz)));
+    {const q=saidPanel(x);if(q)main.append(q)}
     if(p.hints.length)main.append(el("div",{class:"panel esc-hints"},el("h3",{text:"Hints"}),...p.hints.map(t=>el("p",{text:"💡 "+t}))));
     main.append(el("div",{class:"row"},
       el("button",{class:"btn-felt",text:p.hintsLeft?"Get a hint"+(x.hintCost?" (−"+K.fmt(x.hintCost)+")":""):"No more hints",disabled:p.hintsLeft?null:"",onclick:hint}),
@@ -270,7 +284,8 @@ window.GN_PLUGINS[ID]={
   defaults:{room:"next",time:720,hint:60},
   startPhase:"intro",cardPhases:["intro","solve","result"],
   init(core){K=core;setInterval(tick,250)},
-  auto(ph){return ph==="intro"?{secs:25,label:"The clock starts",go:start}:null},
+  cpu,
+  auto(ph){return ph==="intro"?{secs:25,label:"The clock starts",next:"Start the clock",go:start}:null},
   cfgRows,deal,pub,onAct,renderHost,renderPlayer,update,
   cine(phase){
     const x=X();if(!x)return null;const R=ROOMS[x.room],all=K.cineCast(K.H.roster.map(r=>r.pid));

@@ -92,7 +92,7 @@ const SUITES={
     k:"x.....x.x.......",s:"....x.......x...",h:"x.x.x.x.x.x.x.xx",x:["tick8","x..x..x.x..x..x."]},
   buckets:{bpm:98.43,root:50,scale:MINOR,prog:[0,0,3,4],motif:[[0,4,2],[3,3,1],[4,4,2],[8,6,2],[10,4,2],[13,2,3]],lead:"brass",chord:"stab",bass:"808",swing:.14,air:"crowd",spark:"horn",
     k:"x..x..x...x.x...",s:"....x.......x...",h:"x.xxx.xxx.xxx.xx",x:["line","....x.......x.x."]},
-  runback:{bpm:90,root:41,scale:MINOR,prog:[0,5,3,6],motif:[[0,0,2],[2,2,1],[3,4,3],[8,6,2],[10,4,2],[12,7,4]],lead:"brass",chord:"stab",bass:"synth",swing:.06,air:"grid",spark:"zap",
+  runback:{bpm:90,root:41,scale:MINOR,prog:[0,5,3,6],motif:[[0,0,2],[2,2,1],[3,4,3],[8,6,2],[10,4,2],[12,7,4]],lead:"brass",chord:"stab",bass:"synth",swing:.06,air:"",spark:"zap",
     k:"x...x..xx...x...",s:"....x.......x..x",h:"x.xxx.xxx.xxx.xx",x:["cow","..x...x...x..x.."]},
   racer:{bpm:90,root:45,scale:MINOR,prog:[0,5,6,3],motif:[[0,0,1],[2,3,1],[4,4,2],[7,3,1],[8,7,3],[12,4,2]],lead:"brass",chord:"stab",bass:"synth",swing:.03,air:"grid",spark:"zap",
     k:"x...x...x...x.x.",s:"....x.......x...",h:"xxx.xxx.xxx.xxxx",x:["line","..x..x..x..x..x."]}

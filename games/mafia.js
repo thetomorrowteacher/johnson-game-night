@@ -91,6 +91,31 @@ function onAct(p){
     const had=p.pid in x.votes;x.votes[p.pid]=t;if(!had)K.FX.play("vote");K.broadcast();K.renderHost();
   }
 }
+/* A computer player: does its job at night, says one thing by day, and votes on what it knows, what the room thinks, or a hunch. */
+const HUNCH=["is awful quiet.","slept real good last night. Too good.","had sand on their shoes.","keeps looking at the door.","laughed when nobody said anything funny.","said \u201cwho, me?\u201d and nobody asked."];
+function cpu(pid){
+  const x=X(),ph=K.H.phase,role=x&&x.roles[pid],S=(k,a,b)=>K.cpu.soon(pid,k+x.night,a,b);if(!x)return null;
+  if(ph==="roles")return !x.ready[pid]&&S("ready",2,7)?{type:"ready"}:null;
+  if(!x.alive.includes(pid))return null;const o=x.alive.filter(p=>p!==pid),R=l=>l[K.rnd(l.length)];
+  if(ph==="night"&&!(pid in x.acts)&&S("n",3,9)){
+    if(role==="opp"){const t=o.filter(p=>x.roles[p]!=="opp");return {type:"night",target:R(t)}}
+    if(role==="mama"){const t=x.alive.filter(p=>p!==x.lastSave);return {type:"night",target:R(t)}}
+    if(role==="nosy"){const done=(x.checks[pid]||[]).map(c=>c.name),t=o.filter(p=>!done.includes(K.nameOf(p)));return {type:"night",target:R(t.length?t:o)}}
+    return {type:"night",target:R(o)};
+  }
+  const known=role==="nosy"?o.filter(p=>(x.checks[pid]||[]).some(c=>c.opp&&c.name===K.nameOf(p))):[];
+  if(ph==="day"){
+    if(S("say",5+3*K.H.roster.filter(r=>r.cpu).findIndex(r=>r.pid===pid),20)&&K.cpu.once(pid,"say"+x.night)){const t=known[0]||R(o.filter(p=>role!=="opp"||x.roles[p]!=="opp"));(x.hunch||(x.hunch={}))[pid]=t;K.cpu.say(pid,known[0]?K.nameOf(t)+" is an Opp. I looked through the window. Trust me.":K.nameOf(t)+" "+R(HUNCH))}
+    const ppl=K.cpu.humans(x.alive).filter(p=>K.people().some(q=>q.pid===p));
+    return !(x.rv||{})[pid]&&S("rv",ppl.length?10:22,ppl.length?18:30)&&ppl.every(p=>x.rv[p])?{type:"rv"}:null;
+  }
+  if(ph==="vote"&&!(pid in x.votes)&&S("v",4,14)){
+    const seen=Object.entries(x.votes).filter(([v,t])=>!K.cpu.is(v)&&t!==pid&&t!=="skip"&&(role!=="opp"||x.roles[t]!=="opp")).map(e=>e[1]),r=Math.random();
+    const t=known[0]||(seen.length&&r<.6?R(seen):r<.85&&(x.hunch||{})[pid]&&x.alive.includes(x.hunch[pid])?x.hunch[pid]:r<.93?"skip":R(o.filter(p=>role!=="opp"||x.roles[p]!=="opp")));
+    return {type:"vote",target:t||"skip"};
+  }
+  return null;
+}
 function tick(){
   const h=K&&K.H;if(!h||h.game!==ID||h.phase!=="day")return;const x=h.ext;if(!x||!x.endsAt)return;
   const left=(x.endsAt-Date.now())/1000;const el=document.getElementById("oppTimer");
@@ -252,14 +277,15 @@ window.GN_PLUGINS[ID]={
   defaults:{opps:0,mama:true,nosy:true,day:90},
   startPhase:"roles",cardPhases:["roles","night","dawn","day","vote","verdict","result"],
   init(core){K=core;setInterval(tick,250)},
+  cpu,
   auto(ph){
     const x=X();if(!x)return null;
     if(ph==="roles")return {secs:40,all:K.allIn(K.H.roster.map(r=>r.pid),p=>x.ready[p]),wait:2000,label:"Night falls",go:startNight};
     if(ph==="night")return {secs:60,all:K.allIn(x.alive,p=>p in x.acts),wait:1500,go:resolveNight};
-    if(ph==="dawn")return {secs:8,label:"Talk starts",go:startDay};
+    if(ph==="dawn")return {secs:8,label:"Talk starts",next:"Start talking",go:startDay};
     if(ph==="day")return {all:K.allIn(x.alive,p=>(x.rv||{})[p]),wait:900,go:startVote};
     if(ph==="vote")return {secs:45,all:K.allIn(x.alive,p=>p in x.votes),wait:1300,label:"Revealing",go:revealVote};
-    return ph==="verdict"?{secs:9,label:"Moving on",go:afterVerdict}:null;
+    return ph==="verdict"?{secs:9,label:"Moving on",next:"Next",go:afterVerdict}:null;
   },
   cfgRows,deal,pub,onAct,renderHost,renderPlayer,
   scene(phase){

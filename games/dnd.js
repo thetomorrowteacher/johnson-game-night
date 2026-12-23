@@ -357,12 +357,32 @@ function onAct(p){
   else return;
   K.broadcast();K.renderHost();
 }
+/* A computer player: takes the class the party is missing, votes with its best skill, heals before it swings. */
+function cpu(pid){
+  const x=X(),ph=K.H.phase;if(!x||!x.order.includes(pid))return null;const h=x.heroes[pid],S=(k,a,b)=>K.cpu.soon(pid,k+"."+x.step+"."+x.round+"."+x.fight,a,b),R=l=>l[K.rnd(l.length)];
+  if(ph==="heroes"){if(h||!S("cls",5,12))return null;const n={};CK.forEach(k=>n[k]=0);Object.values(x.heroes).forEach(q=>n[q.cls]++);return {type:"cls",cls:["cleric","warrior","wizard","rogue","bard","ranger"].sort((a,b)=>n[a]-n[b])[0]}}
+  if(!h)return null;
+  if(ph==="mercy")return x.votes[pid]==null&&S("mercy",3,9)?{type:"vote",v:x.clues||Math.random()<.6?1:0}:null;
+  if(ph==="story"){if(x.votes[pid]!=null||!S("vote",5,14))return null;const N=node(x),seen=Object.entries(x.votes).filter(([v])=>!K.cpu.is(v)).map(e=>e[1]);
+    if(N.t==="riddle")return {type:"vote",v:Math.random()<.45?N.ans:seen.length?R(seen):K.rnd(N.opts.length)};
+    const best=N.opts.map((o,i)=>[(CLASSES[h.cls].sk[o.skill]||0)-(o.dc||10)/4+Math.random()*2+seen.filter(v=>v===i).length,i]).sort((a,b)=>b[0]-a[0])[0];return {type:"vote",v:best[1]}}
+  if(ph==="check")return !x.rolls[pid]&&S("roll",1.5,6)?{type:"roll"}:null;
+  if(ph==="outcome")return !x.in[pid]&&S("next",5,8)?{type:"next"}:null;
+  if(ph==="level")return !x.in[pid]&&S("lv",2,7)?{type:"lv",v:R(["hp","dmg","sp"])}:null;
+  if(ph!=="battle"||x.acts[pid]||!S("do",2.5,8))return null;
+  if(h.hp<=0)return {type:"do",a:"up"};const down=list(x).find(q=>q.hp<=0),weak=h.hp<h.max*.35;
+  if(winding(x)&&Math.random()<.6)return {type:"do",a:"def"};
+  if(h.cls==="cleric"&&h.sp>0&&(down||up(x).filter(q=>q.hp<q.max*.55).length>1))return {type:"do",a:"sp"};
+  if(down)return {type:"do",a:"help",t:down.pid};if(weak&&h.pot>0)return {type:"do",a:"pot"};
+  const f=alive(x).slice().sort((a,b)=>a.hp-b.hp)[0];
+  return {type:"do",a:h.sp>0&&h.cls!=="cleric"&&(alive(x).length>1||alive(x).some(q=>q.boss))&&Math.random()<.65?"sp":"atk",t:f?f.id:""};
+}
 function auto(ph){
   const x=X();if(!x)return null;const all=allDone(x),c=K.cfg(ID);
   if(ph==="heroes")return {secs:45,all,wait:1600,label:"The story starts",go:begin};
   if(ph==="story"||ph==="mercy")return {secs:60,all,wait:1200,label:"The votes close",go:closeVote};
   if(ph==="check")return {secs:14,all:x.order.every(id=>x.rolls[id])||all,wait:2200,label:"Rolling for everybody",go:closeCheck};
-  if(ph==="outcome")return {secs:Math.min(16,6+x.out.text.length/16),all,wait:300,label:"The story goes on",go:leaveOutcome};
+  if(ph==="outcome")return {secs:Math.min(16,6+x.out.text.length/16),all,wait:300,label:"The story goes on",next:"Go on",go:leaveOutcome};
   if(ph==="battle")return {secs:c.time||0,all,wait:600,go:fightRound};
   if(ph==="level")return {secs:20,all,wait:900,label:"Back on the road",go:closeLevel};
   return null;
@@ -446,7 +466,7 @@ window.GN_PLUGINS[ID]={
     box.append(segRow("How tough",[[.8,"Chill"],[1,"Real"],[1.25,"No mercy"]],c.diff,set("diff")));
     box.append(segRow("Time to pick a move",[[20,"20 sec"],[30,"30 sec"],[45,"45 sec"],[0,"No timer"]],c.time,set("time")));
   },
-  deal,pub,onAct,auto,renderHost,renderPlayer,update,
+  cpu,deal,pub,onAct,auto,renderHost,renderPlayer,update,
   cine(ph,prev){
     const x=X();if(!x)return null;const ST=D.STORIES[x.story],N=node(x),all=()=>K.cineCast(x.order);
     if(ph==="heroes")return ["intro",{eyebrow:"Tonight's adventure",title:ST.name,sub:ST.blurb,who:all(),sahab:"think",where:ST.where}];

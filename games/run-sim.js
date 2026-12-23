@@ -22,9 +22,11 @@ const windAt=(w,t)=>w.v*(.62+.38*Math.sin(t*1.7+w.a));
 const moverAt=(m,t)=>{const a=(1-Math.cos(t/m.T*Math.PI*2))/2;return [m.x0+m.ax*a,m.y0+m.ay*a]};
 
 function make(o){
-  const stage=ST.get(o.stage),L=stage.L,A=L.arena,G=L.grav||stage.grav||1,DEF=stage.boss;
-  const S={t:0,ev:[],stage,L,A,G,players:{},order:o.order.slice(),bots:[],balls:[],steps:[],stars:[],haz:[],recs:L.recs.map(r=>({x:r[0],y:r[1]})),gate:0,cam:{x:6,y:1,hw:12,vx:0,vy:0,vw:0},boost:0,wipes:0,lives:LIVES,over:false,boss:null,won:0,done:false,chill:!!o.chill,magnet:!!o.magnet,shake:0,wind:0,pull:0};
-  o.order.forEach((pid,i)=>{S.players[pid]={pid,power:o.power[pid]||"build",st:i<CAP?"on":"bench",x:1.5+(i%CAP)*.9,y:0,vx:0,vy:0,face:1,on:null,coy:0,buf:0,cd:0,shield:0,smash:0,inv:1.5,rec:0,bops:0,saves:0,oops:0,time:0,bt:0,bossCd:0,run:0,safe:[1.5,0],in:{x:0,h:0,j:0,p:0},sj:0,sp:0}});
+  const stage=ST.get(o.stage),L=stage.L,A=L.arena,G=L.grav||stage.grav||1,DEF=stage.boss,MAX=o.lives||LIVES,U=(p,k)=>((o.ups||{})[p.pid]||{})[k]||0;
+  const S={t:0,ev:[],stage,L,A,G,players:{},order:o.order.slice(),bots:[],balls:[],steps:[],stars:[],haz:[],recs:L.recs.map(r=>({x:r[0],y:r[1]})),gate:0,cam:{x:6,y:1,hw:12,vx:0,vy:0,vw:0},boost:0,wipes:0,lives:MAX,max:MAX,over:false,boss:null,won:0,done:false,chill:!!o.chill,magnet:!!o.magnet,shake:0,wind:0,pull:0};
+  o.order.forEach((pid,i)=>{S.players[pid]={pid,power:o.power[pid]||"build",st:i<CAP?"on":"bench",x:1.5+(i%CAP)*.9,y:0,vx:0,vy:0,face:1,on:null,coy:0,buf:0,cd:0,shield:0,smash:0,inv:1.5,rec:0,bops:0,saves:0,oops:0,time:0,bt:0,bossCd:0,run:0,safe:[1.5,0],in:{x:0,h:0,j:0,p:0},sj:0,sp:0};refresh(S.players[pid])});
+  /* upgrades people earned: skin (hits you shrug off until the next gate), dbl (a second jump), quick (powers), pop (bubbles), cat (Sahab's stars) */
+  function refresh(p){p.skin=U(p,"tough");p.dj=U(p,"double")}
   const P=S.players,all=()=>S.order.map(p=>P[p]),on=()=>all().filter(p=>p.st==="on"),up=()=>all().filter(p=>p.st!=="bench"),bench=()=>all().filter(p=>p.st==="bench");
   const ev=(k,x,y,pid)=>S.ev.push([k,x,y,pid]);
   L.bots.forEach(([k,x,y,a,b])=>S.bots.push({k,x,y,y0:y,a:a==null?x:a,b:b==null?x:b,v:-1,t:x%3,vy:0}));
@@ -37,6 +39,7 @@ function make(o){
   const low=p=>p.y<=Math.max(-6,p.safe[1]-9);
   function hurt(p,free){
     if(p.st!=="on"||!free&&!low(p)&&(p.inv>0||inShield(p.x,p.y+.7)))return;
+    if(!free&&!low(p)&&p.skin>0){p.skin--;p.inv=1.6;p.vy=8;p.vx=-p.face*6;p.on=null;p.up=0;ev("tough",p.x,p.y+.8,p.pid);return}
     const fell=low(p);p.st="bub";p.bt=0;p.vx=p.vy=0;p.on=null;p.shield=p.smash=0;p.slam=0;p.y=Math.max(p.y,p.safe[1]-4);
     if(!free){p.oops++;if(!S.chill)p.rec=Math.max(0,p.rec-3);S.shake=.3}
     ev(free?"left":fell?"fall":"hurt",p.x,p.y,p.pid);
@@ -45,12 +48,12 @@ function make(o){
   function spot(p){const f=front();return f?f.safe:p.safe}
   function swap(outP,inP){const s=outP.st==="on"&&outP.on&&outP.on.k==="ground"?[outP.x,outP.y]:spot(outP);outP.st="bench";outP.on=null;S.order.splice(S.order.indexOf(outP.pid),1);S.order.push(outP.pid);inP.sj=inP.in.j;inP.sp=inP.in.p;drop(inP,s[0],s[1]);ev("tag",s[0],s[1],inP.pid)}
   function breakBot(b,p,how){b.dead=1;if(p&&how!=="shield")p.bops++;ev("break",b.x,b.y+.5,p&&p.pid)}
-  function hitBoss(p,x,y){const b=S.boss;if(!b||!b.open||b.hp<=0||p.bossCd>0)return false;p.bossCd=.5;p.bops++;b.hp--;b.flash=.2;S.shake=.3;ev("bosshit",x,y,p.pid);if(easy()&&!b.half&&b.hp>0&&b.hp<=b.max/2){b.half=1;if(S.lives<LIVES){S.lives++;ev("heart",x,y)}}if(b.hp<=0){b.mode="dead";b.open=0;b.t=0;b.fakes=null;S.won=S.t;S.balls=[];S.haz=[];S.wind=S.pull=0;S.bots.forEach(q=>{if(q.k==="scrap"&&!q.dead)breakBot(q)});ev("bossdown",b.cx,A.y+3)}else if(--b.take<=0)go("think");return true}
+  function hitBoss(p,x,y){const b=S.boss;if(!b||!b.open||b.hp<=0||p.bossCd>0)return false;p.bossCd=.5;p.bops++;b.hp--;b.flash=.2;S.shake=.3;ev("bosshit",x,y,p.pid);if(easy()&&!b.half&&b.hp>0&&b.hp<=b.max/2){b.half=1;if(S.lives<MAX){S.lives++;ev("heart",x,y)}}if(b.hp<=0){b.mode="dead";b.open=0;b.t=0;b.fakes=null;S.won=S.t;S.balls=[];S.haz=[];S.wind=S.pull=0;S.bots.forEach(q=>{if(q.k==="scrap"&&!q.dead)breakBot(q)});ev("bossdown",b.cx,A.y+3)}else if(--b.take<=0)go("think");return true}
   /* where the boss can be hit right now */
   const weak=()=>{const b=S.boss;if(!b||!b.open)return null;return b.mode==="hot"?{x:A.b-2.4,y:A.y+.4,r:1.7,h:2.3}:{x:b.cx,y:b.cy,r:DEF.w,h:DEF.h}};
 
   function power(p){
-    const q=p.power;if(p.cd>0)return;p.cd=POWERS[q].cd*(S.boost>0?.3:1);p.cd0=p.cd;ev("power",p.x,p.y+.8,p.pid);
+    const q=p.power;if(p.cd>0)return;p.cd=POWERS[q].cd*(S.boost>0?.3:1)*(1-.15*U(p,"quick"));p.cd0=p.cd;ev("power",p.x,p.y+.8,p.pid);
     if(q==="build"){const air=!p.on;const x=air?p.x+clamp(p.vx*.12,-.8,.8):p.x+p.face*2.2,y=air?p.y-.35:p.y+1.5;S.steps.push({k:"step",x:x-1.5,w:3,y,h:.3,t:4.8});if(air&&p.vy<0)p.vy=Math.max(p.vy,-4);S.bots.forEach(b=>{if(!b.dead&&near(b.x,x,1.8)&&near(b.y+.5,y,.9))breakBot(b,p)})}
     if(q==="shield")p.shield=2.8;
     if(q==="smash"){if(p.on){p.smash=.34;p.vx=p.face*17}else{p.smash=1.5;p.slam=1;p.vy=-27;p.vx*=.3}}
@@ -84,7 +87,8 @@ function make(o){
   }
   function walk(p,dt,fl){
     const i=p.in;p.time+=dt;p.inv-=dt;p.cd=Math.max(0,p.cd-dt);p.shield=Math.max(0,p.shield-dt);p.bossCd-=dt;p.coy=p.on?.1:p.coy-dt;p.buf-=dt;
-    if(i.j!==p.sj){p.sj=i.j;p.buf=.13}
+    if(p.on)p.dj=U(p,"double");
+    if(i.j!==p.sj){p.sj=i.j;if(!p.on&&p.coy<=0&&p.dj>0&&!p.slam&&!p.still){p.dj--;p.vy=JUMP*.92;p.up=1;ev("double",p.x,p.y,p.pid)}else p.buf=.13}
     if(i.p!==p.sp){p.sp=i.p;power(p)}
     p.still=Math.max(0,(p.still||0)-dt);const w=p.still?0:clamp(i.x,-1,1);if(Math.abs(w)>.15)p.face=w<0?-1:1;
     if(p.smash>0)p.smash-=dt;if(p.slam&&p.smash<=0)p.slam=0;
@@ -138,7 +142,7 @@ function make(o){
     p.bt+=dt;const f=front(),n=up().filter(q=>q.st==="bub").indexOf(p),tx=(f?f.x-1.2:S.cam.x-2.5)-n*1.35,ty=(f?f.y:S.cam.y)+3.4-(n%2)*.7,k=Math.min(1,dt*1.5);p.x+=(tx-p.x)*k;p.y+=(ty-p.y)*k+Math.sin(S.t*3+p.x)*.006;
     if(p.bt>.5)for(const q of on())if(Math.hypot(q.x-p.x,q.y+.6-p.y-.6)<1.35){q.saves++;ev("save",p.x,p.y,q.pid);return drop(p,p.x,p.y)}
     const b=bench();if(b.length&&p.bt>1.4)return swap(p,b[0]);
-    if(on().length&&p.bt>4.5){const s=spot(p);ev("pop",s[0],s[1],p.pid);drop(p,s[0],s[1])}
+    if(on().length&&p.bt>4.5-1.3*U(p,"pop")){const s=spot(p);ev("pop",s[0],s[1],p.pid);drop(p,s[0],s[1])}
   }
   function gateSpot(){const x=S.boss?A.a+1:L.gates[S.gate],s=L.solids.find(q=>x>=q.x&&x<=q.x+q.w);return [x,s?s.y:0]}
   /* Everybody in a bubble at once costs one of the crew's three chances. Easy runs, and runs alone, carry on from where they fell and get their chances back at every gate, and one more when the boss is half beaten. */
@@ -174,7 +178,7 @@ function make(o){
       if(!cat.set)cat.set=goTo(pad.x,pad.y,16)?1:0;return;
     }
     if(cat.mode==="pad"){cat.mode="follow";cat.set=0;cat.vx=0}
-    if(cat.mode==="fetch"){if(cat.t<1.2)goTo(f.x+20,f.y+1,20);else if(goTo(f.x+2.5,f.y,20)||cat.t>4){cat.mode="follow";cat.vx=0;cat.next=S.t+26;S.stars=[{x:f.x+3,y:f.y+1.5,t:0}];ev("star",f.x+3,f.y+1.5)}return}
+    if(cat.mode==="fetch"){if(cat.t<1.2)goTo(f.x+20,f.y+1,20);else if(goTo(f.x+2.5,f.y,20)||cat.t>4){cat.mode="follow";cat.vx=0;cat.next=S.t+26-5*Math.max(0,...S.order.map(q=>U(P[q],"cat")));S.stars=[{x:f.x+3,y:f.y+1.5,t:0}];ev("star",f.x+3,f.y+1.5)}return}
     if(S.t>cat.next&&!S.won&&!S.stars.some(s=>!s.got)){cat.mode="fetch";cat.t=0;ev("fetch",cat.x,cat.y);return}
     if(Math.abs(f.x-cat.x)>24){cat.x=f.x-8;cat.y=f.y;cat.vx=0}
     /* trots along behind, easing in and out instead of starting and stopping */
@@ -191,7 +195,7 @@ function make(o){
     case "enter":ease(clampy?A.mid:home,clampy?Y+6.5:Y+(DEF.fly?4.5:0),2.5);if(b.t>3)go("think");return;
     case "think":{
       ease(clampy?b.cx:home,Y+(clampy?6.5:DEF.fly?4.2:0),DEF.fly||clampy?6:5);
-      if(b.t>.9*fast&&ps.length){if(b.q!==q){b.q=q;b.n=0}const m=M[q][b.n++%M[q].length];go(m);ev(m,b.cx,Y+4)}return}
+      if(b.t>.9*fast&&ps.length){if(b.q!==q){b.q=q;b.n=0}const m=M[q][b.n++%M[q].length];go(m);ev("move",b.cx,Y+4,m)}return}
     /* up over somebody's head, then down. "slam" ends stuck and open, "hop" doesn't */
     case "aim":case "hop":case "slam":{
       if(!b.who||b.t<=dt){const w=pick();b.who=w&&w.pid}
@@ -253,11 +257,11 @@ function make(o){
     const ps=on(),f=front();
     if(f){
       while(S.gate<L.gates.length-1&&f.x>L.gates[S.gate+1]){
-        S.gate++;if(easy())S.lives=LIVES;ev("gate",L.gates[S.gate],f.y,f.pid);const s=gateSpot();
+        S.gate++;all().forEach(refresh);if(easy())S.lives=MAX;ev("gate",L.gates[S.gate],f.y,f.pid);const s=gateSpot();
         all().filter(p=>p.st==="bub").forEach(p=>drop(p,s[0],s[1]));
         const b=bench();if(b.length)on().sort((a,c)=>c.time-a.time).slice(0,Math.min(b.length,CAP-1)).forEach((p,i)=>{swap(p,b[i])});
       }
-      if(!S.boss&&f.x>L.end+3){const n=up().length;S.boss={mode:"enter",t:0,n:0,q:0,k:0,side:1,cx:A.x,cy:A.y+6.5,max:Math.round((6+4*n)*(S.chill?.7:1)),open:0,hits:0};S.boss.hp=S.boss.max;if(easy())S.lives=LIVES;up().forEach((p,i)=>{if(p.x<A.a+.5||p.st!=="on")drop(p,A.a+1+i*.7,A.y)});cat.mode="follow";cat.deck=null;S.stars=[];ev("boss",A.mid,A.y+4)}
+      if(!S.boss&&f.x>L.end+3){const n=up().length;S.boss={mode:"enter",t:0,n:0,q:0,k:0,side:1,cx:A.x,cy:A.y+6.5,max:Math.round((n<2?8:6+4*n)*(S.chill?.7:1)),open:0,hits:0};S.boss.hp=S.boss.max;all().forEach(refresh);if(easy())S.lives=MAX;up().forEach((p,i)=>{if(p.x<A.a+.5||p.st!=="on")drop(p,A.a+1+i*.7,A.y)});cat.mode="follow";cat.deck=null;S.stars=[];ev("boss",A.mid,A.y+4)}
     }
     const c=S.cam;
     if(S.boss){[c.hw,c.vw]=glide(c.hw,c.vw,13.5,1.1,dt);[c.x,c.vx]=glide(c.x,c.vx,A.mid+.5,.9,dt);[c.y,c.vy]=glide(c.y,c.vy,A.y+1,.8,dt)}

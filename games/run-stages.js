@@ -1,4 +1,4 @@
-/* Run It Back: the ten stages, as data. Nothing here draws or moves: games/run-sim.js plays a stage, games/run-worlds.js dresses it.
+/* Run It Back: the first ten stages, as data (games/run-more.js adds the rest). Nothing here draws or moves: games/run-sim.js plays a stage, games/run-worlds.js dresses it.
    Each stage has its own place, one idea of its own (belts, spinning signs, drums, ice, wind...) and its own boss.
    A stage is laid from left to right with a small kit. Inside a piece, `off` is metres from where that piece starts and `dy` is metres above it.
    A normal jump clears about 2.5 up and 5 across, so keep steps under 2.2 and gaps under 4.2. tools/run-check.js plays every stage and says if one can't be finished. */
@@ -262,7 +262,9 @@ const LIST=[
   zones:["The front door","The guard room","The stacks","The wind shaft","The last door"],tips:["You've seen all of this before.","Stand on Sahab to bounce up the wall.","Don't stand around.","Everybody on the hoverboard.","Deep breath. Here we go."],
   boss:{id:"mane",name:"Mane Frame",moves:[["low","aim"],["rain","low","high","charge"],["waves","hop","hop","blink","gust","charge"]],w:1.7,h:2.6,quake:1}}
 ];
-LIST.forEach((s,i)=>{s.n=i+1;s.tips=s.tips.map((t,k)=>/hoverboard|bounce up the wall/.test(t)?"":t);s.tips.forEach((t,k)=>{if(t)s.L.hints.push([s.L.gates[k],t])});s.L.hints.sort((a,b)=>a[0]-b[0])});
-const by=Object.fromEntries(LIST.map(s=>[s.id,s]));
-return {LIST,get:id=>by[id]||LIST[0],VILLAIN:"Mane Frame"};
+const by={};
+/* finishes a stage and puts it at the end of the list */
+function add(s){s.n=LIST.indexOf(s)+1||LIST.push(s);by[s.id]=s;s.tips=s.tips.map(t=>/hoverboard|bounce up the wall/.test(t)?"":t);s.tips.forEach((t,k)=>{if(t)s.L.hints.push([s.L.gates[k],t])});s.L.hints.sort((a,b)=>a[0]-b[0])}
+LIST.forEach(add);
+return {LIST,lay,add,get:id=>by[id]||LIST[0],VILLAIN:"Mane Frame"};
 })();

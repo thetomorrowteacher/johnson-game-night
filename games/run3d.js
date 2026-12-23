@@ -35,7 +35,7 @@ function make(){
   }
   const live2={thin:[],movers:[],belts:[],jets:[],springs:[],winds:[],bars:[]},gates=[];
   function build(S){
-    const L=S.L,id=S.stage.id,W=look=WD.get(id);built=id;
+    const L=S.L,id=S.stage.side||S.stage.id,W=look=WD.get(S.stage.id);built=S.stage.id;
     world.clear();trash.forEach(o=>o.dispose());trash=[];Object.keys(live2).forEach(k=>{live2[k]=[]});gates.length=0;
     const own={};live1={basic:c=>own[c]||(own[c]=keep(new T.MeshBasicMaterial({color:c}))),face:null};
     sky=keep(canvasTex(2048,1024,(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h*.62);W.sky.forEach((c,i)=>q.addColorStop(i/2,c));g.fillStyle=q;g.fillRect(0,0,w,h);W.land(g);

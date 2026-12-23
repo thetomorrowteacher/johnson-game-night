@@ -83,6 +83,14 @@ function onAct(p){
     K.broadcast();K.renderHost();
   }
 }
+/* A computer player: as the Psychic it says where the dial sits, a little loosely. It guesses close most of the time, never by magic. */
+const WHERE=[[6,l=>"As "+l+" as it gets"],[20,l=>"Really "+l+". Not the most, though"],[34,l=>"Pretty "+l],[45,l=>"A tiny bit "+l]];
+function cpu(pid){
+  const x=X(),t=x&&x.turn;if(!t)return null;const ph=K.H.phase,k=x.turnNo;
+  if(ph==="clue"&&pid===t.psychic&&K.cpu.soon(pid,"c"+k,3,6)){const lo=t.target<50,d=lo?t.target:100-t.target,w=t.spec[lo?0:1].toLowerCase(),q=WHERE.find(z=>d<=z[0]);return {type:"clue",text:q?q[1](w):"Dead in the middle"}}
+  if(ph==="guess"&&pid!==t.psychic&&t.guesses[pid]==null&&K.cpu.soon(pid,"g"+k,5,14)){const n=(Math.random()+Math.random()+Math.random()-1.5)*34;return {type:"guess",v:Math.max(1,Math.min(99,Math.round(t.target+n)))}}
+  return null;
+}
 function reveal(){
   const x=X();const t=x.turn;const rp={};let sum=0,n=0;
   Object.entries(t.guesses).forEach(([id,v])=>{const s=pts(Math.abs(v-t.target));rp[id]=s;sum+=s;n++});
@@ -193,10 +201,11 @@ window.GN_PLUGINS[ID]={
   defaults:{laps:1,clue:"type"},
   startPhase:"clue",cardPhases:["clue","guess","reveal"],
   init(core){K=core},
+  cpu,
   auto(ph){
     const x=X();if(!x)return null;const t=x.turn;
     if(ph==="guess")return {secs:60,all:K.allIn(K.H.roster.map(r=>r.pid).filter(p=>p!==t.psychic),p=>t.guesses[p]!=null),wait:1400,label:"Revealing",go:reveal};
-    return ph==="reveal"?{secs:12,label:"Next up",go:next}:null;
+    return ph==="reveal"?{secs:12,label:"Next up",next:"Next one",go:next}:null;
   },
   cfgRows,deal,pub,onAct,renderHost,renderPlayer,
   scene(phase){

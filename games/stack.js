@@ -242,6 +242,7 @@ window.GN_PLUGINS[ID]={
     sub:{host:"Open a room. The TV shows the piles; your hand stays on your phone. 2 to 10 players."},
     rules:["Match the top card by color or by number/symbol. Wilds go on anything and you pick the color.","Stack it: play a +2 or +4 on a +2 or +4, and the next player has to stack again or take them all.","Doubles, triples and more: play every card with the same number or symbol at once.","Skip skips the next player, Reverse flips the direction.","Down to one card? Hit Call LAST CARD! on your phone, or anyone can catch you for +2. First to empty their hand wins."]},
   defaults:{start:7,stack:true,multi:true,drawMode:"one"},
+  thaw(x,cards){ver=Math.max(ver,0,...Object.values(x.hv))+1;x.order.forEach(pid=>{cards[pid]={hand:x.hands[pid].slice(),v:ver};x.hv[pid]=ver});queue=Promise.resolve()},
   startPhase:"play",cardPhases:["play","result"],
   init(core){K=core;setInterval(tick,500)},
   cfgRows,deal,pub,onAct,renderHost,renderPlayer,

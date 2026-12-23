@@ -61,7 +61,7 @@ function onAct(p){
     if(x.trick.length<4){x.turn=(x.turn+1)%4;K.broadcast();K.renderHost();return}
     const w=trickWinner(x.trick);x.tricks[w]++;x.last={trick:x.trick.slice(),winner:w};x.pause=true;x.turn=w;
     K.broadcast();K.renderHost();
-    setTimeout(()=>{x.pause=false;x.trick=[];if(x.played.length>=52)return endHand();K.broadcast();K.renderHost()},1600);
+    setTimeout(()=>{if(X()!==x)return;x.pause=false;x.trick=[];if(x.played.length>=52)return endHand();K.broadcast();K.renderHost()},1600);
   }
 }
 function endHand(){
@@ -191,6 +191,7 @@ window.GN_PLUGINS[ID]={
     sub:{host:"Open a room. Four phones play; partners sit across. Anyone else can watch."},
     rules:["Four players, partners across: seats 1 and 3 (Team Red) vs. seats 2 and 4 (Team Green).","House rules: Big Joker, Little Joker, then the 2♠ are the top spades. The 2♣ and 2♥ are out.","Everyone bids how many books they'll win. Partners' bids add up.","Follow the suit that's led if you can. Spades can't be led until they're broken.","Make your bid: 10 points per book bid plus 1 per extra book (bag). Miss it: lose 10 per book bid. First team to the target wins."]},
   defaults:{to:300,seats:"random"},
+  thaw(x){if(x.pause){x.pause=false;x.trick=[]}},thawed(ph){if(ph==="play"&&X().played.length>=52)endHand()},
   startPhase:"bid",cardPhases:["bid","play","handEnd","result"],
   init(core){K=core},
   auto(ph){return ph==="handEnd"?{secs:10,label:"Next hand",go:nextHand}:null},

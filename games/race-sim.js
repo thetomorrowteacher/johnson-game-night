@@ -94,7 +94,9 @@ function make(o){
   S.mirror=m=>{S.t=m[0];S.go=m[1];m[2].forEach((a,i)=>{const q=S.ships[S.order[i]];if(!q)return;q.net=a;if(q.seen==null||Math.abs(a[0]-q.s)>12){q.s=a[0];q.d=a[1];q.yaw=a[2]}q.seen=1;q.v=a[3];q.st=a[4];q.drift=a[5];q.fuel=a[6];const f=a[7];q.boost=f&1;q.burn=0;q.spin=f&2;q.shield=f&4;q.cat=f&8;q.warp=f&16;q.wob=f&32;q.item=a[8]<0?null:K[a[8]];q.place=a[9];q.end=a[10];q.lap=Math.floor(a[0]/T.L)});S.hazards=m[3].map(h=>({s:h[0],d:h[1],t:9}));S.boxes.forEach((b,i)=>{b.off=m[4][i]==="1"?0:1})};
   /* between messages, keep everything rolling and ease onto the last word from the TV */
   S.glide=dt=>{all().forEach(q=>{if(!q.net)return;const a=q.net;a[0]+=q.v*Math.cos(a[2])*dt;q.s+=q.v*Math.cos(q.yaw)*dt+(a[0]-q.s)*Math.min(1,dt*9);q.d+=(a[1]-q.d)*Math.min(1,dt*11);q.yaw+=(a[2]-q.yaw)*Math.min(1,dt*11)})};
-  S.input=(id,i)=>{const q=S.ships[id];if(q)q.in=i};S.start=()=>{S.go=S.t||.001};S.rank=rank;S.all=all;S.gap=gap;S.step=step;return S;
+  S.input=(id,i)=>{const q=S.ships[id];if(q)q.in=i};S.start=()=>{S.go=S.t||.001};S.rank=rank;S.all=all;S.gap=gap;S.step=step;
+  S.keep=()=>({t:S.t,go:S.go,first:S.first,lastLap:S.lastLap||0,ships:S.ships,hazards:S.hazards,off:S.boxes.map(b=>b.off)});
+  S.load=o=>{["t","go","first","lastLap","hazards"].forEach(k=>{S[k]=o[k]});all().forEach(q=>Object.assign(q,o.ships[q.id],{in:{x:0,b:0,d:0,i:0},si:0}));S.boxes.forEach((b,i)=>{b.off=o.off[i]})};return S;
 }
 return {make,track,at,TRACKS,ITEMS,CAP};
 })();

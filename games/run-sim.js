@@ -199,7 +199,14 @@ function make(o){
       ps.forEach(p=>{if(p.x<c.x-c.hw-1.200&&ps.length>1)hurt(p,true)});
     }
   }
-  return Object.assign(S,{step,on,up,bench,front,weak,input(pid,i){const p=P[pid];if(p)p.in=i}});
+  /* a saved run: everybody comes back on the last solid ground they stood on */
+  function load(o){
+    ["t","gate","boost","wipes","won","order","recs","bots","boss"].forEach(k=>{S[k]=o[k]});
+    S.order.forEach(id=>{const p=P[id];Object.assign(p,o.players[id],{on:null,shield:0,smash:0,slam:0,in:{x:0,h:0,j:0,p:0},sj:0,sp:0});if(p.st==="on")drop(p,p.safe[0],p.safe[1])});
+    Object.assign(S.cam,o.cam);const f=front();if(f){cat.x=f.x-1.7;cat.y=f.y}cat.next=S.t+20;
+  }
+  const keep=()=>({t:S.t,gate:S.gate,boost:S.boost,wipes:S.wipes,won:S.won,order:S.order,recs:S.recs,bots:S.bots,boss:S.boss,cam:S.cam,players:Object.fromEntries(S.order.map(id=>[id,Object.assign({},P[id],{on:null})]))});
+  return Object.assign(S,{load,keep,step,on,up,bench,front,weak,input(pid,i){const p=P[pid];if(p)p.in=i}});
 }
 return {make,POWERS,YARD,ARENA,CAP,TALL};
 })();

@@ -237,6 +237,7 @@ window.GN_PLUGINS[ID]={
     sub:{host:"Open a room. Everyone climbs the ladder on their own phone."},
     rules:["Get from the START word to the GOAL word by changing ONE letter at a time.","Every step has to be a real word: SHOE → SHOP → SHIP → CHIP … → FORK.","On your phone, tap a letter, then tap the new letter. Undo if you get stuck.","The TV shows how close everyone is (gold = letters that already match the goal), but never your words. Hints are on the TV.","Each ladder: 1st to finish +3, 2nd +2, everyone else who finishes +1, and the fewest steps gets +1 more."]},
   defaults:{len:4,count:3,time:180,mode:"solo"},
+  thawed(ph){if(ph==="climb"&&Object.values(X().units).every(v=>v.doneAt))endLadder()},
   startPhase:"climb",cardPhases:["climb","reveal","result"],
   init(core){K=core;setInterval(tick,200);window.__ladderHost=()=>K.H},
   auto(ph){return ph==="reveal"?{secs:14,label:"Next up",go:next}:null},

@@ -39,6 +39,7 @@ async function deal(ids){
   const pts={},best={};order.forEach(p=>{pts[p]=0;best[p]=0});K.H.ext={order,races,n:0,laps:+c.laps||3,chill:c.tough!=="regular",ready:{},eye:{},pts,best,last:null,many:Math.max(...races.map(q=>q.crew.length))>4};
   if(!wire&&window.GN_LINK)wire=GN_LINK.host((pid,s)=>K.tell(pid,s),(pid,t)=>input(pid,t));
 }
+let back=null;
 let bt=0;function tell(){if(bt)return;bt=setTimeout(()=>{bt=0;if(K.H&&K.H.game===ID)K.broadcast()},300)}
 function onAct(p){
   const x=X();if(!x||!x.order.includes(p.pid))return;
@@ -58,7 +59,7 @@ function infos(race){
 const begin=()=>{if(X()&&["gear","between"].includes(K.H.phase))K.setPhase("race")};
 function setup(){
   const x=X(),k=K.H.code+"."+K.H.round+"."+x.n;if(simKey===k&&S)return;simKey=k;heard={};scrollTo(0,0);const race=x.races[x.n];inf=infos(race);
-  S=RC.make({track:race.track,order:race.grid,cpu:Object.fromEntries(race.grid.filter(cpu).map(p=>[p,1])),laps:x.laps,chill:x.chill});goAt=0;acc=0;paneKey="";view.start(S,inf);cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(loop);
+  S=RC.make({track:race.track,order:race.grid,cpu:Object.fromEntries(race.grid.filter(cpu).map(p=>[p,1])),laps:x.laps,chill:x.chill});if(back){S.load(back);S.wait=S.go?1:0;back=null}goAt=0;acc=0;paneKey="";view.start(S,inf);cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(loop);
 }
 function stop(){cancelAnimationFrame(raf);raf=0;S=null;simKey=""}
 const cockpit=p=>X().many&&!!X().eye[p]&&!!wire&&wire.up(p);
@@ -75,9 +76,9 @@ const say=(id,t,ms)=>panes.forEach(p=>{if(p.d&&(!id||p.d.id===id))p.d.say(t,ms)}
 function loop(now){
   if(!S||!K.H||K.H.game!==ID||K.H.phase!=="race"){raf=0;return}raf=requestAnimationFrame(loop);
   const dt=Math.min(.1,(now-last)/1000);last=now;if(document.hidden||!ui||!ui.wall.isConnected)return;const busy=K.CINE.playing();
-  if(!goAt&&!busy){goAt=now+3200;[3,2,1].forEach((n,i)=>setTimeout(()=>{if(S&&!S.go){bigAll(String(n),800);K.FX.play("tick")}},200+i*1000))}
-  if(goAt&&!S.go&&now>=goAt){S.start();bigAll("GO!",900);K.FX.play("green")}
-  if(!busy){
+  if(!goAt&&!busy){goAt=now+3200;[3,2,1].forEach((n,i)=>setTimeout(()=>{if(S&&(!S.go||S.wait)){bigAll(String(n),800);K.FX.play("tick")}},200+i*1000))}
+  if(goAt&&(!S.go||S.wait)&&now>=goAt){if(!S.go)S.start();S.wait=0;bigAll("GO!",900);K.FX.play("green")}
+  if(!busy&&!S.wait){
     for(const p in heard){const q=S.ships[p],i=q.in;if((i.x||i.b||i.d)&&now-heard[p]>(wire&&wire.up(p)?700:2600))S.input(p,{x:0,b:0,d:0,i:i.i})}
     acc+=dt;while(acc>=1/60){acc-=1/60;S.step(1/60)}events(now);
   }
@@ -221,7 +222,9 @@ window.GN_PLUGINS[ID]={
   config:{name:"Space Racer",min:1,local:false,seg:null,timer:0,timerLabel:"",
     sub:{host:"Open a room. The TV is the track, and your phone is the steering wheel."},
     rules:["Your ship goes on its own. Hold your phone sideways and tilt it to steer.","Hold Slide in a bend to fill your boost. Hold Boost to use it.","Drive through the question boxes for an item, then tap it to use it.","Watch out for hot grits, bass drops, and Sahab jumping on your windshield.","Up to four people split the TV. With five or more, your phone turns into your own cockpit.","First one over the line after the last lap wins."]},
-  defaults:{track:"memphis",laps:"3",tough:"chill",fill:"on"},startPhase:"gear",cardPhases:[],
+  defaults:{track:"memphis",laps:"3",tough:"chill",fill:"on"},
+  freeze(){return S&&K.H.phase==="race"&&!S.done?S.keep():null},thaw(x,cards,d){stop();back=d||null},
+  startPhase:"gear",cardPhases:[],
   init(core){K=core;window.__srHost=()=>({H:K.H,S,view,wire,panes});window.__srPhone=()=>({CS,eye,me,way});window.__srTilt=(b,g,t,fresh)=>{if(fresh)hold=null;return tiltOf(b,g,t)}},
   auto(ph){const x=X();if(!x)return null;if(ph==="gear"){const on=x.order.filter(here);return {all:on.length>0&&on.every(p=>x.ready[p]),wait:2500,label:"Starting",go:begin}}if(ph==="between")return {all:true,wait:9000,label:"Next race",go:begin};return null},
   cfgRows,deal,pub,onAct,renderHost,renderPlayer,live,

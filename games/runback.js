@@ -18,6 +18,7 @@ async function deal(ids){
   order.forEach((p,i)=>{x.power[p]=OWN[K.avOf(p).av]||keys[i%4];x.st[p]=i<SIM.CAP?"on":"bench";x.rec[p]=x.bops[p]=x.saves[p]=0});
   if(!wire&&window.GN_LINK)wire=GN_LINK.host((pid,s)=>K.tell(pid,s),(pid,t)=>input(pid,t));
 }
+let back=null;
 let bt=0;function tell(){if(bt)return;bt=setTimeout(()=>{bt=0;if(K.H&&K.H.game===ID)K.broadcast()},300)}
 function onAct(p){
   const x=X();if(!x||!x.order.includes(p.pid))return;
@@ -34,7 +35,7 @@ function begin(){if(X()&&K.H.phase==="gear")K.setPhase("run")}
 /* a run starts when its phase does: a new world, then 3, 2, 1 once the cut scene is over */
 function setup(){
   const x=X(),k=K.H.round+"."+K.H.code;if(simKey===k&&S)return;simKey=k;heard={};
-  S=SIM.make({order:x.order,power:x.power,chill:x.chill,magnet:x.magnet});goAt=0;acc=0;
+  S=SIM.make({order:x.order,power:x.power,chill:x.chill,magnet:x.magnet});if(back){S.load(back);back=null}goAt=0;acc=0;
   if(view)view.start(S,infos());cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(loop);
 }
 const infos=()=>Object.fromEntries(X().order.map(p=>{const av=window.GN_AV.norm(K.avOf(p).av,K.nameOf(p));return [p,{av,name:K.nameOf(p),color:window.GN_AV.color(av),fam:window.GN_AV.isFamily(av)}]}));
@@ -179,7 +180,9 @@ window.GN_PLUGINS[ID]={
   config:{name:"Run It Back",min:1,local:false,seg:null,timer:0,timerLabel:"",
     sub:{host:"Open a room. Everybody's on the TV, and your phone is the controller."},
     rules:["Everybody runs the same world on the TV. Slide your left thumb to run, and tap Jump. Hold it to go higher.","Pick one power: Drop a Step, I Got You, Heavy Drop or Bounce Pass.","Get hit or fall and you float in a bubble. A teammate can touch it to pop you out.","Sahab runs with you. Stand on that cat to bounce, and ride when the cat turns into a hoverboard.","Eight run at once. Bigger crews tag in at the gates.","Reach the end and take down Scrap Daddy."]},
-  defaults:{tough:"chill"},startPhase:"gear",cardPhases:[],
+  defaults:{tough:"chill"},
+  freeze(){return S&&K.H.phase==="run"&&!S.done?S.keep():null},thaw(x,cards,d){stop();back=d||null},
+  startPhase:"gear",cardPhases:[],
   init(core){K=core;window.__rbHost=()=>({H:K.H,S,view,wire})},
   auto(ph){const x=X();if(!x||ph!=="gear")return null;const on=x.order.filter(here);return {all:on.length>0&&on.every(p=>x.ready[p]),wait:2500,label:"Starting",go:begin}},
   cfgRows,deal,pub,onAct,renderHost,renderPlayer,live,

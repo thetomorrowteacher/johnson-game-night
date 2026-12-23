@@ -484,6 +484,9 @@ window.GN_PLUGINS[ID]={
   defaults:{play:"three",worlds:3,word:"CAT",help:"easy"},
   startPhase:"warm",cardPhases:[],
   init(core){K=core;window.__bkHost=()=>K.H},
+  /* a ball that was in the air goes back to whoever threw it */
+  thaw(x){const s=x.set;stageKey="";if(!s)return;s.lanes.forEach(p=>{s.got[p]=s.got[p].filter(v=>v!=null);s.thrown[p]=s.got[p].length});s.open=true;s.at=Date.now()+3000},
+  thawed(ph){const x=X(),s=x.set;if(ph!=="shoot"||!s)return;if(s.kind==="race"&&x.winT!=null)finish();else if(s.over)after(x,s)},
   auto(ph){
     const x=X();if(!x)return null;
     if(ph==="warm")return {all:x.order.filter(here).length>0&&x.order.filter(here).every(p=>(x.warm[p]||0)>=3),wait:3500,label:"Tip off",go:begin};

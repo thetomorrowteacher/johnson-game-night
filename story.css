@@ -553,3 +553,7 @@ body:has(.rpg-stage) .wrap{max-width:1680px}
 @media (orientation:landscape){.sr-pad.cock.tilt{grid-template:1fr 70px 70px/128px 1fr 128px;grid-template-areas:"steer steer steer" "item . boost" "slide . boost"}.sr-pad.cock.touch{grid-template:1fr 62px 62px/1fr 104px 118px;grid-template-areas:"steer . ." "steer item boost" "steer slide boost"}.sr-pad.cock.touch .sr-steer{align-items:flex-start;padding:0 0 6px 24px}}
 @media (prefers-reduced-motion:no-preference){.sr-big.in{animation:rbBig .35s cubic-bezier(.2,1.6,.4,1)}}
 @media (prefers-reduced-motion:reduce){.sr-cat{transition:none}}
+
+/* The storyline: chapter card in the lobby and on phones, and how the chapter ended after a round. */
+.ep-card{align-self:stretch;max-width:46rem;padding:14px 18px;border-left:4px solid var(--gold,#f6c21c);background:rgba(0,0,0,.42);border-radius:var(--r,14px);color:#fff8e6;text-align:left}
+.ep-card p{margin:0}.ep-ch{font-weight:800;color:#ffd85a}.ep-say{margin-top:4px!important;line-height:1.45;text-wrap:pretty}

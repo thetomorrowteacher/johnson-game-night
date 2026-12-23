@@ -108,5 +108,7 @@ The opening plays once per visit, can be skipped, and is short on phones. People
 - `upgrades.js` (`GN_UP`): XP, ranks and upgrades. A game adds its own with `upgrades:[{id,icon,name,say,max}]`.
 - `go.js` (`GN_GO`): Skip, Next and votes on every phone. A step from a game's `auto()` that carries `next:"label"` puts that button on the phones.
 - `levels.js`: levels per game. `place:"id"` picks one of the worlds in `places.js`.
+- `side.js`: mini games, secret dares and crew challenges. `GN_MINI.play({tag,title,sub,level})` runs one mini game and resolves with who won; `GN_SIDE` decides what a break brings. How a game is written is explained at the top.
+- `side-games.js`: the 17 mini games. `side-text.js`: their questions and words, and the dares. `side.css`: how they look on the TV and the phones.
 - `cpu.js`: computer players. A game answers for one with `cpu(pid)`.
 - `side.js` (`GN_SIDE`, optional): `between({kind,i,n,game,won,hearts})` returns a promise and the trip waits for it.

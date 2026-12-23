@@ -16,7 +16,7 @@ const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=nu
    the ones that crouch or fly, so everybody stays the same size. */
 const POSES={
   ennis:{listen:[["ennis-turnarounds-03",1],["ennis-turnarounds-12",0],["ennis-actions-04",0]],talk:[["ennis-actions-02",-1],["@talk",0]],peek:[["ennis-turnarounds-10",0],["ennis-turnarounds-12",0]],think:[["ennis-actions-04",0],["@think",0]],
-    shock:[["ennis-actions-08",-1],["@shock",0]],point:[["@point",0]],win:[["@surge",0],["@leap",0,0.82],["@win",0],["@power",0]],lose:[["@lose",0]],back:[["ennis-turnarounds-05",0]],side:[["ennis-turnarounds-03",1]],sleuth:[["ennis-costumes-03",0]],sit:[["ennis-pilot-04",0]],
+    shock:[["ennis-actions-08",-1],["@shock",0]],point:[["@point",0]],win:[["@surge",0],["@leap",1,0.9],["@win",0],["@power",0]],lose:[["@lose",0]],back:[["ennis-turnarounds-05",0]],side:[["ennis-turnarounds-03",1]],sleuth:[["ennis-costumes-03",0]],sit:[["ennis-pilot-04",0]],
     power:[["@surge",0],["@land",0,0.72]],guard:[["@guard",1,0.86]],run:[["@run",0]],
     bust:[["ennis-extra-medium-close-04",0],["ennis-extra-medium-close-05",1],["ennis-expressions-05",0],["ennis-expressions-06",0],["ennis-off-camera-dialogue-01",0]],gulp:[["ennis-extra-medium-close-06",0],["ennis-off-camera-dialogue-03",0]]},
   coral:{listen:[["coral-turnarounds-03",1],["coral-turnarounds-04",1],["coral-actions-07",0]],talk:[["coral-actions-02",1],["@talk",0]],peek:[["coral-turnarounds-09",0],["coral-actions-07",0]],think:[["@think",0],["coral-actions-07",0]],
@@ -142,11 +142,16 @@ function update(H,seg){
     else if(mode==="climb"){x=52+45*(i+.5)/n;y=(s.up(id)||0)*34;pose=s.poseOf(id)}
     if(out)pose="listen";
     const st=p.root.style,fresh=p.fresh;p.fresh=false;
-    /* The family walks on from the nearest side; everybody else pops up. */
-    if(fresh&&!reduce&&mode==="line"&&!out&&AV.isFamily(AV.norm(r.av,r.name))){
-      const w=mk("i","av-walk"),from=x<50?x-64:x+64,len=1500;w.style.backgroundImage=`url("${AV.src(AV.norm(r.av,r.name),"walk",true)}")`;
-      p.root.classList.remove("enter");p.root.append(w);p.walk=setTimeout(()=>{p.walk=0;w.remove();p.root.classList.remove("walking");st.removeProperty("--t")},len);
-      st.setProperty("--x",from+"%");st.setProperty("--s",sc.toFixed(3));st.setProperty("--y",y.toFixed(1)+"vh");st.setProperty("--t",len+"ms");st.setProperty("--wf",x<50?1:-1);p.root.classList.add("walking");void p.root.offsetWidth;
+    /* The family walks on from the nearest side, walks to a new place, and runs when it is far; everybody else pops up. */
+    const was=p.x,far=was==null?0:x-was;p.x=x;
+    if((fresh||Math.abs(far)>8)&&!reduce&&mode==="line"&&!out&&AV.isFamily(AV.norm(r.av,r.name))){
+      const from=fresh?(x<50?x-64:x+64):was,run=!fresh&&Math.abs(far)>34,len=fresh?1500:Math.max(420,Math.abs(far)*(run?13:24)),av=AV.norm(r.av,r.name);
+      clearTimeout(p.walk);if(p.strip)p.strip.remove();
+      const w=p.strip=mk("i",run?"av-run":"av-walk");w.style.backgroundImage=`url("${AV.src(av,run?"run":"walk",true)}")`;
+      p.root.classList.remove("enter","walking");p.root.append(w);p.walk=setTimeout(()=>{p.walk=0;w.remove();p.root.classList.remove("walking");st.removeProperty("--t")},len);
+      st.setProperty("--wf",(x>from?1:-1)*(run&&/ennis|eden/.test(av)?-1:1));
+      if(fresh){st.setProperty("--t","0ms");st.setProperty("--x",from+"%");st.setProperty("--s",sc.toFixed(3));st.setProperty("--y",y.toFixed(1)+"vh")}
+      p.root.classList.add("walking");void p.root.offsetWidth;st.setProperty("--t",len+"ms");
     }
     st.setProperty("--x",x.toFixed(2)+"%");st.setProperty("--s",sc.toFixed(3));st.setProperty("--y",y.toFixed(1)+"vh");st.zIndex=z;
     const ok=!!(s.ok&&!out&&s.ok(id)),hot=!!(s.hot&&s.hot(id));

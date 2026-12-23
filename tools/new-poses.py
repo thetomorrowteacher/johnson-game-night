@@ -10,7 +10,7 @@ PACKS, WALK, ROOMS = sys.argv[1:4]
 ROOT = {"essence": "p01/essence-asset-pack/sprites/hero-actions", "ennis": "p02/ennis-asset-pack/sprites/hero-actions",
         "coral": "p03/coral-asset-pack/sprites/dynamic-actions", "eden": "p04/eden-asset-pack/sprites/dynamic-power", "sahab": "p05/sahab-production/sprites/hero-action"}
 # which picture of the sheet is which mood
-SHEET = {"essence": "run land leap guard surge", "ennis": "run land guard leap surge", "coral": "run land guard leap surge",
+SHEET = {"essence": "run land leap guard surge", "ennis": "run land guard - surge", "coral": "run land guard leap surge",
          "eden": "run land leap guard surge", "sahab": "dash leap land guard surge"}
 
 
@@ -36,10 +36,14 @@ def solid(im, least=6):
 
 for who, folder in ROOT.items():
     for n, mood in enumerate(SHEET[who].split(), 1):
+        if mood == "-":
+            continue
         im = Image.open(glob.glob(f"{PACKS}/{folder}/{n:02d}-*.png")[0]).convert("RGBA")
         im = im.crop(solid(im))
         im.thumbnail((640, 520), Image.LANCZOS)
         im.save(f"{HERE}/avatars/{who}/{mood}.webp", quality=82, method=6)
+        if who == "ennis" and mood == "run":  # the mid-air picture floats in place, so the leap is the long stride, facing right
+            im.transpose(Image.FLIP_LEFT_RIGHT).save(f"{HERE}/avatars/{who}/leap.webp", quality=82, method=6)
     frames = []
     for f in sorted(glob.glob(f"{WALK}/frames/{who}/*.png")):
         im = Image.open(f).convert("RGBA")

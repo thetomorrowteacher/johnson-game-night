@@ -118,3 +118,18 @@ The opening plays once per visit, can be skipped, and is short on phones. People
 - `beats.js` (`GN_BEATS`): cut-ins and surprise decisions inside a round. A game names its quiet phases with `quiet:["ready"]` and its own lines with `beats:{idle:[],lead:[],last:[]}`.
 - `FX.moment(name)` and `FX.place(id)` in `sfx.js`: the sounds for all of these, and what a world sounds like.
 - `side.js` (`GN_SIDE`, optional): `between({kind,i,n,game,won,hearts})` returns a promise and the trip waits for it.
+
+## Season mode: a tournament is an episode
+
+`saga.js` (`GN_SAGA`) puts a story over a trip: cold open, decisions, time trips, side quests, reality splits, an ending and credits. Free play never uses it. `tourney.js` calls `begin`, `between` and `finale` and waits for their promises.
+
+- `saga-episodes.js`: 52 episodes, plus quick questions per game (`QUICK`). `saga-scenes.js`: the middle of each episode. `saga-talk.js`: dialogue, places of the games, wrong turns, secret questions.
+- `saga-branches.js`: eight realities ("channels"). Each has a look and its own voting rule.
+- `saga-more.js` and `saga-places.js`: time trips, side quests, wild answers. **To add more, write a new file that calls `GN_SAGA_ADD({time,quest,wild,ship,wrong,deal,secret,quick,talk,place,channel})`** and load it before `saga.js`.
+- `saga-stage.js`: the story's sounds (made in code, plus `sfx.js`), effects on canvas, and the painted places.
+- `saga-rec.js`: records the TV tab to a file on that computer, and short voice clips from phones. Clips go to the TV only and are gone when it closes.
+- `saga-voices.js`: which lines have a recorded voice. Put clips in `voice/cast/<id>.mp3` and run `node tools/saga-lines.js --write`. `node tools/saga-lines.js coral` prints one person's lines.
+- The season lives in the `saga` drawer of `GN_SAVE`. Things are kept by name, because a player's id changes when a trip is picked up again.
+- `node tools/check-saga.js` checks that nothing is missing and every line fits.
+
+The story's rules: the Static is a very old, polite organization that wants every world to be quiet. Its head sits in a chair and is never seen from the front. Blip is the small signal that got away from it. Nothing in the story says when the family was somewhere or where they live.

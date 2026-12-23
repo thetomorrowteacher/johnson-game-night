@@ -241,9 +241,11 @@ async function playback(ev,done){
 /* ---------- the stage ---------- */
 const COLORS=["#F5C518","#C8211A","#2E9B2E","#3F8FD8","#9b4dca","#e0662a","#1f9a94","#e0559a"];
 const colorOf=pid=>window.GN_AV?GN_AV.color(K.avOf(pid).av,K.avOf(pid).name):COLORS[0];
-/* Two or three rows deep and as wide as the family needs, so names don't pile up on a wide TV. */
-function spot(i,n,s){const rows=n>12?4:n>2?2+(n>6):n,col=Math.floor(i/rows),r=i%rows,cols=Math.ceil(n/rows);const dx=Math.min(1.75,6/Math.max(1,cols-.4));
-  return [s*(1.5+col*dx+(r%2)*.55),(r-(rows-1)/2)*(rows>2?1.3:1.7)+.25]}
+/* We look over the party's shoulders: the heroes stand left and right of the middle with their backs to us,
+   whatever is coming stands across from them, in the gap. */
+function spot(i,n,s){
+  if(s>0){const cols=Math.min(n,5),row=Math.floor(i/cols),k=i%cols,m=Math.min(cols,n-row*cols);return [(k-(m-1)/2)*1.6,-1.7-row*1.3]}
+  const side=i%2?1:-1,j=Math.floor(i/2),c=n>12?4:3,k=j%c;return [side*(1.15+k*(c>3?.8:.95)),2.15-k*.28-Math.floor(j/c)*1.15]}
 let wrap=null,asked=0;
 function stageBox(){
   if(!wrap)wrap=K.el("div",{class:"rpg-stage"});
@@ -255,8 +257,8 @@ function dress(x,ph){
   if(!S)return;const N=node(x);const fight=N.t==="fight"&&x.foes.length&&(ph==="battle"||ph==="resolve"||ph==="mercy"||(ph==="check"||ph==="outcome")&&x.foes.length&&x.round);
   const set=ph==="heroes"?"tavern":ph==="level"?castSet:N.set;const key=[K.H.round,ph==="heroes"?"h":ph==="level"?castKey.split("|")[1]:x.at,fight?x.fight:""].join("|");
   if(key!==castKey&&!(ph==="resolve"&&castKey)){castKey=key;if(ph!=="level"){castSet=set;S.set(set)}
-    if(ph!=="heroes"&&ph!=="level"||ph==="level"&&!S.has(x.order[0])){list(x).forEach((h,i)=>addHero(x,h,i));S.add("sahab",{kind:"sahab",x:fight?-.1:.9,z:fight?1.35:1.2,rot:fight?.7:-.3,name:"Sahab",cls:"cat"})}
-    if(fight)x.foes.forEach((f,i)=>{if(f.hp<=0)return;const [a,b]=f.boss?[3.2,-.3]:spot(i,x.foes.length,1);S.add(f.id,{kind:f.k,x:a,z:b,rot:-Math.PI/2,name:f.name,cls:"foe"+(f.boss?" boss":"")})});
+    if(ph!=="heroes"&&ph!=="level"||ph==="level"&&!S.has(x.order[0])){list(x).forEach((h,i)=>addHero(x,h,i));S.add("sahab",{kind:"sahab",x:.35,z:1.9,rot:Math.PI*.9,name:"Sahab",cls:"cat"});S.view([0,fight?3.5:2.75,7.4],[0,1.15,-1.6],fight?.11:.2)}
+    if(fight)x.foes.forEach((f,i)=>{if(f.hp<=0)return;const [a,b]=f.boss?[0,-2]:spot(i,x.foes.length,1);S.add(f.id,{kind:f.k,x:a,z:b,rot:0,name:f.name,cls:"foe"+(f.boss?" boss":"")})});
   }
   if(ph==="heroes")x.order.forEach((id,i)=>{const h=x.heroes[id];if(h&&(!S.has(id)||x.shown&&x.shown[id]!==h.cls)){(x.shown=x.shown||{})[id]=h.cls;addHero(x,h,i,true)}});
   if(ph==="heroes"&&!S.has("sahab"))S.add("sahab",{kind:"sahab",x:.7,z:1.1,rot:.1,name:"Sahab",cls:"cat"});
@@ -264,7 +266,7 @@ function dress(x,ph){
 }
 let castSet="tavern";
 function addHero(x,h,i,front){const n=x.order.length;const cols=Math.min(10,n);const [a,b]=front?[((i%cols)-(cols-1)/2)*Math.min(1.5,8.5/cols),Math.floor(i/cols)*1.2-.4]:spot(i,n,-1);
-  S.add(h.pid,{kind:h.cls,color:colorOf(h.pid),base:1,look:i,x:a,z:b,rot:front?0:Math.PI/2,name:h.name});if(h.hp<=0)S.fall(h.pid,true)}
+  S.add(h.pid,{kind:h.cls,color:colorOf(h.pid),base:1,look:i,x:a,z:b,rot:front?0:Math.PI,name:h.name});if(h.hp<=0)S.fall(h.pid,true)}
 
 /* ---------- TV screens ---------- */
 function flat(x,ph){ /* no 3D on this TV: the same fight as two lists */

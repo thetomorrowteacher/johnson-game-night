@@ -244,22 +244,25 @@ function make(){
     lair(){sky("#120303","#4a120a",11,29);light("#ffb59a","#3a0f08",1.05,"#ffb080",1.9,-5,12,6);floor("#4a3230");patches(18,"#3d2927",9);for(let i=0;i<9;i++){const a=rand()*6.3,d=5.2+rand()*4;const x=Math.cos(a)*d,z=Math.sin(a)*d;if(!front(x,z))put(world,cyl(.5+rand()*.7,.5+rand()*.7,.03,8),glow("#ff6a1f"),x,.03,z,{flat:1})}around(20,8,12,(x,z,s)=>put(world,cone(1*s,4*s,5),"#33201f",x,1.9*s,z),front);[-1,1].forEach(s=>{const g=grp(world,4.6*s,0,-4.4);for(let i=0;i<30;i++)put(g,cyl(.16,.16,.07,8),GOLD,(rand()-.5)*2,.05+rand()*.55,(rand()-.5)*1.4,{r:[rand(),0,rand()]});put(g,boxG(.8,.5,.5),WOOD,0,.4,.3);torch(3*s,-4.6)});lamp("#ff6a1f",0,2,-5,60,18);lamp("#f6c21c",5,2,-3,16)},
     tavern(){sky("#1a0f08","#3a2412",11,28);light("#ffe2b8","#3a2412",1.35,"#ffd9a0",1.9,-4,11,7);floor("#6b4526");for(let i=-8;i<=8;i++)put(world,boxG(.05,.02,15),"#573619",i*1.05,.012,0,{flat:1});put(world,boxG(18,6,.5),"#4a2f1a",0,3,-6.4);[-1,1].forEach(s=>{put(world,cyl(.8,.8,.12,12),WOOD,4.4*s,.85,-2.6);put(world,cyl(.12,.2,.8,6),WOOD,4.4*s,.4,-2.6);put(world,cyl(.1,.09,.24,7),GOLD,4.2*s,1.03,-2.5);put(world,cyl(.55,.6,1.1,10),"#8a5a2c",6.4*s,.55,-4.6);torch(2.7*s,-5.6,null,2.4)});put(world,boxG(2.4,2,.6),"#6d6a62",0,1,-6);put(world,cone(.5,1,6),glow("#ff8a2b"),0,.7,-5.6,{flat:1});lamp("#ff9a3b",0,2,-4.4,50,16)}
   };
-  function set(name){onBoard=false;clearWorld();clearCast();(SETS[name]||SETS.cave)();shot0([0,4.9,10.6],[0,1,-.7])}
+  function set(name){onBoard=false;lift=.08;aim();clearWorld();clearCast();(SETS[name]||SETS.cave)();shot0([0,4.9,10.6],[0,1,-.7])}
 
   /* The Check Yaself battlefield. Tile (r,c) sits at x=(r-3.5), z=(c-3.5): the two teams face each other left and right. */
   function board(colors){
-    onBoard=true;    clearWorld();clearCast();sky("#13284f","#c9764f",24,60);light("#ffe9d0","#3a4a3a",1.45,"#ffd9a8",2.6,-5,13,8);
-    const ground=put(world,cyl(26,26,.4,40),"#48743c",0,-.62,0,{flat:1});ground.receiveShadow=true;
-    put(world,boxG(9,.6,9),"#5a4a38",0,-.32,0);
-    for(let r=0;r<8;r++)for(let c=0;c<8;c++){const q=put(world,boxG(.97,.14,.97),(r+c)%2?"#d9c79c":"#7d8f5a",r-3.5,-.06+rand()*.02,c-3.5);q.castShadow=false;q.receiveShadow=true}
-    [0,1].forEach(t=>{const s=t?1:-1,c=colors[t];const g=grp(world,7.6*s,-.4,0);
-      put(g,boxG(1.6,2.5,8),"#8f8a7c",0,1.25,0);for(let i=0;i<8;i++)put(g,boxG(1.6,.4,.5),"#8f8a7c",0,2.7,-3.5+i);
-      [-1,1].forEach(k=>{put(g,cyl(.9,1,4,9),"#9c9788",0,2,4.3*k);put(g,cone(1.15,1.5,9),c,0,4.75,4.3*k);put(g,cyl(.03,.03,1.3,4),WOOD,0,6,4.3*k);put(g,boxG(.04,.4,.75),c,0,6.4,4.3*k+.36)});
-      put(g,boxG(.1,1.7,1.3),"#4a2f1a",-.82*s,.85,0);put(g,boxG(.08,1.2,.9),c,-.84*s,1.9,2);put(g,boxG(.08,1.2,.9),c,-.84*s,1.9,-2)});
-    for(let i=0;i<22;i++){const x=(rand()-.5)*24,z=-6.6-rand()*9;tree(x,z,.8+rand()*.8).position.y=-.4}
-    for(let i=0;i<7;i++)put(world,cone(4+rand()*3,7+rand()*5,5),"#4a5a78",-24+i*8,2,-24-rand()*4,{flat:1});
-    [[-4.8,-4.8],[4.8,-4.8],[-4.8,4.8],[4.8,4.8]].forEach(([x,z])=>torch(x,z,null,1));
-    shot0([0,9.6,9.8],[0,-.2,.35]);
+    onBoard=true;    clearWorld();clearCast();sky("#070320","#5a1d86",26,64);light("#cfd6ff","#2a1a5a",1.35,"#e6dcff",2.3,-5,13,8);
+    /* Inside the game console: a glass board on a grid that runs to the horizon, one glowing castle for each side. */
+    const NEON="#3fe6ff",ground=put(world,cyl(40,40,.4,40),"#100a30",0,-.62,0,{flat:1});ground.receiveShadow=true;
+    for(let i=-9;i<=9;i++){put(world,boxG(.035,.02,60),glow("#4a2fa8"),i*2.4,-.4,-8,{flat:1});put(world,boxG(60,.02,.035),glow("#4a2fa8"),0,-.4,i*2.4-8,{flat:1})}
+    put(world,boxG(9,.6,9),"#171048",0,-.32,0);[-1,1].forEach(k=>{put(world,boxG(9.1,.07,.07),glow(NEON),0,-.02,4.52*k,{flat:1});put(world,boxG(.07,.07,9.1),glow(colors[k>0?1:0]),4.52*k,-.02,0,{flat:1})});
+    for(let r=0;r<8;r++)for(let c=0;c<8;c++){const q=put(world,boxG(.95,.14,.95),(r+c)%2?"#6d7ff0":"#2a2478",r-3.5,-.06+rand()*.02,c-3.5);q.castShadow=false;q.receiveShadow=true}
+    [0,1].forEach(t=>{const s=t?1:-1,c=colors[t],L=glow(c);const g=grp(world,7.6*s,-.4,0);
+      put(g,boxG(1.6,2.5,8),"#1a1346",0,1.25,0);for(let i=0;i<8;i++)put(g,boxG(1.6,.4,.5),"#241a5e",0,2.7,-3.5+i);
+      put(g,boxG(.06,.07,8),L,-.82*s,2.46,0,{flat:1});put(g,boxG(.06,.07,8),L,-.82*s,.1,0,{flat:1});
+      [-1,1].forEach(k=>{put(g,cyl(.9,1,4,9),"#1f1752",0,2,4.3*k);put(g,cyl(.94,.94,.08,9),L,0,3.2,4.3*k,{flat:1});put(g,cyl(1.01,1.01,.08,9),L,0,1,4.3*k,{flat:1});put(g,cone(1.15,1.5,9),c,0,4.75,4.3*k);put(g,cyl(.03,.03,1.3,4),"#9aa4d8",0,6,4.3*k);put(g,boxG(.04,.4,.75),L,0,6.4,4.3*k+.36,{flat:1})});
+      put(g,boxG(.1,1.7,1.3),"#0b0724",-.82*s,.85,0);put(g,boxG(.08,1.2,.9),L,-.84*s,1.7,2.4,{flat:1});put(g,boxG(.08,1.2,.9),L,-.84*s,1.7,-2.4,{flat:1})});
+    for(let i=0;i<26;i++){const q=put(world,boxG(.5,.5,.5),i%3?"#3a2f9c":glow(i%2?NEON:"#ff5ac8"),(rand()-.5)*30,rand()*7,-8-rand()*12,{r:[rand()*3,rand()*3,0],s:.4+rand()*1.3,flat:1});drift.push(q)}
+    for(let i=0;i<7;i++){const x=-24+i*8,z=-24-rand()*4,H=7+rand()*5;put(world,cone(4+rand()*3,H,4),"#1d1450",x,2,z,{flat:1})}
+    [[-4.8,-4.8],[4.8,-4.8],[-4.8,4.8],[4.8,4.8]].forEach(([x,z])=>torch(x,z,NEON,1));
+    lift=.03;aim();shot0([0,10.6,11.4],[0,-.2,.1]);
   }
   const chests=new Map();
   function chest(id,x,z){if(chests.has(id))return;const g=grp(cast,x,0,z);put(g,boxG(.5,.3,.36),WOOD,0,.17,0);put(g,cyl(.18,.18,.5,8),"#9a6432",0,.33,0,{r:[0,0,Math.PI/2]});put(g,boxG(.1,.16,.05),GOLD,0,.3,.19);put(g,boxG(.06,.42,.4),GOLD,-.18,.2,0);put(g,boxG(.06,.42,.4),GOLD,.18,.2,0);chests.set(id,g);burst(x,.5,z,GOLD,10)}
@@ -267,13 +270,17 @@ function make(){
   function clearCast(){[...actors.keys()].forEach(remove);[...cast.children].forEach(c=>cast.remove(c));chests.clear();bits.length=0;floats.splice(0).forEach(f=>f.d.remove());tweens.forEach(t=>t.ok());tweens.clear()}
 
   /* ---------- camera and loop ---------- */
-  let base=[[0,5,10],[0,1,0]],pos=new T.Vector3(0,5,10),look=new T.Vector3(),foc=null,shake=0;
+  let base=[[0,5,10],[0,1,0]],pos=new T.Vector3(0,5,10),look=new T.Vector3(),foc=null,shake=0,still=false;
   const wantP=new T.Vector3(),wantL=new T.Vector3(),v3=new T.Vector3();
-  function shot0(p,l){base=[p,l];foc=null;if(!reduce)pos.set(p[0]+2.5,p[1]+3,p[2]+4);else pos.set(...p);look.set(...l)}
+  function shot0(p,l){base=[p,l];foc=null;still=false;if(!reduce)pos.set(p[0]+2.5,p[1]+3,p[2]+4);else pos.set(...p);look.set(...l)}
   /* Lean the camera toward a spot for a moment. */
   function focus(x,z,ms,amt){foc={x,z,until:clock+(ms||1500),amt:amt==null?.38:amt}}
   let onBoard=false,clock=0,last=0,w=0,h=0,slow=0,frames=0;
-  function size(){const a=box.clientWidth,b=box.clientHeight;if(a&&b&&(a!==w||b!==h)){w=a;h=b;renderer.setSize(a,b,false);cam.aspect=a/b;cam.updateProjectionMatrix()}}
+  function size(){const a=box.clientWidth,b=box.clientHeight;if(a&&b&&(a!==w||b!==h)){w=a;h=b;renderer.setSize(a,b,false);aim()}}
+  /* The words sit over the bottom of the picture, so the middle of the scene moves up a little. */
+  let lift=0;function aim(){if(!w||!h)return;cam.aspect=w/h;cam.setViewOffset(w,h,0,h*lift,w,h);cam.updateProjectionMatrix()}
+  /* A camera that stays where it is put, whoever is in the scene: behind the party, at eye height. */
+  function view(p,l,up){shot0(p,l);still=true;if(up!==lift){lift=up||0;aim()}}
   function step(dt){
     clock+=dt;const t=clock/1000;
     [...tweens].forEach(q=>{q.t+=dt;const k=Math.min(1,q.t/q.ms);q.fn(k);if(k>=1){tweens.delete(q);q.ok()}});
@@ -291,9 +298,9 @@ function make(){
     if(!reduce){torches.forEach((f,i)=>{f.scale.set(1,1+Math.sin(t*9+i*2)*.18,1)});drift.forEach((b,i)=>{b.position.y+=dt*.0006;b.position.x+=Math.sin(t+i)*.002;if(b.position.y>6.5)b.position.y=0});chests.forEach(g=>{g.rotation.y=Math.sin(t*1.6)*.4;g.position.y=.05+Math.abs(Math.sin(t*2))*.08})}
     const [bp,bl]=base;wantP.set(...bp);wantL.set(...bl);
     /* A wide TV panel can sit closer: as near as the cast allows. */
-    if(!onBoard){let m=3;actors.forEach(A=>{m=Math.max(m,Math.abs(A.root.position.x))});v3.copy(wantP).sub(wantL).multiplyScalar(Math.min(1.15,Math.max(.52,(m+1.3)/(4*cam.aspect))));wantP.copy(wantL).add(v3)}
-    if(!reduce)wantP.x+=Math.sin(t*.13)*1.3;
-    if(foc){if(clock>foc.until)foc=null;else if(!reduce){v3.set(foc.x,.8,foc.z);wantL.lerp(v3,foc.amt);wantP.lerp(v3,foc.amt*.62)}}
+    if(!onBoard&&!still){let m=3;actors.forEach(A=>{m=Math.max(m,Math.abs(A.root.position.x))});v3.copy(wantP).sub(wantL).multiplyScalar(Math.min(1.15,Math.max(.52,(m+1.3)/(4*cam.aspect))));wantP.copy(wantL).add(v3)}
+    if(!reduce){wantP.x+=Math.sin(t*.13)*(still?.35:1.3);if(still)wantP.y+=Math.sin(t*.9)*.03}
+    if(foc){if(clock>foc.until)foc=null;else if(!reduce){v3.set(foc.x,.8,foc.z);wantL.lerp(v3,foc.amt);wantP.lerp(v3,foc.amt*(still?.3:.62))}}
     const e=1-Math.pow(.12,dt/1000);pos.lerp(wantP,e);look.lerp(wantL,e);cam.position.copy(pos);
     if(shake>.01&&!reduce){cam.position.x+=(Math.random()-.5)*shake*.5;cam.position.y+=(Math.random()-.5)*shake*.5}shake*=Math.pow(.02,dt/1000);
     cam.lookAt(look);
@@ -313,7 +320,7 @@ function make(){
     if(frames>=90){if(slow>45){if(ratio>.8){ratio=Math.max(.75,ratio-.35);renderer.setPixelRatio(ratio);w=0}else if(renderer.shadowMap.enabled){renderer.shadowMap.enabled=false;sun.castShadow=false}}frames=slow=0}
   }
   requestAnimationFrame(loop);
-  return {el:box,set,board,add,remove,has:id=>actors.has(id),setHp,tag,move,strike,hurt,fall,rise,float,aura,blast,focus,chest,unchest,burst,
+  return {el:box,set,board,view,add,remove,has:id=>actors.has(id),setHp,tag,move,strike,hurt,fall,rise,float,aura,blast,focus,chest,unchest,burst,
     face:(id,rot)=>{const A=actors.get(id);if(A)A.root.rotation.y=rot},
     at:id=>{const A=actors.get(id);return A?[A.root.position.x,A.root.position.z]:[0,0]},
     /* tests: stop the loop and draw by hand */

@@ -77,7 +77,7 @@ const SCENES={
   taboo:H=>{const x=H.ext,t=x&&x.turn;if(!t||H.phase==="result")return null;const A=x.teams.A,B=x.teams.B,got=(t.log||[]).filter(l=>l.k==="got").length;
     return {mode:"line",order:A.concat(B),split:A.length,team:id=>A.includes(id)?"red":"green",who:t.giver,pose:H.phase==="turnEnd"?null:"listen",poseOf:id=>got&&x.teams[t.team].includes(id)?"win":"think",whoPose:H.phase==="turnEnd"?(got?"win":"lose"):"talk",label:null}},
   wave:H=>{const x=H.ext,t=x&&x.turn;if(!t||!/clue|guess|reveal/.test(H.phase))return null;const pts=t.rp||{};
-    return {mode:"line",who:t.psychic,pose:H.phase==="reveal"?null:H.phase==="guess"?"peek":"listen",poseOf:id=>(pts[id]||0)>2?"win":pts[id]?"listen":"lose",whoPose:"sit",centre:true,gap:56,ok:H.phase==="guess"?id=>t.guesses[id]!=null:null,txt:H.phase==="reveal"?id=>"+"+(pts[id]||0):null,label:null}},
+    return {mode:"line",who:t.psychic,pose:H.phase==="reveal"?null:H.phase==="guess"?"peek":"listen",poseOf:id=>(pts[id]||0)>2?"win":pts[id]?"listen":"lose",whoPose:"sit",centre:true,gap:56,ok:H.phase==="guess"?id=>t.guesses[id]!=null:null,txt:H.phase==="reveal"?id=>pts[id]?"+"+pts[id]:"":null,label:null}},
   mafia:H=>{const x=H.ext;if(!x||H.phase==="result")return null;const out=H.roster.map(r=>r.pid).filter(id=>!x.alive.includes(id)),o={mode:"line",out,pose:"listen"},n=x.alive.length;
     if(H.phase==="roles")return Object.assign(o,{pose:"peek",ok:id=>x.ready[id],label:"Seen their role: "+Object.keys(x.ready).length+" of "+H.roster.length});
     if(H.phase==="night")return {mode:"blinds",out,pose:"side",label:null};
@@ -111,7 +111,7 @@ function update(H,seg){
   if(!s)return clear();
   ensure();document.body.classList.add("staged");document.body.dataset.stage=s.mode;
   const key=H.game+"|"+s.mode;if(key!==sceneKey){sceneKey=key;crew.textContent="";people={};set.innerHTML=SETS[s.mode]||""}
-  mode=s.mode;box.className="m-"+mode+(s.lineup?" lineup":"")+(s.who?" lit":"");
+  mode=s.mode;box.className="m-"+mode+(s.lineup?" lineup":"")+(s.who?" lit":"")+(H.roster.length>6?" many":"");
   const by={};H.roster.forEach(r=>by[r.pid]=r);
   let ids=(s.order||H.roster.map(r=>r.pid)).filter(id=>by[id]);H.roster.forEach(r=>{if(!ids.includes(r.pid))ids.push(r.pid)});
   if(s.pair)ids=s.pair.filter(id=>by[id]);
@@ -119,13 +119,13 @@ function update(H,seg){
   const n=ids.length,at=ids.indexOf(s.who),salt=s.salt||H.phase+H.round;
   box.style.setProperty("--n",Math.min(n,11));
   ids.forEach((id,i)=>{
-    const r=by[id],p=person(r),me=id===s.who,out=(s.out||[]).includes(id);let x=50,sc=1,y=0,z=10,dir=0,pose=me&&s.whoPose||s.poseOf&&!s.pose&&s.poseOf(id)||s.pose||"listen";
+    const r=by[id],p=person(r),me=id===s.who,out=(s.out||[]).includes(id);let x=50,sc=1,y=0,z=10,dir=0,rear=false,pose=me&&s.whoPose||s.poseOf&&!s.pose&&s.poseOf(id)||s.pose||"listen";
     if(mode==="line"){
       const per=n>11?Math.ceil(n/Math.ceil(n/11)):n,row=Math.floor(i/per),inRow=Math.min(per,n-row*per),k=i%per,span=Math.min(88,inRow*17+8);
-      x=50-span/2+span*(k+.5)/inRow+(row%2?2:0);if(s.split&&n<=11)x+=i<s.split?-3:3;y=row*11;sc=1-row*.14;z=20-row*5;
+      x=50-span/2+span*(k+.5)/inRow+(row%2?span/inRow*(me?0:.5)*.8:0);if(s.split&&n<=11)x+=i<s.split?-3:3;const big=n>22?.8:1;y=row*14*big;sc=(1-row*.12)*big;z=20-row*5;rear=row>0;
       if(at>=0&&!me&&Math.floor(at/per)===row){dir=i<at?1:-1;x-=dir*Math.min(2.2,18/inRow)}
-      if(s.gap&&n<=22){const o=s.centre?ids.filter(q=>q!==s.who):ids,j=o.indexOf(id),L=Math.ceil(o.length/2),left=j<L,m=left?L:o.length-L,q=left?j:j-L,w=47-s.gap/2;
-        y=0;z=20;sc=Math.min(1,w/m/11);x=left?2+w*(q+.5)/m:98-w+w*(q+.5)/m;dir=left?1:-1;if(me&&s.centre){x=50;y=3;sc=.62}}
+      if(s.gap){const o=s.centre?ids.filter(q=>q!==s.who):ids,j=o.indexOf(id),L=Math.ceil(o.length/2),left=j<L,m=left?L:o.length-L,q=left?j:j-L,w=47-s.gap/2,wd=Math.min(m,m>10?5:m>6?4:3),rw=Math.floor(q/wd),c=q%wd,mm=Math.min(wd,m-rw*wd);
+        y=rw*15;z=20-rw*4;rear=rw>0;sc=Math.min(1,w/wd/8.5)*(1-rw*.1);x=(left?2:98-w)+w*(c+.5+(rw%2&&mm===wd?.25:0))/Math.max(mm,rw?wd:mm);dir=left?1:-1;if(me&&s.centre){x=50;y=3;sc=.62}}
       if(!dir&&!me)dir=x<50?1:-1;
       if(me){sc*=s.centre?1:1.2;z=30}
     }else if(mode==="seat"){
@@ -141,7 +141,7 @@ function update(H,seg){
     const enter=p.root.classList.contains("enter");
     paint(p,r,pose,dir,salt);
     const g=p.root.classList.contains("guest");
-    p.root.className="oc-p p-"+pose+(g?" guest":"")+(enter?" enter":"")+(me?" me":"")+(ok?" ok":"")+(out?" out":"")+(hot?" hot":"")+(s.team?" t-"+s.team(id):"");
+    p.root.className="oc-p p-"+pose+(g?" guest":"")+(enter?" enter":"")+(me?" me":"")+(ok?" ok":"")+(out?" out":"")+(hot?" hot":"")+(rear&&!me?" rear":"")+(s.team?" t-"+s.team(id):"");
     const t=(s.num?(i+1)+"|":"|")+r.name+"|"+(out?"out":s.txt?s.txt(id):"");
     if(p.t!==t){p.t=t;const [a,b,c]=t.split("|");p.tag.textContent="";if(a)p.tag.append(mk("i","",a));p.tag.append(mk("span","",b));if(c)p.tag.append(mk("small","",c))}
   });

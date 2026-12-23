@@ -557,3 +557,16 @@ body:has(.rpg-stage) .wrap{max-width:1680px}
 /* The storyline: chapter card in the lobby and on phones, and how the chapter ended after a round. */
 .ep-card{align-self:stretch;max-width:46rem;padding:14px 18px;border-left:4px solid var(--gold,#f6c21c);background:rgba(0,0,0,.42);border-radius:var(--r,14px);color:#fff8e6;text-align:left}
 .ep-card p{margin:0}.ep-ch{font-weight:800;color:#ffd85a}.ep-say{margin-top:4px!important;line-height:1.45;text-wrap:pretty}
+/* the 3D games fill the whole TV; the words float over the picture */
+.rpg-stage:not(.bk):has(.rpg-3d){position:static;isolation:auto;height:calc(100vh - 106px)}
+.rpg-stage:not(.bk) .rpg-3d{position:fixed;inset:0;z-index:0;border:0;border-radius:0}
+.rpg-stage:not(.bk):has(.rpg-3d)::before{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(rgba(6,3,14,.78),transparent 26%,transparent 66%,rgba(6,3,14,.72))}
+.rpg-stage:not(.bk):has(.rpg-3d) :is(.rpg-top,.rpg-low){position:relative;z-index:2}.rpg-stage:not(.bk):has(.rpg-3d) .rpg-low{margin-top:auto}
+body:has(.rpg-3d) header{position:relative;z-index:3}body:has(.rpg-3d) footer{display:none}
+body:has(.rpg-3d) .wrap{padding-block:14px 0}
+/* the live action games run edge to edge under the header */
+.rpg-stage.bk{position:fixed;inset:0;height:auto;padding-top:74px;gap:0;z-index:0}
+.rpg-stage.bk>.bk-hud{padding:0 18px 10px}.rpg-stage.bk>.rpg-foot{padding-inline:24px}
+.rpg-stage.bk>:not(.bk-hud,.rpg-foot){border:0;border-radius:0}
+body:has(.rpg-stage.bk) header{position:relative;z-index:3}body:has(.rpg-stage.bk) footer{display:none}
+@media (min-width:860px){body:has(.rpg-stage) .wrap{padding-inline:28px}}

@@ -59,7 +59,7 @@ body:not(.staged) #cast{display:none}
 .m-climb .oc-p::before{content:"";position:absolute;left:-3.4vw;width:6.8vw;top:100%;height:70vh;margin-top:-.6vh;border-top:.9vh solid var(--sky);background:repeating-linear-gradient(rgba(255,211,90,.55) 0 3px,transparent 3px 4vh),linear-gradient(90deg,#ffd35a 0 5px,rgba(3,40,30,.55) 5px calc(100% - 5px),#ffd35a calc(100% - 5px))}
 .m-climb .oc-shadow{display:none}.m-climb .oc-tag{bottom:-6vh;flex-direction:column;gap:0;border-radius:8px;line-height:1.15}
 
-@media (min-aspect-ratio:1/1){#cast[style*="--n: 7"],#cast[style*="--n: 8"]{--h:37vh}#cast[style*="--n: 9"],#cast[style*="--n: 10"],#cast[style*="--n: 11"]{--h:31vh}}
+@media (min-aspect-ratio:1/1){#cast.m-line[style*="--n: 7"],#cast.m-line[style*="--n: 8"]{--h:37vh}#cast.m-line[style*="--n: 9"],#cast.m-line[style*="--n: 10"],#cast.m-line[style*="--n: 11"]{--h:31vh}}
 @media (prefers-reduced-motion:no-preference){
   .oc-p{transition:left .7s cubic-bezier(.3,1.1,.4,1),bottom .8s cubic-bezier(.3,1.2,.4,1),height .6s cubic-bezier(.3,1.3,.4,1)}
   .oc-body{animation:ocBreathe 3.4s ease-in-out infinite;animation-delay:calc(var(--s)*-3s);transition:filter .4s}
@@ -149,3 +149,8 @@ body:not(.staged) #cast{display:none}
 /* Man Gone at night: read the words over the shutters */
 .staged[data-stage=blinds] .wrap{z-index:2}
 .staged #vHost .duel-clue{box-shadow:inset 0 0 0 2px var(--on-bg-dim)}.staged #vHost :is(#hostMain,#hostSide)>.sub{color:#efedf8}
+.oc-p.rear .oc-tag{bottom:auto;top:-5vh;font-size:clamp(.75rem,1vw,1.05rem)}.oc-p.rear .oc-mark{top:-9vh}.oc-p.rear .oc-shadow{display:none}
+.m-backs.many .oc-tag{display:none}
+.staged .esc-hold{background:rgba(8,12,18,.72)}.staged .esc-hold.full{background:rgba(20,70,45,.8)}
+.staged[data-stage=versus] #vHost .duel-clue{min-height:min(200px,24vh);padding:14px}.staged[data-stage=versus] #vHost .duel-clue:not(.emoji) span{font-size:clamp(1.8rem,min(4.6vw,6.6vh),4.4rem)}.staged[data-stage=versus] #vHost .duel-opt{padding:10px}
+.staged[data-game=agenda] #vHost .opt{font-size:clamp(1rem,1.7vw,1.7rem);hyphens:none;overflow-wrap:normal}

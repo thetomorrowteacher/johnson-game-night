@@ -150,3 +150,5 @@ body.saga-on{overflow:hidden}
 @keyframes sgFly{to{transform:translateX(1760px)}}@keyframes sgFloat{to{transform:translateY(-26px)}}@keyframes sgBird{from{transform:translateX(-500px)}to{transform:translate(1300px,-90px)}}@keyframes sgGlow{from{opacity:.65}}
 @keyframes sgL{from{opacity:0;transform:translateX(-8vw)}}@keyframes sgR{from{opacity:0;transform:translateX(8vw)}}@keyframes sgT{from{opacity:0;transform:scale(1.4)}}@keyframes sgUp{from{opacity:0;transform:translateY(40px)}}
 @keyframes sgRoll{from{transform:translateY(100vh)}to{transform:translateY(calc(-100% + 62vh))}}
+/* keep the keyboard hint out of the recording; every phone has Next and Skip */
+body:has(.saga-rec.on) .cine-skip{visibility:hidden}

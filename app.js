@@ -1766,7 +1766,7 @@ function onState(s){
   const prev=P.state;
   if(prev&&s.epoch<prev.epoch)return;
   if(prev&&(prev.round!==s.round||prev.game!==s.game)){P.first=null;P.final=null;P.myGuesses=[];P.vote=null}
-  paintGo(s.go);if(SAGA&&SAGA.phone)SAGA.phone(s.saga||null,d=>ch.send({type:"broadcast",event:"saga",payload:Object.assign({},d,{pid:P.pid})}).catch(()=>{}));
+  paintGo(s.go);if(SAGA&&SAGA.phone)SAGA.phone(s.saga||null,d=>ch.send({type:"broadcast",event:"saga",payload:Object.assign({},d,{pid:P.pid})}).catch(()=>{}),P.pid);
   if(s.keep&&SAVE&&!P.gave&&isFamily(myAv(P.name))&&SAVE.copy()){P.gave=true;ch.send({type:"broadcast",event:"progress",payload:{pid:P.pid,x:SAVE.copy()}}).catch(()=>{})}
   P.state=s;P.slow=false;if(s.cup&&!(CUP&&CUP.play&&CUP.code!==s.cup.code))keepCup(s.cup);
   if(GAMES[s.game])setTag(GAMES[s.game].name+" · Room "+P.pin);
@@ -2190,7 +2190,7 @@ var Music=(function(){
     btn.hidden=mode==="player";
     btn.setAttribute("aria-pressed",String(on));btn.title=on?"Turn music off (M)":"Turn music on (M)";
     let [track,vol]=unlocked?scene():[null,0];
-    const pt=unlocked?part():null;SCORE.volume(window.__gnAnnTalking?0.3:1);
+    const pt=unlocked?part():null;SCORE.volume((window.__gnAnnTalking?0.3:1)*(SAGA&&SAGA.hush?SAGA.hush():1));
     if(pt){track=null;if(on)SCORE.go(H.game,pt);else SCORE.stop()}
     else if(track==="theme"&&SCORE.FILES&&SCORE.FILES.home){track=null;if(SHIP&&SHIP.filming&&SHIP.filming())SCORE.stop();else if(on)SCORE.go("home",SHIP&&SHIP.playing()?"opening":vis("vHome")?"main":"quiet");else SCORE.stop()}
     else SCORE.stop();
@@ -2292,7 +2292,7 @@ const moment=n=>FX.moment?FX.moment(n):FX.play("pop");
 const inRound=()=>!!H&&mode==="host"&&!$("vHost").hidden&&H.phase!=="lobby"&&H.phase!=="result";
 if(TW)TW.init({get H(){return H},get mode(){return mode},store,shuffle,people,live:inRound,on:()=>!!(TOUR&&TOUR.on()),stop:()=>H.tour?H.tour.i:0,name:g=>GAMES[g].name,busy:v=>TOUR.busy(v),crewGame:g=>!!TOUR&&TOUR.crewGame(g)&&!TOUR.ownLives(g),sound:n=>moment(n)});
 if(BEATS)BEATS.init({get H(){return H},get mode(){return mode},PLUG,AV,store,shuffle,people,live:inRound,hold:holdClock,who:p=>avOf(p.pid),trip:()=>!!(TOUR&&TOUR.on()),sound:n=>moment(n),
-  busy:()=>dealing||H.revealing||GO.scenes()>0||GO.voting()||CINE.playing()||TUT.playing()||!!(LEAGUE&&LEAGUE.playing())||!!document.querySelector("dialog[open]"),
+  busy:()=>dealing||H.revealing||!!(SAGA&&SAGA._.busy())||GO.scenes()>0||GO.voting()||CINE.playing()||TUT.playing()||!!(LEAGUE&&LEAGUE.playing())||!!document.querySelector("dialog[open]"),
   standing:()=>TOUR.standing(),give:(p,n)=>TOUR.give(p,n),heart:n=>TOUR.heart(n),xp:(p,n)=>{if(UP)UP.give(p,n)},after:()=>{broadcast();renderHost();saveHost()}});
 /* ---------- boot ---------- */
 const qs=new URLSearchParams(location.search);

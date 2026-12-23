@@ -58,9 +58,12 @@ function ends(spec){return K.el("div",{class:"wave-ends"},K.el("span",{class:"we
 async function deal(ids){
   const c=K.cfg(ID);const order=[];
   for(let l=0;l<(c.laps||1);l++)K.shuffle(ids).forEach(id=>order.push(id));
-  K.H.ext={order,turnNo:0,deck:K.shuffle(SPECTRA.map((_,i)=>i)),deckPos:0,turn:null,clueMode:c.clue||"type"};
+  K.H.ext={order,turnNo:0,deck:deckFor(),deckPos:0,turn:null,clueMode:c.clue||"type"};
   await dealTurn();
 }
+/* a themed level (content-more.js) starts with its own scales, then goes on with the rest */
+const DECK={};Object.entries((window.GN_DECKS||{}).wave||{}).forEach(([k,l])=>DECK[k]=l.map(c=>SPECTRA.push(c)-1));
+function deckFor(){const k=K.H.level&&K.H.level.deck,all=K.shuffle(SPECTRA.map((_,i)=>i));return k&&DECK[k]?K.shuffle(DECK[k]).concat(all.filter(i=>!DECK[k].includes(i))):all}
 async function dealTurn(){
   const x=X();const psychic=x.order[x.turnNo];
   if(x.deckPos>=x.deck.length){x.deck=K.shuffle(x.deck);x.deckPos=0}

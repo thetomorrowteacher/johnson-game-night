@@ -22,6 +22,8 @@ function cfgRows(box,c,set,segRow){
 }
 
 /* ---------- TV ---------- */
+/* what the morning news says depends on where the family is (levels.js) */
+const tell=k=>{const n=K.H.level&&K.H.level.news,l=n&&n[k];return l&&l.length?l[K.rnd(l.length)]:""};
 async function deal(ids){
   const c=K.cfg(ID);const n=ids.length;
   const nOpp=c.opps||(n<=6?1:n<=10?2:3);
@@ -49,9 +51,9 @@ async function resolveNight(){
       const t=x.acts[nosyId];(x.checks[nosyId]=x.checks[nosyId]||[]).push({name:K.nameOf(t),opp:x.roles[t]==="opp",night:x.night});x.cv++;
       try{await K.setCards({[nosyId]:{role:"nosy",v:x.cv,team:[],teamIds:[],checks:x.checks[nosyId]}})}catch(e){}
     }
-    if(target&&target!==save){x.alive=x.alive.filter(id=>id!==target);x.outs.push({pid:target,how:"night",night:x.night});x.story=K.nameOf(target)+" got snatched by the Opps last night!";x.lastOut=target}
-    else if(target&&target===save){x.story="The Opps came for somebody, but Big Mama said “not in my house!” Nobody's out.";x.lastOut=null}
-    else{x.story="A quiet night. Nobody got snatched.";x.lastOut=null}
+    if(target&&target!==save){x.alive=x.alive.filter(id=>id!==target);x.outs.push({pid:target,how:"night",night:x.night});x.story=(tell("out")||"% got snatched by the Opps last night!").replace("%",K.nameOf(target));x.lastOut=target}
+    else if(target&&target===save){x.story=tell("save")||"The Opps came for somebody, but Big Mama said “not in my house!” Nobody's out.";x.lastOut=null}
+    else{x.story=tell("quiet")||"A quiet night. Nobody got snatched.";x.lastOut=null}
     const w=winner(x);if(w)return finish(w);
     K.setPhase("dawn");K.FX.play(x.lastOut?"lose":"win");
   }finally{x.resolving=false}

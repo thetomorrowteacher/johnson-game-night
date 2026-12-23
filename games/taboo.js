@@ -81,9 +81,13 @@ async function deal(ids){
   const givers={};["A","B"].forEach(t=>{const h=K.cpu.humans(teams[t]);givers[t]=h.length>1?h:h.length?teams[t].filter(p=>!h.includes(p)):teams[t];if(!givers[t].length)givers[t]=teams[t]});
   const per=Math.min(4,Math.max(givers.A.length,givers.B.length));const order=[];
   for(let lap=0;lap<(c.laps||1);lap++)for(let i=0;i<per;i++){order.push(givers.A[i%givers.A.length]);order.push(givers.B[i%givers.B.length])}
-  K.H.ext={teams,order,turnNo:0,score:{A:0,B:0},deck:K.shuffle(CARDS.map((_,i)=>i)),deckPos:0,turn:null,endsAt:0,last:null,lastSec:null};
+  K.H.ext={teams,order,turnNo:0,score:{A:0,B:0},deck:deckFor(),deckPos:0,turn:null,endsAt:0,last:null,lastSec:null};
   await dealTurn();
 }
+/* a themed level (content-more.js) starts with its own cards, then goes on with the rest */
+const DECK={};CARDS.forEach((c,i)=>(DECK[""]=DECK[""]||[]).push(i));
+Object.entries((window.GN_DECKS||{}).taboo||{}).forEach(([k,l])=>DECK[k]=l.map(c=>CARDS.push(c)-1));
+function deckFor(){const k=K.H.level&&K.H.level.deck,all=K.shuffle(CARDS.map((_,i)=>i));return k&&DECK[k]?K.shuffle(DECK[k]).concat(all.filter(i=>!DECK[k].includes(i))):all}
 function nextCards(x,n){
   const out=[];for(let i=0;i<n;i++){if(x.deckPos>=x.deck.length){x.deck=K.shuffle(x.deck);x.deckPos=0}out.push(x.deck[x.deckPos++])}
   return out;

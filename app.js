@@ -56,7 +56,7 @@ function story(g){return WORLD.has(g)}
 /* Locked In has a place for each room, and Dungeons & Johnsons for each story. */
 /* the world a level is played in (places.js) */
 const placeOf=l=>l&&l.place&&window.GN_PLACES&&GN_PLACES.has(l.place)?l.place:null;
-function worldVer(x){return x?(typeof x.room==="string"?x.room:typeof x.story==="string"&&x.story.length<12&&x.story.length?x.story:null):null}
+function worldVer(x){const s=x&&(typeof x.room==="string"?x.room:typeof x.story==="string"&&x.story.length<12?x.story:"");return s?(window.GN_PLANET_PLACES||{})[s]||s:null}
 function avEl(av,mood,cls,name){return AV?AV.el(av,mood,cls,name):null}
 function avOf(pid){const r=(H&&(H.roster.find(x=>x.pid===pid)||phones().find(x=>x.pid===pid)))||(P&&P.state&&(P.state.roster||[]).find(x=>x.pid===pid));return r?{av:r.av,name:r.name}:{av:null,name:"Someone"}}
 function pic(pid,mood,cls){const a=avOf(pid),e=avEl(a.av,mood,cls,a.name);if(e&&UP&&UP.ready()&&UP.has(a,"glow"))e.classList.add("glowing");return e}
@@ -100,6 +100,7 @@ const PACKS={
   school:{name:"School Day",blurb:"Classroom things",words:["Pencil","Whiteboard","Lunchbox","Recess","Homework","Calculator","Globe","Scissors","School bus","Glue stick","Field trip","Spelling test","Backpack","Gym class","Ruler","Library card"]},
   weather:{name:"Nature & Weather",blurb:"Outside the window",words:["Rainbow","Thunder","Volcano","Snowman","Waterfall","Tornado","Sunset","Mountain","Puddle","Desert","Rainforest","Moon","Ocean","Lightning","Cave","Island"]}
 };
+Object.assign(PACKS,window.GN_PACKS||{});  /* content-more.js */
 const PACK_ORDER=Object.keys(PACKS);
 
 /* What each game needs from the shared screens. */
@@ -255,7 +256,7 @@ Object.keys(PLUG).forEach(id=>{GAMES[id]=PLUG[id].config;if(PLUG[id].defaults)CF
 const cfgBase=g=>Object.assign({},CFG_DEFAULTS[g]||{},store.get("cfg:"+g,{}));
 /* clock settings a "Slow the Clock" upgrade stretches */
 const CLOCKS=["turn","ask","timer","time","clock","day"];
-function cfg(g){const c=cfgBase(g);if(H&&H.game===g&&mode!=="local"){if(TOUR)Object.assign(c,TOUR.set(g));if(H.level&&H.level.set)Object.assign(c,H.level.set);
+function cfg(g){const c=cfgBase(g);if(H&&H.game===g&&mode!=="local"){if(TOUR)Object.assign(c,TOUR.set(g));if(H.level&&H.level.set)Object.assign(c,H.level.set);if(TOUR)TOUR.cap(g,c);
   const slow=UP&&(dealing||H.phase!=="lobby")?UP.crew("clock"):0;if(slow)CLOCKS.forEach(k=>{if(c[k]>=10)c[k]=Math.round(c[k]*(1+slow*.1))})}return c}
 /* ---------- levels ----------
    Every game has about ten (levels.js, or `levels` in games/*.js): {id,name,say,set, and whatever else the game reads from H.level}.
@@ -374,7 +375,7 @@ function scoreAgendas(agendas,first,final,ids,options){
 }
 function buildRules(){
   const rk=cfg("rules").kind;const kind=rk==="mix"?(rnd(2)?"word":"number"):rk;
-  const pool=C.rules[kind];const rule=pickRound("rules-"+kind,pool);
+  const only=H&&mode!=="local"&&H.level&&H.level.rules,few=only?C.rules[kind].filter(r=>only.includes(r.id)):[],pool=few.length>5?few:C.rules[kind];const rule=pickRound("rules-"+kind,pool);
   const decoys=shuffle(pool.filter(r=>r.id!==rule.id)).slice(0,5);
   const opts=shuffle([rule].concat(decoys));
   return {meta:{kind,yes:rule.yes,no:rule.no,options:opts.map(r=>r.text)},secret:{answer:opts.indexOf(rule),rule}};

@@ -1017,12 +1017,13 @@ function autoStep(){
   if(PLUG[H.game])return PLUG[H.game].auto?PLUG[H.game].auto(ph):null;
   if(H.tie&&(ph==="vote"||ph==="final"))return {secs:5,label:"Voting again",go:hostRevote};
   if(ph==="cards"){const ag=H.game==="agenda";
-    return {all:allIn(ids,id=>ag?H.first[id]!=null:H.ready[id]),wait:H.game==="glitch"?4000:2000,label:"Starting",go:()=>setPhase(H.game==="flaugin"?"clues":"talk")}}
+    return {secs:ids.filter(id=>ag?H.first[id]!=null:H.ready[id]).length*2>=ids.length?60:0,all:allIn(ids,id=>ag?H.first[id]!=null:H.ready[id]),wait:H.game==="glitch"?4000:2000,label:"Starting",go:()=>setPhase(H.game==="flaugin"?"clues":"talk")}}
   if(ph==="clues"||ph==="talk"){const g=clockSeg(H.clock);
     if(g&&g.k==="ask"){const c=H.checks[H.clock.i]||{};const o=ids.filter(id=>id!==g.who);return {all:allIn(o,id=>id in c),wait:2200,go:()=>hostClockNext(true)}}
     return {all:allIn(ids,id=>H.rv[id]),wait:900,go:startVote}}
-  if(ph==="vote")return {all:allIn(ids,id=>H.votes[id]),wait:1300,label:"Revealing",go:()=>hostReveal(H.tries>0)};
-  if(ph==="final")return {all:allIn(ids,id=>H.final[id]!=null),wait:1300,label:"Revealing",go:()=>agendaReveal(H.tries>0)};
+  const most=o=>Object.keys(o).length*2>=ids.length;/* somebody put their phone down: the vote closes without them */
+  if(ph==="vote")return {secs:most(H.votes)?75:0,all:allIn(ids,id=>H.votes[id]),wait:1300,label:"Revealing",go:()=>hostReveal(H.tries>0)};
+  if(ph==="final")return {secs:most(H.final)?75:0,all:allIn(ids,id=>H.final[id]!=null),wait:1300,label:"Revealing",go:()=>agendaReveal(H.tries>0)};
   if(ph==="play"&&H.game==="rules")return {all:allIn(ids,id=>H.solved.includes(id)||(H.guesses[id]||0)>=(H.maxGuesses||2)),wait:2500,label:"Revealing",go:rulesReveal};
   return null;
 }

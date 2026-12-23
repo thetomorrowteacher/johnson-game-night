@@ -112,4 +112,7 @@ The opening plays once per visit, can be skipped, and is short on phones. People
 - `go.js` (`GN_GO`): Skip, Next and votes on every phone. A step from a game's `auto()` that carries `next:"label"` puts that button on the phones.
 - `levels.js`: levels per game. `place:"id"` picks one of the worlds in `places.js`.
 - `cpu.js`: computer players. A game answers for one with `cpu(pid)`.
+- `twists.js` (`GN_TWISTS`): the twist the family votes on before a round. It changes clocks, chances, points, XP, the world or the TV's look. `H.twist` is the one being played.
+- `beats.js` (`GN_BEATS`): cut-ins and surprise decisions inside a round. A game names its quiet phases with `quiet:["ready"]` and its own lines with `beats:{idle:[],lead:[],last:[]}`.
+- `FX.moment(name)` and `FX.place(id)` in `sfx.js`: the sounds for all of these, and what a world sounds like.
 - `side.js` (`GN_SIDE`, optional): `between({kind,i,n,game,won,hearts})` returns a promise and the trip waits for it.

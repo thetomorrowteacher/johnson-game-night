@@ -94,7 +94,7 @@ function core(pid){
     return;
   }
   if(ph==="vote"){
-    if(H.votes[pid]||!(soon(pid,"v"+H.voteRound,5,16)&&(Object.keys(H.votes).some(v=>!is(v))||soon(pid,"w"+H.voteRound,14,22))))return;
+    if(H.votes[pid]||!(soon(pid,"v"+H.voteRound,4,11)&&(Object.keys(H.votes).some(v=>!is(v))||soon(pid,"w"+H.voteRound,6,12))))return;
     const card=(H.cpuCard||{})[pid],odd=g==="flaugin"?(card&&card.isFib?[pid]:[]):S.odd||[];
     let t=suspect(pid,ids,odd,H.votes);
     if(g==="flaugin"&&!odd.length){const off=(H.cpuClue||[]).filter(c=>c.pid!==pid&&!c.fit),seen=Object.entries(H.votes).filter(([v,x])=>!is(v)&&x!==pid).map(x=>x[1]);t=off.length&&Math.random()<.55?pick(off).pid:seen.length&&Math.random()<.5?pick(seen):pick(ids.filter(x=>x!==pid))}

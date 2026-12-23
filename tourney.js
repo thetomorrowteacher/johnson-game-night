@@ -184,10 +184,13 @@ const stops=t=>t.log.map(l=>({game:l.g,level:l.lv,won:l.won}));
 /* A scene, then whatever comes after it. Nothing else can move the room while it runs. */
 function then(kind,f){if(moving)return;moving=true;const h=A.H;const go=()=>{if(!moving)return;moving=false;if(A.H===h)f()};if(!scene(kind,go))go()}
 function onward(){const t=T();if(!t||moving)return;
-  if(t.i+1>=t.n)return then("last",()=>story("finale",{stops:stops(t),standings:board(t)},finale));
+  if(t.i+1>=t.n)return side("last",()=>then("last",()=>story("finale",{stops:stops(t),standings:board(t)},finale)));
   const p=t.log[t.log.length-1]||{};story("between",{i:t.i,n:t.n,prev:{game:p.g,won:p.won},next:t.plan[t.i+1],options:saga("between")?routes(t.i+1):[]},r=>side("stop",()=>route(t.i+1,r,()=>then(t.log.length&&t.log[t.log.length-1].won===false?"limp":"next",()=>{t.i++;fitStop();begin()}))));
 }
-function retry(){const H=A.H;if(A.phones().length<G(H.game).min){A.renderHost();return}side("retry",()=>pickLevel(()=>then("retry",()=>A.hostDeal())))}
+function retry(){const H=A.H;if(A.phones().length<G(H.game).min){A.renderHost();return}const go=()=>pickLevel(()=>then("retry",()=>A.hostDeal()));if(H.run.bonus)go();else side("retry",go)}
+/* Out of chances: one mini game, once per stop, can win one back. */
+const canPlay=()=>!!(window.GN_SIDE&&GN_SIDE.chance&&A.H.run&&!A.H.run.bonus&&A.people().length);
+function playFor(){const H=A.H,t=T();H.run.bonus=true;wait(()=>GN_SIDE.chance("One more way back in","Win this and we get one chance."),()=>{if(H.run&&H.run.hearts>0){if(t)t.stop="retry";retry()}else{A.broadcast();A.renderHost()}})}
 function moreChances(){const H=A.H,t=T();H.run.hearts=H.run.max=full();if(t)t.stop="retry";retry()}
 function moveOn(){finishStop(false);onward()}
 function nextRound(){side("round",()=>pickLevel(()=>then("round",()=>A.hostDeal())))}
@@ -280,7 +283,7 @@ function choices(){
   const H=A.H,t=T();
   if(t&&t.done&&H.phase==="lobby")return {key:"again|"+t.at,opts:[3,5,7].map(n=>({label:n+" more stops",run:()=>start(n,t.season)}))};
   if(H.phase!=="result")return null;
-  if(t&&!t.done&&t.stop==="out"&&H.game===t.plan[t.i])return {key:"out|"+H.epoch,opts:[{label:"Three more chances",run:moreChances},{label:t.i+1>=t.n?"Finish the trip":"Leave it and fly on",run:moveOn}]};
+  if(t&&!t.done&&t.stop==="out"&&H.game===t.plan[t.i])return {key:"out|"+H.epoch,opts:[{label:"Three more chances",run:moreChances}].concat(canPlay()?{label:"Play for a chance",run:playFor}:[],{label:t.i+1>=t.n?"Finish the trip":"Leave it and fly on",run:moveOn})};
   if(!on()&&H.run&&H.run.hearts<1&&A.phones().length>=G(H.game).min)return {key:"more|"+H.epoch,label:"Go again",run:()=>{H.run.hearts=H.run.max=full();nextRound()}};
   return null;
 }
@@ -290,7 +293,7 @@ function footer(main){
   const chances=r.won===false||r.own?el("div",{class:"chance-row"},hearts(r.hearts,r.won===false),el("b",{text:r.hearts?r.hearts+(r.hearts===1?" chance left":" chances left"):"Out of chances"})):null;
   if(chances)main.append(chances);
   if(!tour){if(r.hearts<1)main.append(el("p",{class:"sub",text:"The countdown stopped. Take a break, or go again with three new chances."}));return false}
-  if(t.stop==="out")main.append(el("p",{class:"big-msg",text:"What do we do, family?"}),el("div",{class:"row trip-again"},el("button",{class:"btn-big",type:"button",text:"Three more chances",onclick:moreChances}),el("button",{class:"btn-felt",type:"button",text:t.i+1>=t.n?"Finish the trip":"Leave it and fly on",onclick:moveOn})));
+  if(t.stop==="out")main.append(el("p",{class:"big-msg",text:"What do we do, family?"}),el("div",{class:"row trip-again"},el("button",{class:"btn-big",type:"button",text:"Three more chances",onclick:moreChances}),canPlay()?el("button",{class:"btn-felt",type:"button",text:"Play for a chance",onclick:playFor}):null,el("button",{class:"btn-felt",type:"button",text:t.i+1>=t.n?"Finish the trip":"Leave it and fly on",onclick:moveOn})));
   else main.append(el("button",{class:"btn-big",type:"button",text:t.stop==="retry"?"Try a new level now":t.i+1>=t.n?"See who won the trip":"Fly to stop "+(t.i+2)+" now",onclick:t.stop==="retry"?retry:onward}));
   main.append(tripPanel(),el("div",{class:"row"},el("button",{class:"btn-chalk btn-small",type:"button",text:"End the trip here",onclick:e=>{const b=e.currentTarget;if(b.dataset.sure)end();else{b.dataset.sure=1;b.textContent="Tap again to end it"}}})));
   return true;

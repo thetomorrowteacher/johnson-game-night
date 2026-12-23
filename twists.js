@@ -36,7 +36,7 @@ function ask(g,next){
   const H=A.H;H.nextTwist=null;if(!A.people().length||!window.GN_GO)return next();
   const two=some(g,2);if(two.length<2)return next();
   const opts=[{label:"Play it straight",sub:"The game as it comes."}].concat(two.map(t=>({label:t.name,sub:t.say})));
-  A.busy(true);GN_GO.vote({eyebrow:A.name(g),title:A.shuffle(QUESTIONS)[0],opts,secs:15,done:k=>{A.busy(false);if(A.H!==H)return;H.nextTwist=k?two[k-1].id:null;next()}});
+  A.busy(true);GN_GO.vote({eyebrow:A.name(g),title:A.shuffle(QUESTIONS)[0],opts,secs:12,done:k=>{A.busy(false);if(A.H!==H)return;H.nextTwist=k?two[k-1].id:null;next()}});
 }
 /* Called by the deal, once the level is known. Returns the level, moved to another world if the twist says so. */
 function deal(level){

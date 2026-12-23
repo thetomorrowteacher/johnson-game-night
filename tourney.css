@@ -193,3 +193,21 @@ header.top .fs-btn{white-space:nowrap;flex:none}header.top .fs-label{white-space
   .beat-cat i{animation:avRun6 .8s steps(6) infinite}
   .beat-ship{animation:shipGo 3.8s ease-in both}@keyframes shipGo{from{transform:translate(-24vh,6vh) rotate(-4deg)}to{transform:translate(110vw,-6vh) rotate(-8deg)}}
 }
+/* more scenes between stops */
+.leg-dash{position:absolute;left:-30vh;z-index:2;width:var(--h);height:var(--h)}.leg-dash i{display:block;width:100%;height:100%;background-size:600% 100%;background-position:0 100%;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55))}.leg-dash.jump i{background-size:500% 100%}
+.leg-snap{position:absolute;inset:0;z-index:4;background:#fff;opacity:0}
+.leg-nine{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 34%,#3b2c48,#120a18 70%);z-index:0}
+.k-leg.low .cine-mid{transform:translateY(13vh)}
+.leg-nine u{position:absolute;left:50%;top:14%;width:26vh;height:12vh;margin:-6vh 0 0 -13vh;border:1.1vh solid #efe6d6;border-top-color:transparent;border-radius:50%;opacity:.85}
+.leg-nine i{position:absolute;left:calc(50% + var(--k)*9.4vw);bottom:calc(30% - (var(--k)*var(--k))*.7%);width:7vw;height:30vh;margin-left:-3.5vw;border-radius:3.4vw 3.4vw 0 0;background:linear-gradient(#efe6d6,#b9aca0 60%,#6d5278 61%,#4a3558);box-shadow:0 0 5vh rgba(0,0,0,.7)}
+.leg-nine i.head{height:40vh;box-shadow:0 0 9vh rgba(239,230,214,.35)}
+.leg-tv{position:absolute;bottom:30%;width:42vh;height:36vh;margin-left:-21vh;border-radius:8vh/9vh;background:#5a3a2a;border:1.6vh solid #6d4a34;z-index:1;display:flex;align-items:center;justify-content:center;gap:5vh;box-shadow:inset 0 0 0 1.4vh #2a1a14,inset 0 0 9vh 2vh #1b1030,0 0 9vh rgba(67,224,255,.35);background:radial-gradient(#26364e,#0d0b20 78%)}
+.leg-tv i{width:6.5vh;height:6.5vh;background:#43e0ff;box-shadow:0 0 3vh #43e0ff}.leg-tv i+i{background:#ff3ea5;box-shadow:0 0 3vh #ff3ea5}
+@media (prefers-reduced-motion:no-preference){
+  .leg-dash.run{animation:legRun 2.5s linear both}@keyframes legRun{to{transform:translateX(calc(100vw + 70vh))}}.leg-dash.run i{animation:avRun6 .5s steps(6) infinite}
+  .leg-dash.jump{animation:legRun 2.6s cubic-bezier(.35,.1,.65,.9) both}.leg-dash.jump i{animation:legHop 2.6s steps(5) both,legUp 2.6s ease-in-out both;animation-delay:inherit}
+  @keyframes legHop{from{background-position:0 100%}to{background-position:125% 100%}}@keyframes legUp{0%,18%{transform:none}50%{transform:translateY(-24vh)}84%,100%{transform:none}}
+  .leg-snap{animation:legSnap .8s ease-out 1.5s both}@keyframes legSnap{0%{opacity:.9}100%{opacity:0}}
+  .leg-tv i{animation:legBlink 3.4s linear infinite}@keyframes legBlink{0%,44%,50%,100%{transform:none}47%{transform:scaleY(.1)}}
+}
+@media (prefers-reduced-motion:reduce){.leg-dash{left:40vw}.leg-dash+.leg-dash{left:58vw}.leg-dash+.leg-dash+.leg-dash{left:24vw}}

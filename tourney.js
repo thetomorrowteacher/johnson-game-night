@@ -208,6 +208,16 @@ const planet=(b,c,x,y,s)=>{const p=mk("div","leg-planet");p.style.cssText=`left:
 const noise=(b,c)=>b.append(mk("div","leg-static "+(c||"")));
 const rocks=(b,n)=>{for(let i=0;i<n;i++){const r=mk("div","leg-rock");r.style.cssText=`top:${(i*29+8)%74}%;--z:${(5+i*7%9)}vh;animation-delay:${(i*.42).toFixed(2)}s;animation-duration:${(1.5+i%3*.35).toFixed(2)}s`;b.append(r)}};
 const orb=b=>{const o=mk("div","leg-orb");o.append(mk("i"),mk("i"),mk("b"));b.append(o)};
+/* one of the painted worlds as the background; as a picture of its own, so its colors never mix with the world behind the scene */
+const where=()=>{const ids=Object.keys(window.GN_PLACES?GN_PLACES.all:{});return ids.length?turnOf("legplace",ids):null};
+let legAt=null;
+function world(b){const id=legAt;if(!id){space(b);return}const i=mk("img","leg-room");i.alt="";i.src="data:image/svg+xml,"+encodeURIComponent(GN_PLACES.art(id));b.prepend(i)}
+/* Dot's drawn cycles: k is "run" or "jump", going right */
+function dash(b,who,k,o){o=o||{};const id=who.av||who;if(!["ennis","coral","essence","eden","sahab"].includes(id)){return put(b,who,"run",o.x||20,o.h||34,{c:"leg-go",d:o.d,y:o.y})}
+  const w=mk("div","leg-dash "+k);w.style.cssText=`bottom:${o.y==null?16:o.y}%;--h:${o.h||40}vh;animation-delay:${o.d||0}s`;const i=mk("i");i.style.backgroundImage=`url(avatars/${id}/${k}-r.webp)`;w.append(i);b.append(w);return w}
+/* the nine: chairs in a half circle around one closed eye. Nobody ever sees a face. */
+function nine(b){const r=mk("div","leg-nine");r.append(mk("u"));for(let i=0;i<9;i++){const c=mk("i",i===4?"head":"");c.style.setProperty("--k",i-4);r.append(c)}b.append(r)}
+function blip(b,x,o){const t=mk("div","leg-tv");t.style.left=x+"%";t.append(mk("i"),mk("i"));b.append(t)}
 /* c: the crew in the room, shuffled. n: the game coming up. say: [title, line] */
 const SCENES=[
   {id:"cruise",k:["next","round"],draw(b,c){space(b);planet(b,"#e08a4a",72,8,34);ship(b,"core","fly")},say:[["Next world, coming up","Seat belts. Yes, the cat too."],["Smooth sailing","For about eleven more seconds."],["Wheels up","Somebody left their shoes back there. Too late."]]},
@@ -223,6 +233,13 @@ const SCENES=[
   {id:"huddle",k:["retry"],draw(b,c){room("quarters")(b);c.slice(0,3).forEach((p,i)=>put(b,p,["lose","talk","think"][i],[14,40,68][i],[50,54,52][i],{f:i===2?-1:1,d:i*.12}))},say:[["Family meeting","Point fingers later. Plan now."],["Run that back","This time, listen to each other."],["Everybody breathe","We've come back from worse."]]},
   {id:"patch",k:["retry"],draw(b,c){room("chamber")(b);orb(b);put(b,c[0],"sleuth",16,55);if(c[1])put(b,c[1],"surge",70,55,{f:-1,d:.15});b.append(mk("div","leg-alarm"))},say:[["Morpheus changed the level","\u201cSame rules. I moved everything else.\u201d"],["Back online","\u201cYou have what it takes. Statistically, somebody does.\u201d"]]},
   {id:"limp",k:["limp"],draw(b,c){space(b);planet(b,"#6a5a8a",10,12,26);ship(b,"rover","limp");noise(b)},say:[["We lost that one","The next world doesn't know that."],["Leave it","You can't win them all. You can win the next one."]]},
+  {id:"stopover",world:1,k:["next","round"],draw(b,c){world(b);put(b,c[0],"point",14,54);if(c[1])put(b,c[1],"talk",40,52,{d:.12});if(c[2])put(b,c[2],"idle",68,53,{f:-1,d:.2});},say:[["Quick stop: @","@@. Nobody wander off."],["Welcome to @","We're only here for gas and snacks."],["@","Looks different from the brochure."],["Stretch your legs","This is @. Don't touch anything that hums."]]},
+  {id:"photo",world:1,k:["next","round"],win:1,draw(b,c){world(b);c.slice(0,4).forEach((q,i)=>put(b,q,["win","power","point","champ"][i],[13,33,54,74][i],[52,50,53,49][i],{f:i>1?-1:1,d:i*.08}));put(b,"sahab","win",48,20,{y:14,d:.3});b.append(mk("div","leg-snap"));},say:[["Everybody say Banneker!","One of you blinked. It's always the same one."],["That's going on the fridge","Look at us, out here looking like somebody."],["One more, one more","Okay, now a silly one. That WAS the silly one?"]]},
+  {id:"footrace",world:1,k:["next","limp","retry"],draw(b,c){world(b);c.slice(0,3).forEach((q,i)=>dash(b,q,"run",{h:[42,40,41][i],d:.15+i*.42}));dash(b,"sahab","run",{h:24,d:1.5});noise(b,"wave");},say:[["Run!","Don't look back. Okay, one look."],["Back to the ship","Last one in does the dishes."],["Gray coats","They never run. That's the scary part."],["Who told them we were here?","Everybody looks at the cat."]]},
+  {id:"gap",world:1,k:["next","retry"],draw(b,c){world(b);c.slice(0,2).forEach((q,i)=>dash(b,q,"jump",{h:44,d:.25+i*.7,y:20}));dash(b,"sahab","jump",{h:24,d:1.7,y:20});},say:[["It's not that far","It's a little far."],["On three","One, two, and there they go."],["Jump now, worry later","That's the whole plan. It's a good plan."]]},
+  {id:"nine",k:["next","limp","retry"],draw(b){nine(b)},say:[["Meanwhile, somewhere very quiet","Nine chairs. Nobody speaks. Somebody writes your names down."],["The Static has a file on you","Most of it is about the cat."],["\u201cThey got away again\u201d","Nobody says it out loud. Nobody there says anything out loud."],["One chair turns, just a little","Then it turns back."]]},
+  {id:"blip",k:["next","round"],draw(b,c){room("quarters")(b);blip(b,50);put(b,c[0],"shock",14,54);if(c[1])put(b,c[1],"think",72,54,{f:-1,d:.15})},say:[["There's a kid in the TV","\u201cHi. I'm Blip. Is this a bad time?\u201d"],["Blip has a question","\u201cWhen you lose, why do you laugh?\u201d"],["Blip made popcorn","It's mostly static. Everybody eats it anyway."],["\u201cDon't tell them I'm here\u201d","Tell who? The TV goes off. Oh. Them."]]},
+  {id:"drill",k:["round","retry","next"],draw(b,c){room("chamber")(b);orb(b);c.slice(0,3).forEach((q,i)=>put(b,q,["surge","guard","leap"][i],[12,40,68][i],[54,50,52][i],{f:i===2?-1:1,d:i*.14}))},say:[["Practice round","It doesn't count. Everybody's keeping score."],["Morpheus turned it up","\u201cThat was level one.\u201d"],["Show me what you got","Show somebody else what YOU got."]]},
   {id:"home",k:["last"],draw(b,c){space(b);planet(b,"#3a8fd8",60,18,58);ship(b,"core","home")},say:[["There she is","Home. Let's see who earned the good seat."],["Last stop","Morpheus is adding it up."]]}
 ];
 /* Scenes and lines take turns, so a long night doesn't repeat itself early. */
@@ -240,11 +257,12 @@ function scene(kind,done){
   const b=t?board(t):[],close=b.length>1&&b[0].pts-b[1].pts<=3&&b[0].pts>0;
   const last=t&&t.log[t.log.length-1];
   const list=SCENES.filter(s=>s.k.includes(kind)&&(!s.close||close)&&(!s.win||last&&last.won!==false));
-  const id=turnOf("legs",list.map(x=>x.id)),s=SCENES.find(x=>x.id===id),line=s.say[Number(turnOf("legsay:"+s.id,s.say.map((_,i)=>i)))];
+  const id=turnOf("legs",list.map(x=>x.id)),s=SCENES.find(x=>x.id===id),said=s.say[Number(turnOf("legsay:"+s.id,s.say.map((_,i)=>i)))];
+  legAt=s.world?where():null;const pn=legAt?GN_PLACES.name(legAt):["the next moon","Nobody knows"],line=said.map(x=>x.replace("@@",pn[1]).replace("@",pn[0]));
   const nx=t&&kind!=="retry"&&kind!=="last"?t.plan[t.i+1]:null,n=H.run?H.run.hearts:3,cat=!!(H.run&&H.run.cat);
   const eyebrow=kind==="retry"?n+(n===1?" chance left":" chances left"):nx?"Stop "+(t.i+2)+" of "+t.n+": "+G(nx).name:kind==="last"?"All "+t.n+" stops done":G(H.game).name+", one more round";
   return A.CINE.play("leg",{game:"home",eyebrow,title:cat&&kind==="retry"?"Sahab took the hit":line[0],sub:cat&&kind==="retry"?"That one didn't cost you anything. The cat will remember this.":line[1],cue:"transition",sound:A.FX.isOn(),ms:reduce?2600:t?5600:3800,done,
-    build(box,mid){const st=mk("div","leg-stage");box.insertBefore(st,mid);s.draw(st,crew,t);if(A.FX.moment)setTimeout(()=>A.FX.moment(s.id),350);if(kind==="retry"){const h=hearts(n,true);mid.append(h)}if(t)box.append(road(t,kind==="retry"?t.i:kind==="last"?t.n:t.i+1))}});
+    build(box,mid){const st=mk("div","leg-stage");box.insertBefore(st,mid);s.draw(st,crew,t);if(A.FX.moment)setTimeout(()=>A.FX.moment(s.id),350);if(kind==="retry"){const h=hearts(n,true);mid.append(h)}if(!t)box.classList.add("low");if(t)box.append(road(t,kind==="retry"?t.i:kind==="last"?t.n:t.i+1))}});
 }
 
 /* ---------- on the TV ---------- */

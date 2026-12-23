@@ -1,7 +1,7 @@
 /* Get It Together (id "sort"): a word sort the whole crew does at once.
    The Static knocked the gravity out of the Floating Archive, a ring of shelves above Earth, and every word drifted off. Each wing has
-   16 loose words that belong on four shelves, four to a shelf, dealt out across the phones, plus one word that belongs nowhere: the
-   Static's. The fourth word on a shelf checks it. The clock is the air. Air runs out: that wing is gone and so is one of three chances.
+   16 loose words that belong on four shelves, four to a shelf, dealt out across the phones, plus one word that belongs nowhere. That
+   word is from Blip, the small signal that got away from the Static. The fourth word on a shelf checks it. The clock is the air. Air runs out: that wing is gone and so is one of three chances.
    The boards, the ten wings and their twists are in games/sort-words.js. */
 (function(){
 "use strict";
@@ -140,7 +140,7 @@ function check(i,on){
 }
 function airlock(o,pid){
   const x=X();
-  if(o.g===-1){o.at=9;x.gone=true;gain(x,{[pid]:2});say(x,"That was the Static's word. "+K.nameOf(pid)+" gets +2.",true,{air:1});K.FX.play("whoosh");K.FX.confetti(30)}
+  if(o.g===-1){o.at=9;x.gone=true;gain(x,{[pid]:2});say(x,"That one belonged nowhere. "+K.nameOf(pid)+" gets +2.",true,{air:1});K.FX.play("whoosh");K.FX.confetti(30)}
   else{lose(x,x.miss);say(x,show(x,o.w)+" belongs in here somewhere. -"+x.miss+" seconds.",false,{air:1});K.FX.play("reject")}
   push();
 }
@@ -231,7 +231,7 @@ function pub(){
     answer:end?x.groups.map((n,g)=>({n,w:x.words.filter(o=>o.g===g).map(o=>o.w),lit:x.shelves.some(s=>s.lit===g)})):null,stray:end?x.words.find(o=>o.g===-1).w:null,ear:!end&&x.ears.length&&!x.gone?{i:x.words.findIndex(o=>o.g===-1),p:x.ears}:null};
 }
 function canHint(x){const lit=x.shelves.map(s=>s.lit),up=x.twist==="vowels"&&x.names!=="show"?[]:x.shelves.map(s=>s.pin);return [0,1,2,3].some(g=>!lit.includes(g)&&!up.includes(g)&&!x.told.includes(g))}
-/* The Static's words so far: null for a wing that was lost, nothing for one that is still ahead. */
+/* Blip's words so far: null for a wing that was lost, nothing for one that is still ahead. */
 const said=x=>x.done.map(d=>d.word);
 
 /* ---------- drawing ---------- */
@@ -275,30 +275,30 @@ function renderHost(main,side){
       el("p",{class:"verdict "+(d.ok?"win":"lose"),text:d.ok?"Lights on!":"Out of air!"}),
       el("div",{class:"so-top"},hearts(x.lives,x.max),el("p",{class:"so-note "+(d.ok?"ok":"no"),text:d.ok?"Everybody gets +1. "+K.fmt(d.left)+" of air to spare.":over?"That was the last chance.":left(x.lives)+". The wing went dark."})),
       el("div",{class:"panel"},el("h3",{text:"What was on the shelves"}),answers(p)));
-    side.append(el("div",{class:"panel so-static"},el("h3",{text:d.ok?"The word that belonged nowhere: "+p.stray:"The Static's word got away"}),sentence(p.said,n),el("p",{class:"sub",text:p.said.filter(Boolean).length>1?"Read them in order. Is it trying to say something?":"Hold on to it. There's one in every wing."})),K.scoreboard());
+    side.append(el("div",{class:"panel so-static"},el("h3",{text:d.ok?"The word that belonged nowhere: "+p.stray:"The word that belonged nowhere got away"}),sentence(p.said,n),el("p",{class:"sub",text:p.said.filter(Boolean).length>1?"Read them in order. Is somebody trying to say something?":"Hold on to it. There's one in every wing."})),K.scoreboard());
     main.append(el("button",{class:"btn-big",text:over?"See how it ends":end?"To the last door":"Next wing",onclick:next}));
     return;
   }
   if(h.phase==="door"){
-    main.append(el("p",{class:"eyebrow",text:"The last door"}),el("p",{class:"big-msg",text:"It was never trying to break anything."}),
+    main.append(el("p",{class:"eyebrow",text:"The last door"}),el("p",{class:"big-msg",text:"The Static didn't leave these words. Blip did."}),
       el("div",{class:"so-door"},sentence(p.said,n)),
-      el("p",{class:"sub",text:"The Static is on the other side of this door, and it's cold out there. Do we let it in? Vote on your phone."}));
+      el("p",{class:"sub",text:"Blip is a small, lonely signal that ran away from the Static. It's right outside this door, and it's cold out there. Do we let it in? Vote on your phone."}));
     side.append(el("div",{class:"panel"},el("h3",{text:"Votes in · "+Object.keys(x.votes).length+" of "+h.roster.length}),K.chipsFor(h.roster,r=>x.votes[r.pid]!=null)));
     main.append(el("button",{class:"btn-big",text:"Count the votes",onclick:openDoor}));return;
   }
   if(h.phase==="result"){
     const won=x.lives>0,e=ending(x);
     main.append(el("p",{class:"verdict "+(won?"win":"lose"),text:won?"The Archive is back together!":"The Archive went dark."}),el("p",{class:"reveal-line",text:e}));
-    main.append(el("div",{class:"panel so-static"},el("h3",{text:"What the Static was saying"}),sentence(x.says.map((w,i)=>x.done[i]&&x.done[i].word),n),x.tally?el("p",{class:"sub",text:"Let it in: "+x.tally[0]+". Keep it out: "+x.tally[1]+"."}):null));
+    main.append(el("div",{class:"panel so-static"},el("h3",{text:"What Blip was saying"}),sentence(x.says.map((w,i)=>x.done[i]&&x.done[i].word),n),x.tally?el("p",{class:"sub",text:"Let it in: "+x.tally[0]+". Keep it out: "+x.tally[1]+"."}):null));
     const best=Math.max(...Object.values(x.score)),top=Object.keys(x.score).filter(id=>x.score[id]===best).map(K.nameOf);
     side.append(el("div",{class:"panel"},el("h3",{text:"The trip"}),el("ul",{class:"turn-log"},...x.done.map(d=>el("li",{class:d.ok?"k-got":"k-buzz"},el("span",{text:WING[d.id].name}),el("b",{text:d.ok?"✓ "+K.fmt(d.left)+" left":"✗ out of air"})))),best>0?el("p",{class:"sub",text:"Best librarian: "+list(top)+", "+best+" points."}):null));
-    const sb=K.scoreboard();sb.append(el("p",{class:"sub",style:"font-size:.82rem",text:"+1 for each of your words on a shelf that lights, +2 for throwing out the Static's word, +1 each for every wing, +2 each for making it out."}));side.append(sb);const les=window.GN_LEAGUE&&GN_LEAGUE.lesson(ID,K.H.round);if(les)side.append(les);K.resultFooter(main);
+    const sb=K.scoreboard();sb.append(el("p",{class:"sub",style:"font-size:.82rem",text:"+1 for each of your words on a shelf that lights, +2 for throwing out the word that belongs nowhere, +1 each for every wing, +2 each for making it out."}));side.append(sb);const les=window.GN_LEAGUE&&GN_LEAGUE.lesson(ID,K.H.round);if(les)side.append(les);K.resultFooter(main);
   }
 }
 function ending(x){
   if(x.lives<=0)return "The crew got out with no air left. The words are still floating up there.";
-  if(x.door==="in")return "The door opened, and something small and cold ran in and hid behind Sahab. It's been quiet ever since.";
-  return "The door stayed shut. All night long, something tapped on the glass.";
+  if(x.door==="in")return "The door opened, and Blip ran in and hid behind Sahab. Somewhere far off, the Static is taking notes.";
+  return "The door stayed shut. All night long, Blip tapped on the glass.";
 }
 
 /* ---------- phones ---------- */
@@ -312,11 +312,11 @@ function renderPlayer(v,s){
   if(s.phase==="wing"){
     const d=x.done[x.done.length-1];
     v.append(el("p",{class:"verdict "+(d.ok?"win":"lose"),text:d.ok?"Lights on!":"Out of air!"}),el("div",{class:"so-top"},hearts(x.lives,x.max)),el("div",{class:"panel"},el("h3",{text:"What was on the shelves"}),answers(x)),
-      el("div",{class:"panel so-static"},el("h3",{text:"What the Static has said"}),sentence(x.said,x.trip.length)));return;
+      el("div",{class:"panel so-static"},el("h3",{text:"The words that belonged nowhere"}),sentence(x.said,x.trip.length)));return;
   }
   if(s.phase==="door"){
     const mine=sel&&sel.door===s.round?sel.yes:null;
-    v.append(el("p",{class:"big-msg",text:"Do we let it in?"}),el("div",{class:"so-door"},sentence(x.said,x.trip.length)),
+    v.append(el("p",{class:"big-msg",text:"Do we let Blip in?"}),el("div",{class:"so-door"},sentence(x.said,x.trip.length)),
       el("div",{class:"so-vote"},...[[true,"Open the door"],[false,"Keep it shut"]].map(([y,t])=>el("button",{type:"button",class:"btn-big"+(mine===y?" lit":""),"aria-pressed":String(mine===y),text:(mine===y?"✓ ":"")+t,onclick:()=>{sel={door:s.round,yes:y};act("door",{yes:y});K.FX.play("vote");K.FX.vibrate(15);K.renderPlayer()}}))),
       el("p",{class:"sub",text:mine==null?"Everybody gets a vote.":"Vote's in. You can still change it."}));return;
   }
@@ -328,7 +328,7 @@ function renderPlayer(v,s){
   const now=tvNow(x),W=WING[x.room],mine=x.words.map((o,i)=>[o,i]).filter(([o])=>o.at===-1&&o.by.includes(me));
   if(now<x.startsAt){
     v.append(el("p",{class:"eyebrow",text:"Wing "+(x.idx+1)+" of "+x.trip.length}),el("p",{class:"big-msg",text:W.name}),el("p",{class:"sub",text:W.say}),
-      el("p",{class:"sub",text:"Look at the words on your phone. Every one belongs with three others, except the Static's."}));
+      el("p",{class:"sub",text:"Look at the words on your phone. Every one belongs with three others, except one."}));
     const c=(x.startsAt-now)/1000;if(c<=3)v.append(el("div",{class:"duel-count sm",text:String(Math.ceil(c))}));
     setTimeout(()=>{if(K.P&&K.P.state===s)K.renderPlayer()},Math.max(80,Math.min(1000,(x.startsAt-now)%1000+30)));return;
   }
@@ -366,7 +366,7 @@ function cine(p,prev){
   if(p==="sort"){
     if(!x.idx){
       const first=firstVisit();(K.H.beenTo=K.H.beenTo||{})[ID]=1;
-      return ["intro",{eyebrow:"Wing 1 of "+n+" · "+w.name,title:"Get it together",sub:x.friend?"The Static left the lights on for us. Twenty extra seconds of air.":K.H.sortDoor==="out"?"Something is still tapping on the glass. "+w.say:w.say,who,sahab:"shock",where:first?["The Floating Archive","2391, high over Earth"]:null,ms:x.show}];
+      return ["intro",{eyebrow:"Wing 1 of "+n+" · "+w.name,title:"Get it together",sub:x.friend?"Blip left the lights on for us. Twenty extra seconds of air.":K.H.sortDoor==="out"?"Something is still tapping on the glass. "+w.say:w.say,who,sahab:"shock",where:first?["The Floating Archive","2391, high over Earth"]:null,ms:x.show}];
     }
     return ["act",{eyebrow:"Wing "+(x.idx+1)+" of "+n,title:w.name,sub:w.say,who:who.slice(0,5),mood:x.twist==="dark"?"think":x.twist==="steal"?"guard":"walk",cue:x.twist==="steal"||x.twist==="dark"?"danger":"transition",ms:x.show}];
   }
@@ -375,9 +375,9 @@ function cine(p,prev){
     return d.ok?["reward",{eyebrow:"Something whispered on the way out","title":"“"+d.word+"”",sub:x.idx?["Same voice as before.","It sounded closer that time.","Nobody moved their lips.","Sahab heard it too."][(x.idx+K.H.round)%4]:["That word didn't belong to anybody. So who said it?","Nobody in this family said that.","It came from the vent. Or behind the vent."][K.H.round%3],cue:"reward",ms:2600}]
       :["act",{eyebrow:w.name+" went dark",title:x.lives>0?left(x.lives):"No air left",who,mood:"shock",cue:"danger",ms:2400}];
   }
-  if(p==="door")return ["reveal",{eyebrow:"All this time, the Static was saying…",title:said(x).map(w=>w||"____").join(" "),sub:"It's lost. It's been lost for a long time.",who,mood:"think",cue:"gotaway",tone:"gotaway"}];
+  if(p==="door")return ["reveal",{eyebrow:"All this time, somebody small was saying…",title:said(x).map(w=>w||"____").join(" "),sub:"Its name is Blip. It ran away from the Static, and it's been lost ever since.",who,mood:"think",cue:"gotaway",tone:"gotaway"}];
   if(p==="result")return x.lives<=0?["lose",{eyebrow:"The Archive went dark",title:"Out of chances",sub:"Everybody made it back to the ship. The words didn't.",who}]
-    :["win",{eyebrow:x.door==="in"?"The door opened":"The door stayed shut",title:"We got it together!",sub:x.door==="in"?"And the Static came in out of the cold.":"But something is still tapping on the glass.",who,sahab:x.door==="in"?"shock":"win"}];
+    :["win",{eyebrow:x.door==="in"?"The door opened":"The door stayed shut",title:"We got it together!",sub:x.door==="in"?"And Blip came in out of the cold.":"But Blip is still tapping on the glass.",who,sahab:x.door==="in"?"shock":"win"}];
   return null;
 }
 
@@ -385,14 +385,14 @@ window.GN_PLUGINS=window.GN_PLUGINS||{};
 window.GN_PLUGINS[ID]={
   config:{name:"Get It Together",min:2,local:false,seg:null,timer:0,timerLabel:"",
     sub:{host:"Open a room. The words get dealt out across everybody's phones."},
-    rules:["The Static knocked out the gravity, and 16 words floated off four shelves. Every shelf holds four words that belong together.","Your words are on your phone. Everybody has different ones, so talk! Tap a word, then tap the shelf it goes on.","The fourth word checks the shelf. Right, and it lights up. Wrong, and all four float away and you lose "+MISS+" seconds of air.","One word belongs nowhere: the Static left it. Throw it out the airlock for +2.","Out of air? That wing is gone, and so is one of your three chances. Each wing has its own trick, and the Core is last.","+1 for each of your words on a shelf that lights, +1 each for every wing, +2 each for making it out."]},
+    rules:["The Static knocked out the gravity, and 16 words floated off four shelves. Every shelf holds four words that belong together.","Your words are on your phone. Everybody has different ones, so talk! Tap a word, then tap the shelf it goes on.","The fourth word checks the shelf. Right, and it lights up. Wrong, and all four float away and you lose "+MISS+" seconds of air.","One word belongs nowhere. Throw it out the airlock for +2, and remember it.","Out of air? That wing is gone, and so is one of your three chances. Each wing has its own trick, and the Core is last.","+1 for each of your words on a shelf that lights, +1 each for every wing, +2 each for making it out."]},
   defaults:{wings:3,air:180,names:"twist"},
   /* for tournaments: a level is a wing that has to be on the trip; the three chances are the game's own */
   levels:D.wings.map(w=>({id:w.id,name:w.name,say:w.say,set:{wing:w.id}})),
   hud:"own",upgrades:[
     {id:"sort-label",icon:"🏷",name:"Label Maker",say:"One more shelf name stays up in every wing",max:2},
     {id:"sort-hands",icon:"🧤",name:"Steady Hands",say:"A wrong shelf costs 4 seconds less",max:2},
-    {id:"sort-ear",icon:"👂",name:"Good Ear",say:"The Static's word crackles when it's on your phone",max:1}],
+    {id:"sort-ear",icon:"👂",name:"Good Ear",say:"The word that belongs nowhere crackles when it's on your phone",max:1}],
   tour:{set:{wings:3,air:120},own:true},
   won(){const x=X();return x&&K.H.phase==="result"?x.lives>0:null},
   startPhase:"sort",cardPhases:["sort","wing","door","result"],

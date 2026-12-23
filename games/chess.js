@@ -14,6 +14,19 @@ const T={
   P:{hp:14,atk:6,cd:3,name:"Pawn",e:"♟",pow:"Second Wind",line:"Heal, and hit harder next time",goal:"Fast feet. Reach the far side and become a Queen."}
 };
 const LINE=[["K",4],["Q",3],["R",0],["B",2],["N",6],["P",4],["P",3],["P",5],["R",7],["N",1],["B",5],["P",2],["P",6],["P",1],["P",0]];
+/* Other armies for other levels: who stands where, in the order pieces are handed out. */
+const ARMIES={
+  ponies:LINE.map(([k,c])=>[k==="B"?"N":k,c]),
+  priests:LINE.map(([k,c])=>[k==="N"?"B":k,c]),
+  towers:LINE.map(([k,c])=>[k==="N"||k==="B"?"R":k,c]),
+  queens:LINE.map(([k,c])=>[k==="B"||k==="R"?"Q":k,c]),
+  crowd:LINE.map(([k,c])=>[k==="K"?"K":"P",c]),
+  nocrown:LINE.map(([k,c])=>[k==="Q"?"N":k,c])
+};
+const army=(name,n)=>{
+  if(name!=="mixed")return ARMIES[name]||LINE;
+  const back=LINE.filter(q=>q[0]!=="P"),cols=back.map(q=>q[1]).sort(()=>Math.random()-.5);let i=0;return LINE.map(([k,c])=>k==="P"?[k,c]:[k,cols[i++]]);
+};
 const POW=20,BACK=10,KING=n=>24+Math.min(24,n)*10;
 let K=null;
 const X=()=>K&&K.H&&K.H.ext;
@@ -36,12 +49,12 @@ function moves(x,u){
 }
 function newGame(ids,o){
   const order=ids.slice(),teams=[[],[]];order.forEach((id,i)=>teams[i%2].push(id));
-  const n=Math.max(8,teams[0].length,teams[1].length),units=[];
+  const n=Math.max(8,teams[0].length,teams[1].length),units=[],L=army(o.army),tough=o.tough||1;
   /* One piece each, then the rest are shared out, so a small family still fields two full armies. */
-  [0,1].forEach(t=>{for(let i=0;i<Math.min(15,n);i++){const [k,c]=LINE[i],pid=teams[t][i%teams[t].length],u=unit("u"+t+"_"+i,pid,t,k,t?(k==="P"?6:7):(k==="P"?1:0),c);
+  [0,1].forEach(t=>{for(let i=0;i<Math.min(15,n);i++){const [k,c]=L[i],pid=teams[t][i%teams[t].length],u=unit("u"+t+"_"+i,pid,t,k,t?(k==="P"?6:7):(k==="P"?1:0),c);
     /* More phones means more hits a minute, so the King gets tougher as the family grows. */
-    if(k==="K")u.max=u.hp=KING(ids.length);units.push(u)}});
-  return {units,teams,mode:o.mode||"live",speed:o.speed||1,mins:o.mins==null?8:o.mins,chests:[],feed:[],in:{},st:Object.fromEntries(ids.map(id=>[id,{dmg:0,ko:0,heal:0,slay:0}])),
+    if(k==="K")u.max=u.hp=Math.round(KING(ids.length)*tough);units.push(u)}});
+  return {units,teams,mode:o.mode||"live",speed:o.speed||1,mins:o.mins==null?8:o.mins,rain:o.rain||0,chests:[],feed:[],in:{},st:Object.fromEntries(ids.map(id=>[id,{dmg:0,ko:0,heal:0,slay:0}])),
     seq:0,start:0,endsAt:0,nextChest:0,turn:0,tn:0,turnEnds:0,used:{},won:null,check:[0,0],gone:{}};
 }
 const unit=(id,pid,t,k,r,c)=>({id,pid,own:pid,t,k,r,c,hp:T[k].hp,max:T[k].hp,atk:T[k].atk,lv:1,ready:0,pow:0,shield:0,charge:0,wind:0,dead:0});
@@ -98,7 +111,7 @@ function comeBack(x,now){
   return ev;
 }
 function dropChest(x){
-  if(x.chests.length>=3)return null;const free=[];for(let r=2;r<6;r++)for(let c=0;c<8;c++)if(!at(x,r,c)&&!x.chests.some(q=>q.r===r&&q.c===c))free.push([r,c]);
+  if(x.chests.length>=(x.rain?6:3))return null;const free=[];for(let r=2;r<6;r++)for(let c=0;c<8;c++)if(!at(x,r,c)&&!x.chests.some(q=>q.r===r&&q.c===c))free.push([r,c]);
   if(!free.length)return null;const [r,c]=free[Math.floor(Math.random()*free.length)],q={id:"c"+(++x.seq),r,c};x.chests.push(q);return q;
 }
 const threat=(x,t)=>{const k=king(x,t);return !k.dead&&live(x).some(u=>u.t!==t&&moves(x,u).some(m=>m[2]===k.id))};
@@ -106,7 +119,7 @@ const strength=(x,t)=>king(x,t).hp/king(x,t).max+live(x).filter(u=>u.t===t).redu
 
 /* ---------- the TV runs the fight ---------- */
 async function deal(ids){
-  const c=K.cfg(ID),x=newGame(K.shuffle(ids),{mode:c.mode,speed:c.speed,mins:c.mins}),cards={};
+  const c=K.cfg(ID),x=newGame(K.shuffle(ids),{mode:c.mode,speed:c.speed,mins:c.mins,army:c.army,tough:c.tough,rain:c.rain}),cards={};
   ids.forEach(id=>{cards[id]={t:x.teams[0].includes(id)?0:1}});
   const r=await K.api({action:"dealCards",code:K.H.code,hostToken:K.H.hostToken,game:ID,cards});
   K.H.round=r.round;K.H.ext=x;built="";

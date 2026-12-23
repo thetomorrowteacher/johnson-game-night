@@ -6,7 +6,7 @@
    Guests are drawn below. */
 window.GN_AV=(function(){
 "use strict";
-const FACE={run:"win",land:"think",leap:"win",guard:"point",surge:"win",walk:"idle",talk:"idle",hit:"shock",power:"win",hero:"idle",royal:"idle",sleuth:"think",champ:"win",shot:"win",ball:"idle"};
+const FACE={run:"win",fall:"shock",land:"think",leap:"win",guard:"point",surge:"win",walk:"idle",talk:"idle",hit:"shock",power:"win",hero:"idle",royal:"idle",sleuth:"think",champ:"win",shot:"win",ball:"idle"};
 const FACES={ennis:{power:"power",lose:"point"},eden:{power:"power",lose:"point"}};
 const BODY={hit:"shock",shot:"win",ball:"idle"};
 const BODIES={essence:{hit:"hit"},coral:{hit:"hit"},eden:{hit:"hit",think:"idle",shot:"power",ball:"ball"},sahab:{hero:"idle",royal:"idle",sleuth:"idle",champ:"win"}};
@@ -119,7 +119,7 @@ function draw(a,m){
 }
 const has=(o,k)=>o&&Object.prototype.hasOwnProperty.call(o,k)?o[k]:null;
 function src(id,m,full){return "avatars/"+id+"/"+(full?has(BODIES[id],m)||BODY[m]||m:"face-"+(has(FACES[id],m)||FACE[m]||m))+".webp"}
-/* el(id, mood, size class): an avatar element. Moods: idle talk point think win lose power hit shock, the costumes, and the action poses run land leap guard surge. "walk" is six frames in a row (.av-walk), full body only. Add the class "full" for the whole body. */
+/* el(id, mood, size class): an avatar element. Moods: idle talk point think win lose power hit shock, the costumes, and the action poses run land leap fall guard surge. "walk" is six frames in a row (.av-walk), full body only. Add the class "full" for the whole body. */
 function el(id,mood,cls,name){
   const a=id==="sahab"?SAHAB:by[norm(id,name)],m=mood||"idle";const s=document.createElement("span");s.className="av"+(cls?" "+cls:"");s.style.setProperty("--ac",a.c);
   if(OWN.includes(a.id)){const full=s.classList.contains("full");s.classList.add("art","m-"+m);if(a===SAHAB)s.classList.add("cat");if(full&&m==="walk"){const w=document.createElement("i");w.className="av-walk";w.style.backgroundImage=`url("${src(a.id,m,true)}")`;s.append(w);return s}const i=document.createElement("img");i.src=src(a.id,m,full);i.alt="";i.draggable=false;s.dataset.id=a.id;s.append(i)}
@@ -127,7 +127,7 @@ function el(id,mood,cls,name){
   return s;
 }
 /* Costumes and ball poses are only drawn for the family; guests strike a pose instead. */
-const FIT_LOOK={run:"win",land:"point",leap:"win",guard:"point",surge:"power",walk:"idle",hero:"power",royal:"idle",sleuth:"think",champ:"win",shot:"win",ball:"idle"};
+const FIT_LOOK={run:"win",fall:"shock",land:"point",leap:"win",guard:"point",surge:"power",walk:"idle",hero:"power",royal:"idle",sleuth:"think",champ:"win",shot:"win",ball:"idle"};
 /* Change the pose of an avatar that is already on screen. */
 function pose(s,m){const i=s&&s.dataset.id&&s.querySelector("img");if(!i)return;const u=src(s.dataset.id,m,s.classList.contains("full"));if(i.getAttribute("src")!==u)i.src=u}
 const isFamily=id=>!!(by[id]&&by[id].role);

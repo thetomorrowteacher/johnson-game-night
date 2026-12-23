@@ -1,5 +1,5 @@
 /* Run It Back on the TV: a 3D side view of the Ring Yard, drawn from the state that games/run-sim.js keeps.
-   Everything but the people is built from simple shapes in code. The family are Dot's drawings, who walk on Dot's walk frames, then run, leap, dash and land in Dot's action poses; guests are cut at the hip so their legs can run.
+   Everything but the people is built from simple shapes in code. The family are Dot's drawings, who walk on Dot's walk frames, then run, jump, fall, dash and land in Dot's action poses; guests are cut at the hip so their legs can run.
    three.js loads only when a TV opens the game; phones never load it. */
 window.GN_RUN3D=(function(){
 "use strict";
@@ -93,20 +93,22 @@ function make(){
   function dress(q){const p=pic(q.info.av,"idle");if(!p.ok||q.dressed)return;q.dressed=1;q.m.map=p.tex;q.m.needsUpdate=true;const c=p.cut,wide=g=>g.scale(p.asp,1,1);q.torso=new T.Mesh(wide(quad(0,HIP-.03,1,1,.5)),q.m);q.legs=[[0,c],[c,1]].map(([a,b])=>{const h=grp(q.doll,((a+b)/2-.5)*p.asp,HIP,-.01);const l=new T.Mesh(wide(quad(a,0,b,HIP,(a+b)/2)),q.m);l.position.y=-HIP;h.add(l);return h});q.doll.add(q.torso);q.asp=p.asp}
   const actors=grp(scene),H=1.95;
   /* Dot's walk is six frames side by side. Each plane shows one of them, or the whole picture when f is null. */
-  const TALL={ennis:.9,coral:.76,eden:1,essence:.8},HOP={eden:"win"},LEFT={ennis:1,eden:1};  /* Eden's leap is a dunk, so Eden hops with the ball under one arm */
+  const TALL={ennis:.9,coral:.76,eden:1,essence:.8},UP={eden:"win"},FALL={ennis:.92,coral:.98,eden:1.050,essence:.93},LEFT={ennis:1,eden:1};  /* Eden goes up with the ball under one arm and comes down with it overhead */
   function frame(mesh,f){if(mesh.f===f)return;mesh.f=f;const u=mesh.geometry.attributes.uv,a=f==null?0:f/6,b=f==null?1:(f+1)/6;u.setX(0,a);u.setX(1,b);u.setX(2,a);u.setX(3,b);u.needsUpdate=true}
   function pose(q,p,S,dt,ground){
     const t=S.t,st=p.st;q.g.visible=q.dot.visible=st!=="bench";q.tag.hidden=st==="bench";if(st==="bench")return;dress(q);
     const run=st==="on"&&p.on&&Math.abs(p.vx)>.8,air=st==="on"&&!p.on;q.fly=air?(q.fly||0)+dt:0;const fly=q.fly>.05||air&&Math.abs(p.vy)>3,fam=q.info.fam;
+    /* up while rising, down from the top of the jump on, and straight down when somebody runs off an edge */
+    if(!air)q.down=0;else if(p.vy<-.6)q.down=1;else if(p.vy>.6)q.down=0;
     const fast=fam&&run&&Math.abs(p.vx)>5.2,dash=fam&&st==="on"&&p.smash>0&&!p.slam;
-    const mood=st==="bub"?"shock":dash?"run":p.cd>0&&p.cd0-p.cd<.32?(q.info.fam?"surge":"power"):S.won?"win":p.slam&&air&&fam?"land":fly&&fam?HOP[q.info.av]||"leap":!run&&q.sq>.45&&fam?"land":fast?"run":run&&fam?"walk":"";
+    const mood=st==="bub"?"shock":dash?"run":p.cd>0&&p.cd0-p.cd<.32?(q.info.fam?"surge":"power"):S.won?"win":p.slam&&air&&fam?"land":fly&&fam?q.down?"fall":UP[q.info.av]||"leap":!run&&q.sq>.45&&fam?"land":fast?"run":run&&fam?"walk":"";
     const pc=mood&&pic(q.info.av,mood),useFull=!!(pc&&pc.ok);q.full.visible=useFull;q.doll.visible=!useFull;
-    if(useFull){if(q.mood!==mood){q.mood=mood;q.full.material.map=pc.tex;q.full.material.needsUpdate=true}const w=mood==="walk",h=H*(mood==="leap"?TALL[q.info.av]||1:mood==="land"?.74:mood==="run"?.96:1);frame(q.full,w?Math.floor(p.run*2.2)%6:null);q.full.scale.set(h*pc.asp/(w?6:1)*(fam?1:.98)*(mood==="run"&&LEFT[q.info.av]?-1:1),h,1);q.full.position.y=h/2}
+    if(useFull){if(q.mood!==mood){q.mood=mood;q.full.material.map=pc.tex;q.full.material.needsUpdate=true}const w=mood==="walk",h=H*(mood==="leap"?TALL[q.info.av]||1:mood==="fall"?FALL[q.info.av]||1:mood==="land"?.74:mood==="run"?.96:1);frame(q.full,w?Math.floor(p.run*2.2)%6:null);q.full.scale.set(h*pc.asp/(w?6:1)*(fam?1:.98)*(mood==="run"&&LEFT[q.info.av]?-1:1),h,1);q.full.position.y=h/2}
     q.doll.scale.setScalar(H);
     if(q.legs){const s=Math.sin(p.run*2.300)*(run?.62:0);const k=air?.35:0;q.legs[0].rotation.z=s+k;q.legs[1].rotation.z=-s-k*.4}
     if(q.wasOn===false&&p.on)q.sq=1;q.wasOn=!!p.on;q.sq=Math.max(0,q.sq-dt*6);
     const bob=mood==="run"&&!dash?Math.abs(Math.sin(p.run*1.6))*.2:run&&!useFull?Math.abs(Math.sin(p.run*2.300))*.1:0,sq=q.sq*.16-(air?clamp(p.vy*.006,-.08,.08):0);
-    q.lean.scale.set(p.face*(1+sq),1-sq,1);q.lean.position.y=bob;q.lean.rotation.z=st==="bub"?Math.sin(t*2+q.z*9)*.35:p.slam?0:dash?-p.face*.42:-p.vx*.018+(mood==="run"?Math.sin(p.run*3.2)*.06:0);
+    q.lean.scale.set(p.face*(1+sq),1-sq,1);q.lean.position.y=bob;q.lean.rotation.z=st==="bub"?Math.sin(t*2+q.z*9)*.35:p.slam?0:fly&&fam?p.face*clamp(p.vy*.017,-.2,.2):dash?-p.face*.42:-p.vx*.018+(mood==="run"?Math.sin(p.run*3.2)*.06:0);
     q.g.position.set(p.x,p.y,q.z);q.lean.visible=!(p.inv>0&&st==="on"&&Math.floor(t*14)%3===0);
     q.bub.visible=st==="bub";q.sh.visible=p.shield>0;if(p.shield>0){const k=1+Math.sin(t*10)*.03;q.sh.scale.set(5.600*k,5.600*k,1)}
     const gy=ground(p.x,p.y);q.dot.visible=gy!=null&&st==="on";if(gy!=null){q.dot.position.set(p.x,gy+.03,q.z);const k=clamp(1-(p.y-gy)*.13,.35,1);q.dot.scale.set(1.300*k,.9*k,1)}
@@ -117,8 +119,8 @@ function make(){
   const deckG=grp(scene);cube(deckG,1,.22,2.600,"#2a2348",0,-.14,0);cube(deckG,1,.08,.06,glow("#43e0ff"),0,-.1,1.320);cube(deckG,1,.08,.06,glow("#c06aff"),0,-.24,1.320);
   const zz=plane(cat,1.400,.7,text("Z z z",2,1,"#ffffff"),.7,1.500,.1);
   function drawCat(S){
-    const c=S.cat,pad=c.mode==="pad"&&c.set&&!c.nap,moving=Math.abs(c.x-(cat.lx||0))>.004;cat.lx=c.x;
-    const p=pic("sahab",c.nap&&c.set?"nap":c.mode==="board"&&c.go?"dash":moving?(S.on().some(p=>Math.abs(p.vx)>5.2)&&c.mode==="follow"?"dash":"walk"):c.spring>0?"win":"idle"),h=c.nap&&c.set?.75:1.150;
+    const c=S.cat,pad=c.mode==="pad"&&c.set&&!c.nap,moving=Math.abs(c.x-(cat.lx||0))>.004;cat.lx=c.x;const rise=c.y-(cat.ly??c.y),jump=!c.deck&&Math.abs(rise)>.05&&Math.abs(rise)<1.5;cat.ly=c.y;
+    const p=pic("sahab",c.nap&&c.set?"nap":c.mode==="board"&&c.go?"dash":jump?rise>0?"hop":"leap":moving?(S.on().some(p=>Math.abs(p.vx)>5.2)&&c.mode==="follow"?"dash":"walk"):c.spring>0?"win":"idle"),h=c.nap&&c.set?.75:1.150;
     if(p.ok&&catP.material.map!==p.tex){catP.material.map=p.tex;catP.material.needsUpdate=true}
     const w=p.ok&&p===pic("sahab","walk");frame(catP,w?Math.floor(Math.abs(c.x)*2.2)%6:null);
     coil.visible=pad;coil.scale.y=pad?(c.spring>0?1.900:1+Math.sin(S.t*6)*.05):1;zz.visible=!!(c.nap&&c.set);zz.position.y=1.300+Math.sin(S.t*2)*.12;
@@ -179,7 +181,7 @@ function make(){
   function start(S,infos){
     sim=S;if(!world.children.length){build(S.L);S.L.bars.forEach(b=>{const g=grp(world,b.x,b.y,0);cube(g,b.r*2+.3,.22,.3,"#3a2f5e",0,0,0);for(let i=0;i<9;i++)cube(g,.3,.26,.36,glow(i%2?"#ff3a4a":"#ffd23a"),-b.r+i*b.r/4,0,0);put(g,G("Cylinder",.35,.35,.7,12),"#c9d0e8",0,0,0,[Math.PI/2,0,0]);spinners.push([g,b])});S.movers.forEach(m=>{const g=grp(world);cube(g,m.w,.4,2.800,"#8a5a3a",0,-.2,0);cube(g,m.w,.1,.05,glow("#ffd23a"),0,-.14,1.420);cube(g,.5,.7,1.200,"#3a2f5e",0,-.7,0);mv.push(g)})}
     Object.values(men).forEach(q=>{scene.remove(q.g);actors.remove(q.g,q.dot);q.tag.remove()});men={};
-    S.order.forEach((p,i)=>{men[p]=man(S.players[p],infos[p],i);["idle","win","shock",...(infos[p].fam?["walk","run","leap","land","surge"]:["power"])].forEach(m=>pic(infos[p].av,m))});["idle","walk","dash","win","nap"].forEach(m=>pic("sahab",m));
+    S.order.forEach((p,i)=>{men[p]=man(S.players[p],infos[p],i);["idle","win","shock",...(infos[p].fam?["walk","run","leap","fall","land","surge"]:["power"])].forEach(m=>pic(infos[p].av,m))});["idle","walk","dash","win","nap","hop","leap"].forEach(m=>pic("sahab",m));
     if(D){D.head.position.set(262,6,0);D.claw.position.set(252,6.500,0)}swing=ride=0;gates.forEach(g=>g[1].forEach(q=>q.material.color.set("#ff4a5a")));
   }
   function size(){const a=box.clientWidth,b=box.clientHeight;if(!a||!b)return false;if(a!==w||b!==h){w=a;h=b;R.setSize(a,b,false);cam.aspect=a/b;cam.updateProjectionMatrix()}return true}

@@ -1,9 +1,11 @@
 """Brings Dot's action poses, walking frames and ship rooms into the game.
    python3 tools/new-poses.py <folder with the unpacked packs, p01 to p06> <unpacked walk cycle pack> <unpacked room plates pack>
-   Writes avatars/<who>/<mood>.webp (run, land, leap, guard, surge), avatars/<who>/walk.webp (six frames side by side, lined up on
+   Writes avatars/<who>/<mood>.webp (run, land, leap, guard, surge, fall: coming down from a jump; sahab also hop: going up), avatars/<who>/walk.webp (six frames side by side, lined up on
    the shoulders and the feet) and worlds/rooms/*.jpg."""
 import glob, os, sys
+import numpy as np
 from PIL import Image
+from scipy import ndimage
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKS, WALK, ROOMS = sys.argv[1:4]
@@ -33,6 +35,28 @@ def solid(im, least=6):
     rows = [y for y in range(h) if sum(d[y * w + x0:y * w + x1]) >= least]
     return x0, rows[0], x1, rows[-1] + 1
 
+
+def alone(im):
+    """Only the figure: the startled pictures have little shock marks floating next to the head."""
+    a = np.array(im)
+    parts, n = ndimage.label(a[..., 3] > 40)
+    big = 1 + int(np.argmax(ndimage.sum(parts > 0, parts, range(1, n + 1))))
+    a[~ndimage.binary_dilation(parts == big, iterations=3)] = 0
+    im = Image.fromarray(a)
+    return im.crop(im.getbbox())
+
+
+# coming down from a jump (Eden comes down with the ball overhead, which is the leap picture), and Sahab going up
+AIR = {"ennis": ("fall", "p02/ennis-asset-pack/sprites/hero-actions/04", True), "essence": ("fall", "p01/essence-asset-pack/sprites/actions/08", False),
+       "coral": ("fall", "p03/coral-asset-pack/sprites/actions/08", False), "eden": ("fall", "p04/eden-asset-pack/sprites/dynamic-power/03", False),
+       "sahab": ("hop", "p05/sahab-production/sprites/actions/03", False)}
+for who, (mood, path, flip) in AIR.items():
+    im = alone(Image.open(glob.glob(f"{PACKS}/{path}-*.png")[0]).convert("RGBA"))
+    im = im.transpose(Image.FLIP_LEFT_RIGHT) if flip else im
+    im.thumbnail((640, 520), Image.LANCZOS)
+    im.save(f"{HERE}/avatars/{who}/{mood}.webp", quality=82, method=6)
+if "--air" in sys.argv:  # only these
+    sys.exit()
 
 for who, folder in ROOT.items():
     for n, mood in enumerate(SHEET[who].split(), 1):

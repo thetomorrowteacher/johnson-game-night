@@ -302,7 +302,7 @@ function frame(id,t,cv){
   return i;
 }
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
-function stop(){if(!cur)return;const c=cur;cur=null;cancelAnimationFrame(c.raf);clearTimeout(c.guard);if(c.audio){c.audio.pause();c.audio.src=""}document.removeEventListener("keydown",c.key,true);document.body.classList.remove("tut-on");c.box.remove();if(c.back&&c.back.isConnected)c.back.focus({preventScroll:true});if(c.o.onEnd)c.o.onEnd()}
+function stop(){if(!cur)return;const c=cur;cur=null;cancelAnimationFrame(c.raf);clearTimeout(c.guard);if(c.off)c.off();if(c.audio){c.audio.pause();c.audio.src=""}document.removeEventListener("keydown",c.key,true);document.body.classList.remove("tut-on");c.box.remove();if(c.back&&c.back.isConnected)c.back.focus({preventScroll:true});if(c.o.onEnd)c.o.onEnd()}
 function play(id,o){
   const p=T[id];if(!p)return false;stop();o=o||{};const r=reel(id),L=r.L,hasStory=!!r.e;setPlace(id);p.veil=id==="glitch"||id==="escape"?.78:0;if(id==="runback")CAST.forEach((c,i)=>["idle","power","win","point","shock"].forEach(m=>body(i,0,0,1,m,0,0)));EP=p;warm(id);CAST.concat("sahab").forEach(c=>{toon(c);if(c!=="sahab")["shock","lose","point","think","win","power"].forEach(m=>toon(c,m))});
   /* the game's own lettering and colors, when its room is already open */
@@ -318,13 +318,14 @@ function play(id,o){
   const c=cur={id,o,box,back:document.activeElement,raf:0,t0:performance.now(),audio:null,scene:-1};
   /* first press: past the story, to how you play. Second press, or Escape: out. */
   const next=()=>{if(c.seg===0){part(1);skip.blur();skip.focus({preventScroll:true})}else stop()};skip.onclick=next;
+  const goBtn=t=>{if(c.off)c.off();if(window.GN_GO)c.off=GN_GO.add({label:t,run:next})};
   c.key=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();stop()}else if(e.key===" "||e.key==="Enter"){e.preventDefault();e.stopPropagation();if(!e.repeat)next()}else if(e.key==="Tab"){e.preventDefault();skip.focus()}};document.addEventListener("keydown",c.key,true);skip.focus({preventScroll:true});
   function size(){const d=Math.min(1.5,window.devicePixelRatio||1),w=Math.round(box.clientWidth*d),h=Math.round(box.clientHeight*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}}
   const end=r.cut[r.cut.length-1],voice=src=>{const v=new Audio(src);v.preload="auto";return v};
   const reads=o.sound===false?[]:[hasStory?voice("voice/story-"+id+".mp3?v=1"):null,voice("voice/"+id+".mp3?v=1")];
   let last=0;
   /* Two readings back to back: the story (0) and how to play (1). Each one starts its own clock at `from`. */
-  function part(n){if(c.audio)c.audio.pause();c.seg=n;c.from=n?L:0;c.t0=performance.now();c.mute=false;last=c.from;const a=c.audio=reads[n]||null;if(a)a.play().catch(()=>{if(c.audio===a)c.audio=null});if(n)skip.textContent="Skip"}
+  function part(n){if(c.audio)c.audio.pause();c.seg=n;c.from=n?L:0;c.t0=performance.now();c.mute=false;last=c.from;const a=c.audio=reads[n]||null;if(a)a.play().catch(()=>{if(c.audio===a)c.audio=null});if(n)skip.textContent="Skip";goBtn(n?"Skip how to play":"Skip the story")}
   part(hasStory?0:1);
   const loop=now=>{if(cur!==c)return;
     /* the voice is the clock while it plays; the wall clock covers silence, a slow load or a blocked sound */

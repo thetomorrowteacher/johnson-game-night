@@ -35,9 +35,10 @@ return {set,get:()=>cur,version:()=>ver,has,art:(id,v)=>pic(id,v===undefined&&id
 window.GN_CINE=(function(){
 "use strict";
 const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
-let box=null,t=0,after=null,t2=0;
-const CUE={intro:"intro",act:"transition",reveal:"reveal",win:"win",lose:"lose",power:"power",reward:"reward"};
-const LEN={boot:3200,intro:5200,act:1900,reveal:4600,win:5600,lose:4600,power:2000,reward:2200};
+let box=null,t=0,after=null,off=null;
+const GO=()=>window.GN_GO;
+const CUE={leg:"transition",intro:"intro",act:"transition",reveal:"reveal",win:"win",lose:"lose",power:"power",reward:"reward"};
+const LEN={leg:7000,beat:4200,boot:4400,intro:7000,act:2400,reveal:5200,win:6400,lose:5200,power:2200,reward:2600};
 const mk=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 /* o: {game,title,sub,eyebrow,who:[{av,name}],mood,ms,cue,done,where,sahab: the mood of the family cat, who strolls in from the side} */
 /* The Johnsons travel through space and time: every story game is a stop on the trip. `where` is [place, when]. */
@@ -52,14 +53,14 @@ function car(who,form){
   return c;
 }
 function warp(o,next){
-  const ms=show("warp",{game:o.game,eyebrow:"Next stop",title:o.where[0],sub:o.where[1],who:[],cue:"transition",sound:o.sound,ms:3000,done:next});
+  const ms=show("warp",{game:o.game,eyebrow:"Next stop",title:o.where[0],sub:o.where[1],who:[],cue:"transition",sound:o.sound,ms:4200,done:next});
   if(!box)return ms;
   const w=box.querySelector(".cine-world");if(w)w.remove();
   box.prepend(sky());box.querySelector(".cine-mid").prepend(car(o.who));return ms;
 }
 /* Game nights start on the ship: Morpheus scans the room and builds the place around the crew. */
 function boot(o,next){
-  const ms=show("boot",{game:o.game,eyebrow:"Morpheus is building",title:o.where[0],sub:o.where[1],who:[],cue:"boot",sound:o.sound,ms:3200,done:next});
+  const ms=show("boot",{game:o.game,eyebrow:"Morpheus is building",title:o.where[0],sub:o.where[1],who:[],cue:"boot",sound:o.sound,ms:4400,done:next});
   if(!box)return ms;
   const ship=mk("div","boot-ship");ship.innerHTML='<img src="worlds/rooms/chamber.jpg" alt="">';box.prepend(ship);
   const orb=mk("div","boot-orb");orb.append(mk("i"),mk("i"),mk("i"),mk("b"));box.querySelector(".cine-mid").before(orb,mk("div","boot-scan"));return ms;
@@ -77,20 +78,24 @@ function show(kind,o){
   const mid=mk("div","cine-mid");
   const who=(o.who||[]).slice(0,kind==="intro"?8:6);
   if(who.length&&AV){const row=mk("div","cine-cast n"+who.length);who.forEach((p,i)=>{const c=mk("figure");c.style.setProperty("--i",i);const m=o.mood||(kind==="intro"&&AV.FIT[o.game])||(kind==="win"?["surge","leap","win"][i%3]:kind==="lose"?"lose":kind==="power"?"surge":kind==="intro"?["land","guard","leap","surge"][i%4]:kind==="act"?"walk":"shock");c.append(AV.el(p.av,m,"xl full",p.name),mk("figcaption","",p.name));row.append(c)});mid.append(row)}
+  const skip=mk("p","cine-skip","Skip: tap here, press Enter, or use your phone");
   const words=mk("div","cine-words");
   if(o.eyebrow)words.append(mk("p","eyebrow",o.eyebrow));
   const h=mk("p","cine-title");String(o.title||"").split(" ").forEach((w,i)=>{const s=mk("span","",w);s.style.setProperty("--i",i);h.append(s," ")});words.append(h);
   if(o.sub)words.append(mk("p","cine-sub",o.sub));
-  mid.append(words);box.append(mid);
+  /* the level this round is played on */
+  if(o.level&&(kind==="intro"||kind==="act")){const l=mk("p","cine-level");l.append(mk("b","",o.level.name));if(o.level.say)l.append(mk("span","",o.level.say));words.append(l)}
+  mid.append(words);box.append(mid);if(o.build)o.build(box,mid);
   if(o.sahab&&AV){const c=mk("div","cine-cat");c.append(AV.el("sahab",o.sahab,"xl full"));box.append(c)}
-  document.body.append(box);
+  box.append(skip);document.body.append(box);
+  if(GO())off=GO().add({label:"Skip scene",run:()=>stop()});
   let ms=o.ms||(o.tone?5600:LEN[kind])||3000;if(reduce)ms=Math.min(ms,2600);
   const cue=o.cue===undefined?CUE[kind]:o.cue;if(cue&&o.sound!==false&&S&&S.has(o.game))S.cue(o.game,cue,ms/1000);
   after=o.done||null;box.addEventListener("click",()=>stop());
   t=setTimeout(stop,ms);return ms;
 }
 function stop(quiet){
-  clearTimeout(t);if(!box)return;const b=box,f=after;box=null;after=null;
+  clearTimeout(t);if(!box)return;const b=box,f=after;box=null;after=null;if(off){off();off=null}
   b.classList.add("out");setTimeout(()=>b.remove(),reduce?0:320);
   if(f&&quiet!==true)f();
 }

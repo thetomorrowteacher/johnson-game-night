@@ -170,6 +170,21 @@ function onAct(p){
   if(x.mode==="turns")x.used[p.pid]=(x.used[p.pid]||0)+1;
   play(ev);
 }
+/* A computer player: hits what it can hurt most, helps its own King, and otherwise pushes up the board. */
+function cpu(pid){
+  const x=X(),now=Date.now();if(!x)return null;if(K.H.phase==="muster")return !x.in[pid]&&K.cpu.soon(pid,"go",2,6)?{type:"go"}:null;
+  if(K.H.phase!=="battle"||x.won!=null||now<x.start)return null;const t=x.teams[0].includes(pid)?0:1;
+  if(x.mode==="turns"){if(x.turn!==t||(x.used[pid]||0)>=quota(x.teams,pid)||!K.cpu.soon(pid,"tn"+x.tn+"."+(x.used[pid]||0),2,5))return null}
+  else{const s=x.think||(x.think={});if(now<(s[pid]||0))return null;s[pid]=now+1800+K.rnd(2600)}
+  const own=live(x).filter(u=>u.pid===pid&&u.ready<=now),foe=king(x,1-t),best=[];
+  own.forEach(u=>{
+    if((x.mode==="turns"?u.pow<=x.tn:u.pow<=now)&&(u.k==="P"?u.hp<u.max*.6:u.k==="Q"?live(x).filter(o=>o.t!==t&&near(u,o,1)).length>1:u.k==="B"?live(x).some(o=>o.t===t&&near(u,o,3)&&o.hp<o.max*.55):u.k==="K"?live(x).filter(o=>o.t===t&&near(u,o,2)&&o.hp<o.max*.7).length>1:u.hp<u.max*.5))best.push([7+Math.random()*3,{type:"pw",u:u.id}]);
+    moves(x,u).forEach(([r,c,id])=>{let s=Math.random()*3;
+      if(id){const f=x.units.find(q=>q.id===id);s+=5+(u.atk+3>=f.hp?5:0)+(f.k==="K"?4:0)+({Q:3,R:2,B:2,N:1.5}[f.k]||0)-(u.k==="K"?4:0)}
+      else{s+=(Math.abs(u.r-foe.r)+Math.abs(u.c-foe.c)-Math.abs(r-foe.r)-Math.abs(c-foe.c))*(u.k==="K"?-1:.7)+(x.chests.some(q=>q.r===r&&q.c===c)?5:0)-(u.k==="K"?3:0)}
+      best.push([s,{type:"mv",u:u.id,r,c}])})});
+  best.sort((a,b)=>b[0]-a[0]);return best.length&&best[0][0]>0?best[0][1]:null;
+}
 let catAt=0;
 function tick(){
   const h=K&&K.H,x=h&&h.game===ID&&h.phase==="battle"&&K.mode==="host"?h.ext:null;if(!x||x.won!=null)return;const now=Date.now();if(now<x.start){hud();return}
@@ -330,6 +345,7 @@ window.GN_PLUGINS[ID]={
     box.append(segRow("Longest battle",[[5,"5 min"],[8,"8 min"],[12,"12 min"],[0,"No limit"]],c.mins,set("mins")));
   },
   deal,pub,onAct,renderHost,renderPlayer,update,
+  cpu,
   auto(ph){const x=X();if(!x||ph!=="muster")return null;return {secs:30,all:K.allIn(K.H.roster.map(r=>r.pid),id=>x.in[id]),wait:900,label:"The battle starts",go:begin}},
   cine(ph){
     const x=X();if(!x)return null;

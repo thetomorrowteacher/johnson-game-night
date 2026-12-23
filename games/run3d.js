@@ -120,21 +120,26 @@ function make(){
   }
   function dress(q){const p=pic(q.info.av,"idle");if(!p.ok||q.dressed)return;q.dressed=1;q.m.map=p.tex;q.m.needsUpdate=true;const c=p.cut,wide=g=>g.scale(p.asp,1,1);q.torso=new T.Mesh(wide(quad(0,HIP-.03,1,1,.5)),q.m);q.legs=[[0,c],[c,1]].map(([a,b])=>{const h=grp(q.doll,((a+b)/2-.5)*p.asp,HIP,-.01);const l=new T.Mesh(wide(quad(a,0,b,HIP,(a+b)/2)),q.m);l.position.y=-HIP;h.add(l);return h});q.doll.add(q.torso);q.asp=p.asp}
   const actors=grp(scene),H=1.95;
-  /* Dot's walk is six frames side by side. Each plane shows one of them, or the whole picture when f is null. */
-  const TALL={ennis:.9,coral:.76,eden:1,essence:.8},HOP={eden:"win"},LEFT={ennis:1,eden:1};  /* Eden's leap is a dunk, so Eden hops with the ball under one arm */
-  function frame(mesh,f){if(mesh.f===f)return;mesh.f=f;const u=mesh.geometry.attributes.uv,a=f==null?0:f/6,b=f==null?1:(f+1)/6;u.setX(0,a);u.setX(1,b);u.setX(2,a);u.setX(3,b);u.needsUpdate=true}
+  /* Dot's moving pictures are frames side by side: walk (6), run (6) and jump (5: take off, going up, coming down, ready to land, landed).
+     Each plane shows one frame, or the whole picture when f is null. Run and jump are drawn facing both ways, so nobody is ever mirrored. */
+  const CELL=2.3,FEET=.05;
+  function frame(mesh,f,n){const k=f==null?-1:f/n;if(mesh.f===k)return;mesh.f=k;const u=mesh.geometry.attributes.uv,a=f==null?0:f/n,b=f==null?1:(f+1)/n;u.setX(0,a);u.setX(1,b);u.setX(2,a);u.setX(3,b);u.needsUpdate=true}
   function pose(q,p,S,dt,ground){
     const t=S.t,st=p.st;q.g.visible=q.dot.visible=st!=="bench";q.tag.hidden=st==="bench";if(st==="bench")return;dress(q);
     const run=st==="on"&&p.on&&Math.abs(p.vx)>.8,air=st==="on"&&!p.on;q.fly=air?(q.fly||0)+dt:0;const fly=q.fly>.05||air&&Math.abs(p.vy)>3,fam=q.info.fam;
-    const fast=fam&&run&&Math.abs(p.vx)>5.2,dash=fam&&st==="on"&&p.smash>0&&!p.slam;
-    const mood=st==="bub"?"shock":dash?"run":p.cd>0&&p.cd0-p.cd<.32?(q.info.fam?"surge":"power"):S.won?"win":p.slam&&air&&fam?"land":fly&&fam?HOP[q.info.av]||"leap":!run&&q.sq>.45&&fam?"land":fast?"run":run&&fam?"walk":"";
+    const fast=fam&&run&&Math.abs(p.vx)>(q.fast?3:4.2),dash=fam&&st==="on"&&p.smash>0&&!p.slam;
+    q.fast=fast;const way=q.turn<0?"-l":"-r",landed=!run&&!air&&q.land>0;
+    const mood=st==="bub"?"shock":dash?"run"+way:p.cd>0&&p.cd0-p.cd<.32&&!air?(fam?"surge":"power"):fam&&(fly||landed||p.slam&&air)?"jump"+way:S.won&&!air?"win":fast?"run"+way:run&&fam?"walk":"";
     const pc=mood&&pic(q.info.av,mood),useFull=!!(pc&&pc.ok);q.full.visible=useFull;q.doll.visible=!useFull;
-    if(useFull){if(q.mood!==mood){q.mood=mood;q.full.material.map=pc.tex;q.full.material.needsUpdate=true}const w=mood==="walk",h=H*(mood==="leap"?TALL[q.info.av]||1:mood==="land"?.74:mood==="run"?.96:1);frame(q.full,w?Math.floor(p.run*2.2)%6:null);q.full.scale.set(h*pc.asp/(w?6:1)*(fam?1:.98)*(mood==="run"&&LEFT[q.info.av]?-1:1),h,1);q.full.position.y=h/2}
+    if(useFull){if(q.mood!==mood){q.mood=mood;q.full.material.map=pc.tex;q.full.material.needsUpdate=true}
+      const cell=mood[0]==="r"||mood[0]==="j",n=mood==="walk"||mood[0]==="r"?6:mood[0]==="j"?5:1,h=cell?CELL:H;
+      frame(q.full,n===1?null:mood==="walk"?Math.floor(p.run*2.2)%6:n===6?dash?2:Math.floor(p.run/3.8*6)%6:!air?4:p.slam?3:q.fly<.07&&p.vy>0?0:p.vy>1.5?1:p.vy>-7?2:3,n);
+      q.full.scale.set(h*pc.asp/n*(fam?1:.98)*(cell&&q.turn<0?-1:1),h,1);q.full.position.y=h/2-(cell?h*FEET:0)}
     q.doll.scale.setScalar(H);
     if(q.legs){const s=Math.sin(p.run*2.300)*(run?.62:0);const k=air?.35:0;q.legs[0].rotation.z=s+k;q.legs[1].rotation.z=-s-k*.4}
-    if(q.wasOn===false&&p.on)q.sq=1;q.wasOn=!!p.on;q.sq=Math.max(0,q.sq-dt*6);
-    const bob=mood==="run"&&!dash?Math.abs(Math.sin(p.run*1.6))*.2:run&&!useFull?Math.abs(Math.sin(p.run*2.300))*.1:0,sq=q.sq*.16-(air?clamp(p.vy*.006,-.08,.08):0);
-    q.turn+=(p.face-q.turn)*Math.min(1,dt*20);q.lean.scale.set((Math.abs(q.turn)<.12?.12*p.face:q.turn)*(1+sq),1-sq,1);q.lean.position.y=bob;q.lean.rotation.z=st==="bub"?Math.sin(t*2+q.z*9)*.35:p.slam?0:dash?-p.face*.42:-p.vx*.018+(mood==="run"?Math.sin(p.run*3.2)*.06:0);
+    q.land=Math.max(0,(q.land||0)-dt);if(q.wasOn===false&&p.on){q.sq=1;q.land=.24}q.wasOn=!!p.on;q.sq=Math.max(0,q.sq-dt*6);
+    const bob=run&&!useFull?Math.abs(Math.sin(p.run*2.300))*.1:0,sq=q.sq*.16-(air?clamp(p.vy*.006,-.08,.08):0);
+    q.turn+=(p.face-q.turn)*Math.min(1,dt*20);q.lean.scale.set((Math.abs(q.turn)<.12?.12*p.face:q.turn)*(1+sq),1-sq,1);q.lean.position.y=bob;q.lean.rotation.z=st==="bub"?Math.sin(t*2+q.z*9)*.35:p.slam?0:dash?-p.face*.25:mood[0]==="r"||mood[0]==="j"?0:-p.vx*.018;
     q.g.position.set(p.x,p.y,q.z);const op=p.inv>0&&st==="on"?.68+.24*Math.cos(t*9):1;q.full.material.opacity=op;q.m.opacity=op;
     q.bub.visible=st==="bub";q.sh.visible=p.shield>0;if(p.shield>0){const k=1+Math.sin(t*10)*.03;q.sh.scale.set(5.600*k,5.600*k,1)}
     const gy=ground(p.x,p.y);q.dot.visible=gy!=null&&st==="on";if(gy!=null){q.dot.position.set(p.x,gy+.03,q.z);const k=clamp(1-(p.y-gy)*.13,.35,1);q.dot.scale.set(1.300*k,.9*k,1)}
@@ -146,11 +151,13 @@ function make(){
   const zz=plane(cat,1.400,.7,text("Z z z",2,1,"#ffffff"),.7,1.500,.1);
   function drawCat(S){
     const c=S.cat,pad=c.mode==="pad"&&c.set&&!c.nap,moving=Math.abs(c.x-(cat.lx||0))>.004;cat.lx=c.x;
-    const p=pic("sahab",c.nap&&c.set?"nap":c.mode==="board"&&c.go?"dash":moving?(S.on().some(p=>Math.abs(p.vx)>5.2)&&c.mode==="follow"?"dash":"walk"):c.spring>0?"win":"idle"),h=c.nap&&c.set?.75:1.150;
-    if(p.ok&&catP.material.map!==p.tex){catP.material.map=p.tex;catP.material.needsUpdate=true}
-    const w=p.ok&&p===pic("sahab","walk");frame(catP,w?Math.floor(Math.abs(c.x)*2.2)%6:null);
+    /* running and jumping, right or left, as Dot drew them */
+    const quick=c.mode==="board"&&c.go||moving&&(c.mode==="fetch"||S.on().some(p=>Math.abs(p.vx)>4)&&c.mode==="follow"),dy=c.y-(cat.ly==null?c.y:cat.ly),way=c.face<0?"-l":"-r";cat.ly=c.y;cat.air=c.deck?0:Math.abs(dy)>.03?.12:Math.max(0,(cat.air||0)-1/60);
+    const m=c.nap&&c.set?"nap":cat.air>0&&moving?"jump"+way:quick?"run"+way:moving?"walk":c.spring>0?"win":"idle",p=pic("sahab",m),cell=m[0]==="r"||m[0]==="j",n=m==="walk"||m[0]==="r"?6:m[0]==="j"?5:1,h=cell?CELL:m==="nap"?.75:1.150;
+    if(p.ok){if(catP.material.map!==p.tex){catP.material.map=p.tex;catP.material.needsUpdate=true}
+      frame(catP,n===1?null:n===5?dy>0?1:2:Math.floor(c.deck?S.t*9:Math.abs(c.x)*(cell?1.9:2.2))%6,n);cat.h=h;cat.n=n;cat.cell=cell;cat.asp=p.asp}
     coil.visible=pad;coil.scale.y=pad?(c.spring>0?1.900:1+Math.sin(S.t*6)*.05):1;zz.visible=!!(c.nap&&c.set);zz.position.y=1.300+Math.sin(S.t*2)*.12;
-    const lift=pad?.76*coil.scale.y:0;const d=p===pic("sahab","dash");catP.scale.set(h*p.asp/(w?6:1)*((c.face<0)!==d?-1:1),h,1);catP.position.set(0,h/2+lift+(d&&!c.deck?Math.abs(Math.sin(c.x*1.6))*.18:0),c.deck?-.9:.12);cat.position.set(c.x+(c.deck?c.deck.w*.36:0),c.y,.1);
+    const lift=pad?.76*coil.scale.y:0,H1=cat.h||1.15;catP.scale.set(H1*(cat.asp||1)/(cat.n||1)*(!cat.cell&&c.face<0?-1:1),H1,1);catP.position.set(0,H1/2+lift-(cat.cell?H1*FEET:0),c.deck?-.9:.12);cat.position.set(c.x+(c.deck?c.deck.w*.36:0),c.y,.1);
     deckG.visible=!!c.deck;if(c.deck){deckG.position.set(c.x,c.y,0);deckG.scale.x=c.deck.w}
   }
 
@@ -225,7 +232,7 @@ function make(){
   function start(S,infos){
     build(S);
     Object.values(men).forEach(q=>{actors.remove(q.g,q.dot);q.tag.remove()});men={};
-    S.order.forEach((p,i)=>{men[p]=man(S.players[p],infos[p],i);["idle","win","shock",...(infos[p].fam?["walk","run","leap","land","surge"]:["power"])].forEach(m=>pic(infos[p].av,m))});["idle","walk","dash","win","nap"].forEach(m=>pic("sahab",m));
+    S.order.forEach((p,i)=>{men[p]=man(S.players[p],infos[p],i);["idle","win","shock",...(infos[p].fam?["walk","run-r","run-l","jump-r","jump-l","surge"]:["power"])].forEach(m=>pic(infos[p].av,m))});["idle","walk","run-r","run-l","jump-r","win","nap"].forEach(m=>pic("sahab",m));
     swing=ride=0;
   }
   function size(){const a=box.clientWidth,b=box.clientHeight;if(!a||!b)return false;if(a!==w||b!==h){w=a;h=b;R.setSize(a,b,false);cam.aspect=a/b;cam.updateProjectionMatrix()}return true}

@@ -1,4 +1,4 @@
-/* Ride Out in 3D: the room around the rider, the ten worlds outside it, and everything that climbs in.
+/* Ride Out in 3D: the room around the rider, the worlds outside it, and everything that climbs in.
    GN_RIDE3D.load("ar") for a phone, where the walls are see-through and the camera picture shows behind them, or load("tv") for the big screen,
    where the walls are a painted living room. The room stays still and the world moves, so the real walls and the drawn ones line up.
    A wall is one flat sheet with a grid of pieces. A little picture (one dot for each piece) says which are gone and which are cracking.
@@ -21,6 +21,7 @@ const LOOK={
   train:{sky:["#010208","#050a1c","#0c1630"],fog:["#03060f",8,95],hemi:["#5a78b8","#0a0c18",.42],sun:["#8aa8e0",.16,[-60,90,-60]],glow:"#ffd98a",rail:"#8a90a8",tie:"#4a3428"},
   static:{sky:["#050208","#1c0630","#06262e"],fog:["#0a0414",30,240],hemi:["#c8b8ff","#2a0a3a",1.6],sun:["#ff9ae0",1.2,[40,80,-20]],glow:"#ff3ea5",rail:"#35f0ff",tie:"#3a1a4a"}
 };
+const MORE=window.GN_RIDEWORLDS;if(MORE)Object.assign(LOOK,MORE.LOOK);
 const GRID={F:[7,5],L:[7,5],R:[7,5],C:[7,7],D:[7,7],B:[6,4]};
 
 function make(kind){
@@ -61,7 +62,7 @@ function make(kind){
     ride=r;K=r.K;world=new T.Group();world.matrixAutoUpdate=false;skyG=new T.Group();scene.add(world,skyG);roll=[];const id=r.L.sky,L=LOOK[id];
     scene.fog.color.set(L.fog[0]);scene.fog.near=L.fog[1];scene.fog.far=L.fog[2];hemi.color.set(L.hemi[0]);hemi.groundColor.set(L.hemi[1]);hemi.intensity=L.hemi[2];sun.color.set(L.sun[0]);sun.intensity=L.sun[1];sun.position.set(...L.sun[2]);
     const dome=put(skyG,G("Sphere",600,32,20),new T.MeshBasicMaterial({side:T.BackSide,fog:false,depthWrite:false,map:tex(8,256,(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,L.sky[0]);q.addColorStop(.32,L.sky[1]);q.addColorStop(.52,L.sky[2]);q.addColorStop(.6,L.fog[0]);q.addColorStop(1,id==="launch"?"#3a78c8":id==="lava"?"#ff6a1a":id==="dream"?L.sky[0]:L.sky[0]);g.fillStyle=q;g.fillRect(0,0,w,h)})}));dome.renderOrder=-10;
-    if(!/reef|kitchen|dream/.test(id)){const pts=[];for(let i=0;i<700;i++){const a=rnd(i)*TAU,y=id==="rings"||id==="static"?rnd(i+7)*2-1:rnd(i+7),q=Math.sqrt(1-y*y);pts.push(Math.cos(a)*q*560,y*560,Math.sin(a)*q*560)}const sg=new T.BufferGeometry();sg.setAttribute("position",new T.Float32BufferAttribute(pts,3));skyG.add(new T.Points(sg,new T.PointsMaterial({color:id==="static"?0x35f0ff:0xffffff,size:ar?2.6:1.8,sizeAttenuation:false,fog:false,transparent:true,opacity:.85})))}
+    if(!/reef|kitchen|dream/.test(id)&&!L.day){const pts=[];for(let i=0;i<700;i++){const a=rnd(i)*TAU,y=id==="rings"||id==="static"?rnd(i+7)*2-1:rnd(i+7),q=Math.sqrt(1-y*y);pts.push(Math.cos(a)*q*560,y*560,Math.sin(a)*q*560)}const sg=new T.BufferGeometry();sg.setAttribute("position",new T.Float32BufferAttribute(pts,3));skyG.add(new T.Points(sg,new T.PointsMaterial({color:id==="static"?0x35f0ff:0xffffff,size:ar?2.6:1.8,sizeAttenuation:false,fog:false,transparent:true,opacity:.85})))}
     let low=1e9,mx=0,mz=0;for(let i=0;i<K.n;i+=5){low=Math.min(low,K.P[i*3+1]);mx+=K.P[i*3];mz+=K.P[i*3+2]}mx/=K.n/5;mz/=K.n/5;
     rails(L);PLACES[id](low,mx,mz,L);
   }
@@ -148,6 +149,8 @@ function make(kind){
     }
   };
 
+  if(MORE)Object.assign(PLACES,MORE.places({T,get K(){return K},get world(){return world},get sky(){return skyG},ar,put,many,G,grp,Lam,Bas,spots,each,off,at,rot,hoops,boards,ground,grid,tex,pick,rnd,glow,mat,halo,roll:f=>roll.push(f)}));
+
   /* ---------- the room: six sheets ---------- */
   const skin=ar?null:1,sheets={};let hasCam=false,room=RD.ROOM,holes={},tv=!ar;
   const VERT="varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}";
@@ -233,6 +236,7 @@ function make(kind){
     bat(g){put(g,G("Icosahedron",.13,0),BLK);put(g,G("Icosahedron",.13,0),shell(MAG),0,0,0,null,1.2);eyes(g,.05,.04,.12,.045);[-1,1].forEach(q=>put(g,G("Cone",.045,.12,4),BLK,q*.07,.15,0));const W=[-1,1].map(q=>{const w=grp(g);put(w,G("Cone",.16,.34,3),BLK,q*.23,0,0,[Math.PI/2,0,q*Math.PI/2],[1,1,.12]);put(w,G("Box",1,1,1),glow(CY),q*.2,.07,-.03,null,[.32,.018,.018]);return [w,q]});return t=>W.forEach(([w,q])=>{w.rotation.z=q*Math.sin(t*13)*.7})},
     ember(g){put(g,G("Icosahedron",.17,0),mat("#4a1c14"));put(g,G("Icosahedron",.17,0),shell("#ff8a2a"),0,0,0,null,1.2);eyes(g,.07,.05,.15,.05);const f=[0,1,2].map(i=>put(g,G("Cone",.07,.2,6),glow(["#ffcf3a","#ff8a2a","#ff5a1a"][i]),(i-1)*.08,.2,-.02));return t=>f.forEach((q,i)=>{q.scale.y=1+Math.sin(t*12+i*2)*.4})}
   };
+  if(MORE)Object.assign(BUG,MORE.bugs({T,put,G,grp,glow,mat,shell,eyes,BLK,MAG,CY}));
   const TL=new T.TextureLoader(),catT=TL.load("avatars/sahab/leap.webp",t=>{t.colorSpace=T.SRGBColorSpace});
   const bubM=new T.MeshBasicMaterial({color:"#8fe8ff",transparent:true,opacity:.25,depthWrite:false,fog:false});
   const live={},UP={F:[0,0,1],L:[1,0,0],R:[-1,0,0],C:[0,-1,0],D:[0,1,0]};

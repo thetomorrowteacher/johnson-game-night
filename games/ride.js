@@ -57,12 +57,11 @@ const isCpu=p=>!!((K.H&&K.H.roster||[]).find(r=>r.pid===p)||{}).cpu,cur=x=>x.rid
 const TVROOM={d:3.1,b:1.7,l:2.9,r:2.9,up:1.55,dn:1.25};
 let S=null,R=null,view=null,noView=false,raf=0,last=0,wire=null,ui=null,simKey="",postAt=0,castAt=0,hudAt=0,startAt=0,heard={},bots={},back=null,photo=null,photoOf="",shotDone=false,lineI=0,fxAt={};
 function cfgRows(box,c,set,segRow){
-  box.append(segRow("Ride",[["any","Surprise us"]].concat(RD.LEVELS.map(l=>[l.id,l.name])),c.ride,set("ride"),Object.assign({any:"Ten rides. It picks ones this TV hasn't seen."},Object.fromEntries(RD.LEVELS.map(l=>[l.id,l.where+". "+l.say])))));
-  box.append(segRow("Rides in a row",[["1","1"],["2","2"],["3","3"]],String(c.rides),set("rides")),segRow("Each ride",[["80","Short"],["110","Long"]],String(c.len),set("len")),segRow("Track",[["wild","Wild"],["smooth","Smooth"]],c.feel,set("feel"),{wild:"Loops, corkscrews and big drops.",smooth:"No loops, softer turns. Better if anybody gets dizzy."}));
+  box.append(segRow("Rides in a row",[["1","1"],["2","2"],["3","3"]],String(c.rides),set("rides")),segRow("Each ride",[["80","Short"],["110","Long"]],String(c.len),set("len")),segRow("Track",[["wild","Wild"],["smooth","Smooth"]],c.feel,set("feel"),{wild:"Loops, corkscrews and big drops.",smooth:"No loops, softer turns. Better if anybody gets dizzy."}[c.feel]));
 }
 async function deal(ids){
   const c=K.cfg(ID),lv=(K.H.level&&K.H.level.set)||{},r=await K.api({action:"dealCards",code:K.H.code,hostToken:K.H.hostToken,game:ID,cards:Object.fromEntries(ids.map(p=>[p,{ok:1}]))});
-  K.H.round=r.round;stop();const seen=window.GN_SAVE?(GN_SAVE.get(ID,{}).seen||[]):get("seen",[]),want=lv.ride||c.ride,rides=[],len=clamp(+c.len||80,60,150);
+  K.H.round=r.round;stop();const seen=window.GN_SAVE?(GN_SAVE.get(ID,{}).seen||[]):get("seen",[]),want=lv.ride,rides=[],len=clamp(+c.len||80,60,150);
   for(let i=0;i<clamp(+c.rides||1,1,3);i++){const l=i===0&&want&&RD.LEVELS.some(q=>q.id===want)?want:RD.fresh(seen,rides.map(q=>q.l));rides.push({l,s:1+Math.floor(Math.random()*1e6),n:ids.length,len,w:c.feel==="smooth"?0:1});const at=seen.indexOf(l);if(at>=0)seen.splice(at,1);seen.push(l)}
   if(window.GN_SAVE)GN_SAVE.patch(ID,d=>{d.seen=seen});else put("seen",seen);const chances=RD.HEARTS+up(null,"heart"),order=K.shuffle(ids),z=()=>Object.fromEntries(order.map(p=>[p,0]));
   K.H.ext={order,rides,n:0,lives:chances,most:chances,ready:Object.fromEntries(order.filter(isCpu).map(p=>[p,1])),pts:z(),bugs:z(),leans:z(),nodes:z(),cats:z(),last:null,lost:false};photo=null;
@@ -233,8 +232,8 @@ window.GN_PLUGINS[ID]={
   config:{name:"Ride Out",min:1,local:false,seg:null,timer:0,timerLabel:"",
     sub:{host:"Open a room. The TV is the front window, and every phone looks through the walls."},
     rules:["Stay on the couch. Point your phone's camera at the TV, the walls, the ceiling and the floor.","The room breaks open and the ride comes through. Look everywhere.","Put the circle on a bug and tap to zap it before it reaches the couch.","When the TV says lean, hands up or look down, do it with your phone. Half the couch has to move.","Catch Sahab and the shield gets fixed.","At the end the Static shows its face. Hit the lights it leaves around your room.","The couch has three chances. If you get home, the most points wins."]},
-  defaults:{ride:"any",rides:"2",len:"80",feel:"wild"},
-  /* ten versions for the shared picker, and how the game fits into a tournament */
+  defaults:{rides:"2",len:"80",feel:"wild"},
+  /* twenty versions for the shared picker, and how the game fits into a tournament */
   levels:RD.LEVELS.map(l=>({id:"ride-"+l.id,name:l.name,say:l.say,set:{ride:l.id}})),
   tour:{set:{rides:"2",len:"80"},own:true},won(){const x=X();return x?!x.lost:null},
   upgrades:[{id:"ride-belt",icon:"⛓",name:"Seat Belt",say:"The couch takes less damage on Ride Out",max:2},{id:"ride-treats",icon:"🐟",name:"Treats in Your Pocket",say:"Sahab fixes more of the shield when you catch the cat on Ride Out",max:2}],

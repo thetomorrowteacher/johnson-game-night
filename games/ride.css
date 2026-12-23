@@ -40,3 +40,5 @@ body[data-game=ride]{--bg:#1a1238;--bg2:#070414;--card:#fff6e6;--ink:#241038;--f
 .ro-flat{position:absolute;left:15%;right:15%;top:34%;text-align:center;color:#fff;font-weight:800;font-size:clamp(1.2rem,2.2vw,2.2rem)}
 .ro-wait button{display:block;width:auto;margin:12px auto 0;min-height:48px;padding:10px 20px;border:0;border-radius:99px;background:#ffd23a;color:#15130e;font:inherit;font-weight:800}.ro-wait button[hidden]{display:none}
 .ro-tv::before{content:"";position:absolute;left:0;right:0;top:0;height:120px;background:linear-gradient(rgba(7,4,20,.75),transparent)}
+/* the tournament's own buttons sit along the bottom of a phone: lift ours over them */
+body:has(#goBar) .ro-phone :is(.ro-maprow,.ro-tools){bottom:calc(max(12px,env(safe-area-inset-bottom)) + 84px)}body:has(#goBar) .ro-phone .ro-line{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 148px)}

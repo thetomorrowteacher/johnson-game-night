@@ -1,4 +1,4 @@
-/* Ride Out: the ten rides, their tracks and the rules. No drawing and no camera here.
+/* Ride Out: the twenty rides, their tracks and the rules. No drawing and no camera here.
    GN_RIDE.make({level,seed,n,len,wild}) builds the same ride on every screen, so the TV only has to say what time it is and who got what.
    Everything a rider meets is placed on the room they are sitting in: F the wall with the TV, L and R the side walls, C the ceiling, D the floor.
    Distances are meters. The rider's eyes are at 0,0,0, x is right, y is up, -z is toward the TV. */
@@ -40,7 +40,38 @@ const LEVELS=[
     lines:[[2,"Lights out. Your phone is the flashlight."],[16,"Something's in those trees. Point at it."],[42,"No moon till Memphis."]]},
   {id:"static",name:"Inside the Static",where:"Its own house",say:"Every wall opens, and it knows you're home.",sky:"static",bug:"drone",speed:19,
     open:[[4,"F",.5],[9,"C",.5],[14,"L",.6],[19,"R",.6],[24,"D",.6],[34,"F",1],[42,"C",1],[50,"L",1],[50,"R",1],[58,"D",1]],from:"FFLLRRCCDD",path:["bumps","cork","left","drop","flip","right","loop","bumps","climb","left","cork"],
-    lines:[[2,"This is where it lives. Stay close."],[26,"It's copying your walls. Break them."],[52,"It's scared of you. Keep going."]]}
+    lines:[[2,"This is where it lives. Stay close."],[26,"It's copying your walls. Break them."],[52,"It's scared of you. Keep going."]]},
+  /* the travels: real places, moved to another time, another history or another planet. Drawn in ride-worlds.js */
+  {id:"spice",name:"Spice Wind",where:"Zanzibar, in a history where the boats learned to fly",say:"Sails on both sides, and clove smoke in the air.",sky:"spice",bug:"kite",speed:14,easy:1,
+    open:[[4,"L",1],[10,"R",1],[22,"F",1],[38,"D",.9],[56,"C",1]],from:"FLLRRRD",path:["float","left","climb","right","bumps","dive","left","float","right","climb"],
+    lines:[[2,"Smell that? Cloves. You can't? Pretend."],[12,"Wave at the boats. They have the right of way."],[40,"That's Stone Town, way down there."]]},
+  {id:"giants",name:"The Giants of Galway",where:"The west of Ireland, before anybody wrote it down",say:"They're asleep. Keep it that way.",sky:"giants",bug:"bat",speed:16,
+    open:[[4,"F",1],[14,"R",1],[24,"L",1],[40,"C",1],[60,"D",.8]],from:"FFLRRCD",path:["climb","left","drop","right","flat","climb","bumps","left","dive","right"],
+    lines:[[2,"Whisper. I mean it."],[16,"That's not a hill. Hills don't snore."],[42,"Mind the sheep. They were here first."]]},
+  {id:"falls",name:"The Falls That Fall Up",where:"Plitvice Nine, a planet that is all lakes",say:"The water goes the wrong way, and so do you.",sky:"falls",bug:"jelly",speed:14,easy:1,
+    open:[[4,"D",1],[12,"C",1],[26,"L",1],[32,"R",1],[50,"F",1]],from:"DDCCLRF",path:["climb","float","left","climb","right","float","drop","left","climb","bumps"],
+    lines:[[2,"Forget what you know about water."],[14,"See? Up. It does that here."],[52,"Every lake is a different blue. Pick one."]]},
+  {id:"clock",name:"Thirteen O'Clock",where:"Prague, inside the clock, at an hour that isn't real",say:"Gears on every side. Don't touch anything.",sky:"clock",bug:"gear",speed:16,
+    open:[[4,"F",1],[13,"C",1],[26,"L",1],[30,"R",1],[52,"D",1]],from:"FFLLRRCC",path:["bumps","right","climb","cork","left","drop","right","bumps","left","cork"],
+    lines:[[2,"Everybody sync your watches. Now ignore them."],[15,"Somebody added an extra hour. I like it in here."],[54,"If it bongs, cover your ears."]]},
+  {id:"canals",name:"The Canals of Mars",where:"New Venice, 2300",say:"Red rock, blue water, and boats that don't stop.",sky:"canals",bug:"mite",speed:17,
+    open:[[4,"D",1],[15,"L",1],[19,"R",1],[34,"F",1],[58,"C",1]],from:"FDDLLRR",path:["flat","left","right","bumps","left","drop","right","climb","left","right"],
+    lines:[[2,"Welcome to Mars. Keep your hands in the couch."],[17,"They built it all again, out here. Even the bridges."],[60,"Two moons tonight. One's just showing off."]]},
+  {id:"lantern",name:"Lantern River",where:"Hoi An, on the night a thousand years meet",say:"Every light is a wish. Let them go by.",sky:"lantern",bug:"kite",speed:12,easy:1,
+    open:[[4,"C",1],[14,"F",1],[26,"L",1],[30,"R",1],[48,"D",1]],from:"CCFFLRD",path:["float","left","flat","right","float","climb","left","dive","right","float"],
+    lines:[[2,"Look up first. Trust me."],[16,"Make a wish. Not out loud."],[50,"And there's the river. Same lights, twice."]]},
+  {id:"garden",name:"Supertree City",where:"Singapore, 2250",say:"The trees run the city now, and they're good at it.",sky:"garden",bug:"drone",speed:18,
+    open:[[4,"F",1],[12,"R",1],[20,"L",1],[36,"C",1],[58,"D",.9]],from:"FFLLRRC",path:["climb","right","left","loop","drop","right","climb","left","bumps","cork"],
+    lines:[[2,"This whole city breathes. You can feel it."],[22,"Those trees are taller than your school."],[38,"No littering. The trees will know."]]},
+  {id:"gold",name:"City of Gold",where:"Two miles under Johannesburg, 2199",say:"Down the old mine, where the gold sings.",sky:"gold",bug:"ember",dark:1,speed:18,
+    open:[[4,"D",1],[16,"F",1],[28,"L",1],[32,"R",1],[54,"C",1]],from:"DDFFLLRR",path:["dive","drop","left","bumps","right","drop","climb","left","loop","right"],
+    lines:[[2,"Going down. Pop your ears."],[18,"Point your phone. The gold shines back."],[34,"They call it Egoli. The place of gold."]]},
+  {id:"bazaar",name:"The Bazaar Between Worlds",where:"Istanbul, one street past the last one",say:"Carpets, lamps, and a price for everything.",sky:"bazaar",bug:"kite",speed:15,
+    open:[[4,"L",1],[8,"R",1],[24,"F",1],[42,"C",1],[60,"D",.8]],from:"FLLLRRRC",path:["left","bumps","right","left","climb","right","float","drop","left","right"],
+    lines:[[2,"Don't touch it unless you're buying it."],[14,"For you, half price. It's always half price."],[44,"That carpet's faster than this couch. Rude."]]},
+  {id:"iron",name:"Iron Sky",where:"Paris, 1889, the way the inventors dreamed it",say:"Balloons, brass and a tower that never stops.",sky:"iron",bug:"gear",speed:17,
+    open:[[4,"F",1],[14,"C",1],[24,"L",1],[28,"R",1],[50,"D",1]],from:"FFCCLR",path:["climb","climb","right","float","left","drop","loop","right","climb","left"],
+    lines:[[2,"It's 1889 and nobody told them they couldn't."],[16,"Honk at the balloons. They love it."],[52,"In this one, the tower kept going up."]]}
 ];
 const byId={};LEVELS.forEach(l=>byId[l.id]=l);
 /* [seconds, pitch in degrees, turn in degrees a second (left is +), speed times, extra] */

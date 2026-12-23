@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Johnson Family Game Night</title>
 <meta name="description" content="Johnson Family Game Night: party games on the TV, played on everyone’s phones.">
-<meta name="theme-color" content="#123d1d">
+<meta name="theme-color" content="#0b0820">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="Game Night">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-512.png">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23123d1d'/%3E%3Ctext x='32' y='46' font-size='40' text-anchor='middle' font-family='Arial Black' fill='%23f6c21c'%3EG%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0820'/%3E%3Ctext x='32' y='46' font-size='40' text-anchor='middle' font-family='Arial Black' fill='%2335e2ff'%3EG%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@400;600;800&display=swap">
@@ -466,47 +466,11 @@ header.top .round-tag{min-width:0;text-align:right;overflow-wrap:anywhere}
 .rate.compact .stars button svg{width:28px;height:28px}
 @media (prefers-reduced-motion:no-preference){.stars button{transition:transform .15s ease,color .15s ease}.stars button:hover{transform:scale(1.18) rotate(-6deg)}.stars button.on{animation:pop .4s ease both}}
 
-/* ---------- intro scene ---------- */
-.intro{display:none}
-.intro-on .intro{display:grid;place-items:center;position:fixed;inset:0;z-index:100;overflow:hidden;cursor:pointer;
-  background:radial-gradient(circle at 50% 45%,#1d5a26 0%,#0b1f0f 55%,#050805 100%);clip-path:circle(150% at 50% 50%)}
+/* ---------- the opening (cockpit.js) covers the page until it is ready ---------- */
 .intro-on body{overflow:hidden}
-.intro-stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:16px}
-.intro-logo{position:relative;width:min(760px,86vw)}
-.intro-logo img{display:block;width:100%;height:auto;filter:drop-shadow(0 12px 30px rgba(0,0,0,.6))}
-.intro-shine{position:absolute;inset:0;-webkit-mask:url(logo.png) center/contain no-repeat;mask:url(logo.png) center/contain no-repeat;
-  background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.85) 50%,transparent 65%);background-size:250% 100%;background-position:150% 0;mix-blend-mode:screen}
-.intro-presents{margin:0;font-size:clamp(.8rem,2.2vw,1.1rem);letter-spacing:.5em;text-transform:uppercase;font-weight:800;color:var(--sky)}
-.intro-title{margin:0;font-family:var(--display);font-style:italic;font-size:clamp(2.6rem,10vw,6.5rem);line-height:.9;
-  background:linear-gradient(180deg,#e4291f 0%,#e4291f 30%,#3fb02f 62%,#2a1a0c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1.5px var(--sky);filter:drop-shadow(3px 4px 0 rgba(0,0,0,.6))}
-.intro-rays{position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg,rgba(246,194,28,.07) 0 8deg,transparent 8deg 22deg);opacity:0}
-.intro-bars{position:absolute;inset:0;pointer-events:none}
-.intro-bars i{position:absolute;left:-20%;width:140%;height:34%;transform:translateX(-110%) skewY(-8deg)}
-.intro-bars i:nth-child(1){top:0;background:var(--berry)}.intro-bars i:nth-child(2){top:33%;background:var(--sky)}.intro-bars i:nth-child(3){top:66%;background:var(--lav)}
-.intro-skip{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:rgba(255,255,255,.45)}
-.intro.intro-out{animation:introOut .7s cubic-bezier(.7,0,.3,1) forwards}
-@media (prefers-reduced-motion:no-preference){
-  .intro-bars i{animation:barSweep .95s cubic-bezier(.7,0,.3,1) both}
-  .intro-bars i:nth-child(2){animation-delay:.08s}.intro-bars i:nth-child(3){animation-delay:.16s}
-  .intro-rays{animation:raysIn 1s ease .6s forwards,spin 30s linear .6s infinite}
-  .intro-logo{animation:logoIn 1.1s cubic-bezier(.2,1.25,.4,1) .55s both}
-  .intro-shine{animation:shine 1.1s ease-in-out 1.5s both}
-  .intro-presents{animation:fadeUp .6s ease 1.8s both}
-  .intro-title{animation:titleIn .8s cubic-bezier(.2,1.4,.4,1) 2.2s both}
-  .intro-skip{animation:fadeUp .6s ease 1.2s both}
-  .intro.intro-out .intro-stage{animation:stageOut .7s ease-in forwards}
-}
-@media (prefers-reduced-motion:reduce){.intro-bars{display:none}.intro-stage{animation:fadeUp .6s ease both}.intro.intro-out{animation:fadeOut .45s ease forwards}}
-@keyframes barSweep{0%{transform:translateX(-110%) skewY(-8deg)}45%{transform:translateX(0) skewY(-8deg)}100%{transform:translateX(110%) skewY(-8deg)}}
-@keyframes raysIn{to{opacity:1}}
-@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes logoIn{0%{opacity:0;transform:scale(2.3);filter:blur(14px)}100%{opacity:1;transform:none;filter:none}}
-@keyframes shine{from{background-position:150% 0}to{background-position:-60% 0}}
-@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-@keyframes fadeOut{to{opacity:0}}
-@keyframes introOut{to{clip-path:circle(0% at 50% 50%)}}
-@keyframes stageOut{to{transform:scale(1.25);opacity:0}}
+.intro-on body::before{content:"";position:fixed;inset:0;z-index:99;background:#030208}
 
+@keyframes spin{to{transform:rotate(360deg)}}
 /* ---------- transition scenes ---------- */
 .trans{position:fixed;inset:0;z-index:90;pointer-events:none;display:grid;place-items:center;visibility:hidden;overflow:hidden}
 .trans.go{visibility:visible}
@@ -885,19 +849,10 @@ button.uc{cursor:pointer;transition:transform .12s ease}
   .lad-lane.done{animation:pop .5s ease both}
 }
 </style>
-<link rel="stylesheet" href="story.css?v=202612260100">
+<link rel="stylesheet" href="story.css?v=202612270100">
+<link rel="stylesheet" href="cockpit.css?v=202612270100">
 </head>
 <body>
-<div id="intro" class="intro" aria-hidden="true">
-  <div class="intro-rays"></div>
-  <div class="intro-bars"><i></i><i></i><i></i></div>
-  <div class="intro-stage">
-    <div class="intro-logo"><img src="logo.png" alt="" width="1100" height="683"><span class="intro-shine"></span></div>
-    <p class="intro-presents">presents</p>
-    <p class="intro-title">Family Game Night</p>
-  </div>
-  <span class="intro-skip">Tap to skip</span>
-</div>
 <script>try{if(!sessionStorage.getItem("gn:intro")&&!/[?&]pin=/i.test(location.search)&&!/^#[A-Za-z]{4}$/.test(location.hash))document.documentElement.classList.add("intro-on")}catch(e){}</script>
 <div id="trans" class="trans" aria-hidden="true"><div class="trans-bars"><i></i><i></i><i></i></div><div class="trans-card"><small></small><b></b></div></div>
 <div class="wrap" id="app">
@@ -1354,37 +1309,38 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="bg.js?v=202612260100"></script>
-<script src="fx.js?v=202612260100"></script>
-<script src="avatars.js?v=202612260100"></script>
-<script src="worlds.js?v=202612260100"></script>
-<script src="world.js?v=202612260100"></script>
-<script src="missions.js?v=202612260100"></script>
-<script src="league.js?v=202612260100"></script>
-<script src="score.js?v=202612260100"></script>
-<script src="tutorials.js?v=202612260100"></script>
-<script src="content.js?v=202612260100"></script>
-<script src="games/taboo.js?v=202612260100"></script>
-<script src="games/wave.js?v=202612260100"></script>
-<script src="games/mafia.js?v=202612260100"></script>
-<script src="games/spades.js?v=202612260100"></script>
-<script src="games/stack.js?v=202612260100"></script>
-<script src="games/locked.js?v=202612260100"></script>
-<script src="games/stage3d.js?v=202612260100"></script>
-<script src="games/dnd-stories.js?v=202612260100"></script>
-<script src="games/dnd.js?v=202612260100"></script>
-<script src="games/chess.js?v=202612260100"></script>
-<script src="games/floor.js?v=202612260100"></script>
-<script src="games/ladder-words.js?v=202612260100"></script>
-<script src="games/ladder.js?v=202612260100"></script>
-<script src="games/buckets.js?v=202612260100"></script>
-<script src="link.js?v=202612260100"></script>
-<script src="games/run-sim.js?v=202612260100"></script>
-<script src="games/run3d.js?v=202612260100"></script>
-<script src="games/runback.js?v=202612260100"></script>
-<script src="games/race-sim.js?v=202612260100"></script>
-<script src="games/race3d.js?v=202612260100"></script>
-<script src="games/racer.js?v=202612260100"></script>
-<script src="app.js?v=202612260100"></script>
+<script src="bg.js?v=202612270100"></script>
+<script src="fx.js?v=202612270100"></script>
+<script src="avatars.js?v=202612270100"></script>
+<script src="worlds.js?v=202612270100"></script>
+<script src="world.js?v=202612270100"></script>
+<script src="missions.js?v=202612270100"></script>
+<script src="league.js?v=202612270100"></script>
+<script src="score.js?v=202612270100"></script>
+<script src="cockpit.js?v=202612270100"></script>
+<script src="tutorials.js?v=202612270100"></script>
+<script src="content.js?v=202612270100"></script>
+<script src="games/taboo.js?v=202612270100"></script>
+<script src="games/wave.js?v=202612270100"></script>
+<script src="games/mafia.js?v=202612270100"></script>
+<script src="games/spades.js?v=202612270100"></script>
+<script src="games/stack.js?v=202612270100"></script>
+<script src="games/locked.js?v=202612270100"></script>
+<script src="games/stage3d.js?v=202612270100"></script>
+<script src="games/dnd-stories.js?v=202612270100"></script>
+<script src="games/dnd.js?v=202612270100"></script>
+<script src="games/chess.js?v=202612270100"></script>
+<script src="games/floor.js?v=202612270100"></script>
+<script src="games/ladder-words.js?v=202612270100"></script>
+<script src="games/ladder.js?v=202612270100"></script>
+<script src="games/buckets.js?v=202612270100"></script>
+<script src="link.js?v=202612270100"></script>
+<script src="games/run-sim.js?v=202612270100"></script>
+<script src="games/run3d.js?v=202612270100"></script>
+<script src="games/runback.js?v=202612270100"></script>
+<script src="games/race-sim.js?v=202612270100"></script>
+<script src="games/race3d.js?v=202612270100"></script>
+<script src="games/racer.js?v=202612270100"></script>
+<script src="app.js?v=202612270100"></script>
 </body>
 </html>

@@ -27,7 +27,7 @@ window.GN_BG=(function(){
   function newGlyph(any){return {x:Math.random(),y:any?Math.random():1.08,z:.4+Math.random()*.9,t:GL[Math.floor(Math.random()*GL.length)],rot:Math.random()*6,vr:(Math.random()-.5)*.01,sway:Math.random()*6}}
   const stars=[];for(let i=0;i<(phone?40:90);i++)stars.push({x:Math.random(),y:Math.random()*.7,r:Math.random()*1.4+.3,p:Math.random()*6});
   const sparks=[];
-  let last=performance.now(),raf=0,running=false;
+  let last=performance.now(),raf=0,running=false,hushed=false;
   function hexA(h,a){const n=parseInt(h.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}
   function frame(now){
     const dt=Math.min(50,now-last);last=now;
@@ -57,11 +57,12 @@ window.GN_BG=(function(){
     g.globalAlpha=1;
     raf=requestAnimationFrame(frame);
   }
-  function start(){if(running||reduce)return;running=true;last=performance.now();raf=requestAnimationFrame(frame)}
+  function start(){if(running||reduce||hushed)return;running=true;last=performance.now();raf=requestAnimationFrame(frame)}
   function stop(){running=false;cancelAnimationFrame(raf)}
   document.addEventListener("visibilitychange",()=>{document.hidden?stop():start()});
   if(reduce){frame(performance.now());stop()}else start();
   return {
-    mood(m){const n=MOODS[m]||MOODS.calm;if(n===mood)return;mood=n;document.body.dataset.mood=m;if(reduce){frame(performance.now());cancelAnimationFrame(raf)}}
+    off(){hushed=true;stop()}, // the ship draws the sky instead (cockpit.js)
+    mood(m){const n=MOODS[m]||MOODS.calm;if(n===mood)return;mood=n;document.body.dataset.mood=m;if(reduce&&!hushed){frame(performance.now());cancelAnimationFrame(raf)}}
   };
 })();

@@ -128,7 +128,7 @@ const $=id=>document.getElementById(id);
 const VIEWS=["vCup","vBoard","vHome","vSetup","vPass","vClues","vVote","vGuess","vResult","vHost","vJoin","vPlayer"];
 function show(id){const was=VIEWS.find(v=>!$(v).hidden);
   if(id!=="vHost"&&id!=="vPlayer"){FX.setGame(null);WORLD.set((id==="vPass"||id==="vClues"||id==="vVote"||id==="vResult")&&typeof game!=="undefined"&&game?game.type:null);CINE.stop(true);TUT.stop()}
-  setMood(id==="vPass"?"hype":id==="vVote"||id==="vGuess"?"tense":id==="vResult"?"party":id==="vHost"&&typeof H!=="undefined"&&H?moodFor(H.game,H.phase):"calm");if(booted&&was&&was!==id&&!Trans.busy()&&["vHome","vSetup","vJoin","vHost","vPlayer"].includes(id))Trans.play();VIEWS.forEach(v=>{$(v).hidden=v!==id});document.body.classList.toggle("at-home",id==="vHome");window.scrollTo(0,0);if(was!==id&&id!=="vHost"&&id!=="vPlayer")animIn($(id));if(booted)saveBtn();if(typeof Music!=="undefined")Music.sync()}
+  setMood(id==="vPass"?"hype":id==="vVote"||id==="vGuess"?"tense":id==="vResult"?"party":id==="vHost"&&typeof H!=="undefined"&&H?moodFor(H.game,H.phase):"calm");if(booted&&was&&was!==id&&!Trans.busy()&&["vHome","vSetup","vJoin","vHost","vPlayer"].includes(id))Trans.play();VIEWS.forEach(v=>{$(v).hidden=v!==id});document.body.classList.toggle("at-home",id==="vHome");window.scrollTo(0,0);if(was!==id&&id!=="vHost"&&id!=="vPlayer")animIn($(id));if(booted)saveBtn();if(window.GN_SHIP)GN_SHIP.view(id);if(typeof Music!=="undefined")Music.sync()}
 function el(tag,attrs,...kids){const e=document.createElement(tag);if(attrs)for(const k in attrs){const v=attrs[k];if(v==null)continue;if(k==="class")e.className=v;else if(k==="text")e.textContent=v;else if(k.startsWith("on"))e[k]=v;else e.setAttribute(k,v)}kids.forEach(c=>c!=null&&e.append(c));return e}
 function rnd(n){try{const u=new Uint32Array(1);crypto.getRandomValues(u);return u[0]%n}catch(e){return Math.floor(Math.random()*n)}}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -622,6 +622,7 @@ function renderHome(){
   if(kept){const s=kept[1],g=s.one||s.game;$("goJoin").before(el("div",{class:"resume"},el("span",{text:"You have a saved "+GAMES[g].name+" game from "+savedWhen(s.at)+"."}),
     el("button",{class:"btn-small",text:"Continue",onclick:()=>{if(s.one){setGame(g);mode="local";return continueLocal(kept[0])}cupPlay(g)}})))}
   $("homeNote").textContent=sb?"":"The live game server didn't load. Check your connection; one-phone games still work.";
+  if(window.GN_SHIP)GN_SHIP.sync();
 }
 
 /* ---------- setup ---------- */
@@ -2160,18 +2161,6 @@ const CORE={
   setCards:cards=>api({action:"setCards",code:H.code,hostToken:H.hostToken,game:H.game,round:H.round,cards})
 };
 Object.values(PLUG).forEach(g=>{if(g.init)g.init(CORE)});
-/* ---------- intro: Adventures with the Johnsons logo scene, then the home screen ---------- */
-(function intro(){
-  const box=$("intro");if(!box||!document.documentElement.classList.contains("intro-on"))return;
-  try{sessionStorage.setItem("gn:intro","1")}catch(e){}
-  let done=false;
-  const end=fast=>{if(done)return;done=true;box.classList.add("intro-out");setTimeout(()=>{document.documentElement.classList.remove("intro-on");box.remove()},fast?450:700)};
-  const len=FX.reduce?1500:3000;
-  const t=setTimeout(()=>end(false),len);
-  const skip=()=>{clearTimeout(t);FX.play("whoosh");end(true)};
-  box.addEventListener("click",skip);
-  document.addEventListener("keydown",function k(e){if(!done){skip()}document.removeEventListener("keydown",k)},{once:true});
-})();
 /* ---------- boot ---------- */
 const qs=new URLSearchParams(location.search);
 const pinIn=(qs.get("pin")||location.hash.replace("#","")||"").toUpperCase().replace(/[^A-Z]/g,"");
@@ -2186,5 +2175,6 @@ if(pinIn.length===4){
 }else if(!touchDevice&&savedHost&&sb&&Date.now()-savedHost.at<12*3600e3){mode="host";resumeRoom(savedHost)}
 else if(touchDevice&&lastMe&&sb&&Date.now()-(lastMe.at||0)<6*3600e3){mode="player";startPlayer(lastRoom,lastMe)}
 else show("vHome");
+if(document.documentElement.classList.contains("intro-on")){try{sessionStorage.setItem("gn:intro","1")}catch(e){}window.GN_SHIP?GN_SHIP.intro():document.documentElement.classList.remove("intro-on")}
 booted=true;
 })();

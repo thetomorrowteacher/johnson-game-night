@@ -85,4 +85,12 @@ Every game is its own place. **Adventures** (`dnd`, `glitch`, `escape`, `mafia`,
 The server function source lives in `supabase/functions/gamenight/index.ts` (actions: create, join, touch, deal, dealCards, setCards, card, reveal, ratings, rate, score, leaders, cupStart, cup, cupEnd). Its table changes are in `supabase/migrations/`.
 
 ## Background and motion
-`bg.js` draws the animated background (drifting color lights, floating suits, stars and dice) and changes mood with the game. Screen changes rotate between bar, iris, stripe and curtain transitions. Everything respects reduced-motion settings.
+`bg.js` keeps the mood of the screen; its old drifting background is off now that the ship draws the sky (`cockpit.js`). Screen changes rotate between bar, iris, stripe and curtain transitions. Everything respects reduced-motion settings.
+
+## The home screen: the Banniker's cockpit
+
+On a TV or laptop the home screen is the ship's cockpit (`cockpit.js`, `cockpit.css`): the crew from behind in their seats, space and other times going past the window, and each game a place on the flight console. Arrow keys, clicks or taps pick a place and Enter flies there, which presses that game's own button in `index.html`. Left alone, the ship drifts on to the next place by itself. Phones and tall screens see the same sky above the list of games. A new game needs only its `.game-tile` article; its place and year come from `missions.js`, and Morpheus' line about it from `LINES` in `cockpit.js`.
+
+The opening plays once per visit, can be skipped, and is short on phones. People who ask their device for less motion get a still sky and no opening flight. The sky also stands behind every other screen that isn't inside a game's own world.
+
+`tools/title-cards.js` paints the title cards in `tiles/` from Dot's character packs (kept in Drive). Give each card its own scene and poses nobody else is using.

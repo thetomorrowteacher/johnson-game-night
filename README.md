@@ -47,6 +47,10 @@ Game Show Grind plays on the home screen. Cuts from Lofi Gameshow, Spin the Wrec
 - Tonight's leaderboard lives on the TV for as long as the room is open, survives a reload, and shows in the lobby on the TV and on phones.
 - The all-time leaderboard is stored in `gamenight_scores`, one row per person per finished round. A family character is one person on every phone; guests go by name. Rounds that fail to save wait on the TV and are sent again.
 
+## Save and exit
+Every game has a "Save and exit" button at the top of the TV and of every phone in the round (a phone asks once more first). It keeps the whole round in the TV's browser, one save per game, and takes everybody back to the lobby. "Continue" is in the lobby and on the home screen. People are matched by phone, then character, then name, so a saved game can go on another night in a new room, with somebody missing if enough players are there. The save is used up when the game ends. One-phone games save on that phone.
+A plugin game that keeps things outside `K.H.ext` or waits on a timer adds `freeze`, `thaw` and `thawed` (see "save and exit" in app.js). Flaugin's secret word lives on the server, so continuing it uses the `redeal` action of the edge function.
+
 ## Tournaments and friends
 - A tournament runs tonight until somebody ends it, or for 3 days, a week or a month. It can have a planned list of games or count anything you play. While one is on, every finished round on that TV counts.
 - Each has a 5-letter code. Any TV can open it with the code and keep playing. Only the TV that started it can end it. Stored in `gamenight_cups`; its rounds are rows in `gamenight_scores` with that `cup`.

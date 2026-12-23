@@ -322,6 +322,7 @@ window.GN_PLUGINS[ID]={
     rules:["Two teams, one board. Your phone is one piece, or a few if the family is small. Move the way that piece moves, whenever it's ready.","Land on an enemy to attack. Knock them out and you take the tile and level up. If they're still standing, they hit back.","Every piece has a power: Rally, Storm, Shield, Heal, Charge or Second Wind.","Get knocked out and you're back in 10 seconds as a Pawn. Walk a Pawn all the way across and it becomes a Queen.","A King with a teammate right beside them only takes half damage, so break up the guards first.","Take the other King to win: +3 each. MVP: +2. The one who took the King: +2."]},
   defaults:{mode:"live",speed:1,mins:5},startPhase:"muster",cardPhases:[],
   init(core){K=core;setInterval(tick,200)},
+  thaw(){built=""},thawed(ph){const x=X();if(ph==="battle"&&x.won!=null){x.over=0;finish()}},
   cfgRows(box,c,set,segRow){
     box.append(segRow("How to play",[["live","Live, no turns"],["turns","Take turns"]],c.mode,set("mode"),"Take turns: each side gets 30 seconds, and everybody moves."));
     box.append(segRow("Speed",[[1.5,"Chill"],[1,"Real"],[.7,"Fast"]],c.speed,set("speed")));

@@ -419,6 +419,8 @@ window.GN_PLUGINS[ID]={
   defaults:{story:"next",diff:1,time:30},
   startPhase:"heroes",cardPhases:["heroes","story","check","outcome","battle","resolve","level","mercy","result"],
   init(core){K=core;setInterval(tick,250)},
+  /* a round that was still being shown has already happened, so go on to what comes after it */
+  thaw(){stopPlay();castKey=""},thawed(ph){if(ph==="resolve")afterRound()},
   cfgRows(box,c,set,segRow){
     box.append(segRow("Adventure",Object.entries(D.STORIES).map(([k,s])=>[k,s.name]).concat([["next","Next one"]]),c.story,set("story")));
     box.append(segRow("How tough",[[.8,"Chill"],[1,"Real"],[1.25,"No mercy"]],c.diff,set("diff")));

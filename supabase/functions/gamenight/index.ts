@@ -161,6 +161,24 @@ Deno.serve(async (req) => {
       return json({ round, fibCount: nFib, clown: !!clown });
     }
 
+    // Flaugin again, from a saved game: the same word and the same Flauger(s), dealt as a new round.
+    if (action === "redeal") {
+      const code = cleanCode(body.code);
+      const room = await hostRoom(code, body.hostToken);
+      if (!room) return err("Not the host of this room.", 403);
+      const ids = Array.isArray(body.playerIds) ? [...new Set(body.playerIds.map(String))] : [];
+      if (ids.length < 3 || ids.length > 30) return err("Need 3 to 30 players.");
+      if (!(await validPlayers(code, ids))) return err("Some players aren't in this room.");
+      const word = String(body.word ?? "").trim().slice(0, 40);
+      const fib = Array.isArray(body.fib) ? body.fib.map(String).filter((id) => ids.includes(id)) : [];
+      if (!word || !fib.length) return err("The Flauger from this saved game isn't here.");
+      const clown = ids.includes(String(body.clown)) ? String(body.clown) : null;
+      const round = (room.round ?? 0) + 1;
+      const { error } = await db.from(ROOMS).update({ game: "flaugin", cards: null, round, word, pack: String(body.pack ?? "").slice(0, 40), hint: body.hint !== false, fib, clown, updated_at: new Date().toISOString() }).eq("code", code);
+      if (error) throw error;
+      return json({ round });
+    }
+
     // Other games: the TV builds each player's private card and the server hands each phone only its own.
     // Starts a new round (phones refetch their card when the round changes).
     if (action === "dealCards") {

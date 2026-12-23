@@ -267,13 +267,15 @@ function footer(main){
   return true;
 }
 /* the small line in the header */
-function tag(){const H=A.H;if(!H)return "";const t=T();return (on()?"Stop "+(t.i+1)+" of "+t.n+" · ":"")+(H.level?H.level.name:"")}
+function tag(){const H=A.H;if(!H)return "";const t=T();return (on()?"Stop "+(t.i+1)+" of "+t.n+(ownHud()?"":" · "):"")+(H.level&&!ownHud()?H.level.name:"")}
+/* a game that shows its own hearts and level name (hud:"own") gets only the stop number here */
+const ownHud=()=>(A.PLUG[A.H.game]||{}).hud==="own";
 function paintHud(){
   let h=document.getElementById("tourHud");const H=A.H,show=H&&A.mode==="host"&&H.phase!=="lobby"&&H.run&&(on()||H.level);
-  if(!show){if(h)h.remove();return}
+  if(!show||!on()&&ownHud()){if(h)h.remove();return}
   const s=tag(),n=H.run.own&&H.phase!=="result"&&H.ext&&H.ext.lives>=0?H.ext.lives:H.run.hearts,key=s+"|"+n+"|"+H.game;
   if(!h){h=mk("div","");h.id="tourHud";const at=document.getElementById("roundTag");at.parentNode.insertBefore(h,at)}
-  if(h.dataset.k===key)return;h.dataset.k=key;h.textContent="";h.append(mk("span","",s));if(H.run.won!==null&&(crewGame(H.game)||H.run.own))h.append(hearts(n));
+  if(h.dataset.k===key)return;h.dataset.k=key;h.textContent="";h.append(mk("span","",s));if(!ownHud()&&H.run.won!==null&&(crewGame(H.game)||H.run.own))h.append(hearts(n));
 }
 /* games the whole crew wins or loses together */
 const crewGame=g=>{const p=A.PLUG[g];return p&&p.won?p.crew!==false:["flaugin","copycat","glitch","rules","mafia","escape","dnd","runback"].includes(g)};

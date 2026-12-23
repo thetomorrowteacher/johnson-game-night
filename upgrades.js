@@ -28,10 +28,10 @@ function crew(id){if(!A||!A.H)return 0;const r=A.H.phase==="lobby"?A.phones():A.
 /* three to pick from: one from the game just played when it has any, the rest from the list, never one that is full */
 function offer(c,g){const open=u=>(c.up[u.id]||0)<(u.max||1),own=A.shuffle((A.PLUG[g]&&A.PLUG[g].upgrades||[]).filter(open)).slice(0,1);return own.concat(A.shuffle(LIST.filter(open))).slice(0,3).map(u=>u.id)}
 /* after every round. won: did the crew win, null when people played against each other. best: who scored the most */
-function earn(won,top){
+function earn(won,top,times){
   const H=A.H,c=all(),news=[];
   H.roster.filter(p=>!p.cpu).forEach(p=>{const k=keyOf(p),x=c[k]=c[k]||{name:p.name,av:p.av,rank:0,xp:0,up:{},due:0};x.name=p.name;x.av=p.av;
-    const got=Math.round((10+(won?10:0)+(top.includes(p.pid)?8:0))*(1+.15*(x.up.study||0)));x.xp+=got;x.got=got;
+    const got=Math.round((10+(won?10:0)+(top.includes(p.pid)?8:0))*(1+.15*(x.up.study||0))*(times||1));x.xp+=got;x.got=got;
     while(x.xp>=need(x.rank)){x.xp-=need(x.rank);x.rank++;x.due=(x.due||0)+1;news.push(p.pid)}
     if(x.due&&!(x.offer&&x.offer.length)){x.offer=offer(x,H.game);if(!x.offer.length)x.due=0}});
   S().set("crew",c);return news;

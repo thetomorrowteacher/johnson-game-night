@@ -50,7 +50,7 @@ const CINE=window.GN_CINE||{play(){return 0},stop(){},playing(){return false}};
 const SCORE=window.GN_SCORE||{go(){},cue(){return 0},stop(){},has(){return false},unlock(){},volume(){}};
 const AV=window.GN_AV||null;
 const MISSION=window.GN_MISSION||null;
-const TOUR=window.GN_TOUR||null,CPU=window.GN_CPU||null,GO=window.GN_GO||null,SAGA=window.GN_SAGA||null,SAVE=window.GN_SAVE||null,UP=window.GN_UP||null;
+const TW=window.GN_TWISTS||null,BEATS=window.GN_BEATS||null,TOUR=window.GN_TOUR||null,CPU=window.GN_CPU||null,GO=window.GN_GO||null,SAGA=window.GN_SAGA||null,SAVE=window.GN_SAVE||null,UP=window.GN_UP||null;
 const TUT=window.GN_TUT||{play(){},stop(){},has(){return false},playing(){return false}};
 function story(g){return WORLD.has(g)}
 /* Locked In has a place for each room, and Dungeons & Johnsons for each story. */
@@ -256,7 +256,7 @@ Object.keys(PLUG).forEach(id=>{GAMES[id]=PLUG[id].config;if(PLUG[id].defaults)CF
 const cfgBase=g=>Object.assign({},CFG_DEFAULTS[g]||{},store.get("cfg:"+g,{}));
 /* clock settings a "Slow the Clock" upgrade stretches */
 const CLOCKS=["turn","ask","timer","time","clock","day"];
-function cfg(g){const c=cfgBase(g);if(H&&H.game===g&&mode!=="local"){if(TOUR)Object.assign(c,TOUR.set(g));if(H.level&&H.level.set)Object.assign(c,H.level.set);if(TOUR)TOUR.cap(g,c);
+function cfg(g){const c=cfgBase(g);if(H&&H.game===g&&mode!=="local"){if(TOUR)Object.assign(c,TOUR.set(g));if(H.level&&H.level.set)Object.assign(c,H.level.set);if(TOUR)TOUR.cap(g,c);if(TW&&H.phase!=="lobby"||TW&&dealing)TW.cfg(c);
   const slow=UP&&(dealing||H.phase!=="lobby")?UP.crew("clock"):0;if(slow)CLOCKS.forEach(k=>{if(c[k]>=10)c[k]=Math.round(c[k]*(1+slow*.1))})}return c}
 /* ---------- levels ----------
    Every game has about ten (levels.js, or `levels` in games/*.js): {id,name,say,set, and whatever else the game reads from H.level}.
@@ -1104,7 +1104,7 @@ function publicState(){
 function broadcast(){if(ch&&H)ch.send({type:"broadcast",event:"state",payload:publicState()}).catch(()=>{})}
 function setPhase(p){const prev=H.phase;H.phase=p;if(TOUR&&p==="result")TOUR.settle();if(p==="result"&&H.saveId){if((saves()[H.game]||{}).id===H.saveId)putSave(H.game,null);H.saveId=null}if(p==="result"||p==="lobby")bank(p==="result");H.epoch=Math.max(Date.now(),(H.epoch||0)+1);H.rv={};if(p==="talk")H.checks={};H.lastSec=null;H.clock=newClock(buildSeq(H.game,p,H.order));H.endsAt=H.clock.endsAt;broadcast();renderHost();saveHost();Music.sync();if(mode==="host"){if(p==="result"&&SAVE){SAVE.flush();ch.send({type:"broadcast",event:"keep",payload:{x:SAVE.pack()}}).catch(()=>{})}phaseFx(p,prev);if(SAGA&&SAGA.phase&&seasonOn())SAGA.phase(H.game,p,H.round)}}
 /* Switching games from the lobby. The last game's table (H.ext) means nothing to the next one. */
-function toLobby(g){dropAuto();H.level=null;if(H.game!==g){H.ext=null;H.run=null}H.game=g;H.phase="lobby";H.epoch=Math.max(Date.now(),(H.epoch||0)+1)}
+function toLobby(g){dropAuto();H.level=null;H.twist=null;if(H.game!==g){H.ext=null;H.run=null}H.game=g;H.phase="lobby";H.epoch=Math.max(Date.now(),(H.epoch||0)+1)}
 function noteJoins(){
   if(!H)return;let any=false;
   people().forEach(p=>{if(!H.known.has(p.pid)){H.known.add(p.pid);if(H.knownInit){H.fresh[p.pid]=Date.now();any=true}}});
@@ -1122,7 +1122,7 @@ function phaseFx(p,prev){
   TUT.stop();
   if(story(H.game)){
     const c=p==="lobby"?null:cineFor(p,prev);
-    if(c&&H.level&&(!prev||prev==="lobby"||prev==="result"))c[1].level=H.level;
+    if(c&&H.level&&(!prev||prev==="lobby"||prev==="result"))c[1].level=TW&&TW.get()?{name:H.level.name+" · "+TW.get().name,say:TW.get().say}:H.level;
     if(c){const ms=playCine(c[0],c[1]);if(!(PLUG[H.game]&&PLUG[H.game].cine))holdClock(ms)}else if(p!=="lobby"&&p!==prev)cue("transition");
     ANN.clear();
     if(p==="result"){const win=hostWon();setTimeout(()=>{if(win)FX.confetti()},c?Math.min(2400,(c[1].ms||3000)*.5):900)}
@@ -1162,7 +1162,7 @@ function pickOddHost(ids,count){
 }
 async function hostDeal(){
   const G=GAMES[H.game];const ph=phones();if(ph.length<G.min||dealing)return;dealing=true;H.saveId=null;H.savedNote="";renderHost();
-  const oldLevel=H.level;H.level=pickLevel(H.game,ph.length);
+  const oldLevel=H.level;H.level=pickLevel(H.game,ph.length);if(TW)H.level=TW.deal(H.level);
   const roster=buildRoster();const ids=roster.map(x=>x.pid);
   try{
     if(H.game==="flaugin"){
@@ -2279,7 +2279,7 @@ function launchTrip(t,run){
 }
 if(CPU)CPU.init({get H(){return H},get mode(){return mode},GAMES,PLUG,AV,FX,EV,el,store,api,rnd,humans:people,trip:()=>!!(TOUR&&TOUR.on()),saveHost,broadcast,renderHost,nameOf,cast:avOf,seg:()=>clockSeg(H.clock),lean:leanCounts,testEntry,
   pack:()=>PACKS[H.packId]||{words:[]},rulePool:k=>C.rules[k],finishGuess:hit=>{if(H.phase==="guess")hostFinish(hit?"stole":"caught")},
-  busy:()=>$("vHost").hidden||dealing||H.revealing||CINE.playing()||TUT.playing()||!!(LEAGUE&&LEAGUE.playing())||!!document.querySelector("dialog[open]")});
+  busy:()=>$("vHost").hidden||dealing||!!(GO&&GO.voting())||H.revealing||CINE.playing()||TUT.playing()||!!(LEAGUE&&LEAGUE.playing())||!!document.querySelector("dialog[open]")});
 if(UP)UP.init({get H(){return H},PLUG,AV,FX,el,shuffle,whoKey,avOf,people,phones,broadcast,renderHost});
 if(TOUR)TOUR.init({people,CPU,get H(){return H},get mode(){return mode},GAMES,PLUG,AV,FX,CINE,el,store,shuffle,phones,whoKey,leaderList,saveHost,broadcast,renderHost,hostDeal,launch:launchTrip,
   ready:()=>!$("vHome").hidden&&!document.querySelector(".cine,.tut,dialog[open]"),
@@ -2287,6 +2287,11 @@ if(TOUR)TOUR.init({people,CPU,get H(){return H},get mode(){return mode},GAMES,PL
   /* pick the interrupted round back up when enough of its people are here: a function, or null */
   lost(g){const s=lostRound(g);return s&&Object.keys(matchSave(s)).length>=GAMES[g].min?()=>continueGame(g):null},watch(g){watchTut(g,true);return TUT.playing()},goLobby(g){setGame(g);toLobby(g);H.err="";setTag(GAMES[g].name+" · Room "+H.code);broadcast();saveHost();renderHost();Music.sync();setTimeout(()=>watchTut(g,true),900)}});
 if($("tripBtn"))$("tripBtn").onclick=()=>TOUR&&TOUR.showPick();
+const inRound=()=>!!H&&mode==="host"&&!$("vHost").hidden&&H.phase!=="lobby"&&H.phase!=="result";
+if(TW)TW.init({get H(){return H},get mode(){return mode},store,shuffle,people,live:inRound,on:()=>!!(TOUR&&TOUR.on()),stop:()=>H.tour?H.tour.i:0,name:g=>GAMES[g].name,busy:v=>TOUR.busy(v),crewGame:g=>!!TOUR&&TOUR.crewGame(g)&&!TOUR.ownLives(g),sound:n=>FX.play(n)});
+if(BEATS)BEATS.init({get H(){return H},get mode(){return mode},PLUG,AV,store,shuffle,people,live:inRound,hold:holdClock,who:p=>avOf(p.pid),trip:()=>!!(TOUR&&TOUR.on()),sound:n=>FX.play(n),
+  busy:()=>dealing||H.revealing||GO.scenes()>0||GO.voting()||CINE.playing()||TUT.playing()||!!(LEAGUE&&LEAGUE.playing())||!!document.querySelector("dialog[open]"),
+  standing:()=>TOUR.standing(),give:(p,n)=>TOUR.give(p,n),heart:n=>TOUR.heart(n),xp:(p,n)=>{if(UP)UP.give(p,n)},after:()=>{broadcast();renderHost();saveHost()}});
 /* ---------- boot ---------- */
 const qs=new URLSearchParams(location.search);
 const pinIn=(qs.get("pin")||location.hash.replace("#","")||"").toUpperCase().replace(/[^A-Z]/g,"");

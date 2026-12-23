@@ -14,6 +14,10 @@ const AIR={half:.8,rush:.5,mirror:1.2,dark:1.2,steal:1.2};
 const PLAN={3:[[1],[2,3],[4]],5:[[1],[1],[2],[3],[4]],7:[[1],[1],[2],[2],[3],[3],[4]]};
 let K=null;
 const X=()=>K.H&&K.H.ext;
+/* what the crew has earned (upgrades.js), when that is loaded */
+const perk=id=>K.mode==="host"&&window.GN_UP&&GN_UP.ready()?GN_UP.crew(id):0;
+const NUM=["No","One","Two","Three","Four","Five"];
+const left=n=>NUM[n]+(n===1?" chance":" chances")+" left";
 const flip=w=>[...w].reverse().join("");
 const list=a=>a.length<3?a.join(" and "):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
 
@@ -35,6 +39,7 @@ function pickWings(n,want){
   if(WING[want]&&!out.includes(want))out[plan.findIndex(t=>t.includes(WING[want].tier))]=want;
   seen.push(...out);return out;
 }
+function ears(){return window.GN_UP&&GN_UP.ready()?K.H.roster.filter(r=>!r.cpu&&GN_UP.has(r.pid,"sort-ear")).map(r=>r.pid):[]}
 function pickBoard(id,says){
   const used=K.H.sortUsed=K.H.sortUsed||{},all=WING[id].boards.map((_,i)=>i),fits=all.filter(i=>!(WING[id].boards[i].bar||[]).includes(says));
   const u=used[id]=used[id]||[];const pool=fits.filter(i=>!u.includes(i));
@@ -48,7 +53,8 @@ async function deal(ids){
   K.H.round=r.round;
   const L=D.says[n],turn=K.H.sortTrip=(K.H.sortTrip||0)+1;
   const score={};ids.forEach(id=>score[id]=0);
-  K.H.ext={trip:pickWings(n,c.wing||(K.H.level&&K.H.level.id)),says:L[(turn-1)%L.length].split(" "),idx:-1,lives:3,score,done:[],air:c.air||180,names:c.names,friend:K.H.sortDoor==="in",door:null};
+  K.H.ext={trip:pickWings(n,c.wing||(K.H.level&&K.H.level.id)),says:L[(turn-1)%L.length].split(" "),idx:-1,lives:3+Math.min(2,perk("heart")),score,done:[],air:Math.round((c.air||180)*(1+.1*perk("clock"))),names:c.names,friend:K.H.sortDoor==="in",door:null};
+  K.H.ext.max=K.H.ext.lives;
   startWing();
 }
 function startWing(){
@@ -56,9 +62,9 @@ function startWing(){
   x.twist=w.twist;x.groups=g.map(q=>q.name);
   x.words=K.shuffle(g.flatMap((q,i)=>q.words.map(t=>({w:t,g:i}))).concat({w:x.says[x.idx],g:-1})).map(o=>Object.assign(o,{at:-1,by:[]}));
   /* which name hangs over which shelf, when names are up */
-  const up=x.names==="show"&&w.twist!=="vowels"?4:w.twist==="labels"||w.twist==="vowels"?4:w.twist==="half"?2:0,order=K.shuffle([0,1,2,3]);
+  const up=x.names==="show"&&w.twist!=="vowels"?4:w.twist==="labels"||w.twist==="vowels"?4:w.twist==="half"?Math.min(4,2+perk("sort-label")):Math.min(4,perk("sort-label")),order=K.shuffle([0,1,2,3]);
   x.shelves=[0,1,2,3].map(i=>({pin:i<up?order[i]:null,lit:null}));
-  x.told=[];x.gone=false;x.note=null;x.moved=0;x.doneAt=0;x.end=null;
+  x.told=[];x.gone=false;x.note=null;x.moved=0;x.doneAt=0;x.end=null;x.miss=MISS-4*Math.min(2,perk("sort-hands"));x.ears=ears();
   hand();
   /* the cut scene plays first; if somebody skips it, the count to three starts late rather than early */
   const show=x.idx?2900:firstVisit()?4600:3200;
@@ -123,8 +129,8 @@ function check(i,on){
   if(g<0||(s.pin!=null&&s.pin!==g)){
     on.forEach(o=>o.at=-1);
     const t=g>=0?"Those four belong together, but not on that shelf.":most===3?"Three of those belong together. One doesn't.":most===2?"Only two of those belong together.":"None of those belong together.";
-    if(g<0)lose(x,MISS);
-    say(x,t+(g<0?" -"+MISS+" seconds.":""),false,{s:i,tried:on.map(o=>o.w)});K.FX.play("reject");return;
+    if(g<0)lose(x,x.miss);
+    say(x,t+(g<0?" -"+x.miss+" seconds.":""),false,{s:i,tried:on.map(o=>o.w)});K.FX.play("reject");return;
   }
   s.lit=g;const m={};on.forEach(o=>o.by.forEach(id=>m[id]=(m[id]||0)+1));gain(x,m);
   let t=x.groups[g]+"!";if(x.twist==="rush"){x.endsAt+=RUSH*1000;t+=" +"+RUSH+" seconds of air."}
@@ -135,7 +141,7 @@ function check(i,on){
 function airlock(o,pid){
   const x=X();
   if(o.g===-1){o.at=9;x.gone=true;gain(x,{[pid]:2});say(x,"That was the Static's word. "+K.nameOf(pid)+" gets +2.",true,{air:1});K.FX.play("whoosh");K.FX.confetti(30)}
-  else{lose(x,MISS);say(x,show(x,o.w)+" belongs in here somewhere. -"+MISS+" seconds.",false,{air:1});K.FX.play("reject")}
+  else{lose(x,x.miss);say(x,show(x,o.w)+" belongs in here somewhere. -"+x.miss+" seconds.",false,{air:1});K.FX.play("reject")}
   push();
 }
 /* Morpheus gives away the name of one group nobody has yet. */
@@ -156,16 +162,18 @@ function trick(x){
 }
 /* A computer player's next move, or null while it thinks. It sorts like a good cousin: slower than us, right most of the time, and it
    leaves the hard part to the family. It never opens a wrong shelf on purpose with somebody else's three. */
-let mind={};
+let mind={},told={};
 function cpu(pid){
   const x=X();if(!x)return null;const now=Date.now();
   if(K.H.phase==="door")return x.votes[pid]==null&&now-K.H.epoch>6000?{type:"door",idx:x.idx,yes:Math.random()<.7}:null;
-  if(!running(x)){mind[pid]=0;return null}
+  if(!running(x)){mind[pid]=told[pid]=0;return null}
   if(!mind[pid]){mind[pid]=now+6000+Math.random()*6000;return null}
   if(now<mind[pid])return null;
   mind[pid]=now+9000+Math.random()*8000;
   const mine=K.shuffle(x.words.map((o,i)=>[o,i]).filter(([o])=>o.at===-1&&o.by.includes(pid))),one=openShelf(x);
   const on=s=>x.words.filter(o=>o.at===s);
+  /* in the dark nobody can see its words, so it says them */
+  if(x.twist==="dark"&&mine.length&&K.cpu&&now>(told[pid]||0)){told[pid]=now+45000;K.cpu.say(pid,"I've got "+list(mine.map(([o])=>o.w))+".");return null}
   for(const [o,i] of mine){
     if(o.g<0){if(now-x.startsAt>60000)return {type:"out",idx:x.idx,i};continue}
     const open=[0,1,2,3].filter(s=>x.shelves[s].lit==null&&(one<0||one===s)&&on(s).length<4);
@@ -216,18 +224,18 @@ const noVowels=s=>s.replace(/[AEIOU]/g,"_");
 function pub(){
   const x=X();if(!x||!x.words)return null;const end=K.H.phase!=="sort";
   const name=s=>s.lit!=null?x.groups[s.lit]:s.pin==null?null:x.twist==="vowels"&&x.names!=="show"?noVowels(x.groups[s.pin]):x.groups[s.pin];
-  return {room:x.room,trip:x.trip,idx:x.idx,lives:x.lives,twist:x.twist,startsAt:x.startsAt,endsAt:x.endsAt,snap:Date.now(),
+  return {room:x.room,trip:x.trip,idx:x.idx,lives:x.lives,max:x.max,twist:x.twist,startsAt:x.startsAt,endsAt:x.endsAt,snap:Date.now(),
     words:x.words.map(o=>({w:show(x,o.w),at:o.at,by:o.by})),shelves:x.shelves.map(s=>({name:name(s),lit:s.lit!=null})),one:openShelf(x),
     told:x.told.filter(g=>!x.shelves.some(s=>s.lit===g)).map(g=>x.groups[g]),canHint:canHint(x),note:x.note,gone:x.gone,score:x.score,
     done:x.done,said:said(x),votes:x.votes?Object.keys(x.votes):null,door:x.door,
-    answer:end?x.groups.map((n,g)=>({n,w:x.words.filter(o=>o.g===g).map(o=>o.w),lit:x.shelves.some(s=>s.lit===g)})):null,stray:end?x.words.find(o=>o.g===-1).w:null};
+    answer:end?x.groups.map((n,g)=>({n,w:x.words.filter(o=>o.g===g).map(o=>o.w),lit:x.shelves.some(s=>s.lit===g)})):null,stray:end?x.words.find(o=>o.g===-1).w:null,ear:!end&&x.ears.length&&!x.gone?{i:x.words.findIndex(o=>o.g===-1),p:x.ears}:null};
 }
 function canHint(x){const lit=x.shelves.map(s=>s.lit),up=x.twist==="vowels"&&x.names!=="show"?[]:x.shelves.map(s=>s.pin);return [0,1,2,3].some(g=>!lit.includes(g)&&!up.includes(g)&&!x.told.includes(g))}
 /* The Static's words so far: null for a wing that was lost, nothing for one that is still ahead. */
 const said=x=>x.done.map(d=>d.word);
 
 /* ---------- drawing ---------- */
-const hearts=n=>K.el("span",{class:"so-lives","aria-label":n+(n===1?" chance":" chances")+" left"},...[0,1,2].map(i=>K.el("i",{class:i<n?"on":"",text:"♥"})));
+const hearts=(n,m)=>K.el("span",{class:"so-lives",role:"img","aria-label":n+" of "+(m||3)+" chances left"},...Array.from({length:m||3},(_,i)=>i).map(i=>K.el("i",{class:i<n?"on":"",text:"♥"})));
 const sentence=(l,n)=>K.el("p",{class:"so-said"},...Array.from({length:n},(_,i)=>K.el("b",{class:i>=l.length?"wait":l[i]?"":"lost",text:i>=l.length?"?":l[i]||"____"})));
 const len=w=>w.length>11?" long":"";
 function shelfView(x,p,i){
@@ -249,7 +257,7 @@ function renderHost(main,side){
   if(h.phase==="sort"){
     const now=Date.now(),wait=now<x.startsAt,loose=p.words.map((o,i)=>[o,i]).filter(([o])=>o.at===-1);
     main.append(el("p",{class:"eyebrow",text:"Wing "+(x.idx+1)+" of "+n+" · "+w.name}),
-      el("div",{class:"so-top"},el("div",{class:"timer",id:"sortTimer",text:K.fmt(Math.max(0,(x.endsAt-(x.doneAt?x.endsAt-x.left:Math.max(now,x.startsAt)))/1000))}),hearts(x.lives),
+      el("div",{class:"so-top"},el("div",{class:"timer",id:"sortTimer",text:K.fmt(Math.max(0,(x.endsAt-(x.doneAt?x.endsAt-x.left:Math.max(now,x.startsAt)))/1000))}),hearts(x.lives,x.max),
         el("p",{class:"so-note"+(p.note?p.note.ok?" ok":" no":""),text:p.note?p.note.t:TIP[x.twist]||"Four groups of four. One word belongs nowhere."})));
     const sh=el("div",{class:"so-shelves"});for(let i=0;i<4;i++)sh.append(shelfView(x,p,i));main.append(sh);
     if(wait){const c=Math.ceil((x.startsAt-now)/1000);main.append(el("div",{class:"duel-count",text:c<=3?String(c):""}));return}
@@ -265,7 +273,7 @@ function renderHost(main,side){
     const d=x.done[x.done.length-1],over=x.lives<=0,end=x.idx>=n-1;
     main.append(el("p",{class:"eyebrow",text:"Wing "+(x.idx+1)+" of "+n+" · "+w.name}),
       el("p",{class:"verdict "+(d.ok?"win":"lose"),text:d.ok?"Lights on!":"Out of air!"}),
-      el("div",{class:"so-top"},hearts(x.lives),el("p",{class:"so-note "+(d.ok?"ok":"no"),text:d.ok?"Everybody gets +1. "+K.fmt(d.left)+" of air to spare.":over?"That was the last chance.":x.lives===1?"One chance left. The wing went dark.":"Two chances left. The wing went dark."})),
+      el("div",{class:"so-top"},hearts(x.lives,x.max),el("p",{class:"so-note "+(d.ok?"ok":"no"),text:d.ok?"Everybody gets +1. "+K.fmt(d.left)+" of air to spare.":over?"That was the last chance.":left(x.lives)+". The wing went dark."})),
       el("div",{class:"panel"},el("h3",{text:"What was on the shelves"}),answers(p)));
     side.append(el("div",{class:"panel so-static"},el("h3",{text:d.ok?"The word that belonged nowhere: "+p.stray:"The Static's word got away"}),sentence(p.said,n),el("p",{class:"sub",text:p.said.filter(Boolean).length>1?"Read them in order. Is it trying to say something?":"Hold on to it. There's one in every wing."})),K.scoreboard());
     main.append(el("button",{class:"btn-big",text:over?"See how it ends":end?"To the last door":"Next wing",onclick:next}));
@@ -301,7 +309,7 @@ function renderPlayer(v,s){
   const x=s.ext,el=K.el,P=K.P;if(!x)return;const me=P.pid;
   if(s.phase==="wing"){
     const d=x.done[x.done.length-1];
-    v.append(el("p",{class:"verdict "+(d.ok?"win":"lose"),text:d.ok?"Lights on!":"Out of air!"}),el("div",{class:"so-top"},hearts(x.lives)),el("div",{class:"panel"},el("h3",{text:"What was on the shelves"}),answers(x)),
+    v.append(el("p",{class:"verdict "+(d.ok?"win":"lose"),text:d.ok?"Lights on!":"Out of air!"}),el("div",{class:"so-top"},hearts(x.lives,x.max)),el("div",{class:"panel"},el("h3",{text:"What was on the shelves"}),answers(x)),
       el("div",{class:"panel so-static"},el("h3",{text:"What the Static has said"}),sentence(x.said,x.trip.length)));return;
   }
   if(s.phase==="door"){
@@ -326,12 +334,13 @@ function renderPlayer(v,s){
   if(x.note&&x.note.n!==noteSeen){noteSeen=x.note.n;K.FX.vibrate(x.note.ok?25:[50,40,50])}
   const t=el("div",{class:"timer"}),upd=()=>{const l=(x.endsAt-tvNow(x))/1000;t.textContent=l>0?K.fmt(l):"0:00";t.classList.toggle("hurry",l>0&&l<=20)};upd();
   const iv=setInterval(()=>{if(!t.isConnected)return clearInterval(iv);upd()},400);
-  v.append(el("div",{class:"so-top phone"},t,hearts(x.lives)),
+  v.append(el("div",{class:"so-top phone"},t,hearts(x.lives,x.max)),
     el("p",{class:"so-note"+(x.note?x.note.ok?" ok":" no":""),text:x.note?x.note.t:TIP[x.twist]||"Four groups of four. One word belongs nowhere."}));
   if(x.shelves.every(q=>q.lit)){v.append(el("p",{class:"verdict win",text:"Every shelf is lit!"}));return}
   v.append(el("p",{class:"so-step",text:!mine.length?"Your hands are empty. Help somebody out!":sel==null?"1. Tap one of your words":"2. Tap the shelf it goes on"}));
+  const hears=x.ear&&x.ear.p.includes(me);
   const hand=el("div",{class:"so-hand"});
-  mine.forEach(([o,i])=>hand.append(el("button",{type:"button",class:"so-w"+len(o.w)+(sel===i?" sel":""),"aria-pressed":String(sel===i),text:o.w,onclick:()=>{sel=sel===i?null:i;K.FX.play("tap");K.FX.vibrate(8);K.renderPlayer()}})));
+  mine.forEach(([o,i])=>hand.append(el("button",{type:"button",class:"so-w"+len(o.w)+(sel===i?" sel":"")+(hears&&x.ear.i===i?" ear":""),"aria-pressed":String(sel===i),text:o.w,onclick:()=>{sel=sel===i?null:i;K.FX.play("tap");K.FX.vibrate(8);K.renderPlayer()}})));
   v.append(hand);
   const grid=el("div",{class:"so-grid"+(sel!=null?" aim":"")});
   x.shelves.forEach((q,i)=>{
@@ -361,8 +370,8 @@ function cine(p,prev){
   }
   if(p==="wing"){
     const d=x.done[x.done.length-1];
-    return d.ok?["reward",{eyebrow:"Something whispered on the way out","title":"“"+d.word+"”",sub:x.idx?null:"That word didn't belong to anybody. So who said it?",cue:"reward",ms:2600}]
-      :["act",{eyebrow:w.name+" went dark",title:x.lives===2?"Two chances left":x.lives===1?"One chance left":"No air left",who,mood:"shock",cue:"danger",ms:2400}];
+    return d.ok?["reward",{eyebrow:"Something whispered on the way out","title":"“"+d.word+"”",sub:x.idx?["Same voice as before.","It sounded closer that time.","Nobody moved their lips.","Sahab heard it too."][(x.idx+K.H.round)%4]:["That word didn't belong to anybody. So who said it?","Nobody in this family said that.","It came from the vent. Or behind the vent."][K.H.round%3],cue:"reward",ms:2600}]
+      :["act",{eyebrow:w.name+" went dark",title:x.lives>0?left(x.lives):"No air left",who,mood:"shock",cue:"danger",ms:2400}];
   }
   if(p==="door")return ["reveal",{eyebrow:"All this time, the Static was saying…",title:said(x).map(w=>w||"____").join(" "),sub:"It's lost. It's been lost for a long time.",who,mood:"think",cue:"gotaway",tone:"gotaway"}];
   if(p==="result")return x.lives<=0?["lose",{eyebrow:"The Archive went dark",title:"Out of chances",sub:"Everybody made it back to the ship. The words didn't.",who}]
@@ -378,14 +387,18 @@ window.GN_PLUGINS[ID]={
   defaults:{wings:3,air:180,names:"twist"},
   /* for tournaments: a level is a wing that has to be on the trip; the three chances are the game's own */
   levels:D.wings.map(w=>({id:w.id,name:w.name,say:w.say,set:{wing:w.id}})),
+  upgrades:[
+    {id:"sort-label",icon:"🏷",name:"Label Maker",say:"One more shelf name stays up in every wing",max:2},
+    {id:"sort-hands",icon:"🧤",name:"Steady Hands",say:"A wrong shelf costs 4 seconds less",max:2},
+    {id:"sort-ear",icon:"👂",name:"Good Ear",say:"The Static's word crackles when it's on your phone",max:1}],
   tour:{set:{wings:3,air:120},own:true},
   won(){const x=X();return x&&K.H.phase==="result"?x.lives>0:null},
   startPhase:"sort",cardPhases:["sort","wing","door","result"],
   init(core){K=core;setInterval(tick,200)},
-  thaw(){away={};mind={}},
+  thaw(){away={};mind={};told={}},
   auto(ph){
     const x=X();if(!x)return null;
-    if(ph==="wing")return {secs:x.lives<=0?8:14,label:x.lives<=0?"How it ends":x.idx>=x.trip.length-1?"The last door":"Next wing",go:next};
+    if(ph==="wing")return {secs:x.lives<=0?8:14,label:x.lives<=0?"How it ends":x.idx>=x.trip.length-1?"The last door":"Next wing",next:x.lives<=0?"See how it ends":x.idx>=x.trip.length-1?"To the last door":"Next wing",go:next};
     if(ph==="door")return {secs:30,all:K.allIn(K.H.roster.map(r=>r.pid),id=>x.votes[id]!=null),wait:1600,label:"Counting the votes",go:openDoor};
     return null;
   },

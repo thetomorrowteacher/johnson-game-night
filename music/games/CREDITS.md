@@ -11,6 +11,7 @@ Songs made on the Johnson family's [Suno](https://suno.com) Pro account and pick
 | Tweakin 2 | Tweakin, the vote and the reveal | `glitch-suspicion`, `glitch-peak`, `glitch-sting`, `glitch-win` |
 | Throne of Stars | Check Yaself | `chess-main`, `chess-peak`, `chess-intro`, `chess-sting`, `chess-win` |
 | The Static | Space Racer | `racer-main`, `racer-peak`, `racer-intro`, `racer-sting`, `racer-win` |
+| Spades 1 | Spades | `spades-main`, `spades-peak`, `spades-intro`, `spades-sting`, `spades-win` |
 
 These replace the ACE Music files of the same names listed further down.
 

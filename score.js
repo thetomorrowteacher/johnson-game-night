@@ -23,7 +23,7 @@ const FILES={
   mafia:{main:76.351,peak:46.385,sting:3.4},
   racer:{main:64,peak:42.67,intro:7.2,sting:5.42,win:.01},
   rules:{main:63.605,peak:42.898,sting:4.52},
-  spades:{main:70.415,peak:47.956,sting:5.54},
+  spades:{main:40.79,peak:27.19,intro:7.9,sting:5.42,win:.01},
   taboo:{main:48.2,peak:27.403,sting:5.43},
   uno:{main:67.112,peak:42.558,sting:1.82},
   wave:{main:54.002,peak:45.576,sting:3.14}
@@ -34,7 +34,8 @@ const BEAT={
   home:{main:60/92.3},
   glitch:{main:60/80.02,suspicion:60/91,peak:60/91},
   chess:{main:60/75.98,peak:60/75.98},
-  racer:{main:60/90,peak:60/90}
+  racer:{main:60/90,peak:60/90},
+  spades:{main:60/141.2,peak:60/141.2}
 };
 const PHRYG=[0,1,3,5,7,8,10],MINOR=[0,2,3,5,7,8,10],MAJOR=[0,2,4,5,7,9,11],DORIAN=[0,2,3,5,7,9,10];
 /* root: MIDI note. prog: chord degrees, one per bar. motif: [step (16ths), scale degree, length in steps].
@@ -65,8 +66,8 @@ const SUITES={
     k:"x..x..x...x.....",s:"....x.......x...",h:"x.x.x.xxx.x.x.xx",x:["cow","....x.......x..."]},
   wave:{bpm:80,root:50,scale:MAJOR,prog:[0,5,3,4],motif:[[0,4,4],[4,2,4],[8,1,4],[12,2,4]],lead:"vibes",chord:"strings",bass:"808",swing:0,air:"dream",spark:"chime",
     k:"x.........x.....",s:"........x.......",h:"....x.......x...",x:["vinyl","................"]},
-  spades:{bpm:92,root:45,scale:DORIAN,prog:[0,3,1,4],motif:[[0,4,2],[2,3,2],[4,2,3],[8,0,2],[11,2,1],[12,4,4]],lead:"vibes",chord:"keys",bass:"upright",swing:.2,air:"grill",spark:"laugh",
-    k:"x.....xx..x.....",s:"....x.......x...",h:"x.xxx.xxx.xxx.xx",x:["bongo","..x...o...x..oo."]},
+  spades:{bpm:141.2,root:48,scale:MINOR,prog:[0,0,5,6],motif:[[0,4,2],[2,3,2],[4,2,3],[8,0,2],[11,2,1],[12,4,4]],lead:"vibes",chord:"keys",bass:"808",swing:0,air:"grill",spark:"laugh",
+    k:"x.....x...x.....",s:"........x.......",h:"x.x.x.xxx.x.xxxx",x:["bongo","..x.......x....."]},
   uno:{bpm:108,root:52,scale:MINOR,prog:[0,5,6,4],motif:[[0,0,1],[2,2,1],[4,4,1],[6,7,1],[8,4,2],[12,2,2]],lead:"chip",chord:"stab",bass:"chipb",swing:0,air:"grid",spark:"blip",
     k:"x...x...x...x...",s:"....x.......x...",h:"..x...x...x...x.",x:["tick8","x.xxx.x.x.xxx.x."]},
   floor:{bpm:128,root:50,scale:MINOR,prog:[0,5,2,6],motif:[[0,0,3],[3,2,3],[6,4,2],[8,6,4],[12,4,4]],lead:"brass",chord:"strings",bass:"synth",swing:0,air:"city",spark:"siren",

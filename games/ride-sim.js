@@ -119,20 +119,20 @@ function game(ride,pids,lives){
   const S={t:0,hull:100,lives:lives==null?HEARTS:lives,dead:{},hits:{},pts:{},got:{},moved:{},by:{},ev:[],over:0,done:0,nodes:0,wins:0};let next=0,safe=0,judged=0;
   pids.forEach(p=>{S.pts[p]=0;S.got[p]={bug:0,move:0,cat:0,node:0};S.by[p]={};S.moved[p]=0});
   const allow=4+ride.n;let leftover=[];
-  const hurt=(d,q)=>{if(S.t<safe||S.over)return;S.hull-=d;S.ev.push(["hurt",q]);if(S.hull<=0.5){S.lives--;S.ev.push(["heart",S.lives]);safe=S.t+5;if(S.lives<=0){S.hull=0;S.over=1}else S.hull=100}};
+  const hurt=(d,q)=>{if(S.t<safe||S.over)return;S.hull-=d*(1-.12*(S.belt||0));S.ev.push(["hurt",q]);if(S.hull<=0.5){S.lives--;S.ev.push(["heart",S.lives]);safe=S.t+5;if(S.lives<=0){S.hull=0;S.over=1}else S.hull=100}};
   /* hits: how often this phone has hit each thing so far. moves: a bit for every lean it made. Both are totals, so a lost message does no harm */
   S.input=(pid,hits,moves)=>{
     const mine=S.by[pid];if(!mine||S.over||S.done)return;
     for(const id in hits){const q=ride.foes[id],n=Math.min(30,hits[id]|0);if(!q||S.dead[id]!=null||S.t<q.t0-.4||S.t>q.t1+.7||n<=(mine[id]||0))continue;const add=n-(mine[id]||0);mine[id]=n;S.hits[id]=(S.hits[id]||0)+add;
       if(q.k==="node"&&S.hits[id]<q.hp){S.pts[pid]+=4*add;S.ev.push(["hit",id,pid]);continue}
-      S.dead[id]=pid;S.pts[pid]+=PTS[q.k];if(q.k==="node"){S.nodes++;S.got[pid].node++}else if(q.k==="cat"){S.got[pid].cat++;S.hull=Math.min(100,S.hull+35)}else if(q.k!=="spark")S.got[pid].bug++;S.ev.push(["pop",+id,pid])}
+      S.dead[id]=pid;S.pts[pid]+=PTS[q.k];if(q.k==="node"){S.nodes++;S.got[pid].node++}else if(q.k==="cat"){S.got[pid].cat++;S.hull=Math.min(100,S.hull+35+15*((S.treats||{})[pid]||0))}else if(q.k!=="spark")S.got[pid].bug++;S.ev.push(["pop",+id,pid])}
     const m=moves&~S.moved[pid];if(m)ride.moves.forEach(q=>{if(m>>q.i&1&&S.t>q.t0-.3&&S.t<q.t1+.8){S.moved[pid]|=1<<q.i;S.pts[pid]+=10;S.got[pid].move++;S.ev.push(["move",q.i,pid])}});
   };
   S.step=dt=>{
     if(S.over||S.done)return;S.t+=dt;while(next<ride.foes.length&&ride.foes[next].t0<=S.t)leftover.push(ride.foes[next++]);
     leftover=leftover.filter(q=>{if(S.dead[q.id]!=null)return false;if(S.t<q.t1+.25)return true;if(q.k==="bug"||q.k==="fly"){S.ev.push(["leak",q.id]);hurt(100/allow,q.id)}return false});
     while(judged<ride.moves.length&&S.t>ride.moves[judged].t1+.8){const q=ride.moves[judged++],c=pids.filter(p=>S.moved[p]>>q.i&1).length;S.ev.push(["lean",q.i,c]);if(c*2<pids.filter(p=>!S.away||!S.away[p]).length)hurt(12,null)}
-    if(!S.final&&S.t>ride.boss[1]+.6){S.final=1;S.beat=S.nodes>=Math.ceil(ride.nodes*.55);S.ev.push(["boss",S.beat?1:0]);if(!S.beat){safe=0;S.hull=1;hurt(100,null)}}
+    if(!S.final&&S.t>ride.boss[1]+.6){S.final=1;S.beat=S.nodes>=Math.ceil(ride.nodes*.55);S.ev.push(["boss",S.beat?1:0]);if(!S.beat){safe=0;S.hull=1;hurt(200,null)}}
     if(S.t>=ride.T&&!S.over)S.done=1;
   };
   S.snap=()=>({t:+S.t.toFixed(2),h:Math.round(S.hull),l:S.lives,d:Object.keys(S.dead).filter(i=>S.t-ride.foes[i].t0<12).map(i=>[+i,pids.indexOf(S.dead[i])]),p:pids.map(p=>S.pts[p]),n:Object.fromEntries(ride.foes.filter(q=>q.k==="node"&&alive(q,S.t)).map(q=>[q.id,S.hits[q.id]||0])),b:S.final?S.beat?1:2:0,w:S.wait?1:0,o:S.over});

@@ -35,11 +35,13 @@ const SCENES=[
   shots(["sahab","sahab"]),
   s=>{const e=el("div","lg-earth home");e.innerHTML=EARTH;const f=el("div","lg-forms");["transport","rover","core"].forEach((k,i)=>{const c=crew(k);c.style.setProperty("--i",i);f.append(c)});s.append(e,f);const h=el("p","lg-name one");["Go far.","Learn it all.","Bring it back to Earth."].forEach((t,i)=>{const w=el("span","",t+" ");w.style.setProperty("--i",i);h.append(w)});s.append(h)}
 ];
+/* On captions alone the film runs slower, so there is time to look and to read. */
+const PACE=.78;
 let cur=null;
 /* The reading that matches SAY. Empty: the film runs on its captions. voice/league.mp3 is still the reading of the first script. */
 const VOICE="";
 function stop(){
-  if(!cur)return;const c=cur;cur=null;cancelAnimationFrame(c.raf);if(c.audio){c.audio.pause();c.audio.removeAttribute("src")}
+  if(!cur)return;const c=cur;cur=null;cancelAnimationFrame(c.raf);if(c.off)c.off();if(c.audio){c.audio.pause();c.audio.removeAttribute("src")}
   document.removeEventListener("keydown",c.key,true);document.body.classList.remove("tut-on");c.box.remove();
   if(c.back&&c.back.isConnected)c.back.focus({preventScroll:true});if(c.o.onEnd)c.o.onEnd();
 }
@@ -51,12 +53,12 @@ function play(o){
   const skip=el("button","btn-big tut-skip","Skip");skip.type="button";skip.onclick=stop;
   foot.append(cap,dots);box.append(sky,stage,foot,skip);
   const c=cur={o,box,back:document.activeElement,raf:0,t0:performance.now(),audio:null,at:-1};
-  document.body.append(box);document.body.classList.add("tut-on");
+  document.body.append(box);document.body.classList.add("tut-on");if(window.GN_GO)c.off=GN_GO.add({label:"Skip the film",run:stop});
   c.key=e=>{if(e.key==="Escape"||e.key===" "||e.key==="Enter"){e.preventDefault();e.stopPropagation();stop()}else if(e.key==="Tab"){e.preventDefault();skip.focus()}};
   document.addEventListener("keydown",c.key,true);skip.focus({preventScroll:true});
   if(VOICE&&o.sound!==false){const a=new Audio(VOICE);c.audio=a;a.play().catch(()=>{if(c.audio===a)c.audio=null})}
   const loop=now=>{
-    if(cur!==c)return;const a=c.audio;let t=(now-c.t0)/1000;
+    if(cur!==c)return;const a=c.audio;let t=(now-c.t0)/1000*(a?1:PACE);
     /* the voice is the clock while it plays; the wall clock covers silence, a slow load or a blocked sound */
     if(a&&a.currentTime>0&&!a.paused&&!a.ended){t=a.currentTime;c.t0=now-t*1000}
     else if(a&&!a.error&&a.currentTime===0){if(t<1.5)t=0;else{a.pause();c.audio=null;c.t0=now;t=0}}

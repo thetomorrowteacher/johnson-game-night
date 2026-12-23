@@ -101,3 +101,13 @@ On a TV or laptop the home screen is the ship's cockpit (`cockpit.js`, `cockpit.
 The opening plays once per visit, can be skipped, and is short on phones. People who ask their device for less motion get a still sky and no opening flight. The sky also stands behind every other screen that isn't inside a game's own world.
 
 `tools/title-cards.js` paints the title cards in `tiles/` from Dot's character packs (kept in Drive). Give each card its own scene and poses nobody else is using. `tools/new-poses.py` cuts the action poses, the walk and the rooms from the same packs, and `tools/story-cast.py` cuts the figures that `episodes.js`, `tutorials.js` and `cast.js` name.
+
+## Trips, levels, saving and upgrades
+
+- `tourney.js`: the family trip. Chances, votes on the way, scenes between stops. `H.tour` and `H.run` are explained at the top.
+- `save.js` (`GN_SAVE`): the one place for lasting progress. Named drawers, a copy on the family's phones after every round. The round in play saves itself every 8 seconds through `freeze`/`thaw` in app.js.
+- `upgrades.js` (`GN_UP`): XP, ranks and upgrades. A game adds its own with `upgrades:[{id,icon,name,say,max}]`.
+- `go.js` (`GN_GO`): Skip, Next and votes on every phone. A step from a game's `auto()` that carries `next:"label"` puts that button on the phones.
+- `levels.js`: levels per game. `place:"id"` picks one of the worlds in `places.js`.
+- `cpu.js`: computer players. A game answers for one with `cpu(pid)`.
+- `side.js` (`GN_SIDE`, optional): `between({kind,i,n,game,won,hearts})` returns a promise and the trip waits for it.

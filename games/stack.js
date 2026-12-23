@@ -118,6 +118,20 @@ function onAct(p){
     push([pid]);step(x,skip);K.broadcast();K.renderHost();
   }
 }
+/* A computer player: plays all it can, saves wilds, sometimes forgets to call its last card, and will catch you. */
+function cpu(pid){
+  const x=X();if(!x||K.H.phase!=="play"||x.busy||!x.hands[pid])return null;const c=x.catchable,h=x.hands[pid];
+  if(c&&c.pid!==pid&&K.cpu.soon(pid,"catch"+c.until,2.4,7))return {type:"catch"};
+  if(c&&c.pid===pid&&K.cpu.soon(pid,"call"+c.until,.5,6))return {type:"call"};
+  if(pid!==cur(x)||!K.cpu.soon(pid,"t"+x.lastAt+x.last,1.3,3))return null;
+  const top=x.discard[x.discard.length-1],can=h.filter(q=>canPlay(q,top,x.color,x.pending)&&(!x.drew||x.rules.drawMode!=="one"||q===x.drew)&&(x.rules.stack||!x.pending));
+  if(!can.length)return {type:x.drew?"pass":"draw"};
+  const card=can.sort((a,b)=>isWild(a)-isWild(b)||h.filter(q=>val(q)===val(b)).length-h.filter(q=>val(q)===val(a)).length)[0];
+  const n={};h.forEach(q=>{if(!isWild(q))n[col(q)]=(n[col(q)]||0)+1});const color=Object.keys(n).sort((a,b)=>n[b]-n[a])[0]||Object.keys(COLORS)[K.rnd(4)];
+  const cards=[card].concat(x.rules.multi&&!isWild(card)&&!(x.drew&&x.rules.drawMode==="one")?h.filter(q=>q!==card&&val(q)===val(card)):[]);
+  if(h.length-cards.length===1&&Math.random()<.6)x.called[pid]=true;
+  return {type:"play",cards,color};
+}
 function finish(pid){
   const x=X();x.winner=pid;const rp={[pid]:3};
   const left=x.order.filter(id=>id!==pid).map(id=>[id,x.hands[id].length]).sort((a,b)=>a[1]-b[1]);
@@ -245,7 +259,7 @@ window.GN_PLUGINS[ID]={
   thaw(x,cards){ver=Math.max(ver,0,...Object.values(x.hv))+1;x.order.forEach(pid=>{cards[pid]={hand:x.hands[pid].slice(),v:ver};x.hv[pid]=ver});queue=Promise.resolve()},
   startPhase:"play",cardPhases:["play","result"],
   init(core){K=core;setInterval(tick,500)},
-  cfgRows,deal,pub,onAct,renderHost,renderPlayer,
+  cpu,cfgRows,deal,pub,onAct,renderHost,renderPlayer,
   scene(phase){if(phase==="play")return ["Stack","Cards are dealt"];if(phase==="result")return ["Out!","Stack"];return null},
   music(ph){return ph==="result"?["party",0.33]:["lobby",0.18]}
 };

@@ -73,10 +73,14 @@ function cfgRows(box,c,set,segRow){
 
 /* ---------- TV ---------- */
 async function deal(ids){
-  const c=K.cfg(ID);const sh=K.shuffle(ids);
-  const teams={A:[],B:[]};sh.forEach((id,i)=>teams[i%2?"B":"A"].push(id));
-  const per=Math.max(teams.A.length,teams.B.length);const order=[];
-  for(let lap=0;lap<(c.laps||1);lap++)for(let i=0;i<per;i++){order.push(teams.A[i%teams.A.length]);order.push(teams.B[i%teams.B.length])}
+  const c=K.cfg(ID);const teams={A:[],B:[]},hum=K.shuffle(K.cpu.humans(ids)),bots=ids.filter(p=>!hum.includes(p));
+  /* people can only hear people, so two or three of them stay together and the computer players even out the teams */
+  hum.forEach((id,i)=>teams[hum.length<4?i<2?"A":"B":i%2?"B":"A"].push(id));
+  bots.forEach(id=>teams[teams.A.length<=teams.B.length?"A":"B"].push(id));
+  /* somebody describes to a person if they can; a person whose whole team is computers gets described to instead */
+  const givers={};["A","B"].forEach(t=>{const h=K.cpu.humans(teams[t]);givers[t]=h.length>1?h:h.length?teams[t].filter(p=>!h.includes(p)):teams[t];if(!givers[t].length)givers[t]=teams[t]});
+  const per=Math.min(4,Math.max(givers.A.length,givers.B.length));const order=[];
+  for(let lap=0;lap<(c.laps||1);lap++)for(let i=0;i<per;i++){order.push(givers.A[i%givers.A.length]);order.push(givers.B[i%givers.B.length])}
   K.H.ext={teams,order,turnNo:0,score:{A:0,B:0},deck:K.shuffle(CARDS.map((_,i)=>i)),deckPos:0,turn:null,endsAt:0,last:null,lastSec:null};
   await dealTurn();
 }
@@ -88,16 +92,18 @@ async function dealTurn(){
   const x=X();const giver=x.order[x.turnNo];const team=teamOf(x,giver);
   const deck=nextCards(x,24).map(i=>CARDS[i]);
   const cards={};
-  K.H.roster.forEach(r=>{cards[r.pid]=r.pid===giver?{role:"giver",deck}:teamOf(x,r.pid)===team?{role:"guess"}:{role:"watch",deck}});
+  /* a computer describes with the banned words, and its teammates pick the word on their phones */
+  const bot=K.cpu.is(giver),opts=bot?deck.map(c=>K.shuffle([c[0]].concat(K.shuffle(CARDS.filter(q=>q[0]!==c[0]).map(q=>q[0])).slice(0,5)))):null;
+  K.H.roster.forEach(r=>{cards[r.pid]=r.pid===giver?{role:"giver",deck}:teamOf(x,r.pid)===team?bot?{role:"pick",opts}:{role:"guess"}:{role:"watch",deck}});
   const r=await K.api({action:"dealCards",code:K.H.code,hostToken:K.H.hostToken,game:ID,cards});
   K.H.round=r.round;
-  x.turn={giver,team,deck,idx:0,log:[]};x.endsAt=0;x.last=null;x.lastSec=null;
+  x.turn={giver,team,deck,idx:0,log:[],bot,out:{}};x.endsAt=0;x.last=null;x.lastSec=null;
 }
 function startTurn(){
   const x=X();if(!x||K.H.phase!=="ready")return;
   x.endsAt=Date.now()+K.cfg(ID).turn*1000+600;
   K.Music.sting("go")||K.FX.play("whoosh");K.ANN.say("go");
-  K.setPhase("turn");
+  x.turn.at=x.endsAt-K.cfg(ID).turn*1000;K.setPhase("turn");
 }
 function endTurn(){const x=X();if(!x||K.H.phase!=="turn")return;x.endsAt=0;K.setPhase("turnEnd")}
 async function nextTurn(){
@@ -119,15 +125,27 @@ function onAct(p){
   if(h.phase!=="turn"||p.i!==x.turn.idx)return;
   const t=x.turn,card=t.deck[t.idx];if(!card)return;
   const c=K.cfg(ID);let kind=null;
-  if((p.type==="got"||p.type==="skip")&&p.pid===t.giver)kind=p.type;
+  if(p.type==="say"&&t.bot&&teamOf(x,p.pid)===t.team&&p.pid!==t.giver){
+    if(t.out[p.pid]>Date.now())return;if(p.w===card[0])kind="got";else{t.out[p.pid]=Date.now()+2500;K.FX.play("reject");return}
+  }else if(t.bot&&p.pid===t.giver&&p.type==="got")kind="got";
+  else if((p.type==="got"||p.type==="skip")&&p.pid===t.giver)kind=p.type;
   else if(p.type==="buzz"&&teamOf(x,p.pid)!==t.team)kind="buzz";
   if(!kind)return;
   if(kind==="got"){x.score[t.team]++;K.addScores({[t.giver]:1});K.FX.play("accept")}
   else if(kind==="skip"){x.score[t.team]-=c.skip?1:0;K.FX.play("swoosh")}
   else{x.score[t.team]-=c.buzz?1:0;K.FX.play("buzzer");K.FX.vibrate(80);const m=document.getElementById("hostMain");if(m){m.classList.remove("shake-it");void m.offsetWidth;m.classList.add("shake-it")}}
-  t.log.push({w:card[0],k:kind,by:p.pid});t.idx++;x.last={k:kind,at:Date.now()};
+  t.log.push({w:card[0],k:kind,by:p.pid});t.idx++;t.at=Date.now();x.last={k:kind,at:Date.now()};
   if(t.idx>=t.deck.length)return endTurn();
   K.broadcast();K.renderHost();
+}
+/* A computer player: gives the banned words as clues, one more every couple of seconds, or guesses along when its team is all computers. */
+const clueN=t=>Math.min(t.deck[t.idx]?t.deck[t.idx][1].length:0,Math.max(0,1+Math.floor((Date.now()-(t.at||0))/2600)));
+function cpu(pid){
+  const x=X(),t=x&&x.turn;if(!t)return null;if(K.H.phase==="ready")return t.giver===pid&&K.cpu.soon(pid,"s"+x.turnNo,5,8)?{type:"start"}:null;
+  if(K.H.phase!=="turn"||!t.bot||pid!==t.giver||Date.now()<t.at)return null;
+  const n=clueN(t);if(n!==t.shown||t.idx!==t.shownI){t.shown=n;t.shownI=t.idx;K.broadcast();K.renderHost()}
+  const ppl=K.cpu.humans(x.teams[t.team]);if(ppl.length)return Date.now()-t.at>19000?{type:"skip",i:t.idx}:null;
+  return K.cpu.soon(pid,"g"+x.turnNo+"."+t.idx,5,11)?{type:"got",i:t.idx}:null;
 }
 function tick(){
   const h=K&&K.H;if(!h||h.game!==ID||h.phase!=="turn")return;const x=h.ext;if(!x||!x.endsAt)return;
@@ -140,7 +158,7 @@ function tick(){
 function pub(){
   const x=X();if(!x)return null;const t=x.turn||{};const h=K.H;
   const showLog=h.phase==="turnEnd"||h.phase==="result";
-  return {teams:x.teams,score:x.score,turnNo:x.turnNo,turns:x.order.length,giver:t.giver,team:t.team,idx:t.idx,endsAt:x.endsAt,
+  return {teams:x.teams,score:x.score,turnNo:x.turnNo,turns:x.order.length,giver:t.giver,team:t.team,clue:h.phase==="turn"&&t.bot&&t.deck[t.idx]?t.deck[t.idx][1].slice(0,clueN(t)):null,idx:t.idx,endsAt:x.endsAt,
     got:(t.log||[]).filter(l=>l.k==="got").length,last:x.last,log:showLog?t.log:null,next:x.order[x.turnNo+1]||null,win:h.reveal&&h.reveal.win};
 }
 
@@ -163,7 +181,7 @@ function renderHost(main,side){
     const mates=x.teams[t.team].filter(id=>id!==t.giver);
     main.append(el("p",{class:"eyebrow",text:"Turn "+(x.turnNo+1)+" of "+x.order.length}),
       el("p",{class:"big-msg"},el("span",{class:TEAMS[t.team].cls+"-txt",text:n(t.giver)}),document.createTextNode(" is up for "+TEAMS[t.team].name+"!")),
-      el("p",{class:"sub",text:names(mates)+" guess out loud. "+TEAMS[other(t.team)].name+" watches the card and buzzes banned words."}));
+      el("p",{class:"sub",text:t.bot?n(t.giver)+" doesn't know the rules. It just says the banned words. "+names(mates)+", tap the right word on your phone.":names(mates)+" guess out loud. "+TEAMS[other(t.team)].name+" watches the card and buzzes banned words."}));
     const b=el("button",{class:"btn-big",text:"Start the turn",onclick:startTurn});
     main.append(b,el("p",{class:"sub",text:n(t.giver)+" can also start it from their phone."}),K.errLine());
     side.append(teamBoard(x,true));return;
@@ -175,6 +193,7 @@ function renderHost(main,side){
       el("p",{class:"big-msg",text:n(t.giver)+" is talmbout it…"}),
       el("div",{class:"taboo-live"},el("div",{class:"timer",id:"tabooTimer",text:K.fmt(Math.max(0,(x.endsAt-Date.now())/1000))}),
         el("div",{class:"got-count"},el("b",{text:String(got)}),el("span",{text:got===1?"word":"words"})),
+        t.bot&&t.deck[t.idx]?el("div",{class:"bot-clue"},...t.deck[t.idx][1].slice(0,clueN(t)).map(w=>el("b",{text:w}))):null,
         flash?el("div",{class:"flash f-"+flash,text:flash==="got"?"✓ Got it!":flash==="skip"?"Skip":"BUZZ!"}):null),
       el("button",{class:"btn-chalk btn-small",text:"End turn early",onclick:endTurn}));
     side.append(teamBoard(x,true));return;
@@ -233,7 +252,8 @@ function renderPlayer(v,s){
       v.append(el("p",{class:"big-msg",text:"You're up!"}),el("p",{class:"sub",text:"Describe each word to your team. Don't say the word or any banned word. Tap Got it when they say it."}),
         el("button",{class:"btn-big",text:"Start my turn",onclick:()=>{K.act("start",{});K.FX.play("whoosh")}}));
       K.FX.vibrate([80,60,80]);
-    }else if(role==="guess")v.append(el("p",{class:"big-msg",text:gName+" is describing to you!"}),el("p",{class:"sub",text:"Shout out your guesses. Fast!"}));
+    }else if(role==="pick")v.append(el("p",{class:"big-msg",text:gName+" is giving you clues!"}),el("p",{class:"sub",text:"Tap the word it's talking about. A wrong tap locks you for a moment."}));
+    else if(role==="guess")v.append(el("p",{class:"big-msg",text:gName+" is describing to you!"}),el("p",{class:"sub",text:"Shout out your guesses. Fast!"}));
     else v.append(el("p",{class:"big-msg",text:"Watch "+gName+"."}),el("p",{class:"sub",text:"You'll see their card. Buzz if they say the word or a banned word!"}));
     return;
   }
@@ -244,6 +264,9 @@ function renderPlayer(v,s){
       v.append(cardBox(c),el("div",{class:"taboo-btns"},
         el("button",{class:"btn-big got-btn",text:"Got it ✓",onclick:()=>send("got",x.idx)}),
         el("button",{class:"btn-chalk",text:"Skip",onclick:()=>send("skip",x.idx)})));
+    }else if(role==="pick"){
+      const o=card.opts[x.idx]||[];v.append(el("p",{class:"sub",text:gName+" says:"}),el("div",{class:"bot-clue"},...(x.clue||[]).map(w=>el("b",{text:w}))),
+        el("div",{class:"bot-pick"},...o.map(w=>el("button",{type:"button",text:w,onclick:e=>{const b=e.currentTarget;b.disabled=true;K.act("say",{i:x.idx,w});K.FX.vibrate(20);[...b.parentNode.children].forEach(q=>{if(!q.disabled){q.disabled=true;setTimeout(()=>{q.disabled=false},1500)}})}}))));
     }else if(role==="watch"&&c){
       v.append(el("p",{class:"sub",text:gName+" is describing:"}),cardBox(c),
         el("button",{class:"btn-big buzz-btn",text:"BUZZ!",onclick:()=>send("buzz",x.idx)}),
@@ -267,7 +290,8 @@ window.GN_PLUGINS[ID]={
   startPhase:"ready",cardPhases:["ready","turn","turnEnd"],
   init(core){K=core;setInterval(tick,250)},
   /* turns start and hand over by themselves */
-  auto(ph){return ph==="ready"?{secs:12,label:"Turn starts",go:startTurn}:ph==="turnEnd"?{secs:8,label:"Next up",go:nextTurn}:null},
+  cpu,
+  auto(ph){return ph==="ready"?{secs:12,label:"Turn starts",go:startTurn}:ph==="turnEnd"?{secs:8,label:"Next up",next:"Next turn",go:nextTurn}:null},
   cfgRows,deal,pub,onAct,renderHost,renderPlayer,
   scene(phase){
     const x=K&&K.H?pub():(K&&K.P&&K.P.state&&K.P.state.ext);if(!x)return null;

@@ -51,7 +51,7 @@ window.GN_RIDESEAT={seat,build};
 if(!window.GN_PLUGINS)window.GN_PLUGINS={};
 
 let K=null;const X=()=>K.H&&K.H.ext,el=(...a)=>K.el(...a),here=p=>K.phones().some(q=>q.pid===p);
-const isCpu=p=>!!((K.H&&K.H.roster||[]).find(r=>r.pid===p)||{}).cpu,cur=x=>x.rides[Math.min(x.n,x.rides.length-1)],hearts=n=>"♥".repeat(Math.max(0,n))+"♡".repeat(Math.max(0,RD.HEARTS-n));
+const isCpu=p=>!!((K.H&&K.H.roster||[]).find(r=>r.pid===p)||{}).cpu,cur=x=>x.rides[Math.min(x.n,x.rides.length-1)],most=()=>(X()||{}).most||RD.HEARTS,up=(w,id)=>window.GN_UP?w?GN_UP.has(w,id):GN_UP.crew(id):0,hearts=n=>"♥".repeat(Math.max(0,n))+"♡".repeat(Math.max(0,most()-n));
 
 /* ---------- on the TV ---------- */
 const TVROOM={d:3.1,b:1.7,l:2.9,r:2.9,up:1.55,dn:1.25};
@@ -62,10 +62,10 @@ function cfgRows(box,c,set,segRow){
 }
 async function deal(ids){
   const c=K.cfg(ID),lv=(K.H.level&&K.H.level.set)||{},r=await K.api({action:"dealCards",code:K.H.code,hostToken:K.H.hostToken,game:ID,cards:Object.fromEntries(ids.map(p=>[p,{ok:1}]))});
-  K.H.round=r.round;stop();const seen=get("seen",[]),want=lv.ride||c.ride,rides=[],len=clamp(+c.len||80,60,150);
+  K.H.round=r.round;stop();const seen=window.GN_SAVE?(GN_SAVE.get(ID,{}).seen||[]):get("seen",[]),want=lv.ride||c.ride,rides=[],len=clamp(+c.len||80,60,150);
   for(let i=0;i<clamp(+c.rides||1,1,3);i++){const l=i===0&&want&&RD.LEVELS.some(q=>q.id===want)?want:RD.fresh(seen,rides.map(q=>q.l));rides.push({l,s:1+Math.floor(Math.random()*1e6),n:ids.length,len,w:c.feel==="smooth"?0:1});const at=seen.indexOf(l);if(at>=0)seen.splice(at,1);seen.push(l)}
-  put("seen",seen);const order=K.shuffle(ids),z=()=>Object.fromEntries(order.map(p=>[p,0]));
-  K.H.ext={order,rides,n:0,lives:RD.HEARTS,ready:Object.fromEntries(order.filter(isCpu).map(p=>[p,1])),pts:z(),bugs:z(),leans:z(),nodes:z(),cats:z(),last:null,lost:false};photo=null;
+  if(window.GN_SAVE)GN_SAVE.patch(ID,d=>{d.seen=seen});else put("seen",seen);const chances=RD.HEARTS+up(null,"heart"),order=K.shuffle(ids),z=()=>Object.fromEntries(order.map(p=>[p,0]));
+  K.H.ext={order,rides,n:0,lives:chances,most:chances,ready:Object.fromEntries(order.filter(isCpu).map(p=>[p,1])),pts:z(),bugs:z(),leans:z(),nodes:z(),cats:z(),last:null,lost:false};photo=null;
   if(!wire&&window.GN_LINK)wire=GN_LINK.host((pid,s)=>K.tell(pid,s),(pid,t)=>{let m;try{m=JSON.parse(t)}catch(e){return}input(pid,m)});
 }
 let bt=0;const tell=()=>{if(!bt)bt=setTimeout(()=>{bt=0;if(K.H&&K.H.game===ID)K.broadcast()},300)};
@@ -97,7 +97,7 @@ const begin=()=>{const x=X();if(x&&["board","between"].includes(K.H.phase))K.set
 function stop(){cancelAnimationFrame(raf);raf=0;S=R=null;simKey=""}
 function setup(){
   const x=X(),k=[K.H.code,K.H.round,x.n].join();if(simKey===k&&S){if(view)view.setRoom(TVROOM);return}
-  simKey=k;R=build(cur(x));S=RD.game(R,x.order,x.lives);S.wait=1;S.away={};heard={};bots={};startAt=0;lineI=0;shotDone=false;if(back){S.load(back);S.wait=1;lineI=R.lines.filter(l=>l[0]<S.t).length;back=null}
+  simKey=k;R=build(cur(x));S=RD.game(R,x.order,x.lives);S.wait=1;S.away={};S.belt=up(null,"ride-belt");S.treats=Object.fromEntries(x.order.filter(p=>!isCpu(p)).map(p=>[p,up(p,"ride-treats")]));heard={};bots={};startAt=0;lineI=0;shotDone=false;if(back){S.load(back);S.wait=1;lineI=R.lines.filter(l=>l[0]<S.t).length;back=null}
   x.order.forEach(p=>{heard[p]=performance.now()});if(view)view.start(R,TVROOM,{});cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(loop);scrollTo(0,0);
 }
 const rec=(n,o)=>!!(K.FX.rec&&K.FX.rec(n,o)),loud=(k,gap)=>{const n=performance.now();if(n-(fxAt[k]||0)<gap)return false;fxAt[k]=n;return true};
@@ -132,7 +132,7 @@ function events(){
 }
 function finish(){
   const x=X();if(!x||K.H.phase!=="ride")return;const lost=!!(S&&S.over);
-  if(S){x.lives=S.lives;x.order.forEach(p=>{x.pts[p]+=S.pts[p];x.bugs[p]+=S.got[p].bug;x.leans[p]+=S.got[p].move;x.nodes[p]+=S.got[p].node;x.cats[p]+=S.got[p].cat});x.last={l:cur(x).l,beat:!!S.beat,pts:Object.assign({},S.pts)}}
+  if(S){x.lives=S.lives;x.order.forEach(p=>{x.pts[p]+=S.pts[p];x.bugs[p]+=S.got[p].bug;x.leans[p]+=S.got[p].move;x.nodes[p]+=S.got[p].node;x.cats[p]+=S.got[p].cat});x.last={l:cur(x).l,beat:!!S.beat,pts:Object.assign({},S.pts)};if(window.GN_SAVE)GN_SAVE.best(ID,"ride-"+cur(x).l,Math.max(0,...x.order.filter(p=>!isCpu(p)).map(p=>S.pts[p])))}
   stop();x.n++;x.lost=lost;if(!lost&&x.n<x.rides.length)return K.setPhase("between");
   const rk=rank(x),rp={};let pl=0;rk.forEach((p,i)=>{if(!i||x.pts[p]!==x.pts[rk[i-1]])pl=i;rp[p]=lost?1:[5,3,2][pl]||2});K.addScores(rp);K.H.reveal={rp,won:!lost};K.setPhase("result");
 }
@@ -160,7 +160,7 @@ function hud(x){
     pop(p,t,c){if(!view)return;const q=view.project(p);if(!q.in)return;const e=mk("b","",t);e.style.cssText=`left:${clamp(q.x,.06,.94)*100}%;top:${clamp(q.y,.12,.9)*100}%;color:${c}`;pops.append(e);setTimeout(()=>e.remove(),800)},
     lean(p,k){const q=seats[p];if(!q)return;clearTimeout(q.lt);q.s.className="ro-seat "+k;q.lt=setTimeout(()=>{q.s.className="ro-seat"},1500)},
     hurt(){red.style.transition="none";red.style.opacity=.6;clearTimeout(ht);ht=setTimeout(()=>{red.style.transition="opacity .5s";red.style.opacity=0},60)},
-    paint(){const h=hearts(S.lives);if(heartsE.textContent!==h){heartsE.textContent=h;heartsE.setAttribute("aria-label",S.lives+" of "+RD.HEARTS+" chances left")}fill.style.width=S.hull+"%";show.forEach(p=>{const t=String(S.pts[p]);if(seats[p].n.textContent!==t)seats[p].n.textContent=t});
+    paint(){const h=hearts(S.lives);if(heartsE.textContent!==h){heartsE.textContent=h;heartsE.setAttribute("aria-label",S.lives+" of "+most()+" chances left")}fill.style.width=S.hull+"%";show.forEach(p=>{const t=String(S.pts[p]);if(seats[p].n.textContent!==t)seats[p].n.textContent=t});
       const on={};R.foes.forEach(q=>{if(RD.alive(q,S.t)&&S.dead[q.id]==null&&q.k!=="spark"&&q.k!=="cat")on[q.s]=1});for(const k in cells)cells[k].classList.toggle("on",!!on[k]);
       const m=R.moves.find(q=>S.t>=q.t0&&S.t<q.t1);mv.hidden=!m;if(m){mvT.textContent=m.say;const n=x.order.length,c=x.order.filter(p=>S.moved[p]>>m.i&1).length;mvB.firstChild.style.width=c/n*100+"%";mv.classList.toggle("ok",c===n)}}};
 }
@@ -237,12 +237,13 @@ window.GN_PLUGINS[ID]={
   /* ten versions for the shared picker, and how the game fits into a tournament */
   levels:RD.LEVELS.map(l=>({id:"ride-"+l.id,name:l.name,say:l.say,set:{ride:l.id}})),
   tour:{set:{rides:"2",len:"80"},own:true},won(){const x=X();return x?!x.lost:null},
+  upgrades:[{id:"ride-belt",icon:"⛓",name:"Seat Belt",say:"The couch takes less damage on Ride Out",max:2},{id:"ride-treats",icon:"🐟",name:"Treats in Your Pocket",say:"Sahab fixes more of the shield when you catch the cat on Ride Out",max:2}],
   /* computer riders are driven from the ride itself, many times a second */
   cpu(){return null},
   freeze(){return S&&K.H.phase==="ride"&&!S.over&&!S.done?S.keep():null},thaw(x,cards,d){stop();back=d||null},
   startPhase:"board",cardPhases:[],
   init(core){K=core;window.__roHost=()=>({H:K.H,S,R,view,wire,bots});window.__roPhone=()=>me},
-  auto(ph){const x=X();if(!x)return null;if(ph==="board"){const on=x.order.filter(here);return {secs:120,all:on.some(p=>!isCpu(p))&&on.every(p=>x.ready[p]),wait:3000,label:"Doors closing",go:begin}}if(ph==="between")return {all:true,wait:9000,label:"Next ride",go:begin};return null},
+  auto(ph){const x=X();if(!x)return null;if(ph==="board"){const on=x.order.filter(here);return {secs:120,all:on.some(p=>!isCpu(p))&&on.every(p=>x.ready[p]),wait:3000,label:"Doors closing",next:"Start the ride",go:begin}}if(ph==="between")return {all:true,wait:9000,label:"Next ride",next:"Next ride",go:begin};return null},
   cfgRows,deal,pub,onAct,renderHost,renderPlayer,live,
   onTell(s){if(line)line.signal(s)},
   scene(ph){const x=X(),L=x&&RD.level(cur(x).l);return ph==="board"?["Take your seats","Ride Out"]:ph==="ride"&&L?[L.name,L.where]:ph==="between"?["Next ride","Ride Out"]:ph==="result"?["Home","Ride Out"]:null},

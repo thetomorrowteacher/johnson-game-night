@@ -131,6 +131,17 @@ function onAct(p){
     d.wrong.push(i);d.lockUntil=now+x.freeze;K.FX.play("reject");K.broadcast();K.renderHost();
   }
 }
+/* A computer player: knows about four answers in five, and passes when it draws a blank. */
+function cpu(pid){
+  const x=X(),ph=K.H.phase;if(!x)return null;
+  if(ph==="floor"&&pid===x.challenger){const nb=neighbors(x,pid);return nb.length&&K.cpu.soon(pid,"pick"+x.duels,5,8)?{type:"pick",target:nb.slice().sort((a,b)=>squares(x,b)-squares(x,a))[Math.random()<.5?0:K.rnd(nb.length)]}:null}
+  if(ph==="duelEnd"&&x.last&&x.last.winner===pid&&K.cpu.soon(pid,"end"+x.duels,4,6))return {type:"next",keep:Math.random()<.4};
+  const d=x.duel,now=Date.now();if(ph!=="duel"||!d||d.over||!d.clue||d.active!==pid||now<d.startAt||now<d.passUntil||now<d.lockUntil)return null;
+  if(!K.cpu.soon(pid,"q"+x.duels+"."+d.clue.id+"."+d.wrong.length,1.6,5.2))return null;
+  if(!d.wrong.length&&Math.random()<.08)return {type:"pass",id:d.clue.id};
+  const o=d.clue.opts.map((_,i)=>i).filter(i=>i!==d.clue.ans&&!d.wrong.includes(i));
+  return {type:"answer",id:d.clue.id,i:Math.random()<.74||!o.length?d.clue.ans:o[K.rnd(o.length)]};
+}
 /* charge the running clock up to now */
 function spend(){const d=X().duel;const now=Date.now();if(now>d.at&&now>=d.startAt){d.clk[d.active]-=now-Math.max(d.at,d.startAt)}d.at=now}
 function left(d,pid){if(pid!==d.active||Date.now()<d.startAt||d.over)return d.clk[pid];return d.clk[pid]-(Date.now()-Math.max(d.at,d.startAt))}
@@ -305,9 +316,10 @@ window.GN_PLUGINS[ID]={
   defaults:{clock:30,duels:0,freeze:1500},
   startPhase:"floor",cardPhases:["floor","duel","duelEnd","result"],
   init(core){K=core;setInterval(tick,100);window.__floorHost=()=>K.H},
+  cpu,
   auto(ph){
     if(ph==="floor")return {secs:20,label:"Picking for them",go:()=>{const x=X(),nb=neighbors(x,x.challenger);if(nb.length)startDuel(nb[K.rnd(nb.length)])}};
-    return ph==="duelEnd"?{secs:12,label:"Back to the randomizer",go:()=>afterDuel(false)}:null;
+    return ph==="duelEnd"?{secs:12,label:"Back to the randomizer",next:"Next battle",go:()=>afterDuel(false)}:null;
   },
   cfgRows,deal,pub,onAct,renderHost,renderPlayer,
   scene(phase){

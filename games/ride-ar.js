@@ -112,7 +112,7 @@ function rider(o){
       for(const id in ghost)if(dead[id]==null&&T-ghost[id]>1.8&&RD.alive(ride.foes[id],T))delete ghost[id];
       const mine=s.p[me]||0;if(mine!==lastPts){lastPts=mine;pts.textContent=mine;pts.classList.remove("up");void pts.offsetWidth;pts.classList.add("up")}
       if(this.h!=null&&(s.h<this.h||s.l<this.l)&&s.t>1){hurtT=1;if(window.GN_FX){GN_FX.vibrate([70,40,70]);GN_FX.play("ouch")}if(s.l<this.l)say(s.l?s.l+(s.l===1?" chance left!":" chances left"):"We're going down!",1500)}
-      this.h=s.h;this.l=s.l;fill.style.width=s.h+"%";const ht="♥".repeat(Math.max(0,s.l))+"♡".repeat(Math.max(0,RD.HEARTS-s.l));if(hearts.textContent!==ht){hearts.textContent=ht;hearts.setAttribute("aria-label",s.l+" of "+RD.HEARTS+" chances left")}
+      this.h=s.h;this.l=s.l;fill.style.width=s.h+"%";this.top=Math.max(this.top||RD.HEARTS,s.l);const ht="♥".repeat(Math.max(0,s.l))+"♡".repeat(Math.max(0,this.top-s.l));if(hearts.textContent!==ht){hearts.textContent=ht;hearts.setAttribute("aria-label",s.l+" of "+this.top+" chances left")}
       if(s.b&&this.b!==s.b){this.b=s.b;say(s.b===1?"It's gone!":"It got away!",1800)}if(!s.b)this.b=0;this.state=s.b;
     },
     frame(t,dt,paused){

@@ -81,6 +81,21 @@ function onAct(p){
     K.broadcast();K.renderHost();
   }
 }
+/* A computer player: finds a way through the same dictionary, one careful step at a time, and wanders now and then. */
+function way(from,goal,used){
+  const D0=DICT[goal.length],seen=new Set(used.concat(from)),q=[[from]];
+  for(let n=0;q.length&&n<9000;n++){const p=q.shift(),w=p[p.length-1];for(let i=0;i<w.length;i++)for(let c=97;c<123;c++){const v=w.slice(0,i)+String.fromCharCode(c)+w.slice(i+1);if(v===goal)return p.concat(v).slice(1);if(!seen.has(v)&&D0.has(v)){seen.add(v);q.push(p.concat(v))}}}
+  return null;
+}
+function cpu(pid){
+  const x=X();if(!x||K.H.phase!=="climb"||Date.now()<x.startsAt)return null;const u=x.units[unitOf(x,pid)];if(!u||u.doneAt)return null;
+  const n=u.ladder.length,left=x.endsAt-Date.now();if(!K.cpu.soon(pid,"w"+x.idx+"."+n,n>1?9:12,n>1?21:26)&&left>9000)return null;
+  /* on a team with people, it only helps every so often */
+  if(x.teams&&K.cpu.humans(u.members).length&&!K.cpu.soon(pid,"tw"+x.idx+"."+n,25,45))return null;
+  const last=u.ladder[n-1],p=way(last,x.goal,u.ladder);if(!p)return n>1?{type:"undo",idx:x.idx}:null;
+  if(Math.random()<.16){const near=[];for(let i=0;i<last.length;i++)for(let c=97;c<123;c++){const v=last.slice(0,i)+String.fromCharCode(c)+last.slice(i+1);if(!why(v,u.ladder)&&way(v,x.goal,u.ladder))near.push(v)}if(near.length)return {type:"add",idx:x.idx,word:near[K.rnd(near.length)]}}
+  return {type:"add",idx:x.idx,word:p[0]};
+}
 function endLadder(){
   const x=X();if(K.H.phase!=="climb")return;
   const pts={};x.finish.forEach((uid,i)=>pts[uid]=i===0?3:i===1?2:1);
@@ -240,7 +255,8 @@ window.GN_PLUGINS[ID]={
   thawed(ph){if(ph==="climb"&&Object.values(X().units).every(v=>v.doneAt))endLadder()},
   startPhase:"climb",cardPhases:["climb","reveal","result"],
   init(core){K=core;setInterval(tick,200);window.__ladderHost=()=>K.H},
-  auto(ph){return ph==="reveal"?{secs:14,label:"Next up",go:next}:null},
+  cpu,
+  auto(ph){return ph==="reveal"?{secs:14,label:"Next up",next:"Next ladder",go:next}:null},
   cfgRows,deal,pub,onAct,renderHost,renderPlayer,
   scene(phase){
     const x=K&&K.H?pub():(K&&K.P&&K.P.state&&K.P.state.ext);if(!x)return null;

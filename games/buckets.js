@@ -231,6 +231,15 @@ function race(x,s){
   if(a>=1||b>=1){s.over=1;x.winT=a>=1?0:1;setTimeout(finish,1700);return}
   if(!s.half&&Math.max(a,b)>=.5){s.half=1;s.stop=Date.now()+3400;x.story="moon";setTimeout(()=>{if(X()!==x)return;Court.el&&setStage();K.renderHost();K.broadcast();K.playCine("act",{eyebrow:"Gravity switch",title:"Welcome to the Moon",sub:"Everything just got six times lighter. Barely flick it.",cue:"danger",ms:2400})},700)}
 }
+/* A computer player shoots about as well as a cousin who says they used to play. */
+function cpu(pid){
+  const x=X(),ph=K.H.phase;if(!x)return null;const want=(g,D)=>{const w=ideal(g,D),e=(Math.random()+Math.random()-1)*(x.a*2.1);return {type:"shot",r:w*(1+e),ax:(Math.random()+Math.random()-1)*.75}};
+  if(ph==="warm")return (x.warm[pid]||0)<3&&K.cpu.soon(pid,"w"+(x.warm[pid]||0),1.5,4)?Object.assign(want(PLANETS.earth.g,SPOTS.three.D),{ready:(x.warm[pid]||0)>1}):null;
+  const s=x.set;if(ph!=="shoot"||!s||s.over||!s.lanes.includes(pid))return null;
+  if(s.kind==="call"&&!x.call.spot)return K.cpu.soon(pid,"call"+s.id,2.5,5)?{type:"call",spot:["free","three","three","deep"][K.rnd(4)],dare:""}:null;
+  if(!s.open||s.stop>Date.now()||s.balls&&s.thrown[pid]>=s.balls)return null;
+  return K.cpu.soon(pid,"s"+s.id+"."+s.thrown[pid],s.kind==="race"?1.6:1.9,s.kind==="race"?3.4:4)?want(PLANETS[x.story].g,s.D):null;
+}
 /* Is this set finished? A shooter who has gone quiet doesn't hold up the rest. */
 function check(force){
   const x=X(),s=x&&x.set;if(!s||s.over||K.H.phase!=="shoot"||s.kind==="race")return;
@@ -487,10 +496,11 @@ window.GN_PLUGINS[ID]={
   /* a ball that was in the air goes back to whoever threw it */
   thaw(x){const s=x.set;stageKey="";if(!s)return;s.lanes.forEach(p=>{s.got[p]=s.got[p].filter(v=>v!=null);s.thrown[p]=s.got[p].length});s.open=true;s.at=Date.now()+3000},
   thawed(ph){const x=X(),s=x.set;if(ph!=="shoot"||!s)return;if(s.kind==="race"&&x.winT!=null)finish();else if(s.over)after(x,s)},
+  cpu,
   auto(ph){
     const x=X();if(!x)return null;
     if(ph==="warm")return {all:x.order.filter(here).length>0&&x.order.filter(here).every(p=>(x.warm[p]||0)>=3),wait:3500,label:"Tip off",go:begin};
-    return ph==="board"?{secs:x.play==="horse"?7:12,label:x.play==="horse"?"Next call":"Next stop",go:next}:null;
+    return ph==="board"?{secs:x.play==="horse"?7:12,label:x.play==="horse"?"Next call":"Next stop",next:"Next",go:next}:null;
   },
   cfgRows,deal,pub,onAct:act2,renderHost,renderPlayer,live,
   scene(ph){const x=K&&K.H?X():K&&K.P&&K.P.state&&K.P.state.ext;if(!x)return null;return ph==="warm"?["Warm up","Buckets"]:ph==="shoot"?[PLANETS[x.story].name,"Buckets"]:ph==="result"?["Final score","Buckets"]:null},

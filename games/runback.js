@@ -14,7 +14,7 @@ const clock=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
 let S=null,view=null,noView=false,raf=0,last=0,acc=0,simKey="",hudAt=0,postAt=0,goAt=0,heard={},wire=null,ui=null,fxAt={};
 function cfgRows(box,c,set,segRow){const n=nextUp();
   box.append(segRow("Stage",[["next","Next up"],...ST.LIST.map((s,i)=>[s.id,(i+1)+". "+s.name])],c.stage||"next",set("stage"),c.stage&&c.stage!=="next"?ST.get(c.stage).where+". The boss is "+ST.get(c.stage).boss.name+".":"Next up is "+n.name+". Beat a stage and you move on to the one after it."));
-  box.append(segRow("How tough",[["chill","Chill"],["regular","Regular"]],c.tough,set("tough"),{chill:"Slower bots, you bounce right back, and every gate fills your three chances up again.",regular:"Getting hit costs records. If everybody's down at once, it's back to the last gate, and you only get three chances for the whole run."}))}
+  box.append(segRow("How tough",[["chill","Chill"],["regular","Regular"]],c.tough,set("tough"),c.tough==="regular"?"Getting hit costs records. If everybody's down at once, it's back to the last gate, and you only get three chances for the whole run.":"Slower bots, you bounce right back, and every gate fills your three chances up again."))}
 /* the stage after the last one this TV beat */
 const nextUp=()=>ST.LIST[(+mem("next")||0)%ST.LIST.length],stageNo=id=>ST.LIST.findIndex(s=>s.id===id),stageOf=x=>ST.get(x&&x.stage);
 async function deal(ids){

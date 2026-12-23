@@ -1,5 +1,6 @@
 /* Entry tutorials: a short voiced motion piece for each game, shown on the TV when a game's room opens.
    Voice: voice/<id>.mp3 (ElevenLabs, "Dontae"). `cut` holds the second each scene ends, so pictures, captions and voice stay together.
+   Before the title come two story shots (episodes.js, voice/story-<id>.mp3): why the family is playing tonight.
    Every frame is drawn from the clock alone (canvas), so a piece can be skipped, replayed or run silently with captions. */
 window.GN_TUT=(function(){
 "use strict";
@@ -48,7 +49,11 @@ function whiteCat(x,y,s,rot,u){const pic=toon("sahab");if(pic){on(x,y+Math.sin(u
 /* The cartoons, soft at the bottom edge like everywhere else in the game. Seats five and six stay simple drawings: they're the guests. */
 const CAST=["ennis","coral","essence","eden"],cut={};
 function toon(id,mood){const key=id+(mood||"");if(cut[key])return cut[key].ok?cut[key]:mood?toon(id):null;const c=cut[key]=document.createElement("canvas"),i=new Image();i.onload=()=>{c.width=i.naturalWidth;c.height=i.naturalHeight;const q=c.getContext("2d");q.drawImage(i,0,0);if(id!=="sahab"){const m=q.createLinearGradient(0,c.height*.82,0,c.height);m.addColorStop(0,"rgba(0,0,0,0)");m.addColorStop(1,"#000");q.globalCompositeOperation="destination-out";q.fillStyle=m;q.fillRect(0,0,c.width,c.height)}c.ok=1};i.src=id==="sahab"?"avatars/sahab.webp":GN_AV.src(id,mood||"idle");return null}
-function person(i,x,y,s,o){o=o||{};const pic=i<4&&toon(CAST[i],o.shock?"shock":o.sad?"lose":o.mad||o.sly?"point":"");
+/* dress: the costume of the place, worn unless the face matters more. The rest of the time nobody holds the same face for two scenes. */
+let dress="",sceneNo=0;const CALM=["","think","win","power"];
+function person(i,x,y,s,o){o=o||{};const who=CAST[i],strong=o.shock?"shock":o.sad?"lose":o.mad||o.sly?"point":"";
+  if(who&&dress&&!strong){const im=bodyPic(who+"/"+dress);if(im){const k=im.naturalWidth/im.naturalHeight,h=640,w=h*k;on(x,y+44+Math.sin(U*2.4+i*1.7)*4,s,(o.look||0)*.03+(o.rot||0),()=>{g.save();g.shadowColor="rgba(0,0,0,.55)";g.shadowBlur=18;g.drawImage(im,0,0,im.naturalWidth,im.naturalHeight*.6,-w/2,170-h*.6,w,h*.6);g.restore();if(o.over)o.over(FAM[i])},o.a);return}}
+  const pic=who&&toon(who,strong||(o.talk?"win":CALM[(i+sceneNo)%4]));
   if(pic){const hop=o.shock?-14:0,t=o.talk?Math.abs(Math.sin(U*9))*.035:0,lean=(o.look||0)*.03+(o.mad?.05:0)+(o.rot||0);
     on(x,y+40+Math.sin(U*2.4+i*1.7)*4+hop,s,lean,()=>{g.save();if(o.sad)g.globalAlpha*=.6;g.scale(1-t*.5,1+t);const h=366,w=h*pic.width/pic.height;g.shadowColor="rgba(0,0,0,.55)";g.shadowBlur=18;g.drawImage(pic,-w/2,170-h,w,h);g.restore();if(o.over)o.over(FAM[i])},o.a);return}
   const f=FAM[i%6],bob=Math.sin(U*2.4+i*1.7)*4,blink=((U*.6+i*.37)%1)>.95;
@@ -132,7 +137,7 @@ mafia:{art:"tiles/mafia.jpg",name:"MAN GONE",hi:"#9db8ff",bg:["#0c1a3d","#03050d
   say:["Welcome to Man Gone. Night has fallen on the neighborhood.","Check your secret role. You could be Big Mama, the Nosy Neighbor, family, or one of the Opps.","At night, the Opps snatch somebody. Big Mama protects, and the Neighbor peeks.","In the morning, talk it out, and vote somebody out. Get every Opp, before they get you!"],
   s:[k=>{night();const R=[["BIG MAMA","🛡️",GREEN],["NEIGHBOR","👀",BLUE],["FAMILY","🏠",GOLD],["OPP","😈",RED]];row(4,470,1,(i,x,y)=>{const f=io(at(k,.24+i*.15,.36+i*.15));card(x,y+(1-out(at(k,i*.04,.18+i*.04)))*700,1.5,(i-1.5)*.04,()=>{txt(R[i][1],0,-30,96,INK,{body:1});txt(R[i][0],0,76,30,R[i][2],{max:160})},CREAM,1-f)});ring(W/2+468,470,at(k,.84,1),RED,500)},
      k=>{night();[300,800,1300].forEach((x,i)=>house(x,650,i,k>.5&&i===2));const sn=io(at(k,.1,.34));person(2,300,mix(610,560,sn)-sn*20,.75,{shock:sn>0,a:1-at(k,.3,.38)});if(sn>0)shade(mix(-150,300,cl(sn*1.6)),600,1.1);popT("MAN GONE!",300,250,60,"#ff8a7a",at(k,.32,.42));person(1,800,600,.8,{a:at(k,.45,.5)});const sh=at(k,.5,.62);if(sh>0){g.save();g.globalAlpha=.8;disc(800,590,190*back(sh),"rgba(142,224,126,.18)","#8ee07e",10);g.restore()}const pk=at(k,.76,.88);if(pk>0)on(1300,440,back(pk),0,()=>txt("👀",0,0,150,INK,{body:1}))},
-     k=>{const d=io(at(k,0,.22));sky(d>.5?"#f7a54a":"#7a4a5a",d>.5?"#7a2f1c":"#1b1022");disc(W/2,mix(950,260,d),150,"#ffe08a");[0,1,2,3].forEach(i=>person(i,[230,560,1040,1370][i],640,1.15,{talk:k<.5,look:i<2?1:-1,mad:true}));const v=out(at(k,.5,.7));person(4,W/2,mix(620,-500,v*v),1.3,{shock:true,rot:v*4});stamp("OPP!",W/2,330,130,RED,at(k,.5,.6));burst(W/2,560,at(k,.55,1),[GOLD,RED,CREAM],36,800)}]},
+     k=>{const d=io(at(k,0,.22));sky(d>.5?"#f7a54a":"#7a4a5a",d>.5?"#7a2f1c":"#1b1022");disc(W/2,mix(950,260,d),150,"#ffe08a");[0,1,3].forEach((p,i)=>person(p,[230,560,1330][i],640,1.15,{talk:k<.5,look:i<2?1:-1,mad:true}));const v=out(at(k,.5,.7)),y=mix(620,-500,v*v);if(k<.5)person(2,980,y,1.2,{shock:k>.3});else on(980,y,1.2,v*4,()=>shade(0,0,1));stamp("OPP!",W/2,330,130,RED,at(k,.5,.6));burst(W/2,560,at(k,.55,1),[GOLD,RED,CREAM],36,800)}]},
 spades:{art:"tiles/spades.jpg",name:"SPADES",hi:GOLD,bg:["#0d3b2a","#050a07"],cut:[5,8.4,14.45,18.95],
   say:["Welcome to Spades! Two teams, and your partner sits right across from you.","Look at your hand, and bid how many books you think you'll win.","Follow suit if you can. If you can't, cut it with a spade! Big Joker beats everything.","Make your bid, and stack those points. Miss it, and you get set!"],
   s:[k=>{const C=[["A","♠"],["K","♠"],["9","♥"],["Q","♦"],["7","♣"]];C.forEach(([r,s],i)=>{const e=out(at(k,i*.05,.25+i*.05));face(r,s,W/2-250+(i-2)*140,mix(1300,520+Math.abs(i-2)*22,e),1.35,(i-2)*.12)});const n=Math.min(4,Math.floor(at(k,.38,.72)*5));on(1290,430,1,0,()=>{rr(-170,-190,340,380,30,CREAM);txt("MY BID",0,-130,42,"#5f5843");on(0,20,1+.2*Math.abs(Math.sin(at(k,.38,.72)*5*Math.PI)),0,()=>txt(String(n),0,0,210,RED));if(k>.74)tick(120,140,.8,at(k,.74,.86))})},
@@ -153,7 +158,7 @@ floor:{art:"tiles/floor.jpg",name:"RUN THE BLOCK",hi:"#59e0ff",bg:["#07304a","#0
   s:[k=>{block(k,0);if(k>.1){const x=W/2-190;ring(x,480,at(k,.1,.4),GOLD,360)}popT("SNACKS?",W/2+195,190,80,GOLD,at(k,.62,.76))},
      k=>{const sw=.5,a=k<sw;person(0,330,560,1.6,{look:1,talk:a&&k>.1});person(3,1270,560,1.6,{look:-1,talk:!a&&k>.8,sad:!a&&k<.8});clock(620,430,120,a?mix(.8,.62,k*2):.62,false);clock(980,430,120,a?.7:mix(.7,.2,(k-sw)*2),!a);bubble(360,190,"HOT CHIPS!",at(k,.16,.28));tick(620,250,1.3,at(k,.34,.46),"#8ee07e");if(!a){popT("RUNNING!",980,250,56,"#ff8a7a",at(k,.56,.66));ring(980,430,(U*1.2)%1,RED,240)}},
      k=>{block(1,at(k,.3,.92),k);if(k<.26)stamp("TIME’S UP!",W/2,470,130,RED,at(k,.08,.18));if(k>.74){person(0,W/2,430,1.7*back(at(k,.74,.84)),{over:()=>txt("👑",0,-118,92,INK,{body:1})});burst(W/2,420,at(k,.8,1),[GOLD,"#59e0ff",CREAM],50,1000)}}]},
-buckets:{art:"tiles/buckets.jpg",name:"BUCKETS",hi:"#ff9a3c",bg:["#2a1056","#0b0420"],cut:[4.8,10.6,17.4,23],
+buckets:{art:"tiles/buckets.jpg",name:"BUCKETS",hi:"#ff9a3c",bg:["#2a1056","#0b0420"],cut:[5.1,10.3,17.5,23],
   say:["Welcome to Buckets! The TV is the court, and your phone is the ball.","Hold the ball with your thumb, then flick your phone like a jump shot. Keep a tight grip!","Every world has its own gravity. Soft on the Moon, strong on Jupiter. The green zone shows you how hard.","Gold balls count double. Three in a row and you're on fire. Get buckets!"],
   s:[k=>{const c=(k*2.4)%1,f=at(c,.3,.5);night();goal(1190,360,1.15,at(c,.86,.96));person(3,250,560,1.5,{look:1,rot:-.12*f});on(560,560-f*70,1.5,mix(.34,-.5,back(f)),()=>phone(0,0,1,0,()=>{ballAt(0,20,64,0);txt("HOLD",0,-110,44,INK);disc(26,64,30,"rgba(138,82,48,.95)",INK,5)}));
         if(c>.42)arc(620,420,1190,330,at(c,.42,.88),230,42,U*7);if(c>.86)popT("SWISH!",1190,170,110,"#8dffae",at(c,.86,.95))},
@@ -162,7 +167,7 @@ buckets:{art:"tiles/buckets.jpg",name:"BUCKETS",hi:"#ff9a3c",bg:["#2a1056","#0b0
         half(0,"#1a2148","#7f8499","THE MOON","soft touch",k*1.6,330,.2);half(W/2+6,"#4a2412","#c4713e","JUPITER","muscle it",k*6,150,.82);rr(W/2-6,-10,12,H+20,0,INK)},
      k=>{night();const n=Math.min(3,Math.floor(k*4.4)),c=(k*4.4)%1;goal(W/2,330,1.25,n<3?at(c,.8,.95):1-k);if(k<.68)arc(420,640,W/2,300,at(c,.1,.8),210,44,U*7,1,n===2);[0,1,2].forEach(i=>{const got=n>i;ballAt(W/2-150+i*150,770,54,0,1);if(got)tick(W/2-150+i*150,770,1,1,"#4be08a")});if(k<.68)person(3,330,620,1.4,{look:1});
         if(k>.68){glow(W/2,560,520,"#ff6a2a",.8);person(3,W/2,470,2.1*back(at(k,.68,.76)),{});stamp("ON FIRE!",W/2,690,140,"#ff4a1c",at(k,.72,.82));burst(W/2,440,at(k,.7,1),[GOLD,"#ff6a2a",CREAM],60,1000);whiteCat(1290,650,1.2*back(at(k,.8,.88)),0,U)}}]},
-runback:{art:"tiles/runback.jpg",name:"RUN IT BACK",hi:"#ffd23a",bg:["#1c1450","#080418"],cut:[5,11.4,17.8,24.6],
+runback:{art:"tiles/runback.jpg",name:"RUN IT BACK",hi:"#ffd23a",bg:["#1c1450","#080418"],cut:[6.6,13.6,19.6,26.2],
   say:["Welcome to Run It Back! Everybody's on the TV at the same time, and your phone is the controller.","Slide your thumb to run, and tap Jump. Hold it down to go higher. Bop the bots, and use your power.","Get hit and you float off in a bubble. Touch your people's bubbles to pop them out. Nobody gets left!","Stand on Sahab to bounce, and ride when that cat turns into a hoverboard. Then take down Scrap Daddy!"],
   s:[k=>{place(.25);const c=(k*2.2)%1,go=at(c,.05,.95),j=at(c,.36,.66),x=mix(620,1420,go),y=560-Math.sin(j*Math.PI)*250;deck(560,650,330);deck(1080,650,560);
         scrap(1210,650,j>.9||c>.62);on(330,470,1.5,-.05,()=>phone(0,0,1,0,()=>{rr(-90,-180,180,360,0,"#1c1450");rr(-82,-120,78,280,16,"rgba(255,255,255,.12)");disc(-43,104,34,null,"rgba(255,255,255,.6)",4);disc(-43+18,104,20,GOLD);rr(6,40,76,120,18,j>0&&j<1?"#c8ffcf":"#7dff8a");txt("JUMP",44,100,22,INK);rr(6,-36,76,64,16,"#ff9a3c");txt("POWER",44,-4,18,INK)}));
@@ -174,7 +179,7 @@ runback:{art:"tiles/runback.jpg",name:"RUN IT BACK",hi:"#ffd23a",bg:["#1c1450","
         else if(k<.62){const c=(k-.34)/.28,x=mix(-100,900,out(c)),y=520+Math.sin(U*4)*16;rr(x-330,y+90,760,40,20,"#2a3a78","#43e0ff",8);glow(x,y+150,380,"#43e0ff",.6);whiteCat(x+350,y+20,.8,.1,U);[0,1,2,3].forEach(i=>body(i,x-250+i*150,y+96,320,"idle",.05));for(let i=0;i<9;i++)rr((rand(i)*2000-U*1500*(.6+rand(i+3)))%2000+1500,120+i*80,160,6,3,"rgba(255,255,255,.35)")}
         else{const c=(k-.62)/.38;glow(1080,430,560,"#ff4a2a",.55);on(1080,mix(-300,430,back(at(c,0,.25))),1.25+Math.sin(U*5)*.01,Math.sin(U*2)*.03,()=>{rr(-200,-170,400,330,40,"#8a4a2a",INK,10);rr(-170,-60,340,90,18,"#1a1020",INK,8);disc(-80,-15,34,"#ff4a2a");disc(80,-15,34,"#ff4a2a");disc(-80,-15,13,"#fff2a0");disc(80,-15,13,"#fff2a0");for(let i=0;i<6;i++)rr(-150+i*52,70,40,50,4,"#d8dff5",INK,5);[-1,1].forEach(q=>{rr(q*250-45,-40,90,250,24,"#5a6488",INK,9);disc(q*250,230,62,"#ffc62e",INK,9)});rr(-60,-260,34,100,6,"#5a6488",INK,7);rr(40,-230,34,70,6,"#5a6488",INK,7)});
           [0,3,1,2].forEach((p,i)=>body(p,130+i*185,760-Math.abs(Math.sin(U*4+i))*24,390,i%2?"point":"power"));stamp("SCRAP DADDY",1040,770,130,"#ff4a2a",at(c,.3,.42))}}]},
-racer:{art:"tiles/racer.jpg",name:"SPACE RACER",hi:"#35e6ff",bg:["#1a0c3a","#050318"],cut:[4,9.6,15,22.6,29.6],
+racer:{art:"tiles/racer.jpg",name:"SPACE RACER",hi:"#35e6ff",bg:["#1a0c3a","#050318"],cut:[5.2,9.9,15.2,22.5,29.8],
   say:["Welcome to Space Racer! Three worlds, one road, and no brakes.","Your ship goes on its own. Hold your phone sideways and turn it like a steering wheel.","Hold Slide in a bend and your boost fills up. Then hit Boost, and hold on tight!","Drive through the question boxes for an item. Spill hot grits, drop the bass, or send Sahab to sit on the leader's windshield!","Up to four people split the TV. Any more, and your phone turns into your own cockpit. First over the line wins!"],
   s:[k=>{place(.2);const t=Math.sin(k*13)*at(k,.05,.2);road(t*.5);racer(0,1160+t*200,610,1.5,t*.22,.6);on(370,430,1.5,Math.PI/2+t*.42,()=>phone(0,0,1,0,()=>{rr(-90,-180,180,360,0,"#1a0c3a");on(0,20,1,-Math.PI/2,()=>wheel(0,0,66,0));rr(-80,104,160,64,18,"#ff7ad0");rr(-80,-168,160,56,18,"#35e6ff")}));popT(t>.1?"RIGHT!":t<-.1?"LEFT!":"",1100,170,96,GOLD,Math.min(1,Math.abs(t)*3))},
      k=>{place(.2);const go=k>.6,f=go?1-at(k,.62,1)*.8:at(k,.05,.56);road(go?0:.9);if(go)for(let i=0;i<16;i++){const a=rand(i)*6.28,r=(U*900+i*130)%900+160;rr(W/2+Math.cos(a)*r,420+Math.sin(a)*r*.6,60,5,2,"rgba(255,255,255,.4)")}racer(3,go?W/2:mix(820,1120,at(k,0,.5)),600,go?1.7:1.5,go?0:-.3,go?1.6:.7);if(!go)for(let i=0;i<7;i++)disc(760-i*46+Math.sin(U*9+i)*8,790-i*4,26-i*3,"rgba(255,255,255,.22)");
@@ -208,6 +213,7 @@ function racer(i,x,y,s,rot,fire){const c=["#ffc62e","#e8343c","#38c04a","#2f8fe8
     rr(-88,14,176,66,16,c,INK,7);rr(-88,-150,176,176,16,"#160c34",INK,8);g.save();g.beginPath();g.roundRect(-80,-142,160,160,10);g.clip();g.globalAlpha*=.45;g.fillStyle=c;g.fillRect(-80,-142,160,160);g.globalAlpha/=.45;person(i,0,-72,.62,{});g.restore();g.beginPath();g.roundRect(-80,-142,160,160,10);g.strokeStyle=c;g.lineWidth=6;g.stroke()})}
 /* the whole body, feet at y, for anything that runs and jumps. Falls back to the bust until the picture is in. */
 const full={};
+function bodyPic(k){let im=full[k];if(!im){im=full[k]=new Image();im.src="avatars/"+k+".webp"}return im.complete&&im.naturalWidth?im:null}
 function body(i,x,y,h,mood,rot,a){if(!CAST[i])return;const k=CAST[i]+"/"+mood;let im=full[k];if(!im){im=full[k]=new Image();im.src="avatars/"+k+".webp"}if(!g||!im.complete||!im.naturalWidth)return;const w=h*im.naturalWidth/im.naturalHeight;on(x,y,1,rot||0,()=>g.drawImage(im,-w/2,-h,w,h),a)}
 function vinyl(x,y,r){on(x,y,1,0,()=>{g.scale(Math.max(.15,Math.abs(Math.cos(U*3+x))),1);disc(0,0,r,"#1a1020","#ffd23a",7);disc(0,0,r*.4,"#ffd23a")})}
 /* a basketball, a hoop (the net swings as k runs out), and a shot flying from one point to another */
@@ -224,7 +230,7 @@ function face(r,s,x,y,sc,rot){const red=s==="♥"||s==="♦";card(x,y,sc,rot,()=
 function stk(n,c,x,y,s,rot){on(x,y,s,rot,()=>{rr(-80,-118,170,250,20,"rgba(0,0,0,.4)");rr(-85,-125,170,250,20,CREAM);if(c)rr(-73,-113,146,226,14,c);else [RED,BLUE,GREEN,GOLD].forEach((q,i)=>{g.fillStyle=q;g.fillRect(i%2?0:-73,i>1?0:-113,73,113)});on(0,0,1,-.4,()=>{g.fillStyle=CREAM;g.beginPath();g.ellipse(0,0,58,88,0,0,TAU);g.fill()});txt(n,0,4,n.length>1?60:84,c||INK)})}
 function lock(x,y,s,o){on(x,y,s,0,()=>{on(o*34,-o*46,1,o*.5,()=>{g.strokeStyle="#d8cfb4";g.lineWidth=24;g.beginPath();g.arc(0,-46,48,Math.PI,0);g.lineTo(48,10);g.moveTo(-48,-46);g.lineTo(-48,o>.2?-10:10);g.stroke()});rr(-82,0,164,140,22,o>.5?GREEN:"#b98a2f",INK,6);if(o>.5)tick(0,70,.9,1,CREAM);else{disc(0,56,17,INK);g.fillStyle=INK;g.fillRect(-7,60,14,40)}});ring(x,y+60,o<1?o:0,GOLD,260)}
 const CATS=["SNACKS","90s R&B","ANIMALS","SHOES","MOVIES","CHURCH","CARS","SPORTS","MAMA SAYS"];
-function block(k,win,q){const C=[GOLD,BLUE,GREEN,RED,PLUM,ORANGE,"#1a9c94","#c2557f","#8a6a35"];for(let i=0;i<9;i++){const ord=[4,5,1,3,7,0,2,8,6].indexOf(i);const e=back(at(k,.02+i*.05,.16+i*.05));if(k<.99&&!e&&!win)continue;const x=W/2+(i%3-1)*390,y=470+(Math.floor(i/3)-1)*250;const own=win&&win*9>ord;on(x,y,(win?1:e),0,()=>{rr(-180,-108,360,216,22,own?GOLD:C[i==4?0:i===0?4:i]);if(!win||win<.8){person(own?0:i===4?0:i,-100,-14,.55,{});txt(CATS[i===4?0:i===0?4:i],60,6,30,own||i===4?INK:CREAM,{max:170})}});if(own)ring(x,y,at(win*9-ord,0,1.4),CREAM,260)}}
+function block(k,win,q){const C=[GOLD,BLUE,GREEN,RED,PLUM,ORANGE,"#1a9c94","#c2557f","#8a6a35"];for(let i=0;i<9;i++){const ord=[4,5,1,3,7,0,2,8,6].indexOf(i);const e=back(at(k,.02+i*.05,.16+i*.05));if(k<.99&&!e&&!win)continue;const x=W/2+(i%3-1)*390,y=470+(Math.floor(i/3)-1)*250;const own=win&&win*9>ord;on(x,y,(win?1:e),0,()=>{rr(-180,-108,360,216,22,own?GOLD:C[i==4?0:i===0?4:i]);if(!win||win<.8){person(own?0:i%4,-100,-14,.55,{});txt(CATS[i===4?0:i===0?4:i],60,6,30,own||i===4?INK:CREAM,{max:170})}});if(own)ring(x,y,at(win*9-ord,0,1.4),CREAM,260)}}
 
 /* scene one is the same dramatic title for every game, over that game's own world */
 const imgs={};
@@ -247,15 +253,50 @@ function title(p,k){
 }
 function wipe(x){if(x<=0||x>=1)return;const cs=[RED,GOLD,GREEN,INK];cs.forEach((c,i)=>{const p=io(cl(x*1.5-i*.1));const p2=io(cl(x*1.5-.45-i*.06));g.save();g.transform(1,0,-.3,1,150,0);g.fillStyle=c;const a=mix(-1200,W+900,p2),b=mix(-1200,W+900,p);g.fillRect(a,i*225-(i?0:900),b-a,i===0||i===3?1125:225);g.restore()})}
 
+/* ---------- the story shots ---------- */
+let SK=0,EP=null;
+/* A cutout from Dot's packs with a dark edge and a rim of the place's light, baked once so it costs nothing to move. */
+const figs={};
+function figure(key){let f=figs[key];if(!f){f=figs[key]={};const im=new Image();im.onload=()=>{const P=26,bake=(rim,c)=>{const v=document.createElement("canvas");v.width=im.naturalWidth+P*2;v.height=im.naturalHeight+P;const q=v.getContext("2d");if(rim){q.shadowColor=rim;q.shadowBlur=18}q.drawImage(im,P,P);if(rim){q.shadowColor="rgba(0,0,0,.7)";q.shadowBlur=5;q.drawImage(im,P,P)}if(c){q.globalCompositeOperation="source-in";q.fillStyle=c;q.fillRect(0,0,v.width,v.height)}return v};
+    f.P=P;f.h=im.naturalHeight;f.w=im.naturalWidth;f.pic=bake((EP&&EP.hi)||GOLD);f.tint=c=>f[c]||(f[c]=bake(null,c))};im.src="worlds/story/cast/"+key.replace(/\//g,"-")+".webp"}return f.pic?f:null}
+/* key, middle, foot, height. in: the side it comes in from (l r u d), at: when in the shot. glitch: the Static has hold of it. sil: a flat shape in that color. */
+function fig(key,x,y,h,o){const f=figure(key);if(!f)return;o=o||{};const e=o.in?out(at(SK,o.at||0,(o.at||0)+.13)):1;if(o.in&&SK<(o.at||0))return;
+  x+=o.in==="l"?-(1-e)*900:o.in==="r"?(1-e)*900:0;y+=o.in==="d"?(1-e)*900:o.in==="u"?-(1-e)*1100:0;
+  const r=h/f.h,w=f.w*r,seed=x+h,br=o.still?0:Math.sin(U*1.9+seed)*.006,j=o.glitch?Math.floor(U*15):0;
+  on(x,y,1,(o.rot||0)+(o.still?0:Math.sin(U*.9+seed)*.008),()=>{g.scale(o.flip?-1:1,1+br);const d=(p,dx)=>g.drawImage(p,-w/2-f.P*r+(dx||0),-h-f.P*r,p.width*r,p.height*r);
+    if(o.glitch){const a=g.globalAlpha;g.globalAlpha=a*.7;const q=(6+rand(j)*16)*o.glitch;d(f.tint("#35f0ff"),-q);d(f.tint("#ff3ea5"),q);g.globalAlpha=a}
+    d(o.sil?f.tint(o.sil):f.pic);
+    if(o.glitch&&!reduce)for(let i=0;i<3;i++){const p=f.pic,sy=rand(j+i*7)*.85*p.height,sh=p.height*.06;g.drawImage(p,0,sy,p.width,sh,-w/2-f.P*r+(rand(j+i)-.5)*70*o.glitch,-h-f.P*r+sy*r,p.width*r,sh*r)}})}
+const backs={};
+/* Where a shot stands: the game's own place, or a room of the ship. Always drifting, never still. */
+function bg(name,dark,k){if(name==="world"){if(!place(dark||0))sky(EP.bg[0],EP.bg[1]);return}
+  let im=backs[name];if(!im){im=backs[name]=new Image();im.src="worlds/story/cast/bg-"+name+".webp"}if(!im.complete||!im.naturalWidth)return;
+  const r=Math.max(W/im.naturalWidth,H/im.naturalHeight)*(1.06+.07*k);g.drawImage(im,W/2-im.naturalWidth*r/2+Math.sin(U*.3)*14,H/2-im.naturalHeight*r/2,im.naturalWidth*r,im.naturalHeight*r);if(dark){g.fillStyle="rgba(4,3,14,"+dark+")";g.fillRect(-1600,-900,W+3200,H+1800)}}
+/* The Static: a lost signal that never got an answer. Tall, made of noise, and more lonely than mean. */
+function stat(x,y,s,a){const j=Math.floor(U*13);on(x,y,s,0,()=>{glow(0,-330,380,"rgba(255,62,165,.55)",.6);glow(0,-330,260,"rgba(53,240,255,.5)",.5);
+  for(let i=0;i<38;i++){const t=i/37,w=t<.2?66*Math.sin(Math.PI*(t/.2*.8+.12)):t<.25?30:mix(112,38,(t-.25)/.75)*(1+.12*Math.sin(i*1.3+U*3)),n=(rand(i*3+j)-.5)*(rand(i+j)>.82?90:14),yy=-620+t*600;
+    g.fillStyle=["#12061f","#1d0b30","#12061f","#ff3ea5","#12061f","#35f0ff","#1d0b30"][(i*5+j)%7];g.fillRect(-w+n,yy,w*2,17);if(i%3===j%3){g.fillStyle="rgba(255,255,255,.75)";g.fillRect(-w+n+rand(i+j)*w,yy+4,16+rand(j+i*2)*40,5)}}
+  [-24,24].forEach(q=>{g.fillStyle="#f4fdff";g.beginPath();g.ellipse(q,-556,13,((U*.5)%1)>.95?2:18,0,0,TAU);g.fill()});g.strokeStyle="#f4fdff";g.lineWidth=5;g.lineCap="round";g.beginPath();g.arc(0,-508,13,Math.PI+.5,-.5);g.stroke()},a==null?1:a)}
+const KIT={W,H,at,out,io,mix,back,rand,on,rr,disc,txt,popT,ring,burst,glow,bubble,stamp,tile,clock,tv,face:(...a)=>face(...a),dial:(...a)=>dial(...a),deck:(...a)=>deck(...a),scrap:(...a)=>scrap(...a),vinyl:(...a)=>vinyl(...a),wheel:(...a)=>wheel(...a),bg,fig,stat,g:()=>g,U:()=>U};
+/* the chapter's name, on a strip of tape in the corner */
+function tape(s,k){const e=out(at(k,.03,.16));if(!e)return;g.font="34px "+DISPLAY;const w=g.measureText(s.toUpperCase()).width+56;on(mix(-w-60,28,e),34,1,-.012,()=>{rr(0,0,w,62,6,EP.hi,INK,6);txt(s.toUpperCase(),28,34,34,INK,{align:"left"})})}
+/* Everything the player needs about one tutorial: the story shots, then the title, then how to play. */
+function reel(id){const p=T[id],e=window.GN_EP&&GN_EP.of(id),L=e?e.cut[1]:0;return {p,e,L,cut:(e?e.cut:[]).concat(p.cut.map(c=>c+L)),say:(e?e.say:[]).concat(p.say)}}
+/* Load a story's pictures ahead of time by drawing its shots once, small and out of sight. */
+function warm(id){const e=window.GN_EP&&GN_EP.of(id);if(!e)return;const was=[g,U,SK,EP];g=document.createElement("canvas").getContext("2d");g.canvas.width=g.canvas.height=8;EP=T[id];if(DRESS[id])CAST.forEach(c=>bodyPic(c+"/"+DRESS[id]));
+  GN_EP.shots(id,KIT).forEach(f=>[.3,.6,.99].forEach(k=>{SK=U=k;try{f(k)}catch(x){}}));[g,U,SK,EP]=was}
+const DRESS={dnd:"hero",chess:"royal",glitch:"sleuth",floor:"champ"};
+
 /* ---------- player ---------- */
 let cur=null;
-function frame(p,t,w,h,cv){
-  const c=p.cut,end=c[c.length-1];let i=c.findIndex(e=>t<e);if(i<0)i=c.length-1;const a=i?c[i-1]:0,d=c[i]-a;let k=cl((t-a)/d);U=t;if(reduce)k=Math.max(.93,k)*.97;
+function frame(id,t,cv){
+  const r=reel(id),p=r.p,c=r.cut,end=c[c.length-1],n0=r.e?2:0;let i=c.findIndex(e=>t<e);if(i<0)i=c.length-1;const a=i?c[i-1]:0,d=c[i]-a;let k=cl((t-a)/d);U=t;if(reduce)k=Math.max(.93,k)*.97;
+  SK=k;EP=p;sceneNo=i;dress=DRESS[id]||"";
   g=cv.getContext("2d");g.setTransform(1,0,0,1,0,0);g.fillStyle=p.bg[1];g.fillRect(0,0,cv.width,cv.height);
   const s=Math.min(cv.width/W,cv.height/H);g.setTransform(s,0,0,s,(cv.width-W*s)/2,(cv.height-H*s)/2);
-  const shake=i===0?0:0;g.save();g.translate(W/2+shake,H/2);const z=reduce?1:1+.035*k;g.scale(z,z);g.translate(-W/2,-H/2);
-  if(i===0)title(p,k);else{sky(p.bg[0],p.bg[1]);place(p.veil||.62);rays(W/2,H/2,p.hi,.05);dust(p.hi);p.s[i-1](k)}
-  g.restore();
+  g.save();g.translate(W/2,H/2);const z=reduce?1:1+.035*k;g.scale(z,z);g.translate(-W/2,-H/2);
+  if(i<n0){g.save();GN_EP.shots(id,KIT)[i](k);g.restore()}else if(i===n0)title(p,k);else{sky(p.bg[0],p.bg[1]);place(p.veil||.62);rays(W/2,H/2,p.hi,.05);dust(p.hi);p.s[i-n0-1](k)}
+  g.restore();if(!i&&n0)tape(r.e.ch,k);
   if(!reduce)c.slice(0,-1).forEach(e=>wipe((t-e+.28)/.75));
   const f=Math.max(1-t/.35,(t-end+.3)/.3);if(f>0){g.setTransform(1,0,0,1,0,0);g.fillStyle="rgba(0,0,0,"+cl(f)+")";g.fillRect(0,0,cv.width,cv.height)}
   return i;
@@ -263,35 +304,41 @@ function frame(p,t,w,h,cv){
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 function stop(){if(!cur)return;const c=cur;cur=null;cancelAnimationFrame(c.raf);clearTimeout(c.guard);if(c.audio){c.audio.pause();c.audio.src=""}document.removeEventListener("keydown",c.key,true);document.body.classList.remove("tut-on");c.box.remove();if(c.back&&c.back.isConnected)c.back.focus({preventScroll:true});if(c.o.onEnd)c.o.onEnd()}
 function play(id,o){
-  const p=T[id];if(!p)return false;stop();o=o||{};setPlace(id);p.veil=id==="glitch"||id==="escape"?.78:0;if(id==="runback")CAST.forEach((c,i)=>["idle","power","win","point","shock"].forEach(m=>body(i,0,0,1,m,0,0)));CAST.concat("sahab").forEach(c=>{toon(c);if(c!=="sahab")["shock","lose","point"].forEach(m=>toon(c,m))});
+  const p=T[id];if(!p)return false;stop();o=o||{};const r=reel(id),L=r.L,hasStory=!!r.e;setPlace(id);p.veil=id==="glitch"||id==="escape"?.78:0;if(id==="runback")CAST.forEach((c,i)=>["idle","power","win","point","shock"].forEach(m=>body(i,0,0,1,m,0,0)));EP=p;warm(id);CAST.concat("sahab").forEach(c=>{toon(c);if(c!=="sahab")["shock","lose","point","think","win","power"].forEach(m=>toon(c,m))});
   /* the game's own lettering and colors, when its room is already open */
   if(document.body.dataset.game===id){const c=getComputedStyle(document.body),v=n=>c.getPropertyValue(n).trim();FACE=v("--display")||FACE;p.hi=v("--sky")||p.hi;p.bg=[v("--bg")||p.bg[0],v("--bg2")||p.bg[1]]}
   const box=el("div","tut");box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");box.setAttribute("aria-label","How to play "+p.name);
   const cv=document.createElement("canvas");cv.setAttribute("aria-hidden","true");
   const foot=el("div","tut-foot"),cap=el("p","tut-cap"),bar=el("div","tut-dots");cap.setAttribute("aria-live","polite");
-  const dots=p.cut.map(()=>{const d=el("i");d.append(el("b"));bar.append(d);return d.firstChild});
-  const skip=el("button","btn-big tut-skip","Skip");skip.type="button";skip.onclick=stop;
+  const dots=r.cut.map(()=>{const d=el("i");d.append(el("b"));bar.append(d);return d.firstChild});
+  const skip=el("button","btn-big tut-skip",hasStory?"Skip the story":"Skip");skip.type="button";
   foot.append(cap,bar);box.append(cv,foot,skip);
   if(o.code){const pin=el("div","tut-pin");pin.append(el("span",null,"Join with PIN"),el("b",null,o.code));box.append(pin)}
   document.body.append(box);document.body.classList.add("tut-on");
   const c=cur={id,o,box,back:document.activeElement,raf:0,t0:performance.now(),audio:null,scene:-1};
-  c.key=e=>{if(e.key==="Escape"||e.key===" "||e.key==="Enter"){e.preventDefault();e.stopPropagation();stop()}else if(e.key==="Tab"){e.preventDefault();skip.focus()}};document.addEventListener("keydown",c.key,true);skip.focus({preventScroll:true});
+  /* first press: past the story, to how you play. Second press, or Escape: out. */
+  const next=()=>{if(c.seg===0){part(1);skip.blur();skip.focus({preventScroll:true})}else stop()};skip.onclick=next;
+  c.key=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();stop()}else if(e.key===" "||e.key==="Enter"){e.preventDefault();e.stopPropagation();if(!e.repeat)next()}else if(e.key==="Tab"){e.preventDefault();skip.focus()}};document.addEventListener("keydown",c.key,true);skip.focus({preventScroll:true});
   function size(){const d=Math.min(1.5,window.devicePixelRatio||1),w=Math.round(box.clientWidth*d),h=Math.round(box.clientHeight*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}}
-  const end=p.cut[p.cut.length-1];
-  if(o.sound!==false){const a=new Audio("voice/"+id+".mp3?v=1");c.audio=a;a.preload="auto";a.play().catch(()=>{if(c.audio===a)c.audio=null})}
+  const end=r.cut[r.cut.length-1],voice=src=>{const v=new Audio(src);v.preload="auto";return v};
+  const reads=o.sound===false?[]:[hasStory?voice("voice/story-"+id+".mp3?v=1"):null,voice("voice/"+id+".mp3?v=1")];
   let last=0;
+  /* Two readings back to back: the story (0) and how to play (1). Each one starts its own clock at `from`. */
+  function part(n){if(c.audio)c.audio.pause();c.seg=n;c.from=n?L:0;c.t0=performance.now();c.mute=false;last=c.from;const a=c.audio=reads[n]||null;if(a)a.play().catch(()=>{if(c.audio===a)c.audio=null});if(n)skip.textContent="Skip"}
+  part(hasStory?0:1);
   const loop=now=>{if(cur!==c)return;
     /* the voice is the clock while it plays; the wall clock covers silence, a slow load or a blocked sound */
-    const wall=(now-c.t0)/1000;let t=wall;const a=c.audio;
-    if(a&&!a.ended&&!a.paused&&a.currentTime>0){t=a.currentTime;if(Math.abs(t-last)<.25&&t<last)t=last;c.t0=now-t*1000}
+    const wall=Math.max(0,(now-c.t0)/1000);let t=wall;const a=c.audio;
+    if(a&&!a.ended&&!a.paused&&a.currentTime>0){t=a.currentTime;if(Math.abs(t+c.from-last)<.25&&t+c.from<last)t=last-c.from;c.t0=now-t*1000}
     else if(a&&!a.error&&a.currentTime===0&&wall<1.5){t=0}
     else if(a&&a.currentTime===0&&wall>=1.5&&!c.mute){c.mute=true;a.pause();c.audio=null;c.t0=now;t=0}
+    t+=c.from;if(c.seg===0&&t>=L){part(1);t=L}
     last=t;size();
-    const i=frame(p,t,0,0,cv);if(i!==c.scene){c.scene=i;cap.textContent=p.say[i];if(o.fx)o.fx(i?"swoosh":"whoosh")}
-    p.cut.forEach((e,n)=>{const s=n?p.cut[n-1]:0;dots[n].style.transform="scaleX("+cl((t-s)/(e-s))+")"});
+    const i=frame(id,t,cv);if(i!==c.scene){c.scene=i;cap.textContent=r.say[i];if(o.fx)o.fx(i?"swoosh":"whoosh")}
+    r.cut.forEach((e,n)=>{const s=n?r.cut[n-1]:0;dots[n].style.transform="scaleX("+cl((t-s)/(e-s))+")"});
     if(t>=end)return stop();c.raf=requestAnimationFrame(loop)};
   c.raf=requestAnimationFrame(loop);
   return true;
 }
-return {play,stop,setPlace,has:id=>!!T[id],playing:()=>!!cur,data:T,frame};
+return {play,stop,setPlace,has:id=>!!T[id],playing:()=>!!cur,data:T,frame,reel,warm};
 })();

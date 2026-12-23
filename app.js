@@ -264,8 +264,8 @@ function buildCopycat(ids,oddIdx){
   const odd=oddIdx.map(i=>ids[i]);const cards={};
   ids.forEach(id=>{
     cards[id]=odd.includes(id)
-      ?{kind:"copycat",odd:true,label:"You’re the Parrot",text:r.copy,hint:"Everyone else has a different mission. Blend in!"+(odd.length>1?" There’s another Parrot too.":"")}
-      :{kind:"copycat",odd:false,label:"Your mission",text:r.crowd,hint:"Someone has a different mission. Find them."};
+      ?{kind:"copycat",odd:true,label:"You’re the Parrot",text:r.copy,hint:"You caught the Echo Bug. Everyone else has a different mission. Blend in!"+(odd.length>1?" There’s another Parrot too.":"")}
+      :{kind:"copycat",odd:false,label:"Your mission",text:r.crowd,hint:"Somebody here has the Echo Bug, and a different mission. Find them."};
   });
   return {meta:{prompt:r.prompt},cards,secret:{odd,crowd:r.crowd,copy:r.copy}};
 }
@@ -376,7 +376,7 @@ function cardFront(c){
   // Flaugin
   const f=el("div",{style:"display:flex;flex-direction:column;gap:10px;align-items:center"});
   if(c.isFib){
-    let h=c.pack?"Pack: "+c.pack+". Blend in!":"No word for you. Blend in!";
+    let h=c.pack?"Pack: "+c.pack+". Blend in!":"The Static cut you off before the password. Blend in!";
     if(c.twoFibs)h+=" There’s another Flauger too.";
     f.append(el("span",{class:"label",text:"You’re the"}),el("span",{class:"word",text:"Flauger"}),el("span",{class:"hint",text:h}));
   }else if(c.isClown){
@@ -826,7 +826,7 @@ function finishLocalOdd(v){
   $("resTitle").textContent=caught?(copy?"Parrot caught!":"Caught tweakin’!"):(copy?oddNames.join(" and ")+" got away!":"Nobody caught who was tweakin’!");
   $("resLine").textContent=caught?"You voted for "+players[v]+". Nice detective work.":"You voted for "+players[v]+", but the "+(copy?"Parrot":"one tweakin’")+" was "+oddNames.join(" and ")+".";
   const rv=Object.assign({},game.built.secret,{odd:game.fibIdx.map(String)});
-  $("resDetails").textContent="";$("resDetails").append(revealDetails(game.type,rv,id=>players[+id]));
+  $("resDetails").textContent="";add($("resDetails"),revealDetails(game.type,rv,id=>players[+id]),epEnd(game.type,caught));
   $("resNote").textContent="Caught: +"+(copy?2:3)+" to everyone else. Got away: +4 to the "+(copy?"Parrot":"one tweakin’")+".";
   renderScoreTable($("scoreBody"),players.map(n=>[n,scores[n]||0]),true);show("vResult");drumThen(caught,$("resTitle"));
 }
@@ -1207,7 +1207,7 @@ function joinCard(){
 }
 function chipsFor(list,isOk){const c=el("div",{class:"chips"});list.forEach(r=>{const ok=isOk(r);const fresh=H&&H.fresh&&H.fresh[r.pid]&&Date.now()-H.fresh[r.pid]<1600;c.append(el("span",{class:"chip"+(ok?" ok":"")+(fresh?" pop":"")+(AV?" face":"")},AV?avEl(r.av,ok?"idle":"think","sm",r.name):null,el("span",{text:r.name}),el("span",{class:"tick",text:ok?"✓":"…"})))});return c}
 function errLine(){return H.err?el("p",{class:"status on-felt err",text:H.err}):el("span")}
-/* The voiced how-to: plays by itself the first time a TV opens each game, and any time from the lobby. */
+/* The voiced how-to: plays by itself the first time a TV opens each game that night, and any time from the lobby. */
 const LEAGUE=window.GN_LEAGUE||null;
 /* The opening film: once by itself on this TV, before the first story game, and any time from the home screen. */
 function watchLeague(then){window.__gnAnnTalking=true;Music.sync();if(!LEAGUE||!LEAGUE.play({sound:FX.isOn(),onEnd:()=>{window.__gnAnnTalking=false;Music.sync();if(then)then()}})){window.__gnAnnTalking=false;Music.sync()}}
@@ -1215,7 +1215,8 @@ function watchTut(g,first){
   if(LEAGUE&&LEAGUE.playing())return;
   if(first&&LEAGUE&&window.GN_WORLD&&GN_WORLD.has(g)&&H&&mode==="host"&&H.phase==="lobby"&&H.game===g&&!store.get("leagueSeen",0)){store.set("leagueSeen",1);return watchLeague(()=>watchTut(H&&H.game,true))}
   if(!H||mode!=="host"||H.phase!=="lobby"||H.game!==g||!TUT.has(g)||TUT.playing())return;
-  const seen=store.get("tutSeen",{});if(first&&seen[g])return;seen[g]=1;store.set("tutSeen",seen);
+  /* Once a game night: a night runs until six in the morning. */
+  const night=new Date(Date.now()-216e5).toDateString(),seen=store.get("tutSeen",{});if(first&&seen[g]===night)return;seen[g]=night;store.set("tutSeen",seen);
   window.__gnAnnTalking=true;Music.sync();
   TUT.play(g,{code:H.code,sound:FX.isOn(),fx:n=>FX.play(n),onEnd:()=>{window.__gnAnnTalking=false;Music.sync()}});
 }
@@ -1228,7 +1229,18 @@ function scoreboard(){
   const body=el("tbody");renderScoreTable(body,H.roster.map(r=>[r.name,H.scores[r.pid]||0]),true);
   return el("div",{class:"panel"},el("h3",{text:"Tonight's scoreboard"}),el("table",{class:"scores"},body));
 }
+/* The storyline (episodes.js): the chapter in the lobby, and how it ended once the round is over. */
+const EP=window.GN_EP||null;
+function epCard(g){const e=EP&&EP.of(g);return e?el("div",{class:"ep-card"},el("p",{class:"ep-ch",text:e.ch}),el("p",{class:"ep-say",text:e.say.join(" ")})):null}
+/* won: true, false, or null when the game itself has to say. */
+function epWon(main){
+  const g=H.game,x=H.ext||{};if(g==="runback")return !!x.clear;if(g==="agenda")return ((H.reveal||{}).rows||[]).some(r=>r.done);
+  const v=main&&main.querySelector(".verdict");if(v&&(v.classList.contains("win")||v.classList.contains("lose")))return v.classList.contains("win");
+  const c=cineFor("result","");return !c||c[0]==="win"||c[0]==="reveal"&&c[1].mood==="hit";
+}
+function epEnd(g,won){const e=EP&&EP.of(g);return e?el("div",{class:"ep-card ep-end"},el("p",{class:"ep-ch",text:"What happened next"}),el("p",{class:"ep-say",text:won?e.won:e.lost})):null}
 function resultFooter(main){
+  add(main,epEnd(H.game,epWon(main)));
   const G=GAMES[H.game];const ph=phones();
   const nx=el("button",{class:"btn-big",text:dealing?"Dealing…":ph.length>=G.min?"Next round":"Need "+G.min+" phones for the next round",onclick:hostDeal});nx.disabled=ph.length<G.min||dealing;
   const cn=cupOn()&&cupNext(CUP);
@@ -1277,7 +1289,7 @@ function renderHostInner(){
       TUT.has(H.game)?el("button",{class:"btn-chalk btn-small",text:"Watch how to play",onclick:()=>watchTut(H.game)}):null,
       el("button",{class:"btn-chalk btn-small",text:"Game settings",onclick:()=>{openSetup()}}),
       el("button",{class:"btn-chalk btn-small",text:"Close room",onclick:closeRoom})));
-    add(side,joinCard(),cupPanel(cupPublic(),{max:8}),nightPanel(nightRows(),{max:8}),el("div",{class:"row"},el("button",{class:"btn-chalk btn-small",text:"All-time leaderboard",onclick:()=>openBoard("all")}),el("button",{class:"btn-chalk btn-small",text:"Tournament",onclick:openCup})));return;
+    add(side,joinCard(),epCard(H.game),cupPanel(cupPublic(),{max:8}),nightPanel(nightRows(),{max:8}),el("div",{class:"row"},el("button",{class:"btn-chalk btn-small",text:"All-time leaderboard",onclick:()=>openBoard("all")}),el("button",{class:"btn-chalk btn-small",text:"Tournament",onclick:openCup})));return;
   }
   if(PLUG[H.game])return PLUG[H.game].renderHost(main,side);
   if(H.game==="flaugin")return renderHostFlaugin(main,side);
@@ -1778,7 +1790,7 @@ function renderPlayerInner(){
   const G=GAMES[s.game]||GAMES.flaugin;
   const inRound=s.roster.some(r=>r.pid===P.pid);
   if(s.phase==="lobby"){
-    v.append(el("p",{class:"eyebrow",text:"Up next: "+G.name}),el("p",{class:"big-msg",text:"You're in!"}),hello,el("p",{class:"sub",text:"The game starts when the TV deals."}));
+    v.append(el("p",{class:"eyebrow",text:"Up next: "+G.name}),el("p",{class:"big-msg",text:"You're in!"}),hello);const ep=EP&&EP.of(s.game);if(ep)v.append(el("div",{class:"ep-card"},el("p",{class:"ep-ch",text:ep.ch}),el("p",{class:"ep-say",text:ep.you})));v.append(el("p",{class:"sub",text:"The game starts when the TV deals."}));
     if(twin())v.append(el("p",{class:"status on-felt",text:"Another phone is playing as "+P.name+" too. If that isn't you, tap Switch player."}));
     add(v,s.cup?cupPanel(s.cup,{me:P.name,max:8}):null,nightPanel(s.night,{me:P.name,max:8}));
     v.append(el("div",{class:"row"},el("button",{class:"btn-chalk btn-small",text:"All-time leaderboard",onclick:()=>openBoard("all")})));

@@ -328,7 +328,7 @@ window.GN_PLUGINS[ID]={
   freeze(){return S&&K.H.phase==="race"&&!S.done?S.keep():null},thaw(x,cards,d){stop();back=d||null},
   startPhase:"gear",cardPhases:[],
   init(core){K=core;window.__srHost=()=>({H:K.H,S,view,wire,panes});window.__srPhone=()=>({CS,eye,me,way});window.__srTilt=(b,g,t,fresh)=>{if(fresh)hold=null;return tiltOf(b,g,t)};window.__srIcons=()=>IK.map(icon)},
-  auto(ph){const x=X();if(!x)return null;if(ph==="gear"){const on=x.order.filter(here);return {all:on.length>0&&on.every(p=>x.ready[p]||bot(p)),wait:picking()?15000:2500,label:"Starting",next:on.length&&on.every(p=>x.ready[p]||bot(p))?"Start the race":"",go:begin}}if(ph==="between")return {all:true,wait:picking()?18000:9000,label:"Next race",next:"Next race",go:begin};return null},
+  auto(ph){const x=X();if(!x)return null;if(ph==="gear"){const on=x.order.filter(here);return {secs:90,all:on.length>0&&on.every(p=>x.ready[p]||bot(p)),wait:picking()?15000:2500,label:"Starting",next:on.length&&on.every(p=>x.ready[p]||bot(p))?"Start the race":"",go:begin}}if(ph==="between")return {all:true,wait:picking()?18000:9000,label:"Next race",next:"Next race",go:begin};return null},
   cfgRows,deal,pub,onAct,renderHost,renderPlayer,live,
   onTell(s){if(line)line.signal(s)},
   scene(ph){const x=X(),r=x&&x.races[Math.min(x.n,x.races.length-1)];return ph==="gear"?["On the grid","Space Racer"]:ph==="race"&&r?[TR[r.track].name,TR[r.track].where]:ph==="between"?["Pit stop","Space Racer"]:ph==="result"?["The podium","Space Racer"]:null},

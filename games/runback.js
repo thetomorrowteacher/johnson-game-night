@@ -246,7 +246,7 @@ window.GN_PLUGINS[ID]={
   freeze(){return S&&K.H.phase==="run"&&!S.done?S.keep():null},thaw(x,cards,d){stop();back=d||null},
   startPhase:"gear",cardPhases:[],
   init(core){K=core;window.__rbHost=()=>({H:K.H,S,view,wire})},
-  auto(ph){const x=X();if(!x||ph!=="gear")return null;const on=x.order.filter(here);return {all:on.length>0&&on.every(p=>x.ready[p]),wait:2500,label:"Starting",next:"Start the run",go:begin}},
+  auto(ph){const x=X();if(!x||ph!=="gear")return null;const on=x.order.filter(here);return {secs:90,all:on.length>0&&on.every(p=>x.ready[p]),wait:2500,label:"Starting",next:"Start the run",go:begin}},
   cfgRows,deal,pub,onAct,renderHost,renderPlayer,live,
   onTell(s){if(line)line.signal(s)},
   scene(ph){return ph==="gear"?["Pick your power","Run It Back"]:ph==="run"?[stageOf(X()).name,"Run It Back"]:ph==="result"?["Final score","Run It Back"]:null},

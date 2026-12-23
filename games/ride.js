@@ -242,7 +242,7 @@ window.GN_PLUGINS[ID]={
   freeze(){return S&&K.H.phase==="ride"&&!S.over&&!S.done?S.keep():null},thaw(x,cards,d){stop();back=d||null},
   startPhase:"board",cardPhases:[],
   init(core){K=core;window.__roHost=()=>({H:K.H,S,R,view,wire,bots});window.__roPhone=()=>me},
-  auto(ph){const x=X();if(!x)return null;if(ph==="board"){const on=x.order.filter(here);return {secs:120,all:on.some(p=>!isCpu(p))&&on.every(p=>x.ready[p]),wait:3000,label:"Doors closing",next:"Start the ride",go:begin}}if(ph==="between")return {all:true,wait:9000,label:"Next ride",next:"Next ride",go:begin};return null},
+  auto(ph){const x=X();if(!x)return null;if(ph==="board"){const on=x.order.filter(here);return {secs:90,all:on.some(p=>!isCpu(p))&&on.every(p=>x.ready[p]),wait:3000,label:"Doors closing",next:"Start the ride",go:begin}}if(ph==="between")return {all:true,wait:9000,label:"Next ride",next:"Next ride",go:begin};return null},
   cfgRows,deal,pub,onAct,renderHost,renderPlayer,live,
   onTell(s){if(line)line.signal(s)},
   scene(ph){const x=X(),L=x&&RD.level(cur(x).l);return ph==="board"?["Take your seats","Ride Out"]:ph==="ride"&&L?[L.name,L.where]:ph==="between"?["Next ride","Ride Out"]:ph==="result"?["Home","Ride Out"]:null},

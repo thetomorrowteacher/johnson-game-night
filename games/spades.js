@@ -34,12 +34,12 @@ function cfgRows(box,c,set,segRow){
 /* ---------- TV ---------- */
 async function deal(ids,roster){
   const c=K.cfg(ID);const seats=(c.seats==="join"?ids.slice():K.shuffle(ids)).slice(0,4);
-  K.H.ext={seats,dealer:K.rnd(4),score:{A:0,B:0},bags:{A:0,B:0},handNo:0,to:c.to||300,hist:[]};
+  K.H.ext={seats,dealer:K.rnd(4),score:{A:0,B:0},bags:{A:0,B:0},handNo:0,to:c.to||300,hist:[],rules:{bag:c.bag||0,ten:!!c.ten,board:c.board||0,quick:c.quick||0}};
   await dealHand();
 }
 async function dealHand(){
-  const x=X();const d=K.shuffle(deck());x.handNo++;x.dealer=(x.dealer+1)%4;
-  const hands={};x.seats.forEach((pid,i)=>hands[pid]=sortHand(d.slice(i*13,i*13+13)));
+  const x=X();const d=K.shuffle(deck()).slice();const q=x.rules.quick;x.handNo++;x.dealer=(x.dealer+1)%4;
+  const hands={};x.seats.forEach((pid,i)=>hands[pid]=sortHand(q?d.slice(i*q,i*q+q):d.slice(i*13,i*13+13)));
   const cards={};K.H.roster.forEach(r=>{cards[r.pid]=hands[r.pid]?{seat:x.seats.indexOf(r.pid),hand:hands[r.pid]}:{watch:true}});
   const r=await K.api({action:"dealCards",code:K.H.code,hostToken:K.H.hostToken,game:ID,cards});
   K.H.round=r.round;
@@ -83,7 +83,8 @@ function endHand(){
   const x=X();const pts={A:0,B:0};const res={};
   ["A","B"].forEach(t=>{
     const seats=[0,1,2,3].filter(s=>TEAM[s]===t);const bid=seats.reduce((a,s)=>a+x.bids[s],0);const got=seats.reduce((a,s)=>a+x.tricks[s],0);
-    if(got>=bid){pts[t]=bid*10+(got-bid);x.bags[t]+=got-bid}else pts[t]=-bid*10;
+    const R=x.rules||{},big=R.ten&&bid>=10?20:10;
+    if(got>=bid){pts[t]=bid*big+(got-bid);x.bags[t]+=got-bid;if(R.bag&&x.bags[t]>=R.bag){x.bags[t]-=R.bag;pts[t]-=50}}else pts[t]=-bid*big;
     res[t]={bid,got,pts:pts[t]};x.score[t]+=pts[t];
   });
   x.handPts=res;x.hist.push(res);

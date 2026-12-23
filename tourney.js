@@ -23,6 +23,8 @@ const LONG=["dnd","escape","spades","mafia"];
 /* A stop is one sitting, so games that can run all night get a shorter setting. */
 const SET={flaugin:{study:12,turn:0,timer:45},copycat:{study:12,turn:20,timer:45},glitch:{study:20,ask:15,timer:45},agenda:{study:20,turn:20,timer:60},rules:{timer:240},
   taboo:{laps:1},wave:{laps:1},floor:{duels:4},ladder:{count:3},spades:{to:200},mafia:{day:75},escape:{time:600},chess:{mode:"live",mins:5},buckets:{worlds:2}};
+/* and a level can't make a stop longer than this */
+const CAP={escape:{time:600},spades:{to:200},chess:{mins:5},buckets:{worlds:3},taboo:{laps:1,turn:60},wave:{laps:1},rules:{timer:240},ladder:{count:4,time:240},uno:{start:7},agenda:{timer:75}};
 const el=(...a)=>A.el(...a);
 const T=()=>A.H&&A.H.tour||null;
 const on=()=>!!T()&&!T().done;
@@ -267,13 +269,15 @@ function footer(main){
   return true;
 }
 /* the small line in the header */
-function tag(){const H=A.H;if(!H)return "";const t=T();return (on()?"Stop "+(t.i+1)+" of "+t.n+" · ":"")+(H.level?H.level.name:"")}
+function tag(){const H=A.H;if(!H)return "";const t=T();return (on()?"Stop "+(t.i+1)+" of "+t.n+(ownHud()?"":" · "):"")+(H.level&&!ownHud()?H.level.name:"")}
+/* a game that shows its own hearts and level name (hud:"own") gets only the stop number here */
+const ownHud=()=>(A.PLUG[A.H.game]||{}).hud==="own";
 function paintHud(){
   let h=document.getElementById("tourHud");const H=A.H,show=H&&A.mode==="host"&&H.phase!=="lobby"&&H.run&&(on()||H.level);
-  if(!show){if(h)h.remove();return}
+  if(!show||!on()&&ownHud()){if(h)h.remove();return}
   const s=tag(),n=H.run.own&&H.phase!=="result"&&H.ext&&H.ext.lives>=0?H.ext.lives:H.run.hearts,key=s+"|"+n+"|"+H.game;
   if(!h){h=mk("div","");h.id="tourHud";const at=document.getElementById("roundTag");at.parentNode.insertBefore(h,at)}
-  if(h.dataset.k===key)return;h.dataset.k=key;h.textContent="";h.append(mk("span","",s));if(H.run.won!==null&&(crewGame(H.game)||H.run.own))h.append(hearts(n));
+  if(h.dataset.k===key)return;h.dataset.k=key;h.textContent="";h.append(mk("span","",s));if(!ownHud()&&H.run.won!==null&&(crewGame(H.game)||H.run.own))h.append(hearts(n));
 }
 /* games the whole crew wins or loses together */
 const crewGame=g=>{const p=A.PLUG[g];return p&&p.won?p.crew!==false:["flaugin","copycat","glitch","rules","mafia","escape","dnd","runback"].includes(g)};
@@ -318,5 +322,5 @@ function showPick(){
   if(hasS)box.append(modes,slot);box.append(row,note,one);setMode(hasS&&A.store.get("trip:mode","season")==="season"?"season":"free");pick.append(bg,crew,box);document.body.append(pick);
   document.addEventListener("keydown",keys,true);if(done)box.append(done);setTimeout(()=>{if(pick)(pick.querySelector(".trip-on")||row.children[1]).focus({preventScroll:true})},60);A.FX.play("swoosh");
 }
-return {heart,give,keep,waiting,goOn,open,takeOff,init(a){A=a;if(S()&&S().init)S().init(A)},on,choices,step,dealt,settle,footer,lobbyTop,tripPanel,pub,phone,showPick,hidePick,picking:()=>!!pick,paintHud,hearts,end,begin,crewWon,moving:()=>moving,set:g=>{const p=A.PLUG[g];return on()&&T().plan[T().i]===g?Object.assign({},SET[g],p&&p.tour&&p.tour.set):null},_:{plan,scene,SCENES,onward,retry}};
+return {heart,give,keep,waiting,goOn,open,takeOff,init(a){A=a;if(S()&&S().init)S().init(A)},on,choices,step,dealt,settle,footer,lobbyTop,tripPanel,pub,phone,showPick,hidePick,picking:()=>!!pick,paintHud,hearts,end,begin,crewWon,moving:()=>moving,cap(g,c){if(on()&&T().plan[T().i]===g)Object.entries(CAP[g]||{}).forEach(([k,v])=>{if(c[k]>v)c[k]=v});return c},set:g=>{const p=A.PLUG[g];return on()&&T().plan[T().i]===g?Object.assign({},SET[g],p&&p.tour&&p.tour.set):null},_:{plan,scene,SCENES,onward,retry}};
 })();

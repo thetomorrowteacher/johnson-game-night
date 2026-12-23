@@ -38,6 +38,7 @@
     racer:{win:HORN,transition:[["rocket-whoosh",0,.4]],intro:[["racer-rev",0,.35,6],["ship-pass-by",2.2,.5]],danger:[["ship-alarm",0,.2,1.9]]},
     ride:{transition:[["rocket-whoosh",0,.4]],danger:[["ship-alarm",0,.2,1.9]]},
     runback:{lose:[["powerdown",0,.45]],intro:[["tech-power-up",.2,.3]],danger:[["dragon-rumble",0,.35,3],["ship-alarm",.2,.2,1.9]],win:[["dragon-explosion",0,.5]].concat(WIN)},
+    sort:{transition:[["transition-air",0,.4]],intro:[["ship-pass-by",.2,.35],["glitch-static",1.6,.3]],danger:[["powerdown",0,.35]],gotaway:[["glitch-warble",.3,.35]],lose:[["powerdown",0,.45]]},
     ladder:{transition:[["transition-stutter",0,.35]],lose:[["powerdown",0,.4]],intro:[["tech-text-glitch",.2,.35]]},
     taboo:{win:[["crowd-laugh-clap",.3,.9],["win-firework",.6,.4]],transition:[["transition-tech",0,.6]],intro:[["ship-comms",.2,.25],["laugh",1.6,.22]]},
     rules:{transition:[["transition-air",0,.35]],intro:[["gong",.3,.4]],caught:[["drum-roll",0,.45,3.4,4.07]]},
@@ -85,7 +86,7 @@
     taboo:{accept:DING,buzzer:BUZZ,tick:BEEP},floor:{accept:DING,buzzer:BUZZ,tick:BEEP},rules:{accept:DING,buzzer:BUZZ},
     ladder:{tick:BEEP,reject:["hud-reject",{vol:.35}]},uno:{tick:BEEP,buzzer:["crowd-ohhh",{vol:.35}]},wave:{accept:["yippee",{vol:.35}]},
     agenda:{tick:TICK},escape:{tick:TICK,buzzer:["alarm-ring",{vol:.35}],accept:["hud-target-lock",{vol:.4}]},
-    racer:{boing:["boing",{vol:.35,len:1.2}]},buckets:{boing:["boing",{vol:.3,len:1}]},runback:{boing:["boing",{vol:.25,len:.8}]}};
+    racer:{boing:["boing",{vol:.35,len:1.2}]},sort:{tick:BEEP,accept:["hud-target-lock",{vol:.4}],boing:["boing",{vol:.25,len:1}]},buckets:{boing:["boing",{vol:.3,len:1}]},runback:{boing:["boing",{vol:.25,len:.8}]}};
   /* What gets a joke instead, now and then: [sound bites, seconds between two]. */
   const JOKE={floor:{reject:[FAH]},taboo:{buzzer:[["fahhh","bruh","fahhh-original"],20]},escape:{reject:[["bruh","fahhh","metal-pipe"],25]},ladder:{lose:[["what-the-sigma","huh"]]}};
   const play=FX.play,setGame=FX.setGame;FX.setGame=id=>{game=id;setGame(id)};

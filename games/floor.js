@@ -35,7 +35,10 @@ const CATS={
  math:{name:"Quick Math",kind:"math"},
  letter:{name:"Missing Letter",kind:"letter",words:"BANANA|PIZZA|SCHOOL|MONKEY|PENCIL|ROCKET|TURTLE|WINDOW|GARDEN|PLANET|DOCTOR|BASKET|COOKIE|DRAGON|TIGER|ZEBRA|PIRATE|CASTLE|SPIDER|JUNGLE|BUTTER|SUMMER|WINTER|ORANGE|PURPLE|YELLOW|SILVER|FAMILY|FRIEND|BREAKFAST|HOLIDAY|BIRTHDAY|MEMPHIS|BAHAMAS|THAILAND|SNACK|CHURCH|COUSIN|GRANDMA|TEACHER"}
 };
+if(window.GN_TRIVIA)Object.assign(CATS,GN_TRIVIA.CATS);
 const CAT_IDS=Object.keys(CATS);
+/* the categories of the level being played, or all of them */
+const catsNow=()=>{const l=K.H.level,c=l&&l.cats?l.cats.filter(k=>CATS[k]):[];return c.length?c:CAT_IDS};
 let K=null;
 const X=()=>K.H&&K.H.ext;
 const shuf=a=>K.shuffle(a);
@@ -95,7 +98,7 @@ const squares=(x,pid)=>x.cells.filter(o=>o===pid).length;
 /* ---------- TV ---------- */
 async function deal(ids){
   const c=K.cfg(ID);const order=shuf(ids);const cats=[];
-  while(cats.length<order.length)cats.push(...shuf(CAT_IDS));
+  while(cats.length<order.length)cats.push(...shuf(catsNow()));
   const cat={};order.forEach((pid,i)=>cat[pid]=cats[i]);
   const cards={};ids.forEach(id=>cards[id]={on:true});
   const r=await K.api({action:"dealCards",code:K.H.code,hostToken:K.H.hostToken,game:ID,cards});
@@ -314,6 +317,7 @@ window.GN_PLUGINS[ID]={
     sub:{host:"Open a room. Everyone gets a square and a category on the TV."},
     rules:["Everyone owns a square on the TV, and every square has a category.","The randomizer picks a challenger, who battles a neighbor in the NEIGHBOR's category.","Duels use chess clocks: answer right on your phone and your clock stops while theirs runs. Pass and lose 3 seconds.","Run out of time and you're off the block. The winner takes all your squares, then can keep going or go back to the randomizer.","Last one standing runs the block. Each duel win: +1. Running the block: +5."]},
   defaults:{clock:30,duels:0,freeze:1500},
+  get levels(){return window.GN_TRIVIA?GN_TRIVIA.LEVELS:[]},
   startPhase:"floor",cardPhases:["floor","duel","duelEnd","result"],
   init(core){K=core;setInterval(tick,100);window.__floorHost=()=>K.H},
   cpu,

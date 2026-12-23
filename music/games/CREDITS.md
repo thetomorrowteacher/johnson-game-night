@@ -17,7 +17,7 @@ These songs were made earlier on the same family account and kept on the family'
 
 | Song | Plays in | Files |
 |---|---|---|
-| Gamma Portals | Dungeons & Johnsons | `dnd-*` |
+| Gamma Portals | Dungeons & Johnsons; other parts of it in Get It Together | `dnd-*`, `sort-*` |
 | Alien Checkpoint | Run It Back | `runback-*` |
 | Gravity Glitch Gospel | Run the Block | `floor-*` |
 | Neon Halo | Buckets | `buckets-*` |

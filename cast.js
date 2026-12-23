@@ -97,6 +97,10 @@ const SCENES={
     if(H.phase==="floor")return {mode:"line",out,who:x.challenger,whoPose:"power",pose:"listen"};
     if(H.phase==="duel"&&x.duel)return {mode:"versus",pair:[x.duel.a,x.duel.b],who:x.duel.active,pose:"guard",whoPose:"think"};
     if(H.phase==="duelEnd"&&x.last)return {mode:"line",out,who:x.last.winner,whoPose:"win",pose:"listen"};return null},
+  sort:H=>{const x=H.ext;if(!x||!x.words||!/sort|wing|door/.test(H.phase))return null;const n=id=>x.words.filter(o=>o.at===-1&&o.by.includes(id)).length;
+    if(H.phase==="wing"){const d=x.done[x.done.length-1];return {mode:"line",pose:d.ok?"win":"lose",label:null,salt:"w"+x.idx}}
+    if(H.phase==="door")return {mode:"line",pose:"think",ok:id=>x.votes[id]!=null,label:null};
+    return {mode:"line",pose:x.twist==="steal"?"guard":"think",ok:id=>!n(id),txt:id=>n(id)?n(id)+(n(id)===1?" word":" words"):"",label:null,salt:"s"+x.idx}},
   ladder:H=>{const x=H.ext;if(!x||!/climb|reveal/.test(H.phase))return null;
     const uid=id=>Object.keys(x.units).find(u=>u===id||(x.units[u].members||x.units[u].pids||[]).includes(id)),U=id=>x.units[uid(id)];
     const near=u=>{if(!u)return 0;if(u.doneAt)return 1;const w=u.ladder[u.ladder.length-1];return [...x.goal].filter((c,i)=>c===w[i]).length/x.goal.length*.85};
@@ -147,9 +151,9 @@ function update(H,seg){
     if((fresh||Math.abs(far)>8)&&!reduce&&mode==="line"&&!out&&AV.isFamily(AV.norm(r.av,r.name))){
       const from=fresh?(x<50?x-64:x+64):was,run=!fresh&&Math.abs(far)>34,len=fresh?1500:Math.max(420,Math.abs(far)*(run?13:24)),av=AV.norm(r.av,r.name);
       clearTimeout(p.walk);if(p.strip)p.strip.remove();
-      const w=p.strip=mk("i",run?"av-run":"av-walk");w.style.backgroundImage=`url("${AV.src(av,run?"run":"walk",true)}")`;
+      const w=p.strip=mk("i",run?"av-run":"av-walk");w.style.backgroundImage=`url("${AV.src(av,run?(x>from?"run-r":"run-l"):"walk",true)}")`;
       p.root.classList.remove("enter","walking");p.root.append(w);p.walk=setTimeout(()=>{p.walk=0;w.remove();p.root.classList.remove("walking");st.removeProperty("--t")},len);
-      st.setProperty("--wf",(x>from?1:-1)*(run&&/ennis|eden/.test(av)?-1:1));
+      st.setProperty("--wf",run||x>from?1:-1);  /* Dot drew the run in both directions */
       if(fresh){st.setProperty("--t","0ms");st.setProperty("--x",from+"%");st.setProperty("--s",sc.toFixed(3));st.setProperty("--y",y.toFixed(1)+"vh")}
       p.root.classList.add("walking");void p.root.offsetWidth;st.setProperty("--t",len+"ms");
     }

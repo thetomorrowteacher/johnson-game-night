@@ -106,6 +106,8 @@ function make(o){
   /* where the n-th thing that crosses the road is right now */
   S.mover=n=>{const m=T.move[n],a=S.t*m[2]+m[3];return {s:m[0]*T.L,d:Math.sin(a)*(T.w+m[1]-6),dir:Math.cos(a)<0?-1:1}};
   const up=(q,k)=>q.up[k]||0;S.order.forEach(id=>{const q=S.ships[id],n=up(q,"pockets");if(n){q.item=n===2?"sauce":"bubble";q.n=n===2?3:1;if(n===3)q.next="sauce"}});
+  /* perk: {id: {fuel: 1 or 2, bubble: 1}} is what somebody earned over many nights and brings to every race */
+  Object.entries(o.perk||{}).forEach(([id,p])=>{const q=S.ships[id];if(!q)return;q.fuel=Math.min(1,q.fuel+.3*(p.fuel||0));if(p.bubble)q.shield=45});
   function hit(q,kind,by){if(q.inv>0||q.warp>0||q.gold>0||q.end)return false;if(q.shield>0){q.shield=0;q.inv=1;ev("block",q.id);return false}
     if(kind==="cat")q.cat=S.chill?2.6:3.6;else if(kind==="freeze")q.ice=S.chill?2.4:3.4;else if(kind==="fuzz")q.fuzz=S.chill?2.6:3.8;else if(kind==="small")q.small=S.chill?3:4.5;
     else if(kind==="bass"){q.wob=1.5;q.v*=.62}else{q.spin=S.chill?.85:1.1;q.v*=S.chill?.42:.3;const n=Math.min(Math.max(1,3-up(q,"hull")),q.stars);q.stars-=n}

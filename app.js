@@ -1240,7 +1240,8 @@ function epWon(main){
 }
 function epEnd(g,won){const e=EP&&EP.of(g);return e?el("div",{class:"ep-card ep-end"},el("p",{class:"ep-ch",text:"What happened next"}),el("p",{class:"ep-say",text:won?e.won:e.lost})):null}
 function resultFooter(main){
-  add(main,epEnd(H.game,epWon(main)));
+  /* right under the headline, where the whole room sees it, not below the tables */
+  const end=epEnd(H.game,epWon(main));if(end)main.insertBefore(end,[...main.children].find(c=>c.matches(".panel"))||null);
   const G=GAMES[H.game];const ph=phones();
   const nx=el("button",{class:"btn-big",text:dealing?"Dealing…":ph.length>=G.min?"Next round":"Need "+G.min+" phones for the next round",onclick:hostDeal});nx.disabled=ph.length<G.min||dealing;
   const cn=cupOn()&&cupNext(CUP);

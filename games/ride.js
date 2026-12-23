@@ -13,8 +13,8 @@ const build=r=>RD.make({level:r.l,seed:r.s,n:r.n,len:r.len,wild:!!r.w});
 /* ---------- one seat: the full screen view on a phone. The TV game and ride.html both use it ----------
    o: {onHits(hits, moves), done(), lost(): shown when the TV goes quiet} */
 function seat(o){
-  const box=mk("div","ro-phone"),wait=mk("div","ro-wait"),wh=mk("b"),wp=mk("span");wait.append(wh,wp);wait.hidden=true;wait.setAttribute("role","status");
-  let view=null,rider=null,ride=null,key="",stage="map",room=AR.room()||RD.ROOM,map=null,raf=0,last=0,T=0,fresh=0,hold=true,me=0,names=[],local=null,cam=false;
+  const box=mk("div","ro-phone"),wait=mk("div","ro-wait"),wh=mk("b"),wp=mk("span"),again=mk("button","","Measure again");again.type="button";again.hidden=true;wait.append(wh,wp,again);wait.hidden=true;wait.setAttribute("role","status");
+  let view=null,rider=null,ride=null,key="",stage="map",room=AR.room()||RD.ROOM,map=null,raf=0,last=0,T=0,fresh=0,hold=true,me=0,names=[],local=null,cam=false,redo=null;again.onclick=()=>Q.map(redo);
   function loop(now){
     raf=requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1000);last=now;if(!box.isConnected||document.hidden||!view||!ride)return;
     if(stage!=="ride"){rider.frame(0,dt,true);return}
@@ -23,7 +23,7 @@ function seat(o){
     rider.frame(T,dt,stop);
   }
   const note=(a,b)=>{wh.textContent=a;wp.textContent=b||"";wait.hidden=!a};
-  const show=s=>{stage=s;rider.el.hidden=s!=="ride";if(view)view.guide(s!=="ride");if(s==="ride")wait.hidden=true};
+  const show=s=>{stage=s;rider.el.hidden=s!=="ride";if(view)view.guide(s!=="ride"&&cam);again.hidden=s!=="wait"||!cam||!redo;if(s!=="wait")wait.hidden=true};
   const Q={box,
     /* has to be called inside the tap. ok: {cam, sensor, view} */
     async open(withCam){
@@ -34,8 +34,8 @@ function seat(o){
     /* a ride to get ready for */
     load(r,k){if(key===k)return;key=k;ride=build(r);T=0;hold=true;fresh=0;if(view)Q.start()},
     start(){view.start(ride,room,{cam,grab:cam?AR.grab(box):null});rider.set(ride);show(stage)},
-    map(done){show("map");AR.center();if(map)map.cancel();map=AR.mapRoom(box,view,R=>{map=null;room=R;view.setRoom(R);done()})},
-    waiting(a,b){show("wait");note(a,b)},
+    map(done){redo=done;show("map");AR.center();if(map)map.cancel();map=AR.mapRoom(box,view,R=>{map=null;room=R;view.setRoom(R);done()})},
+    waiting(a,b){show("wait");note(a,b)},get cam(){return cam},
     ride(){if(stage!=="ride"){show("ride");fresh=performance.now()}},
     who(i,n){me=i;names=n},
     /* news from whoever keeps the rules */
@@ -55,7 +55,7 @@ const isCpu=p=>!!((K.H&&K.H.roster||[]).find(r=>r.pid===p)||{}).cpu,cur=x=>x.rid
 
 /* ---------- on the TV ---------- */
 const TVROOM={d:3.1,b:1.7,l:2.9,r:2.9,up:1.55,dn:1.25};
-let S=null,R=null,view=null,noView=false,raf=0,last=0,wire=null,ui=null,simKey="",postAt=0,castAt=0,hudAt=0,startAt=0,heard={},bots={},back=null,photo=null,shotDone=false,lineI=0,fxAt={};
+let S=null,R=null,view=null,noView=false,raf=0,last=0,wire=null,ui=null,simKey="",postAt=0,castAt=0,hudAt=0,startAt=0,heard={},bots={},back=null,photo=null,photoOf="",shotDone=false,lineI=0,fxAt={};
 function cfgRows(box,c,set,segRow){
   box.append(segRow("Ride",[["any","Surprise us"]].concat(RD.LEVELS.map(l=>[l.id,l.name])),c.ride,set("ride"),Object.assign({any:"Ten rides. It picks ones this TV hasn't seen."},Object.fromEntries(RD.LEVELS.map(l=>[l.id,l.where+". "+l.say])))));
   box.append(segRow("Rides in a row",[["1","1"],["2","2"],["3","3"]],String(c.rides),set("rides")),segRow("Each ride",[["80","Short"],["110","Long"]],String(c.len),set("len")),segRow("Track",[["wild","Wild"],["smooth","Smooth"]],c.feel,set("feel"),{wild:"Loops, corkscrews and big drops.",smooth:"No loops, softer turns. Better if anybody gets dizzy."}));
@@ -89,7 +89,7 @@ function botShot(pid,b,skill){
 function botLean(pid,b){const m=R.moves.find(q=>S.t>=q.t0&&S.t<q.t1+.5);if(m){b.moves|=1<<m.i;S.input(pid,b.hits,b.moves)}}
 function drive(){
   X().order.forEach((p,i)=>{if(!isCpu(p))return;const b=bots[p]||(bots[p]={hits:{},moves:0,at:5+i*.7,said:-1,lean:0});
-    if(S.t>=b.at){b.at=S.t+1.7+Math.random()*1.5;botShot(p,b,.62)}
+    if(S.t>=b.at){b.at=S.t+3+Math.random()*2.5;botShot(p,b,.62)}
     const m=R.moves.find(q=>S.t>=q.t0&&S.t<q.t1);if(m&&b.said!==m.i){b.said=m.i;b.lean=Math.random()<.8?S.t+.8+Math.random()*1.7:0}if(m&&b.lean&&S.t>=b.lean){b.lean=0;botLean(p,b)}});
 }
 
@@ -115,7 +115,7 @@ function loop(now){
   if(S.done||S.over){if(!S.endAt)S.endAt=now+(S.over?2600:900);else if(now>S.endAt)finish()}
 }
 /* the ride photo, taken when the Static is right outside */
-function snapshot(){try{const c=document.createElement("canvas");c.width=960;c.height=480;const s=view.canvas,k=Math.max(960/s.width,480/s.height),w=960/k,h=480/k;c.getContext("2d").drawImage(s,(s.width-w)/2,(s.height-h)*.35,w,h,0,0,960,480);photo=c.toDataURL("image/jpeg",.82)}catch(e){photo=null}}
+function snapshot(){try{const c=document.createElement("canvas");c.width=960;c.height=480;const s=view.canvas,k=Math.max(960/s.width,480/s.height),w=960/k,h=480/k;c.getContext("2d").drawImage(s,(s.width-w)/2,(s.height-h)*.35,w,h,0,0,960,480);photo=c.toDataURL("image/jpeg",.82);photoOf=R.L.name}catch(e){photo=null}}
 const COL=["#ff3ea5","#35f0ff","#ffffff"],GOLD=["#ffd23a","#fff8d8"];
 function events(){
   S.ev.splice(0).forEach(([k,a,b])=>{
@@ -182,7 +182,7 @@ function renderHost(main,side){
   const table=t=>{const ul=el("ul",{class:"turn-log"});rank(x).forEach(p=>ul.append(el("li",{class:"k-got"},el("span",{class:"bk-row"},K.pic(p,"idle","sm"),K.nameOf(p)),el("b",{text:x.pts[p]+" points"}))));return el("div",{class:"panel"},el("h3",{text:t}),ul)};
   if(ph==="between"){main.append(el("p",{class:"eyebrow",text:"Next ride"}),el("p",{class:"big-msg",text:L.name}),el("p",{class:"sub",text:L.where+". "+L.say+" "+x.lives+(x.lives===1?" chance":" chances")+" left."}),el("button",{class:"btn-big",text:"Next ride",onclick:begin}),shot(x));side.append(table("So far"));return}
   if(ph==="result"){
-    main.append(el("p",{class:"verdict "+(x.lost?"lose":"win"),text:x.lost?"The Static got the couch":"Everybody made it home"}),el("p",{class:"sub",text:x.lost?"It let go right over your house, so no harm done. The living room's fine. Run it back.":"The walls are back, the floor is back, and Sahab is on the good pillow."}),shot(x));
+    main.append(el("p",{class:"verdict "+(x.lost?"lose":"win"),text:x.lost?"The Static got the couch":"Everybody made it home"}),el("p",{class:"sub",text:x.lost?"It let go right over your house, so no harm done. The living room's fine. Run it back.":"The walls are back, the floor is back, and Sahab is on the good pillow."}));side.append(shot(x));
     const best=(k,t)=>{const p=x.order.slice().sort((a,b)=>x[k][b]-x[k][a])[0];return x[k][p]>0?el("li",null,el("b",{text:K.nameOf(p)+": "}),document.createTextNode(t(x[k][p]))):null};
     const sb=K.scoreboard();sb.append(el("p",{class:"sub",style:"font-size:.82rem",text:x.lost?"Everybody gets +1 for riding.":"Most points: +5. Second: +3. Everybody else: +2."}));main.append(sb);K.resultFooter(main);
     side.append(table("On this couch"),el("div",{class:"panel"},el("h3",{text:"Ride report"}),el("ul",{class:"turn-log"},...[best("bugs",n=>"zapped "+n+(n===1?" bug":" bugs")),best("leans",n=>"leaned right on time, "+n+(n===1?" time":" times")),best("nodes",n=>"put out "+n+" of the Static's lights"),best("cats",()=>"caught Sahab")].filter(Boolean))));
@@ -190,7 +190,7 @@ function renderHost(main,side){
   }
 }
 /* the photo they sell you at the end of the ride */
-function shot(x){if(!photo||!x.last)return el("span");const i=el("img",{src:photo,alt:"Ride photo: "+x.order.slice(0,6).map(K.nameOf).join(", ")+" with the Static right outside"});return el("div",{class:"ro-photo"},i,el("div",{class:"row"},...x.order.slice(0,6).map((p,k)=>K.pic(p,x.lost?"hit":k%2?"win":"power","xl full"))),el("span",{class:"cap",text:RD.level(x.last.l).name}))}
+function shot(x){if(!photo||!x.last)return el("span");const i=el("img",{src:photo,alt:"Ride photo: "+x.order.slice(0,6).map(K.nameOf).join(", ")+" with the Static right outside"});return el("div",{class:"ro-photo"},i,el("div",{class:"row"},...x.order.slice(0,6).map((p,k)=>K.pic(p,x.lost?"hit":k%2?"win":"power","xl full"))),el("span",{class:"cap",text:photoOf}))}
 
 /* ---------- on the phone ---------- */
 let me=null,line=null,lineRound=0,busy=false,note="",flat=false,sentAt=0,sentM="";
@@ -211,7 +211,7 @@ function feed(s){
   const x=s.ext;if(!me||!x)return;me.who(x.order.indexOf(K.P.pid),x.order.map(p=>K.rosterName(s,p)));me.load(x.ride,s.round+"."+x.n);if(me.mapping)return;
   if(s.phase==="ride"){me.ride();if(x.snap&&!(line&&line.up))me.snap(x.snap)}
   else if(s.phase==="between")me.waiting(RD.level(x.ride.l).name+" is next","You have "+(x.pts[K.P.pid]||0)+" points. Stay in your seat.");
-  else me.waiting("You're strapped in","Do the yellow lines sit on your walls? Good. Waiting for the others.");
+  else me.waiting("You're strapped in",me.cam?"The yellow lines should sit on the edges of your walls. If they don't, measure again.":"Waiting for the others.");
 }
 const riding=s=>s.game===ID&&IN.includes(s.phase)&&s.ext&&s.ext.order.includes(K.P.pid);
 function live(v,s){if(!me||!me.box.isConnected||!riding(s)||me.round!==s.round)return false;connect(s);feed(s);return true}

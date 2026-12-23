@@ -1,11 +1,11 @@
 /* Get It Together: the ten wings of the Floating Archive and what is on their shelves.
    A board is four shelves, "NAME:WORD,WORD,WORD,WORD". Every word has one home when all four shelves are full, even when it could
-   go on another. bar: words the Static must not add to this board, because they would fit one of its shelves.
+   go on another. bar: words Blip must not add to this board, because they would fit one of its shelves.
    A wing's twist: labels (shelf names are up from the start), half (two of the four are), vowels (names with the vowels gone),
    hop (loose words change phones), rush (little air, and every shelf gives some back), one (one shelf at a time),
    mirror (words are backwards), dark (the TV can't see the words), steal (the Static pulls words back off). */
 window.GN_SORT={
-/* What the Static is trying to say: one word for each wing of a trip. */
+/* What Blip is trying to say: one word for each wing of a trip. */
 says:{3:["WAIT FOR ME","I MISS HOME"],5:["WHERE DID MY PEOPLE GO"],7:["DON'T LEAVE ME OUT IN THE COLD"]},
 wings:[
 {id:"pantry",tier:1,name:"The Pantry",twist:"labels",say:"The shelf names are still up. Put the food away.",boards:[
@@ -44,7 +44,7 @@ wings:[
   {g:["SPOOKY:GHOST,SPIDER,VAMPIRE,MUMMY","THINGS THAT GLOW:FIREFLY,LAVA,NEON SIGN,CANDLE","BEDTIME:PILLOW,BLANKET,PAJAMAS,LULLABY","IN THE NIGHT SKY:MOON,COMET,STARS,MILKY WAY"]},
   {g:["___ LIGHT:FLASH,SPOT,MOON,NIGHT","___ BALL:BASKET,FOOT,BASE,SNOW","___ CAKE:CUP,PAN,CHEESE,POUND","___ FISH:CAT,GOLD,STAR,JELLY"]},
   {g:["THINGS YOU SMELL:POPCORN,PERFUME,SKUNK,FRESH BREAD","SOFT THINGS:COTTON,FEATHER,TEDDY BEAR,SLIPPERS","STICKY THINGS:HONEY,TAPE,GUM,SYRUP","SHARP THINGS:NEEDLE,CACTUS,SCISSORS,THORN"]}]},
-{id:"core",tier:4,name:"The Core",twist:"steal",say:"The Static is right here, and it pulls words back off the shelves.",boards:[
+{id:"core",tier:4,name:"The Core",twist:"steal",say:"The Static is watching, and it pulls words back off the shelves.",boards:[
   {g:["THINGS WITH RINGS:SATURN,PHONE,BOXING,BRIDE","THINGS WITH TEETH:COMB,SHARK,ZIPPER,SAW","THINGS WITH A TRUNK:ELEPHANT,CAR,SWIMMER,TREE","THINGS WITH WINGS:AIRPLANE,ANGEL,BAT,BUFFALO"]},
   {g:["THINGS YOU BREAK:RECORD,PROMISE,GLASS,HEART","THINGS YOU CATCH:FISH,BUS,FEELINGS,BALL","THINGS YOU DROP:BEAT,MIC,HINT,ANCHOR","THINGS YOU SAVE:MONEY,TIME,GAME,LIFE"],bar:["COLD","PEOPLE"]},
   {g:["SPACE ___:SHIP,SUIT,STATION,HEATER","TIME ___:MACHINE,ZONE,CAPSULE,TABLE","STAR ___:FISH,DUST,LIGHT,BURST","SUN ___:GLASSES,FLOWER,SCREEN,RISE"],bar:["OUT"]},

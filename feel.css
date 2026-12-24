@@ -1,0 +1,22 @@
+/* Feelings on the screen: the edge that breathes with the heartbeat, small frights, and still mode. feel.js runs it. */
+.feel-pulse{position:absolute;inset:-2%;pointer-events:none;opacity:.3;background:radial-gradient(ellipse at 50% 42%,transparent 42%,rgba(58,4,20,.6) 78%,rgba(20,0,10,.94) 100%)}
+.feel-pulse.suspense{background:radial-gradient(ellipse at 50% 42%,transparent 38%,rgba(4,14,34,.66) 76%,rgba(0,4,14,.96) 100%)}
+.saga-ask.film .feel-pulse{inset:-2% -2% auto;height:77vh}
+/* a fright: one person, much too close */
+.saga-box.scare{left:0;right:0;bottom:0;height:24vh;min-height:0;display:grid;place-items:center;padding:0 6vw;background:#000;text-align:center}
+.saga-box.scare p{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(2.4rem,9vh,6rem);line-height:1;color:var(--c,#fff)}
+.saga-scene:has(.saga-box.scare) .saga-set{inset:7vh 0 24vh!important}
+
+.saga-face.pop :is(img,canvas){height:158%!important;transform:translateY(36%)!important}
+/* the phone: the same edge, thin, around the question */
+.feel-phone{position:fixed;inset:0;pointer-events:none;opacity:.3;box-shadow:inset 0 0 70px 14px rgba(190,20,54,.62)}
+.feel-phone.suspense{box-shadow:inset 0 0 70px 14px rgba(40,110,190,.6)}
+.saga-phone .feel-calm{align-self:center;min-height:44px;padding:0 14px;border:0;background:none;box-shadow:none;color:#d9d3e6;font:inherit;font-weight:700;font-size:1rem;text-decoration:underline;cursor:pointer}
+@media (prefers-reduced-motion:no-preference){
+ .feel-pulse.go{transition:opacity 1.1s ease-out;opacity:0!important}
+ .saga-face.pop{animation:feelPop .13s cubic-bezier(.1,.9,.3,1) both!important}
+ .saga-box.scare p{animation:feelPop .13s cubic-bezier(.1,.9,.3,1) both}
+}
+@keyframes feelPop{from{opacity:0;scale:.55}}
+/* nothing moves; the light and the words stay */
+.feel-still :is(.saga-scene,.saga-ask,.saga-pic,.film-cam) :is(*,::before,::after),.feel-still :is(.saga-scene,.saga-ask){animation:none!important;transition:none!important}

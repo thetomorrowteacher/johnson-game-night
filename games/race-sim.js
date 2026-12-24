@@ -93,6 +93,8 @@ const curve=(T,s)=>T.kap[Math.floor(((s%T.L)+T.L)%T.L/T.L*T.N)%T.N];
 const UPS={engine:{name:"Bigger engine",say:"More top speed, and you get there quicker."},tank:{name:"Bigger tank",say:"Boost burns slower, so it lasts longer."},slide:{name:"Slick fins",say:"Slides charge up faster."},
   skids:{name:"All-road skids",say:"Ice, mud and the rough bother you less."},hull:{name:"Tough hull",say:"You shake off hits faster and keep more stars."},pockets:{name:"Deep pockets",say:"Start with power ups, and grab boxes from farther away."}};
 /* up: {id: {engine: 1, ...}} is what people have bolted on. o: {track, order: [ids], cpu: {id:1}, laps, chill, skill: 0 easy, 1 medium, 2 hard} */
+/* what a kit from gear.js trades: [how fast a boost is, how fast it drains] and [how sharp it turns, its top speed]. No kit is 1.38, .42, 1 and 1 */
+const BOOST=[1.46,.6],HANDLE=[1.1,.985];
 const GAP=[25.2,27.3,29],RAMP=6,RISE=1.4;
 function make(o){
   const T=track(o.track),S={t:0,go:0,T,laps:o.laps||3,order:o.order.slice(),ships:{},hazards:[],shots:[],boxes:[],stars:[],ev:[],done:false,first:0,chill:!!o.chill,skill:o.skill==null?1:o.skill};let shotN=0;
@@ -107,7 +109,7 @@ function make(o){
   S.mover=n=>{const m=T.move[n],a=S.t*m[2]+m[3];return {s:m[0]*T.L,d:Math.sin(a)*(T.w+m[1]-6),dir:Math.cos(a)<0?-1:1}};
   const up=(q,k)=>q.up[k]||0;S.order.forEach(id=>{const q=S.ships[id],n=up(q,"pockets");if(n){q.item=n===2?"sauce":"bubble";q.n=n===2?3:1;if(n===3)q.next="sauce"}});
   /* perk: {id: {fuel: 1 or 2, bubble: 1}} is what somebody earned over many nights and brings to every race */
-  Object.entries(o.perk||{}).forEach(([id,p])=>{const q=S.ships[id];if(!q)return;q.fuel=Math.min(1,q.fuel+.3*(p.fuel||0));if(p.bubble)q.shield=45});
+  Object.entries(o.perk||{}).forEach(([id,p])=>{const q=S.ships[id];if(!q)return;q.fuel=Math.min(1,q.fuel+.3*(p.fuel||0));if(p.bubble)q.shield=45;q.gear=p.gear||""});
   function hit(q,kind,by){if(q.inv>0||q.warp>0||q.gold>0||q.end)return false;if(q.shield>0){q.shield=0;q.inv=1;ev("block",q.id);return false}
     if(kind==="cat")q.cat=S.chill?2.6:3.6;else if(kind==="freeze")q.ice=S.chill?2.4:3.4;else if(kind==="fuzz")q.fuzz=S.chill?2.6:3.8;else if(kind==="small")q.small=S.chill?3:4.5;
     else if(kind==="bass"){q.wob=1.5;q.v*=.62}else{q.spin=S.chill?.85:1.1;q.v*=S.chill?.42:.3;const n=Math.min(Math.max(1,3-up(q,"hull")),q.stars);q.stars-=n}
@@ -160,16 +162,16 @@ function make(o){
       if(q.drift&&(!i.d||q.v<8||q.spin>0||fly)){if(q.tier&&!q.spin&&!fly){kick(q,[0,.55,1,1.6][q.tier]);ev("turbo",q.id,q.tier)}q.drift=0;q.charge=0;q.tier=0}
       if(q.drift){q.charge+=dt*(.75+.5*Math.max(0,q.st*q.drift))*(1+.09*up(q,"slide"));const n=q.charge>2.7?3:q.charge>1.6?2:q.charge>.75?1:0;if(n>q.tier)ev("tier",q.id,n);q.tier=n}
       q.fuel=Math.min(1,q.fuel+dt*(q.drift?.26+.12*Math.abs(q.st):.028));
-      const was=q.burn;q.burn=S.go&&i.b&&!q.spin&&(q.burn?q.fuel>0:q.fuel>.14)?1:0;if(q.burn){q.fuel=Math.max(0,q.fuel-dt*.42*(1-.09*up(q,"tank")));if(!was)ev("boost",q.id)}
+      const was=q.burn;q.burn=S.go&&i.b&&!q.spin&&(q.burn?q.fuel>0:q.fuel>.14)?1:0;if(q.burn){q.fuel=Math.max(0,q.fuel-dt*(q.gear==="boost"?BOOST[1]:.42)*(1-.09*up(q,"tank")));if(!was)ev("boost",q.id)}
       /* tucked in behind somebody: less wind, then a slingshot */
       const tow=S.go&&!fly&&q.v>18&&A0(q);q.draft=tow?q.draft+dt:Math.max(0,q.draft-dt*3);if(q.draft>1.5){q.draft=0;kick(q,.9);ev("draft",q.id)}
       q.boost=Math.max(0,q.boost-dt);
       const back=clamp((lead.s-q.s)/160,0,1),away=q.cpu&&us?clamp((q.s-us.s-25)/90,0,1)*(S.skill===2?.05:.12):0,rough=Math.abs(q.d)>T.w&&!fly;
-      const top=(q.cpu?GAP[S.skill]+Math.sin(q.seed*9)*.9:29)*(1+.01*up(q,"engine"))*(1+back*(q.cpu?.05:.1)-away)*(1+q.stars*.006)*(rough&&!q.gold?.66+.08*up(q,"skids"):1)*(mud?.55+.11*up(q,"skids"):1)*(q.cat>0?.88:1)*(q.small>0?.76:1)*(q.gold>0?1.24:1)*(q.draft>.4?1.05:1)*(q.end?.72:1);
-      const fast=q.boost>0||q.burn,want=!S.go?0:q.warp>0?58:q.spin>0?6:top*(fast?1.38:1)*(1-Math.abs(q.yaw)*.1);q.v+=(want-q.v)*Math.min(1,dt*(want>q.v?(q.warp>0||fast?3.6:1.5+.15*up(q,"engine")):want<q.v-12?2.2:1.1));
+      const top=(q.cpu?GAP[S.skill]+Math.sin(q.seed*9)*.9:29)*(1+.01*up(q,"engine"))*(1+back*(q.cpu?.05:.1)-away)*(1+q.stars*.006)*(rough&&!q.gold?.66+.08*up(q,"skids"):1)*(mud?.55+.11*up(q,"skids"):1)*(q.cat>0?.88:1)*(q.small>0?.76:1)*(q.gold>0?1.24:1)*(q.draft>.4?1.05:1)*(q.end?.72:1)*(q.gear==="handling"?HANDLE[1]:1);
+      const fast=q.boost>0||q.burn,want=!S.go?0:q.warp>0?58:q.spin>0?6:top*(fast?q.burn&&q.gear==="boost"?BOOST[0]:1.38:1)*(1-Math.abs(q.yaw)*.1);q.v+=(want-q.v)*Math.min(1,dt*(want>q.v?(q.warp>0||fast?3.6:1.5+.15*up(q,"engine")):want<q.v-12?2.2:1.1));
       if(q.warp>0){q.d+=(0-q.d)*dt*3;q.yaw+=(0-q.yaw)*dt*8;q.s+=q.v*dt;q.h+=(0-q.h)*Math.min(1,dt*5)}
       else{
-        const turn=(q.drift?clamp(q.drift*.55+q.st*.95,-1.55,1.55)*1.5:q.st*1.65)*(fly?.45:1),help=S.chill?.74:.42;
+        const turn=(q.drift?clamp(q.drift*.55+q.st*.95,-1.55,1.55)*1.5:q.st*1.65)*(fly?.45:1)*(q.gear==="handling"?HANDLE[0]:1),help=S.chill?.74:.42;
         if(S.go)q.yaw+=(turn*clamp(q.v/14,0,1)-(fly?0:k*q.v*(1-help))+(q.wob>0?Math.sin(S.t*17)*2.2:0))*dt;
         /* let go and the ship straightens itself out. "A lot" of help also leans you back in before you touch the wall */
         if(!q.drift)q.yaw-=q.yaw*Math.min(1,dt*(slick?.35+up(q,"skids")*.5:Math.abs(q.st)<.12?(S.chill?3.6:2.3):.5));

@@ -141,7 +141,7 @@ ${seat("ennis","l in")}${seat("coral","r in")}${seat("essence","l out")}${seat("
   ui.go.onclick=()=>launch();ui.one.onclick=()=>launch(true);
   {const [s,f]=box.querySelectorAll(".way");s.onclick=()=>HOME().story();f.onclick=()=>HOME().set("free",true)}
   {const b=mk("button","free-only");b.type="button";b.textContent="Story or free play";b.onclick=()=>HOME().set("",true);$(".cpit-links",box).append(b)}
-  [["tripBtn","3, 5 or 7 in a row"],["goJoin","Join with a PIN"],["boardBtn","Leaderboard"],["cupBtn","Long tournament"],["leagueBtn","How it started"]].forEach(([id,s])=>{const o=document.getElementById(id);if(!o)return;const b=mk("button",id==="tripBtn"?"trip-link free-only":id==="leagueBtn"?"ways-only":"");b.type="button";b.textContent=s;b.onclick=()=>o.click();$(".cpit-links",box).append(b)});
+  [["tripBtn","3, 5 or 7 in a row"],["goJoin","Join with a PIN"],["boardBtn","Leaderboard"],["cupBtn","Long tournament"],["vaultBtn","Legacy Vault"],["leagueBtn","How it started"]].forEach(([id,s])=>{const o=document.getElementById(id);if(!o)return;const b=mk("button",id==="tripBtn"?"trip-link free-only":id==="leagueBtn"?"ways-only":"");b.type="button";b.textContent=s;b.onclick=()=>o.click();$(".cpit-links",box).append(b)});
   {const b=mk("button","ways-only");b.type="button";b.textContent="Watch the intro";b.onclick=()=>film(()=>b.focus({preventScroll:true}));$(".cpit-links",box).append(b)}
   GN_EDITION.trim(box);
   document.addEventListener("keydown",e=>{if(!shell()||covered()||busy||e.metaKey||e.ctrlKey||e.altKey)return;

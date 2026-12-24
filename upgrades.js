@@ -37,7 +37,7 @@ function earn(won,top,times){
   S().set("crew",c);return news;
 }
 /* extra XP from a side quest */
-function give(pid,n){const p=A.people().find(q=>q.pid===pid);if(!p)return;const c=all(),k=keyOf(p),x=c[k]=c[k]||{name:p.name,av:p.av,rank:0,xp:0,up:{},due:0};x.xp+=n;while(x.xp>=need(x.rank)){x.xp-=need(x.rank);x.rank++;x.due=(x.due||0)+1}if(x.due&&!(x.offer&&x.offer.length)){x.offer=offer(x,A.H&&A.H.game);if(!x.offer.length)x.due=0}S().set("crew",c)}
+function give(pid,n){const p=A.people().find(q=>q.pid===pid);if(!p)return;if(n>=6&&window.GN_GEAR&&GN_GEAR.ready())GN_GEAR.side(pid);const c=all(),k=keyOf(p),x=c[k]=c[k]||{name:p.name,av:p.av,rank:0,xp:0,up:{},due:0};x.xp+=n;while(x.xp>=need(x.rank)){x.xp-=need(x.rank);x.rank++;x.due=(x.due||0)+1}if(x.due&&!(x.offer&&x.offer.length)){x.offer=offer(x,A.H&&A.H.game);if(!x.offer.length)x.due=0}S().set("crew",c)}
 /* a phone picked one */
 function take(p){const w=A.people().find(q=>q.pid===p.pid);if(!w)return;const c=all(),x=c[keyOf(w)];if(!x||!x.due||!(x.offer||[]).includes(p.id))return;
   x.up[p.id]=(x.up[p.id]||0)+1;x.due--;x.offer=x.due?offer(x,A.H.game):null;if(x.offer&&!x.offer.length)x.due=0;S().set("crew",c);const u=def(p.id);toast(w,u);(A.FX.moment||A.FX.play)("upgrade");A.broadcast();A.renderHost()}

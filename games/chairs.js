@@ -90,7 +90,7 @@ function pub(){
 /* chair 0 is the head, on the left. 1 to 4 run along the window, 5 to 8 along the kitchen */
 function table(x,tv,pick,onSeat){
   const el=K.el,box=el("div",{class:"nc-table"+(tv?" tv":""),role:tv?"img":null,"aria-label":tv?"The supper table":null});
-  box.append(el("div",{class:"nc-cloth"},el("span",{class:"nc-side w",text:"Window"}),el("span",{class:"nc-side k",text:"Kitchen"}),...(tv?[0,1,2].map(i=>el("i",{class:"nc-candle c"+i})):[])));
+  box.append(el("div",{class:"nc-cloth"},el("span",{class:"nc-side w",text:"▲ Window side"}),el("span",{class:"nc-side k",text:"▼ Kitchen side"}),...(tv?[0,1,2].map(i=>el("i",{class:"nc-candle c"+i})):[])));
   for(let s=0;s<9;s++){
     const g=x.pos.indexOf(s),lock=g>=0&&x.lock.includes(g),lab=(s?s<5?"Window side, chair "+s:"Kitchen side, chair "+(s-4):"Head of the table")+(g>=0?": "+nm(x,g):": empty");
     const b=el(tv?"div":"button",{class:"nc-seat s"+s+(g>=0?" on":"")+(lock?" lock":"")+(pick!=null&&pick===g&&g>=0?" pick":"")+(x.last&&x.last.g===g&&g>=0?" new":"")+(g===COAT?" coat":""),type:tv?null:"button","aria-label":tv?null:lab,disabled:!tv&&lock?"":null,onclick:tv?null:()=>onSeat(s,g)});

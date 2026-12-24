@@ -1,6 +1,7 @@
 /* Special editions. On a holiday the game dresses up by itself, and when the days are over it goes back to normal by itself.
    The story never knows: an edition changes how things look and adds things to play, never the season, its scenes or its progress.
      GN_EDITION.id()        "" on a normal day, or the edition that is showing
+     GN_EDITION.look()      the look of it ("birthday" for all four), or "" while it is only on its way. score.js plays the song that belongs to it
      GN_EDITION.art(path)   the dressed-up version of a picture when there is one, or the same path back
      GN_EDITION.film(path)  the opening film to play
      GN_EDITION.follow(id)  phones in a room wear what the TV is wearing
@@ -165,7 +166,7 @@ function home(){
   const p=mk("p","ed-line");if(now)p.append(mk("b","",words(now).name));l.forEach(([t,f])=>{const b=mk("button","btn-chalk btn-small");b.type="button";b.textContent=t;b.onclick=f;p.append(b)});v.querySelector(".hero").append(p);
 }
 /* ---------- the first time it comes up: once per edition, on the home screen ---------- */
-function chime(){const F=window.GN_FX;if(!F||!F.isOn||!F.isOn())return;const T=F.tone;if(!T||!now||now.look!=="christmas")return F.play(now&&now.look!=="christmas"?"win":"solve");[[880,0],[880,.2],[880,.4],[880,.8],[880,1],[880,1.2],[880,1.6],[1047,1.8],[698,2],[784,2.3],[880,2.4]].forEach(([f,t])=>{T(f*2,.7,{type:"sine",vol:.12,delay:t});T(f*5.4,.18,{type:"sine",vol:.03,delay:t})})}
+function chime(){const F=window.GN_FX;if(!F||!F.isOn||!F.isOn())return;const T=F.tone,S=window.GN_SCORE;if(now&&!early(now)&&S&&["newyear","birthday"].includes(now.look))return S.cue("home","intro",8);if(!T||!now||now.look!=="christmas")return F.play(now&&now.look!=="christmas"?"win":"solve");[[880,0],[880,.2],[880,.4],[880,.8],[880,1],[880,1.2],[880,1.6],[1047,1.8],[698,2],[784,2.3],[880,2.4]].forEach(([f,t])=>{T(f*2,.7,{type:"sine",vol:.12,delay:t});T(f*5.4,.18,{type:"sine",vol:.03,delay:t})})}
 let card=null;
 function greet(again){
   const v=document.getElementById("vHome");
@@ -188,5 +189,5 @@ const playing=()=>{const v=document.getElementById("vHome");return !v||v.hidden}
 function start(){dress();home();setTimeout(()=>greet(),1400);document.addEventListener("gn:aboard",()=>setTimeout(()=>greet(),1100));birthday();setInterval(()=>{birthday();if(!playing()){dress();greet()}},60000)}
 now=pick();worn=now?now.id+early(now)+today()+(back?"b":""):"";wear();
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
-return {id,art,guest,trim,off,follow,played,film:p=>now&&now.film||p,_:{due,greet,EDS,birthday,missed}};
+return {id,look:()=>now&&!early(now)?now.look:"",art,guest,trim,off,follow,played,film:p=>now&&now.film||p,_:{due,greet,EDS,birthday,missed}};
 })();

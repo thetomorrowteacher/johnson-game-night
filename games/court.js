@@ -122,7 +122,7 @@ const canAppeal=x=>x.lives>1&&x.appeals<2&&["p","d"].every(s=>x.seats[s].some(id
 function appeal(by){
   const x=X(),s=loser(x),who=q=>x.seats[q].slice().sort((a,b)=>free(x,b).length-free(x,a).length)[0];
   x.appeals++;cost(x,K.nameOf(by)+" appeals!");x.turns.push({s,who:who(s)},{s:OTHER[s],who:who(OTHER[s])});
-  x.verdict=null;nextTurn(x,2600);K.setPhase("trial");
+  x.verdict=null;x.n--;nextTurn(x,2600);K.setPhase("trial");
 }
 function finish(end){
   const x=X(),rp={};if(K.H.phase==="result")return;

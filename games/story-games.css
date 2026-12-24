@@ -82,11 +82,11 @@ button.ct-card{cursor:pointer;min-height:64px}.ct-card p{margin:0;font-weight:70
 .nc-table{--wax:1;position:relative;display:grid;grid-template-columns:1.05fr repeat(4,1fr);grid-template-rows:1fr .55fr 1fr;gap:6px;width:100%}
 .nc-cloth{grid-area:1/1/4/6;margin:19% 1% 19% 10%;border-radius:18px;background:radial-gradient(ellipse at 55% 50%,rgba(255,206,130,.75),transparent 70%),#e9dcca;box-shadow:inset 0 0 0 5px #fff8ec,0 14px 0 #4b2219,0 26px 40px rgba(0,0,0,.5);position:relative}
 .nc-table:not(.tv) .nc-cloth{margin:17% 0 17% 9%}
-.nc-side{position:absolute;right:12px;font-size:.62rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#6b4632}.nc-side.w{top:14%}.nc-side.k{bottom:14%}.tv .nc-side{font-size:clamp(.8rem,1vw,1.2rem);right:22px}
+.nc-side{position:absolute;right:12px;font-size:.62rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#6b4632}.nc-side.w{top:14%}.nc-side.k{bottom:14%}.nc-table:not(.tv) .nc-side{left:0;right:0;text-align:center}.nc-table:not(.tv) .nc-side.w{top:31%}.nc-table:not(.tv) .nc-side.k{bottom:31%}.tv .nc-side{font-size:clamp(.8rem,1vw,1.2rem);right:22px}
 .nc-seat,.nc-seat:disabled{position:relative;border:0;border-radius:0;background:none;padding:0;opacity:1;box-shadow:none;overflow:visible;color:#fff;font:800 .72rem var(--body);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0;min-height:74px;z-index:1}
 button.nc-seat{cursor:pointer;touch-action:manipulation}.nc-seat.s0{grid-area:1/1/4/2;justify-content:center}.nc-seat.s1{grid-area:1/2}.nc-seat.s2{grid-area:1/3}.nc-seat.s3{grid-area:1/4}.nc-seat.s4{grid-area:1/5}.nc-seat.s5{grid-area:3/2}.nc-seat.s6{grid-area:3/3}.nc-seat.s7{grid-area:3/4}.nc-seat.s8{grid-area:3/5}
 .nc-face{display:block;width:100%;line-height:0}.nc-face svg{width:100%;height:auto;display:block;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}.nc-seat .nc-face{width:min(100%,86px)}.tv .nc-seat .nc-face{width:min(94%,17.5vh)}
-.nc-seat b{background:#2a1224;color:#fff;border-radius:99px;padding:.15em .6em;margin-top:-.5em;z-index:1;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}.tv .nc-seat b{font-size:clamp(.9rem,1.25vw,1.5rem)}.nc-seat.lock b::after{content:" ✓"}
+.nc-seat b{background:#2a1224;color:#fff;border-radius:99px;padding:.15em .6em;margin-top:-.5em;z-index:1;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}.nc-table:not(.tv) .nc-seat b{white-space:normal;text-align:center;line-height:1.05;border-radius:10px;font-size:.68rem;padding:.2em .5em}.tv .nc-seat b{font-size:clamp(.9rem,1.25vw,1.5rem)}.nc-seat.lock b::after{content:" ✓"}
 .nc-empty{font-style:normal;display:grid;place-items:center;width:min(76%,62px);aspect-ratio:.92;border-radius:14px 14px 6px 6px;background:repeating-linear-gradient(90deg,#6b3a22 0 7px,#4f2815 7px 12px);box-shadow:inset 0 0 0 4px #8d5232,0 5px 0 #2b120a;color:#ffc27a}.tv .nc-empty{width:min(66%,11.5vh);font-size:1.6rem}
 .nc-seat.pick .nc-face,.nc-chip.pick{outline:4px solid var(--sky);outline-offset:1px;border-radius:14px}
 .nc-candle{position:absolute;left:calc(24% + var(--i,0)*24%);bottom:50%;width:clamp(12px,1.5vw,24px);height:calc(8px + var(--wax)*9vh);background:linear-gradient(90deg,#fff7e2,#e8cf9e);border-radius:4px;transition:height .4s linear;translate:0 35%}.nc-candle.c1{--i:1}.nc-candle.c2{--i:2}
@@ -101,3 +101,12 @@ button.nc-seat{cursor:pointer;touch-action:manipulation}.nc-seat.s0{grid-area:1/
 .nc-tray{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.nc-chip{border:0;background:rgba(255,255,255,.1);border-radius:14px;padding:4px 2px 6px;color:#fff;font:800 .74rem var(--body);display:grid;justify-items:center;min-width:0;cursor:pointer;touch-action:manipulation}.nc-chip .nc-face{width:58px}.nc-chip b{white-space:nowrap}
 @media (prefers-reduced-motion:no-preference){.nc-seat.new .nc-face{animation:ncSit .35s ease-out}.nc-candle::after{animation:ncFlame 1.7s ease-in-out infinite alternate}}
 @keyframes ncSit{from{transform:translateY(-14px)}}@keyframes ncFlame{from{transform:scale(1) rotate(-2deg)}to{transform:scale(.94,1.08) rotate(3deg)}}
+/* the TV after a look from the couch: a countdown that shows on dark walls, and everything inside one screen */
+.tv #vHost .so-top .timer.hurry{color:#ff9c86;text-shadow:0 2px 0 rgba(0,0,0,.6)}
+.tv .ct-stage .gk-shot{height:36vh;max-height:36vh;aspect-ratio:auto}
+.tv .hs-board{height:61vh;max-height:61vh}
+.hs-board:has(.hs-crew.hit) .hs-guard{z-index:5}.hs-board:has(.hs-crew.hit) .hs-crew{opacity:.75}
+.nc-candle{bottom:26%;height:calc(8px + var(--wax)*4.2vh);translate:0;z-index:2}
+/* score screens carry a verdict, a picture and a button as well, so the big picture gives some room back */
+@media (min-width:860px){.tv .verdict~.nc-table{width:min(100%,58vh);margin-inline:auto}.tv .verdict~.nc-table .nc-seat b{font-size:.68rem}.tv .verdict~.nc-table .nc-side{display:none}.tv .verdict~.nc-table~.hs-two,.tv .verdict~.ru-sky~.hs-two{grid-template-columns:minmax(0,23vh) minmax(0,1fr)}.tv .verdict~.hs-two{grid-template-columns:minmax(0,36vh) minmax(0,1fr)}}
+.nc-table.tv:not(:has(.nc-seat b)) .nc-cloth{margin-block:14.5%}

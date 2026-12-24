@@ -63,7 +63,7 @@ function caught(x){
 }
 function lose(x,why){
   x.lives--;x.hit={why,at:now(),c:x.pos};x.hitEnd=now()+3400;
-  say(x,(why==="guard"?PL[x.room].guard+" got us!":PL[x.room].giant+"!")+" "+Q.left(x.lives)+".",false);Q.rec(why==="guard"?"crowd-gasp":"ship-alarm",{vol:.4,len:1.6},"buzzer");K.FX.confetti(0);push();return true;
+  say(x,(why==="guard"?PL[x.room].guard+" got us!":PL[x.room].giant+"!")+" "+Q.left(x.lives)+".",false);Q.rec(why==="guard"?"crowd-gasp":"ship-alarm",{vol:.4,len:1.6},"buzzer");push();return true;
 }
 /* back to the gap they came in by, with the keys they already found */
 function again(x){

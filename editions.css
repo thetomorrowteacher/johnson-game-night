@@ -81,3 +81,13 @@ body.cpit-on .ed-line{display:none}
 .td-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1.4vh}.td-card .td-row .btn-big:not(:only-child){width:auto;padding-inline:3vh}
 .ed-card.td-card .ed-say{max-width:62ch}.ed-card.td-mlk .ed-box h2{text-shadow:0 .5vh 0 #3b1a5c}.ed-card.td-mlk .btn-big{background:#f0b431;color:#1b1302;box-shadow:0 .6vh 0 #8a5a00}
 @media (max-width:700px){.td-card .ed-crew .av{display:none!important}.td-card .ed-crew{bottom:auto;top:11vh}.td-pic{width:min(66vw,32vh)}.td-card .ed-box{gap:1.1vh;padding-bottom:3vh}}
+/* Black History Month: the coin of the day on the dashboard. Valentine's: hearts that rise, and a vase. */
+.ed-coin{position:absolute;z-index:2;left:71%;bottom:31.2vh;width:10.4vh;filter:drop-shadow(0 .4vh .5vh rgba(0,0,0,.6))}.ed-coin svg{display:block;width:100%;height:auto}
+.ed-card.td-bhm .ed-box h2{text-shadow:0 .5vh 0 #a3281a}.ed-card.td-bhm .ed-box .btn-big{background:#f0b431;color:#1b1302;box-shadow:0 .6vh 0 #8a5a00}
+.ed-valentine .ed-box h2{text-shadow:0 .5vh 0 #8d0f3c}.ed-valentine .ed-box .btn-big{background:#e8376b;color:#fff;box-shadow:0 .6vh 0 #7d0f33}
+.ed-tree.ed-vase{width:9vh;left:71.8%}
+.ed-hearts i{position:absolute;top:66vh;width:calc(1.7vh*var(--z));height:calc(1.7vh*var(--z));background:#ff5a8a;opacity:calc(.35 + .4*var(--z));clip-path:polygon(50% 100%,4% 52%,0 28%,12% 8%,32% 4%,50% 20%,68% 4%,88% 8%,100% 28%,96% 52%)}
+@media (prefers-reduced-motion:no-preference){.ed-hearts i{animation:edHeart var(--d) linear infinite}}
+@media (prefers-reduced-motion:reduce){.ed-hearts i{top:calc(var(--z)*44vh)}}
+@keyframes edHeart{to{transform:translate3d(var(--s),-68vh,0)}}
+.ed-on :is(.cpit-hud,.cpit-year){z-index:3}

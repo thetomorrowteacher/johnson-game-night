@@ -19,9 +19,24 @@ uno:[
   L("long","The Long Way Home","Ten cards each. Get comfortable.","snowtrain",{start:10}),
   L("dig","Dig Till You Find It","Nothing to play? Keep drawing until there is.","crystal",{drawMode:"till"}),
   L("single","One at a Time","No doubling up. One card, one turn.","library",{multi:false}),
-  L("cold","No Mercy Icefall","Stacked draws, extra wilds, and sevens that bite.","europa",{seven:true,wilds:4,acts:1,stack:true}),
+  L("cold","No Mercy Icefall","Plus sixes, plus tens, and 25 cards in your hand puts you out.","europa",{brutal:true,mercy:25,stack:true}),
   L("storm","Eye of the Storm","Zeros pass, sevens bite, wilds everywhere. Good luck.","storm",{zero:true,seven:true,wilds:6}),
-  L("snap","The Boss Room","Five cards, double the trouble. Finish it.","volcano",{start:5,acts:2,wilds:4})
+  L("snap","The Boss Room","Five cards, double the trouble. Finish it.","volcano",{start:5,acts:2,wilds:4}),
+  L("flip","The Other Side","Every card has a dark side. One Flip and everybody's hand changes.","crystal",{flip:true}),
+  L("anything","Anything Goes","The whole deck is wild. No colors, no numbers, no excuses.","carnival",{all:true}),
+  L("dares","I Dare You","Somebody plays a Dare on you? Do it, or draw three.","arcade",{dares:true}),
+  L("cannon","The Card Cannon","Drawing fires the cannon. Could be nothing. Could be five.","yard",{blast:true}),
+  L("jump","Jump In","Got the exact same card? Play it, even when it isn't your turn.","stadium",{jump:true}),
+  L("pairs","Two by Two","Partners. You're not out until both of you are out.","harbor",{teams:true},{min:4}),
+  L("trade","Hand Me That","Sevens trade hands, zeros pass them, and the shuffle ruins everything.","market",{zero:true,swap7:true,tricks:true}),
+  L("sum","Make It Add Up","Two cards that add up to the top card go down together.","academy",{sum:true}),
+  L("runs","Get in Line","Three in a row go down together, and one higher fits on any color.","snowtrain",{runs:true,up:true}),
+  L("phases","Three Phases","Finish three phases, then get rid of every card.","cloud",{mode:"phase",phases:"3"}),
+  L("colors","True Colors","Phases again, and this time it's all about color.","reef",{mode:"phase",goals:[[["col",5]],[["col",4],["set",3]],[["col",8]]]}),
+  L("count","Count to Twelve","Empty your stash first. The piles only go up.","library",{mode:"count"}),
+  L("sprint","Short Stash","Five cards in the stash. Blink and it's over.","circuit",{mode:"count",stash:5}),
+  L("ten","The Long Climb","The phases go up, and up, and up. Bring snacks.","temple",{mode:"phase",phases:"10"}),
+  L("everything","The Whole Junk Drawer","Big draws, trades, jump ins and runs, all at once.","storm",{brutal:true,mercy:25,tricks:true,swap7:true,zero:true,jump:true,runs:true,up:true})
 ],
 /* ---------- SPADES ---------- */
 spades:[

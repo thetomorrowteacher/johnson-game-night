@@ -32,6 +32,12 @@ Content for every game lives in `content.js`.
   They are for use inside the game, not to be handed out as separate sounds.
 - The title film (`intro/adventures.mp4`) plays after "Come aboard", once per visit, and from "Watch the intro" in the cockpit. It is drawn in code with Dot's art (`tools/intro/`), with a cut of the ship's Suno theme and the family's ElevenLabs voice.
 
+## Walkthroughs (walk.js)
+The first time somebody is in the room for a game, everybody practices before the round is dealt: three to six short steps on their own phone, each one a real move from that game, while a finger does the same steps on the TV. It starts once everybody is done or has tapped Skip. When half the room is done the rest get 45 more seconds, and nothing lasts longer than 3 minutes. **Start now** on the TV skips it for the room.
+- Once per person and game, remembered on the TV (`walked` in the browser's storage). Computer players are never waited on.
+- The **?** at the top of a phone brings the steps back at any time, for that phone only. **Practice on the phones** in the TV's lobby runs them again for everybody.
+- A new game gets its steps in `walk-steps.js`; the comment at the top lists the controls a step can use. A game without steps is dealt right away.
+
 ## Timers and settings
 Each game has its own house rules, saved on the device that hosts:
 - **Card study time** (Off to 1 min, default 30 sec): phones get time to study their cards, then the round starts by itself.
@@ -88,6 +94,7 @@ Every game is its own place. **Adventures** (`dnd`, `glitch`, `escape`, `mafia`,
 - `avatars/<id>/`: Dot's art for the family and Sahab. `face-<mood>.webp` for small spots, `<mood>.webp` for whole bodies, costumes (`hero`, `royal`, `sleuth`, `champ`), the action poses `run`, `land`, `leap`, `guard` and `surge`, and `walk.webp`, a walk of six frames side by side. `avatars.js` picks the file; on stage (`cast.js`) the family walks on, walks to a new place and runs when it is far; `FIT` says which costume a game wears.
 - `avatars/ship/`: The Banneker as `core`, `rover` and `transport` with the crew inside, and `empty` for nights with guests. `worlds/story/`: the painted shots in the opening film.
 - `tutorials.js`: the how-to-play film for each game, drawn from its own world and the family cartoons (`avatars/`), with a voice reading in `voice/`.
+- `walk.js`, `walk-steps.js`, `walk.css`: the walkthroughs, where everybody tries a game's controls on their own phone (see below).
 - `league.js`: the opening film and the "Brought back to Earth" facts.
 - `tiles/`: home screen pictures, made from the world and the cartoons.
 

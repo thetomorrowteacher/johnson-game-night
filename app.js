@@ -53,6 +53,8 @@ const AV=window.GN_AV||null;
 const MISSION=window.GN_MISSION||null;
 const TW=window.GN_TWISTS||null,BEATS=window.GN_BEATS||null,TOUR=window.GN_TOUR||null,CPU=window.GN_CPU||null,GO=window.GN_GO||null,SAGA=window.GN_SAGA||null,SAVE=window.GN_SAVE||null,UP=window.GN_UP||null,MINI=window.GN_MINI||null,SIDE=window.GN_SIDE||null;
 const TUT=window.GN_TUT||{play(){},stop(){},has(){return false},playing(){return false}};
+/* everybody tries the controls on their own phone before the first round of a game (walk.js) */
+const WALK=window.GN_WALK||{init(){},gate(){return false},act(){},pub(){return null},stop(){},phone(){},open(){},close(){},has(){return false},playing(){return false}};
 function story(g){return WORLD.has(g)}
 /* Locked In has a place for each room, and Dungeons & Johnsons for each story. */
 /* the world a level is played in (places.js) */
@@ -885,7 +887,7 @@ function channelFor(code,key){
   return sb.channel("flaudjer-"+code.toLowerCase(),{config:{broadcast:{self:false},presence:{key}}});
 }
 function leaveLive(){
-  TUT.stop();CINE.stop(true);WORLD.set(null);
+  TUT.stop();WALK.stop();WALK.close();CINE.stop(true);WORLD.set(null);
   clearInterval(hostBeat);clearInterval(hostTick);clearInterval(hostKeep);clearInterval(pTimer);
   if(ch){try{sb.removeChannel(ch)}catch(e){}ch=null}
   H=null;P=null;$("conn").hidden=true;if(GO){GO.stopVote();GO.paint(null)}
@@ -951,11 +953,12 @@ const EV={
   saveexit(p){if(H&&p.round===H.round&&inRoster(p.pid))saveExit(nameOf(p.pid))},   // someone's phone
   guess(p){onGuess(p)},
   go(p){if(H&&GO&&people().some(x=>x.pid===p.pid))GO.act(p)},   // Skip or Next, from anybody's phone
-  saga(p){if(H&&SAGA&&SAGA.act&&seasonOn()&&people().some(x=>x.pid===p.pid))SAGA.act(p)}
+  saga(p){if(H&&SAGA&&SAGA.act&&seasonOn()&&people().some(x=>x.pid===p.pid))SAGA.act(p)},
+  walk(p){if(H)WALK.act(p)}   // a step of the walkthrough
 };
 /* What "next" means when no scene is on: the phones show it as a button. A step in the middle of a round only counts when it brings `next`. */
 function nextStep(){
-  if(!H||mode!=="host"||$("vHost").hidden||dealing||H.revealing||TOUR&&TOUR.moving()||SIDE&&SIDE.busy())return null;
+  if(!H||mode!=="host"||$("vHost").hidden||dealing||H.revealing||WALK.playing()||TOUR&&TOUR.moving()||SIDE&&SIDE.busy())return null;
   const c=TOUR&&TOUR.choices();if(c)return c;
   const a=autoStep();if(a&&a.next)return {key:H.autoKey+"|"+a.next,label:a.next,run:()=>{H.hold=true;const b=$("autoBar");if(b)b.remove();a.go()}};
   if(H.phase==="lobby"&&!(TOUR&&TOUR.on())&&!H.savedNote&&people().length&&phones().length>=GAMES[H.game].min)return {key:"deal|"+H.epoch,label:"Start "+GAMES[H.game].name,run:hostDeal};
@@ -1030,7 +1033,7 @@ function autoStep(){
   return null;
 }
 function hostAuto(){
-  if(!H||mode!=="host"||$("vHost").hidden||H.revealing||dealing||TUT.playing())return;
+  if(!H||mode!=="host"||$("vHost").hidden||H.revealing||dealing||TUT.playing()||WALK.playing())return;
   const key=[H.epoch,H.phase,H.voteRound,H.clock?H.clock.i:0,H.tie].join("|");
   if(key!==H.autoKey){H.autoKey=key;H.autoAt=Date.now();H.allAt=0;H.hold=false}
   /* a scene or a tutorial on the screen doesn't use up the wait after it */
@@ -1101,7 +1104,7 @@ function publicState(){
     reveal:H.phase==="result"?H.reveal:null,
     ext:PLUG[H.game]&&PLUG[H.game].pub?PLUG[H.game].pub():null,
     night:H.phase==="lobby"||H.phase==="result"?nightRows():null,cup:H.phase==="lobby"||H.phase==="result"?cupPublic():undefined,
-    tour:TOUR?TOUR.pub():null,keep:H.phase==="lobby"&&SAVE&&SAVE.empty()?1:undefined,up:UP&&(H.phase==="lobby"||H.phase==="result")?UP.pub():undefined,go:GO?GO.pub():null,mini:MINI?MINI.pub():null,saga:SAGA&&SAGA.pub&&seasonOn()?SAGA.pub():null,
+    tour:TOUR?TOUR.pub():null,keep:H.phase==="lobby"&&SAVE&&SAVE.empty()?1:undefined,up:UP&&(H.phase==="lobby"||H.phase==="result")?UP.pub():undefined,go:GO?GO.pub():null,mini:MINI?MINI.pub():null,walk:WALK.pub(),saga:SAGA&&SAGA.pub&&seasonOn()?SAGA.pub():null,
     scores:H.roster.map(r=>[r.pid,H.scores[r.pid]||0])};
 }
 function broadcast(){if(ch&&H)ch.send({type:"broadcast",event:"state",payload:publicState()}).catch(()=>{})}
@@ -1164,6 +1167,10 @@ function pickOddHost(ids,count){
   return out;
 }
 async function hostDeal(){
+  if(!H||dealing||phones().length<GAMES[H.game].min||WALK.gate(dealNow))return;
+  return dealNow();
+}
+async function dealNow(){
   const G=GAMES[H.game];const ph=phones();if(ph.length<G.min||dealing)return;dealing=true;H.saveId=null;H.savedNote="";renderHost();
   const oldLevel=H.level;H.level=pickLevel(H.game,ph.length);if(TW)H.level=TW.deal(H.level);
   const roster=buildRoster();const ids=roster.map(x=>x.pid);
@@ -1280,7 +1287,7 @@ function watchTut(g,first){
   if(LEAGUE&&LEAGUE.playing())return;
   if(first&&window.GN_PARTY&&GN_PARTY.came())return;   /* they came for a birthday, not for this game */
   if(first&&LEAGUE&&window.GN_WORLD&&GN_WORLD.has(g)&&H&&mode==="host"&&H.phase==="lobby"&&H.game===g&&!store.get("leagueSeen",0)){store.set("leagueSeen",1);return watchLeague(()=>watchTut(H&&H.game,true))}
-  if(!H||mode!=="host"||H.phase!=="lobby"||H.game!==g||!TUT.has(g)||TUT.playing())return;
+  if(!H||mode!=="host"||H.phase!=="lobby"||H.game!==g||!TUT.has(g)||TUT.playing()||WALK.playing())return;
   if(first&&TOUR&&TOUR.open())return;   /* the family hasn't picked the first stop yet */
   /* Once a game night: a night runs until six in the morning. */
   const night=new Date(Date.now()-216e5).toDateString(),seen=store.get("tutSeen",{});if(first&&seen[g]===night)return;seen[g]=night;store.set("tutSeen",seen);
@@ -1361,9 +1368,9 @@ function renderHostInner(){
     if(H.savedNote)main.append(el("p",{class:"status on-felt saved-note",role:"status",text:H.savedNote}));
     add(main,savedPanel());main.append(castPanel(ph));
     const go=el("button",{class:"btn-big deal-go",text:dealing?"Dealing…":ph.length<G.min?"Need "+(G.min-ph.length)+" more to start":trip?"Start now with "+ph.length:(H.game==="rules"?"Open the gate":"Deal the cards"),onclick:trip?TOUR.takeOff:hostDeal});go.disabled=ph.length<G.min||dealing;
-    if(trip){main.append(go,errLine(),TOUR.tripPanel(),el("div",{class:"row"},TUT.has(H.game)?el("button",{class:"btn-chalk btn-small",text:"Watch how to play",onclick:()=>watchTut(H.game)}):null,el("button",{class:"btn-chalk btn-small",text:"End the trip",onclick:TOUR.end}),el("button",{class:"btn-chalk btn-small",text:"Close room",onclick:closeRoom})));add(side,joinCard(),TOUR.open()?tripCard():epCard(H.game));return}
+    if(trip){main.append(go,errLine(),TOUR.tripPanel(),el("div",{class:"row"},TUT.has(H.game)?el("button",{class:"btn-chalk btn-small",text:"Watch how to play",onclick:()=>watchTut(H.game)}):null,WALK.has(H.game)&&people().length?el("button",{class:"btn-chalk btn-small",text:"Practice on the phones",onclick:()=>WALK.gate(null,true)}):null,el("button",{class:"btn-chalk btn-small",text:"End the trip",onclick:TOUR.end}),el("button",{class:"btn-chalk btn-small",text:"Close room",onclick:closeRoom})));add(side,joinCard(),TOUR.open()?tripCard():epCard(H.game));return}
     main.append(go,errLine());add(main,levelRow(H.game));if(SIDE&&people().length)main.append(el("div",{class:"row"},el("button",{class:"btn-felt",type:"button",text:"Play five mini games",onclick:()=>SIDE.mix(5)})));main.append(el("p",{class:"sub",text:"Game"}),gameSwitcher(),el("div",{class:"row"},
-      TUT.has(H.game)?el("button",{class:"btn-chalk btn-small",text:"Watch how to play",onclick:()=>watchTut(H.game)}):null,
+      TUT.has(H.game)?el("button",{class:"btn-chalk btn-small",text:"Watch how to play",onclick:()=>watchTut(H.game)}):null,WALK.has(H.game)&&people().length?el("button",{class:"btn-chalk btn-small",text:"Practice on the phones",onclick:()=>WALK.gate(null,true)}):null,
       el("button",{class:"btn-chalk btn-small",text:"Game settings",onclick:()=>{openSetup()}}),
       el("button",{class:"btn-chalk btn-small",text:"Close room",onclick:closeRoom})));
     add(side,joinCard(),partyRow(),epCard(H.game),cupPanel(cupPublic(),{max:8}),nightPanel(nightRows(),{max:8}),el("div",{class:"row"},el("button",{class:"btn-chalk btn-small",text:"All-time leaderboard",onclick:()=>openBoard("all")}),el("button",{class:"btn-chalk btn-small",text:"Tournament",onclick:openCup})));return;
@@ -1695,7 +1702,9 @@ function savedLocal(){
 function saveBtn(){
   const s=P&&P.state,on=mode==="host"?inPlay()&&!$("vHost").hidden:mode==="local"?!!game&&["vPass","vClues","vVote","vGuess"].some(id=>!$(id).hidden):mode==="player"?!!s&&!P.closed&&s.phase!=="lobby"&&s.phase!=="result"&&s.roster.some(r=>r.pid===P.pid):false;
   if(!on&&!$("saveBtn").hidden){saveArmed=0;saveAsk("Save and exit",0)}$("saveBtn").hidden=!on;document.body.classList.toggle("can-save",on);
+  $("helpBtn").hidden=!(mode==="player"&&s&&!P.closed&&!notYet(s)&&WALK.has(s.game));
 }
+$("helpBtn").onclick=()=>{const s=P&&P.state;if(s)WALK.open(s.game,GAMES[s.game].name)};
 $("saveBtn").onclick=()=>{
   if(mode==="host")return saveExit();if(mode==="local")return saveLocal();
   if(!P||!P.state||!ch)return;
@@ -1760,7 +1769,7 @@ function startPlayer(pin,me){
     .on("broadcast",{event:"gobar"},({payload})=>paintGo((payload||{}).b))
     .on("broadcast",{event:"mini"},({payload})=>{if(payload&&"m" in payload)paintMini(payload.m)})   // without m it is another phone's tap
     .on("broadcast",{event:"keep"},({payload})=>{if(SAVE)SAVE.keep((payload||{}).x)})   // the family's progress, for safekeeping
-    .on("broadcast",{event:"closed"},()=>{if(P){P.closed=true;paintGo(null);paintMini(null);renderPlayer()}})
+    .on("broadcast",{event:"closed"},()=>{if(P){P.closed=true;paintGo(null);paintMini(null);WALK.close();renderPlayer()}})
     .on("broadcast",{event:"tell"},({payload})=>{const p=payload||{},s=P&&P.state;if(s&&p.pid===P.pid&&PLUG[s.game]&&PLUG[s.game].onTell)PLUG[s.game].onTell(p.data)})   // TV -> this phone only
     .on("presence",{event:"sync"},()=>{if(P&&(!P.state||P.state.phase==="lobby"))renderPlayer()})
     .subscribe(status=>{
@@ -1782,7 +1791,7 @@ function onState(s){
   const prev=P.state;
   if(prev&&s.epoch<prev.epoch)return;
   if(prev&&(prev.round!==s.round||prev.game!==s.game)){P.first=null;P.final=null;P.myGuesses=[];P.vote=null}
-  paintGo(s.go);paintMini(s.mini);if(SAGA&&SAGA.phone)SAGA.phone(s.saga||null,d=>ch&&ch.send({type:"broadcast",event:"saga",payload:Object.assign({},d,{pid:P.pid})}).catch(()=>{}),P.pid);
+  paintGo(s.go);paintMini(s.mini);WALK.phone(s.walk||null,P.pid,d=>{if(ch&&P)ch.send({type:"broadcast",event:"walk",payload:Object.assign({},d,{pid:P.pid})}).catch(()=>{})});if(SAGA&&SAGA.phone)SAGA.phone(s.saga||null,d=>ch&&ch.send({type:"broadcast",event:"saga",payload:Object.assign({},d,{pid:P.pid})}).catch(()=>{}),P.pid);
   if(s.keep&&SAVE&&!P.gave&&isFamily(myAv(P.name))&&SAVE.copy()){P.gave=true;ch.send({type:"broadcast",event:"progress",payload:{pid:P.pid,x:SAVE.copy()}}).catch(()=>{})}
   P.state=s;P.slow=false;if(s.cup&&!(CUP&&CUP.play&&CUP.code!==s.cup.code))keepCup(s.cup);
   if(GAMES[s.game])setTag((notYet(s)?"The family trip":GAMES[s.game].name)+" · Room "+P.pin);
@@ -2297,9 +2306,10 @@ function launchTrip(t,run){
 }
 if(CPU)CPU.init({get H(){return H},get mode(){return mode},GAMES,PLUG,AV,FX,EV,el,store,api,rnd,humans:people,trip:()=>!!(TOUR&&TOUR.on()),saveHost,broadcast,renderHost,nameOf,cast:avOf,seg:()=>clockSeg(H.clock),lean:leanCounts,testEntry,
   pack:()=>PACKS[H.packId]||{words:[]},rulePool:k=>C.rules[k],finishGuess:hit=>{if(H.phase==="guess")hostFinish(hit?"stole":"caught")},
-  busy:()=>$("vHost").hidden||dealing||!!(GO&&GO.voting())||H.revealing||CINE.playing()||TUT.playing()||!!(LEAGUE&&LEAGUE.playing())||!!document.querySelector("dialog[open]")});
+  busy:()=>$("vHost").hidden||dealing||!!(GO&&GO.voting())||H.revealing||CINE.playing()||TUT.playing()||WALK.playing()||!!(LEAGUE&&LEAGUE.playing())||!!document.querySelector("dialog[open]")});
 if(UP)UP.init({get H(){return H},PLUG,AV,FX,el,shuffle,whoKey,avOf,people,phones,broadcast,renderHost});
 {const MA={get H(){return H},get mode(){return mode},humans:people,phones,AV,FX,CINE,shuffle,whoKey,broadcast,renderHost,music:()=>Music.sync(),tell:m=>{if(ch)ch.send({type:"broadcast",event:"mini",payload:{m}}).catch(()=>{})}};if(MINI)MINI.init(MA);if(window.GN_PARTY)GN_PARTY.init(MA)}
+WALK.init({get H(){return H},get mode(){return mode},FX,store,people,whoKey,broadcast,name:g=>GAMES[g].name,face:(p,m)=>avEl(p.av,m,"sm",p.name),after:()=>{renderHost();Music.sync()}});
 if(TOUR)TOUR.init({people,CPU,get H(){return H},get mode(){return mode},GAMES,PLUG,AV,FX,CINE,el,store,shuffle,phones,whoKey,leaderList,saveHost,broadcast,renderHost,hostDeal,launch:launchTrip,
   ready:()=>!$("vHome").hidden&&!document.querySelector(".cine,.tut,dialog[open]"),
   levelsOf,UP,SAVE,SAVES:()=>saves(),
@@ -2310,7 +2320,7 @@ const moment=n=>FX.moment?FX.moment(n):FX.play("pop");
 const inRound=()=>!!H&&mode==="host"&&!$("vHost").hidden&&H.phase!=="lobby"&&H.phase!=="result";
 if(TW)TW.init({get H(){return H},get mode(){return mode},store,shuffle,people,live:inRound,on:()=>!!(TOUR&&TOUR.on()),stop:()=>H.tour?H.tour.i:0,name:g=>GAMES[g].name,busy:v=>TOUR.busy(v),crewGame:g=>!!TOUR&&TOUR.crewGame(g)&&!TOUR.ownLives(g),sound:n=>moment(n)});
 if(BEATS)BEATS.init({get H(){return H},get mode(){return mode},PLUG,AV,store,shuffle,people,live:inRound,hold:holdClock,who:p=>avOf(p.pid),trip:()=>!!(TOUR&&TOUR.on()),sound:n=>moment(n),
-  busy:()=>dealing||H.revealing||!!(SAGA&&SAGA._.busy())||GO.scenes()>0||GO.voting()||CINE.playing()||TUT.playing()||!!(LEAGUE&&LEAGUE.playing())||!!document.querySelector("dialog[open]"),
+  busy:()=>dealing||H.revealing||!!(SAGA&&SAGA._.busy())||GO.scenes()>0||GO.voting()||CINE.playing()||TUT.playing()||WALK.playing()||!!(LEAGUE&&LEAGUE.playing())||!!document.querySelector("dialog[open]"),
   standing:()=>TOUR.standing(),give:(p,n)=>TOUR.give(p,n),heart:n=>TOUR.heart(n),xp:(p,n)=>{if(UP)UP.give(p,n)},after:()=>{broadcast();renderHost();saveHost()}});
 /* ---------- boot ---------- */
 const qs=new URLSearchParams(location.search);

@@ -157,7 +157,11 @@ const PLACE={
  racer:["The star road","It's the fastest way anywhere.","We won't be the only ones on it."],
  dnd:["The book in the library","It's a whole other world.","The book has teeth. Also, a dragon."],
  chess:["The cracked kingdom","They'll owe us a crown.","Both kings think they're right."],
- sort:["The Floating Archive","Every word Earth ever wrote down is in there.","Nothing's where it goes, and nothing stays put."]
+ sort:["The Floating Archive","Every word Earth ever wrote down is in there.","Nothing's where it goes, and nothing stays put."],
+ court:["The Core Hub, courtroom mode","Somebody did something, and it's got to be settled.","The judge is a cat."],
+ heist:["The floor of the ship","What we need is under there.","We'd have to be ant sized."],
+ rush:["The street before sunrise","Somebody's got to wake the sun up.","It only gets up for a band."],
+ chairs:["The long table","There's nine people who need to get home.","Nobody remembers who sat where."]
 };
 const WRONG=[
  ["The map says go through the red door. The blue door's humming.","Red door","Blue door",0,"It's a broom closet. It locked behind us. The brooms are not friendly.","The blue door hums us all the way through. It knew the tune."],

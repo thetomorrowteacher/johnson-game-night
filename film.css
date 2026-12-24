@@ -23,6 +23,9 @@
 .saga-scene>.saga-box{z-index:3}
 .film-cam .saga-bg{animation:none}
 .saga-scene .saga-set{transform-origin:50% 36%}
+/* a medium shot keeps room over the head, under the black bar, also when the camera has pushed in. Close-ups may crop. */
+.saga-scene:has(.saga-box.say) .saga-set,.saga-scene:has(.saga-box.cap) .saga-set{top:7vh!important}
+.saga-scene :is(.saga-face,.saga-shot):not(.tight,.fill,.guest) img{height:91%}
 /* somebody is on the picture: what's behind them goes soft, the way a lens does it */
 .saga-scene .film-cam{transition:filter .5s}
 .saga-scene:not(.dark):has(.saga-face,.saga-shot) .film-cam{filter:blur(.45vh) brightness(.72)}

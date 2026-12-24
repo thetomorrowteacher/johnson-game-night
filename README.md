@@ -133,3 +133,13 @@ The opening plays once per visit, can be skipped, and is short on phones. People
 - `node tools/check-saga.js` checks that nothing is missing and every line fits.
 
 The story's rules: the Static is a very old, polite organization that wants every world to be quiet. Its head sits in a chair and is never seen from the front. Blip is the small signal that got away from it. Nothing in the story says when the family was somewhere or where they live.
+
+## Special editions (editions.js)
+On a holiday the game dresses up by itself, and when the days are over it goes back to normal by itself. The first one is **Christmas, December 18 to 26**.
+- **What changes:** the opening film (`intro/adventures-christmas.mp4`: hats, lights on the ship, a ribbon on the title, snow, sleigh bells), the cockpit, the four rooms of the ship, and everybody's hat, guests and the cat included. The first time an edition comes up on a screen, a greeting says so.
+- **What never changes:** the season. Its scenes, choices, episode number and progress don't know what day it is, and in a story scene everybody wears what they always wear.
+- **The day** is read from the TV's own clock. Phones in the room wear what the TV wears (`ed` in `publicState()`). A screen that stays on changes over at midnight, but only from the home screen, never in a game.
+- **Turning it off:** "Normal look" at the top of the cockpit, or under the logo on a phone. It stays off until the next edition.
+- **Trying one on any day:** add `?edition=christmas` to the address, or `?edition=none`.
+- **Adding one:** a line in `EDS` with its days, words and pictures, the pictures in `editions/<id>/` under the same names as the normal ones, and its own styles under `.ed-<id>`. `GN_EDITION.art(path)` gives the dressed-up picture when there is one, and the normal one when there isn't.
+- **The art** is drawn in code on top of Dot's pictures by `tools/editions`: `hat.js` then `hats.py` (hats on every pose; places in `hats.json`), `ships.js`, `rooms.js`, `cockpit-art.js`, and for the film `film-track.py`, `film-art.js`, `film.py` and `film-bells.py`. The tune in the film is Jingle Bells (James Pierpont, 1857), which is free to use.

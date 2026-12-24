@@ -191,7 +191,7 @@ function sync(){if(!box||!wide())return;const m=[...document.querySelectorAll("#
 /* ---------- the title film: intro/adventures.mp4, drawn by tools/intro ---------- */
 const FILM="intro/adventures.mp4?v=1",SAID=[[.9,6.2,"In a universe right next door to ours… one family never, ever, misses game night."],[36.1,39.2,"Strap in, y'all. And somebody hold the cat."]];
 let reelV=null,filming=false;
-function getFilm(){if(!reelV){reelV=mk("video","");reelV.playsInline=true;reelV.preload="auto";reelV.src=GN_EDITION.film(FILM);reelV.setAttribute("aria-label","The title film for Adventures with the Johnsons")}return reelV}
+function getFilm(){if(reelV&&reelV.getAttribute("src")!==GN_EDITION.film(FILM))reelV=null;if(!reelV){reelV=mk("video","");reelV.playsInline=true;reelV.preload="auto";reelV.src=GN_EDITION.film(FILM);reelV.setAttribute("aria-label","The title film for Adventures with the Johnsons")}return reelV}
 /* done(true) when it ran or was skipped, done(false) when it couldn't start in time */
 function film(done){
   if(filming)return;filming=true;const v=getFilm(),o=mk("div","cpit-film"),c=mk("p","cpit-cap"),s=mk("button","cpit-skip","Skip");s.type="button";c.setAttribute("aria-live","polite");

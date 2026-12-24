@@ -26,7 +26,7 @@ const EDS=[
 EDS.forEach(e=>{e.has=new Set();Object.entries(e.art).forEach(([d,l])=>l.split(" ").forEach(f=>e.has.add(d+"/"+f)))});
 const find=id=>EDS.find(e=>e.id===id)||null;
 const read=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}},write=o=>{try{localStorage.setItem(KEY,JSON.stringify(Object.assign(read(),o)))}catch(e){}};
-const asked=(/[?&]edition=([a-z-]+)/.exec(location.search)||[])[1]||"";
+let asked=(/[?&]edition=([a-z-]+)/.exec(location.search)||[])[1]||"";
 let now=null,led;
 /* an edition that starts in December and ends in January is fine too */
 const due=d=>EDS.find(e=>{const n=day(d),[a,b]=e.days;return a<=b?n>=a&&n<=b:n>=a||n<=b})||null;
@@ -64,7 +64,7 @@ function dress(){
   const box=document.getElementById("cpit");if(box)trim(box);home();
   document.dispatchEvent(new CustomEvent("gn:edition",{detail:id()}));
 }
-function off(v){const e=due(new Date());write({off:v&&e?season(e):""});dress()}
+function off(v){asked="";const e=due(new Date());write({off:v&&e?season(e):""});dress()}
 function follow(x){x=typeof x==="string"&&/^[a-z-]{0,24}$/.test(x)?x:"";if(led===x)return;led=x;dress()}
 const id=()=>now?now.id:"";
 /* phones and small windows: one line at the top of the list of games */

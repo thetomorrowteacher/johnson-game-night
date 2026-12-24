@@ -20,41 +20,47 @@ const POSES={"avatars/coral":"champ face-idle face-lose face-point face-shock fa
 const SHIP={"avatars/ship":"core empty rover transport"},SEATS={cockpit:"coral eden ennis essence sahab-loaf sahab-nap sahab-over sahab-sit"},ROOMS={"worlds/rooms":"quarters deck chamber vault"};
 /* days: from and to, both included, on this screen's own clock. sets: which folder of editions/ has which pictures; the first one that has it wins. */
 const EDS=[
-  {id:"christmas",name:"Christmas edition",days:[1218,1226],film:"intro/adventures-christmas.mp4?v=1",
+  {id:"christmas",name:"Christmas edition",days:[1201,1225],film:"intro/adventures-christmas.mp4?v=1",
     hi:"Merry Christmas, Johnsons!",say:"The Banneker is decorated, the crew got new hats, and the cat has agreed to wear one. Do not mention it to him.",go:"Come see",
     sets:[["christmas",Object.assign({},POSES,SHIP,SEATS,ROOMS)]]},
-  {id:"newyear",name:"New Year's edition",days:[1231,101],
-    hi:"Happy New Year, Johnsons!",say:"Party hats on, mirror ball up, fireworks in the window. The cat's resolution is to change nothing.",go:"Let's party",
+  {id:"newyear",name:"New Year's edition",days:[1226,101],
+    hi:"Happy New Year, Johnsons!",say:"Party hats on, mirror ball up, fireworks in the window. The cat's resolution is to change nothing.",
+    soon:d=>day(d)>=1226&&day(d)<=1230&&{hi:"A new year is on the way!",say:"The mirror ball is up and the fireworks are being tested. The cat has asked for quieter fireworks."},go:"Let's party",
     sets:[["newyear",Object.assign({},SHIP,ROOMS)],["party",Object.assign({},POSES,SEATS)]]},
   /* birthdays have no date here, on purpose: this page is public. The server only says whose day it is, on the day (see birthday() below). */
   ...[["coral","Coral","Everybody else got a party hat. Coral got the crown, and Sahab got the best seat at the cake."],["eden","Eden","The crown is regulation size, the cake has three layers, and nobody is allowed to block Eden's shot today."],["ennis","Ennis","The crew hid the cake for a whole week. Please act surprised, and mind the crown."],["essence","Esse","The candles are lit, the balloons are up, and the crown matches the headphones. That was the hard part."]].map(([w,n,say])=>({
     id:"birthday-"+w,look:"birthday",who:w,name:n+"'s birthday",hi:"Happy birthday, "+n+"!",say,go:"Light the candles",
+    soon:()=>bday.soon.includes(w)&&!bday.who.includes(w)&&{name:n+"'s birthday is coming",hi:n+"'s birthday is on the way!",say:"The crew is putting up the decorations. The crown stays in its box until the day, and Sahab is guarding the cake.",go:"Help out"},
     sets:[["birthday",Object.assign({},SHIP,ROOMS)],["crown",{["avatars/"+w]:POSES["avatars/"+w],cockpit:w}],["party",Object.assign({},POSES,SEATS)]]}))
 ];
-EDS.forEach(e=>{e.look=e.look||e.id;e.has=new Map();e.sets.forEach(([dir,l])=>Object.entries(l).forEach(([d,fs])=>fs.split(" ").forEach(f=>{const k=d+"/"+f;if(!e.has.has(k))e.has.set(k,"editions/"+dir+"/"+d.replace("worlds/","")+"/"+f)})))});
+EDS.forEach(e=>{e.look=e.look||e.id;e.has=new Map();e.crown=new Set();e.sets.forEach(([dir,l])=>Object.entries(l).forEach(([d,fs])=>fs.split(" ").forEach(f=>{const k=d+"/"+f;if(dir==="crown")return e.crown.add(k);if(!e.has.has(k))e.has.set(k,"editions/"+dir+"/"+d.replace("worlds/","")+"/"+f)})))});
 const find=id=>EDS.find(e=>e.id===id)||null;
 const read=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}},write=o=>{try{localStorage.setItem(KEY,JSON.stringify(Object.assign(read(),o)))}catch(e){}};
 let asked=(/[?&]edition=([a-z-]+)/.exec(location.search)||[])[1]||"";
 let now=null,led;
 /* an edition that starts in December and ends in January is fine too */
 const inDays=(e,d)=>{if(!e.days)return false;const n=day(d),[a,b]=e.days;return a<=b?n>=a&&n<=b:n>=a||n<=b};
-const due=d=>EDS.find(e=>e.who&&bday.on===stamp(d)&&bday.who.includes(e.who))||EDS.find(e=>inDays(e,d))||null;
+/* the birthday itself comes first, then the holidays, then a birthday that is on its way */
+const due=d=>{const b=bday.on===stamp(d)?bday:{who:[],soon:[]},f=l=>EDS.find(e=>e.who&&e.who===l[0]);return f(b.who)||EDS.find(e=>inDays(e,d))||f(b.soon)||null};
+/* the crown is for the day itself; phones hear it from the TV as "birthday-coral-soon" */
+const words=e=>Object.assign({},e,!asked&&e.soon&&e.soon(new Date())||{});
+const early=e=>!!(e&&e.who&&!asked&&(led!==undefined?/-soon$/.test(led):!bday.who.includes(e.who)));
 /* an edition is seen once and switched off once: by the year it started in */
-const season=e=>{if(!e)return "";const d=new Date();return e.id+"-"+(d.getFullYear()-(e.days&&e.days[0]>e.days[1]&&day(d)<=e.days[1]?1:0))};
+const season=e=>{if(!e)return "";const d=new Date();return e.id+(early(e)?"-soon":"")+"-"+(d.getFullYear()-(e.days&&e.days[0]>e.days[1]&&day(d)<=e.days[1]?1:0))};
 /* ---------- whose birthday is it? ---------- */
 const stamp=d=>d.getFullYear()+"-"+day(d);
-let bday=(b=>b&&typeof b.on==="string"&&Array.isArray(b.who)?b:{on:"",who:[]})(read().bday),asking=false;
+let bday=(b=>b&&typeof b.on==="string"&&Array.isArray(b.who)&&Array.isArray(b.soon)?b:{on:"",who:[],soon:[]})(read().bday),asking=false;
 async function birthday(){
   const d=new Date(),on=stamp(d);if(!window.GN_FN||asking||bday.on===on)return;asking=true;
   try{const r=await fetch(GN_FN+"gamenight-today",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({offset:-d.getTimezoneOffset()})});
-    if(r.ok){const j=await r.json();bday={on,who:(j.who||[]).filter(w=>EDS.some(e=>e.who===w))};write({bday});if(!playing()){dress();home();greet()}}}catch(e){}
+    if(r.ok){const j=await r.json();const ok=l=>(l||[]).filter(w=>EDS.some(e=>e.who===w));bday={on,who:ok(j.who),soon:ok(j.soon)};write({bday});if(!playing()){dress();home();greet()}}}catch(e){}
   asking=false;
 }
-function pick(){if(led!==undefined)return find(led);if(asked)return find(asked);const e=due(new Date());return e&&read().off===season(e)?null:e}
+function pick(){if(led!==undefined)return find(led.replace(/-soon$/,""));if(asked)return find(asked);const e=due(new Date());return e&&read().off===season(e)?null:e}
 /* in a scene of the story everybody wears what they always wear */
 const telling=()=>!!document.querySelector(".saga-scene");
 function art(p){
-  if(!now)return p;const m=/^(.*)(\.\w+)$/.exec(p),to=m&&now.has.get(m[1]);
+  if(!now)return p;const m=/^(.*)(\.\w+)$/.exec(p),to=m&&(now.crown.has(m[1])&&!early(now)?"editions/crown/"+m[1]:now.has.get(m[1]));
   return !to||p.startsWith("avatars/")&&telling()?p:to+m[2];
 }
 /* the way back, for pictures that are on the screen when the day changes */
@@ -67,7 +73,7 @@ const guest=()=>now&&HATS[now.look]||"";
 function trim(box){
   box.querySelectorAll(".ed").forEach(e=>e.remove());const sw=box.querySelector(".ed-switch");
   const e=now||due(new Date());if(sw)sw.remove();
-  if(e&&led===undefined){const b=mk("button","ed-switch");b.type="button";b.textContent=now?"Normal look":e.name;b.onclick=()=>off(!!now);box.querySelector(".cpit-desk").before(b)}
+  if(e&&led===undefined){const b=mk("button","ed-switch");b.type="button";b.textContent=now?"Normal look":words(e).name;b.onclick=()=>off(!!now);box.querySelector(".cpit-desk").before(b)}
   if(!now)return;const L=now.look;
   const pic=(f,c)=>{const i=mk("img","ed "+c);i.src="editions/"+L+"/cockpit/"+f+".webp";i.alt="";i.setAttribute("aria-hidden","true");return i};
   const sky=mk("div","ed ed-sky ed-"+{christmas:"snow",newyear:"works",birthday:"confetti"}[L]);sky.setAttribute("aria-hidden","true");
@@ -76,12 +82,13 @@ function trim(box){
   const orb=box.querySelector(".cpit-orb");box.prepend(sky);
   if(L==="christmas")box.prepend(sky,pic("drone","ed-drone"));
   if(L==="birthday")["balloon","balloon-b","balloon-c"].forEach((f,i)=>{const b=pic(f,"ed-balloon");b.style.cssText=`left:${[14,49,83][i]}%;animation-delay:${[-3,-11,-19][i]}s`;box.prepend(b)});
-  orb.before(pic("frame","ed-frame"),pic("bulbs-a","ed-frame ed-a"),pic("bulbs-b","ed-frame ed-b"),pic("tree",L==="newyear"?"ed-ball":"ed-tree"));
+  orb.before(pic("frame","ed-frame"),pic("bulbs-a","ed-frame ed-a"),pic("bulbs-b","ed-frame ed-b"),pic(early(now)?"balloon":"tree",L==="newyear"?"ed-ball":early(now)?"ed-tree ed-tied":"ed-tree"));
 }
 /* ---------- putting it on and taking it off ---------- */
-function wear(){const c=document.documentElement.classList;c.toggle("ed-on",!!now);["christmas","newyear","birthday"].forEach(l=>c.toggle("ed-"+l,!!now&&now.look===l));EDS.forEach(e=>{if(e.who)c.toggle("ed-for-"+e.who,e===now)})}
+function wear(){const c=document.documentElement.classList;c.toggle("ed-on",!!now);["christmas","newyear","birthday"].forEach(l=>c.toggle("ed-"+l,!!now&&now.look===l));EDS.forEach(e=>{if(e.who)c.toggle("ed-for-"+e.who,e===now&&!early(e))})}
+let worn="";
 function dress(){
-  const e=pick();if(e===now)return;now=e;
+  const e=pick(),w=e?e.id+early(e):"";if(w===worn&&e===now)return;now=e;worn=w;
   wear();
   document.querySelectorAll("img").forEach(i=>{const s=i.getAttribute("src")||"";if(!/^(editions|avatars|cockpit|worlds\/rooms)\//.test(s)||i.classList.contains("ed"))return;const t=art(plain(s));if(t!==s)i.src=t});
   const box=document.getElementById("cpit");if(box)trim(box);home();
@@ -89,12 +96,12 @@ function dress(){
 }
 function off(v){asked="";const e=due(new Date());write({off:v&&e?season(e):""});dress()}
 function follow(x){x=typeof x==="string"&&/^[a-z-]{0,24}$/.test(x)?x:"";if(led===x)return;led=x;dress()}
-const id=()=>now?now.id:"";
+const id=()=>now?now.id+(early(now)?"-soon":""):"";
 /* phones and small windows: one line at the top of the list of games */
 function home(){
   const v=document.getElementById("vHome");if(!v)return;const o=v.querySelector(".ed-line");if(o)o.remove();
   const e=now||due(new Date());if(!e||led!==undefined)return;
-  const p=mk("p","ed-line"),b=mk("button","btn-chalk btn-small");b.type="button";b.textContent=now?"Normal look":"Turn on";b.onclick=()=>off(!!now);p.append(mk("b","",e.name),b);v.querySelector(".hero").append(p);
+  const p=mk("p","ed-line"),b=mk("button","btn-chalk btn-small");b.type="button";b.textContent=now?"Normal look":"Turn on";b.onclick=()=>off(!!now);p.append(mk("b","",words(e).name),b);v.querySelector(".hero").append(p);
 }
 /* ---------- the first time it comes up: once per edition, on the home screen ---------- */
 function chime(){const F=window.GN_FX;if(!F||!F.isOn||!F.isOn())return;const T=F.tone;if(!T||!now||now.look!=="christmas")return F.play(now&&now.look!=="christmas"?"win":"solve");[[880,0],[880,.2],[880,.4],[880,.8],[880,1],[880,1.2],[880,1.6],[1047,1.8],[698,2],[784,2.3],[880,2.4]].forEach(([f,t])=>{T(f*2,.7,{type:"sine",vol:.12,delay:t});T(f*5.4,.18,{type:"sine",vol:.03,delay:t})})}
@@ -103,8 +110,8 @@ function greet(){
   const v=document.getElementById("vHome");
   if(card||!now||!now.hi||read().seen===season(now)||led!==undefined||!v||v.hidden||document.documentElement.classList.contains("intro-on")||window.GN_SHIP&&(GN_SHIP.playing()||GN_SHIP.filming()))return;
   write({seen:season(now)});
-  const e=now,back=document.activeElement;card=mk("div","ed-card");card.setAttribute("role","dialog");card.setAttribute("aria-modal","true");card.setAttribute("aria-label",e.name);
-  const crew=mk("div","ed-crew");if(window.GN_AV)(e.who?(o=>[o[0],["sahab","idle"],[e.who,"champ"],o[1],o[2]])(["coral","ennis","essence","eden"].filter(k=>k!==e.who).map(k=>[k,k==="ennis"?"talk":"win"])):[["coral","win"],["ennis","hero"],["sahab","idle"],["essence","surge"],["eden","win"]]).forEach(([k,m],i)=>{const f=mk("figure");f.style.setProperty("--i",i);f.append(GN_AV.el(k,m,"xl full"));crew.append(f)});
+  const e=words(now),back=document.activeElement;card=mk("div","ed-card");card.setAttribute("role","dialog");card.setAttribute("aria-modal","true");card.setAttribute("aria-label",e.name);
+  const crew=mk("div","ed-crew");if(window.GN_AV)(e.who&&!early(now)?(o=>[o[0],["sahab","idle"],[e.who,"champ"],o[1],o[2]])(["coral","ennis","essence","eden"].filter(k=>k!==e.who).map(k=>[k,k==="ennis"?"talk":"win"])):[["coral","win"],["ennis","hero"],["sahab","idle"],["essence","surge"],["eden","win"]]).forEach(([k,m],i)=>{const f=mk("figure");f.style.setProperty("--i",i);f.append(GN_AV.el(k,m,"xl full"));crew.append(f)});
   const bg=mk("img","ed-bg");bg.alt="";bg.src=art("worlds/rooms/quarters.jpg");
   const b=mk("div","ed-box"),go=mk("button","btn-big"),no=mk("button","ed-no");b.append(mk("p","eyebrow",e.name),mk("h2"),mk("p","ed-say"));b.children[1].textContent=e.hi;b.children[2].textContent=e.say;
   go.type=no.type="button";go.textContent=e.go;no.textContent="Keep the normal look";b.append(go,no);card.append(bg,crew,b);
@@ -115,7 +122,7 @@ function greet(){
 /* the clock is looked at once a minute, so a screen that stays on changes at midnight, but never in the middle of a game */
 const playing=()=>{const v=document.getElementById("vHome");return !v||v.hidden};
 function start(){dress();home();setTimeout(greet,1400);document.addEventListener("gn:aboard",()=>setTimeout(greet,1100));birthday();setInterval(()=>{birthday();if(!playing()){dress();greet()}},60000)}
-now=pick();wear();
+now=pick();worn=now?now.id+early(now):"";wear();
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 return {id,art,guest,trim,off,follow,film:p=>now&&now.film||p,_:{due,greet,EDS,birthday}};
 })();

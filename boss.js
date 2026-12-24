@@ -298,7 +298,7 @@ B.chair={name:"The Chair",sub:"“You came all this way. Please. There's no need
   names:[["Everybody agrees","Only one thing is on every phone. Find it, and all pick it."],["The fewest votes win","As long as somebody picks it. So how do we get what we want?"],["Decide fast","It says something. Yes or no, right away. Most of us have to get it right."],["One person decides","Everybody else knows something. Tell them."]],
   out:{w:"It's turning around",l:"“Thank you for coming.”",won:"There's light on the other side of the chair. A lot of it.",lost:"The chair didn't move. But the ring stopped tapping."},
   setup(S){const X=S.x;X.root.classList.add("bx-chairroom");X.box=S.mk("div","bx-turn");X.box.append(html(S,"back",CHAIR),S.mk("i","side"));X.glow=S.mk("div","bx-glow");X.ask=S.mk("div","bx-talkbox");X.field.append(X.glow,X.box,X.ask);const ST=window.GN_SAGA_STAGE;if(ST&&ST.amb){ST.amb("chair");X.stops.push(()=>ST.amb(null))}},
-  say(S,t){const ST=window.GN_SAGA_STAGE;S.x.ask.textContent="";S.x.ask.append(S.mk("p","bx-room",t));if(ST&&ST.hum)ST.hum("chair",t,false)},
+  speak(S,t){const ST=window.GN_SAGA_STAGE;S.x.ask.textContent="";S.x.ask.append(S.mk("p","bx-room",t));if(ST&&ST.hum)ST.hum("chair",t,false)},
   play(S,i){const X=S.x;X.v={};[this.agree,this.fewest,this.fast,this.sole][i].call(this,S)},
   opts(S,l,cls){const X=S.x,g=S.mk("div","mini-opts n"+(l.length>6?8:l.length));X.op=l.map(o=>{const b=S.mk("div","mini-opt "+(o.c||""));if(o.i)b.append(S.mk("i","",o.i));b.append(S.mk("b","",o.l));b.append(S.mk("div","mini-voters"));g.append(b);return b});g.classList.add(cls||"plain");X.ask.append(g)},
   /* the votes as they come in */
@@ -306,15 +306,15 @@ B.chair={name:"The Chair",sub:"“You came all this way. Please. There's no need
   agree(S){const X=S.x,n=Math.round(S.lv(4,6)),all=S.shuffle(SIGNS).slice(0,Math.min(12,n*2)),same=all[0];X.k="agree";X.v={};X.has={};X.all=0;X.secs=S.lv(34,24);X.t=S.t;X.all12=all;X.same=0;
     /* everything else is missing from at least one phone */
     const gone={};all.forEach((_,k)=>{if(k)gone[k]=S.pick(S.pl).pid});S.pl.forEach(p=>{const l=S.shuffle(all.map((_,k)=>k).filter(k=>k&&(S.pl.length<2||gone[k]!==p.pid))).slice(0,n-1);X.has[p.pid]=S.shuffle(l.concat(0))});
-    this.say(S,"“Do you people ever agree on anything?”");X.op=null;X.pick=S.mk("div","bx-picks");X.ask.append(X.pick);
+    this.speak(S,"“Do you people ever agree on anything?”");X.op=null;X.pick=S.mk("div","bx-picks");X.ask.append(X.pick);
     S.pad({t:"word",big:"Find the one everybody has"},Object.fromEntries(S.hum.map(p=>[p.pid,{t:"btns",q:"One of these is on every phone. Which?",b:X.has[p.pid].map(k=>({l:all[k][1],i:all[k][0],v:k})),cols:2,once:1,change:1,key:"g"+S.t}])))},
-  fewest(S){const X=S.x,l=S.shuffle([["Go home",1],["Stay here",0],["Forget it all",0]]);X.k="fewest";X.v={};X.all=0;X.secs=S.lv(26,18);X.t=S.t;X.goal=l.findIndex(o=>o[1]);this.say(S,"“The least popular answer wins here. What would you like?”");this.opts(S,l.map(o=>({l:o[0],c:o[1]?"goal":""})));X.ask.append(S.mk("p","bx-rule","We want “Go home” to win. It needs the fewest votes, but at least one."));
+  fewest(S){const X=S.x,l=S.shuffle([["Go home",1],["Stay here",0],["Forget it all",0]]);X.k="fewest";X.v={};X.all=0;X.secs=S.lv(26,18);X.t=S.t;X.goal=l.findIndex(o=>o[1]);this.speak(S,"“The least popular answer wins here. What would you like?”");this.opts(S,l.map(o=>({l:o[0],c:o[1]?"goal":""})));X.ask.append(S.mk("p","bx-rule","We want “Go home” to win. It needs the fewest votes, but at least one."));
     S.pad({t:"btns",q:"We want “Go home”. The fewest votes win, but it needs at least one.",b:l.map(o=>({l:o[0]})),cols:1,once:1,change:1,key:"w"+S.t})},
   fast(S){const X=S.x;X.k="fast";X.n=0;X.good=0;X.bag=S.shuffle(OFFERS);X.need=5;this.offer(S)},
-  offer(S){const X=S.x;if(X.n>=8||X.good>=X.need||X.good+8-X.n<X.need)return X.over(X.good>=X.need,X.good+" of "+X.n+". "+(X.good>=X.need?"No hesitation.":"It's very convincing."));X.o=X.bag.pop();X.v={};X.all=0;X.secs=S.lv(6,4);X.t=S.t;X.k="fast";S.clear();this.say(S,"“"+X.o[0]+"”");this.opts(S,[{l:"Yes, that's true"},{l:"No, thank you"}]);S.meter(X.good/X.need,X.good+" of "+X.need+" right");S.pad({t:"btns",q:"“"+X.o[0]+"”",b:[{l:"Yes, that's true"},{l:"No, thank you"}],cols:1,once:1,key:"o"+X.n})},
+  offer(S){const X=S.x;if(X.n>=8||X.good>=X.need||X.good+8-X.n<X.need)return X.over(X.good>=X.need,X.good+" of "+X.n+". "+(X.good>=X.need?"No hesitation.":"It's very convincing."));X.o=X.bag.pop();X.v={};X.all=0;X.secs=S.lv(6,4);X.t=S.t;X.k="fast";S.clear();this.speak(S,"“"+X.o[0]+"”");this.opts(S,[{l:"Yes, that's true"},{l:"No, thank you"}]);S.meter(X.good/X.need,X.good+" of "+X.need+" right");S.pad({t:"btns",q:"“"+X.o[0]+"”",b:[{l:"Yes, that's true"},{l:"No, thank you"}],cols:1,once:1,key:"o"+X.n})},
   sole(S){const X=S.x,q=S.pick(LAST),n=Math.round(S.lv(4,6)),l=S.shuffle(q[1]).slice(0,n),good=rnd(n),wrong=S.shuffle(l.map((_,k)=>k).filter(k=>k!==good)),who=S.pick(S.hum),rest=S.shuffle(S.hum.filter(p=>p!==who)).concat(S.pl.filter(p=>p.cpu)),clue={};X.k="sole";X.v={};X.all=0;X.secs=S.lv(36,26);X.t=S.t;X.goal=good;X.who=who.pid;
     wrong.forEach((k,j)=>{const p=rest.length?rest[j%rest.length]:who;(clue[p.pid]=clue[p.pid]||[]).push(l[k])});rest.forEach((p,j)=>{if(!clue[p.pid])clue[p.pid]=[l[wrong[j%wrong.length]]]});
-    this.say(S,"“"+who.name+". Only you. "+q[0]+"?”");this.opts(S,l.map(x=>({l:x})));X.ask.append(S.mk("p","bx-rule","Everybody else knows what it isn't. Tell "+who.name+"."));S.pl.filter(p=>p.cpu&&clue[p.pid]).forEach(p=>S.mark(p.pid,"","not “"+clue[p.pid].join("”, “")+"”"));S.mark(who.pid,"in","decides");
+    this.speak(S,"“"+who.name+". Only you. "+q[0]+"?”");this.opts(S,l.map(x=>({l:x})));X.ask.append(S.mk("p","bx-rule","Everybody else knows what it isn't. Tell "+who.name+"."));S.pl.filter(p=>p.cpu&&clue[p.pid]).forEach(p=>S.mark(p.pid,"","not “"+clue[p.pid].join("”, “")+"”"));S.mark(who.pid,"in","decides");
     const no=p=>"It isn't “"+clue[p.pid].join("” or “")+"”.",map={};S.hum.forEach(p=>{map[p.pid]=p===who?{t:"btns",q:clue[p.pid]?no(p):q[0]+"? Ask the others what it isn't.",b:l.map(x=>({l:x})),cols:n>4?2:1,once:1,key:"s"}:{t:"word",big:no(p),sub:"Tell "+who.name+"!",key:"s"}});S.pad({t:"word",big:"Watch"},map)},
   tap(S,p,m){const X=S.x,v=m.v;if(!X.live||X.shut||!(v>=0))return;if(X.k==="agree"?!X.has[p.pid].includes(v):!X.op[v]||X.k==="sole"&&p.pid!==X.who||X.k==="fast"&&X.v[p.pid]!=null)return;if(X.v[p.pid]!==v)S.snd("ui-blip",{vol:.25},"vote");X.v[p.pid]=v;S.mark(p.pid,"in",X.k==="agree"?X.all12[v][0]+" "+X.all12[v][1]:"");if(X.k!=="agree")this.show(S)},
   cpu(S,p){const X=S.x;if(!X.live||X.shut||X.k==="sole")return null;const id=X.k+X.i+"."+X.t;
@@ -344,6 +344,7 @@ const G=()=>window.GN_MINI;
 const has=id=>!!B[id];
 const none=id=>({id:id||null,name:has(id)?B[id].name:"",won:null,skipped:true,stars:0,best:[],rows:{},rounds:{won:0,of:0,left:0}});
 let on=null;
+const esc=e=>{if(e.key==="Escape"&&on&&!document.querySelector("dialog[open]")){e.preventDefault();G().stop()}};
 async function play(o){
   o=o||{};const b=B[o.id];if(!b||!G()||on)return none(o.id);
   const tale=o.from!=="lobby",d=window.GN_MINI_GAMES.find(x=>x.id==="boss-"+o.id);d.card=reduce?3600:tale?2800:5200;   /* the story has already said its name and how to play */
@@ -351,9 +352,12 @@ async function play(o){
   try{
     const run=G().play({id:"boss-"+o.id,title:o.title||b.name,sub:tale?b.say:o.sub||b.sub,level:L,road:o.road,from:o.from||"story"}),m=G()._;
     if(m&&m.d.id==="boss-"+o.id){m.box.classList.add("bx","bx-"+o.id);const c=m.box.querySelector(".mini-card"),a=document.createElement("div"),h=document.createElement("p");a.className="bx-art";a.innerHTML=b.art();m.box.insertBefore(a,c);if(!tale){h.className="mini-how";h.textContent=b.say;c.append(h)}}
+    /* the TV can skip it too: Escape, or the button in the corner */
+    if(m){const x=document.createElement("button");x.type="button";x.className="bx-skip";x.textContent="Skip";x.onclick=()=>G().stop();m.box.append(x)}
+    document.addEventListener("keydown",esc,true);
     const r=await run;if(!r||r.id!=="boss-"+o.id)return none(o.id);
     return {id:o.id,name:b.name,won:r.won,skipped:r.skipped,stars:r.stars,best:r.best,rows:r.rows,rounds:m&&m.S&&m.S.x.done||{won:0,of:b.n,left:0}};
-  }finally{on=null}
+  }finally{on=null;document.removeEventListener("keydown",esc,true)}
 }
 const list=()=>Object.values(B).map(b=>({id:b.id,name:b.name,say:b.say}));
 const open=()=>{const s=window.GN_SAGA;return s&&s.found?list().filter(b=>s.found(b.id)):[]};

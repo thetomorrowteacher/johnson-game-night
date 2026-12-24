@@ -24,7 +24,7 @@ async function deal(ids){
     const hold=K.shuffle(ppl.slice()),each=Math.max(1,Math.min(3,Math.ceil(cl.length/n)));cl.forEach((q,j)=>{const id=hold[j%n];if(id&&cards[id]&&cards[id].c[i].length<each)cards[id].c[i].push(q.s);else tv[i].push(q.s)})});
   const r=await K.api({action:"dealCards",code:K.H.code,hostToken:K.H.hostToken,game:ID,cards});K.H.round=r.round;
   const l=Q.lives(),score={};ids.forEach(id=>score[id]=0);
-  K.H.ext={room:r0.id,idx:-1,lives:l,max:l,wax:(c.wax||1)*(1+.1*Q.perk("clock")),score,tables,tv,done:[],checks:0,note:null};
+  K.H.ext={room:r0.id,idx:-1,lives:l,max:Math.max(l,Q.full()),wax:(c.wax||1)*(1+.1*Q.perk("clock")),score,tables,tv,done:[],checks:0,note:null};
   course();
 }
 function course(){

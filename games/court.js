@@ -43,7 +43,7 @@ async function deal(ids){
   K.H.round=r.round;
   const turns=[];for(let i=0;i<3;i++)["p","d"].forEach(s=>turns.push({s,who:seats[s][i%seats[s].length]}));
   const n=Q.lives();
-  K.H.ext={room:k.id,accName:k.acc||K.nameOf(seats.acc),seats,hands,turns,n:-1,st:"",played:[],lives:n,max:n,talk:Math.round((c.talk||40)*(1+.1*Q.perk("clock"))),note:null,votes:{},guess:{},appeals:0,verdict:null};
+  K.H.ext={room:k.id,accName:k.acc||K.nameOf(seats.acc),seats,hands,turns,n:-1,st:"",played:[],lives:n,max:Math.max(n,Q.full()),talk:Math.round((c.talk||40)*(1+.1*Q.perk("clock"))),note:null,had:n,votes:{},guess:{},appeals:0,verdict:null};
   K.setPhase("charge");
 }
 
@@ -130,7 +130,7 @@ function finish(end){
   else{const w=OTHER[loser(x)];x.seats[w].forEach(id=>rp[id]=(rp[id]||0)+3);
     x.seats.j.forEach(id=>{if(x.votes[id]===(x.verdict==="guilty"))rp[id]=(rp[id]||0)+2});
     Object.entries(x.lastGuess||{}).forEach(([id,g])=>{if(g===(x.verdict==="guilty"))rp[id]=(rp[id]||0)+1});
-    if(x.lives===x.max)K.H.roster.forEach(r=>rp[r.pid]=(rp[r.pid]||0)+1);
+    if(x.lives===x.had)K.H.roster.forEach(r=>rp[r.pid]=(rp[r.pid]||0)+1);
     K.addScores(rp)}
   K.H.reveal={rp,won:end!=="mistrial"};K.setPhase("result");
 }
@@ -152,7 +152,7 @@ function cpu(pid){
     return null;
   }
   if(ph==="jury"&&(jur?x.votes:x.guess)[pid]==null&&S("vote",4,11)){const [p,d]=scale(x);return {type:"vote",guilty:Math.random()<Math.min(.9,Math.max(.1,.5+(p-d)*.12))}}
-  if(ph==="ruling"&&canAppeal(x)&&x.seats[loser(x)].includes(pid)&&!x.seats[loser(x)].some(id=>!K.cpu.is(id))&&x.lives===x.max&&!x["ap"+pid]&&S("ap",5,7)){x["ap"+pid]=1;if(Math.random()<.35)return {type:"appeal"}}
+  if(ph==="ruling"&&canAppeal(x)&&x.seats[loser(x)].includes(pid)&&!x.seats[loser(x)].some(id=>!K.cpu.is(id))&&x.lives===x.had&&!x["ap"+pid]&&S("ap",5,7)){x["ap"+pid]=1;if(Math.random()<.35)return {type:"appeal"}}
   return null;
 }
 

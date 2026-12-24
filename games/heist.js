@@ -27,7 +27,7 @@ async function deal(ids){
   const seen=K.H.heistSeen=K.H.heistSeen||[],pl=PL[c.place]||K.shuffle(D.places.slice()).sort((a,b)=>seen.lastIndexOf(a.id)-seen.lastIndexOf(b.id))[0];seen.push(pl.id);
   const r=await K.api({action:"dealCards",code:K.H.code,hostToken:K.H.hostToken,game:ID,cards});K.H.round=r.round;
   const n=Q.lives(),score={};ids.forEach(id=>score[id]=0);
-  K.H.ext={room:pl.id,seed:1+K.rnd(1e6),idx:-1,lives:n,max:n,secs:Math.round((c.secs||90)*(1+.1*Q.perk("clock"))),score,crumbs:0,done:[],note:null};
+  K.H.ext={room:pl.id,seed:1+K.rnd(1e6),idx:-1,lives:n,max:Math.max(n,Q.full()),secs:Math.round((c.secs||90)*(1+.1*Q.perk("clock"))),score,crumbs:0,done:[],note:null};
   startRoom();
 }
 function startRoom(){

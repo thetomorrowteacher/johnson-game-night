@@ -20,7 +20,7 @@ async function deal(ids){
   /* people first, so four people are the whole band */
   const q=K.shuffle(ids).sort((a,b)=>K.cpu.is(a)-K.cpu.is(b)),part={},turn=K.H.rushTurn=(K.H.rushTurn||0)+1;q.forEach((id,i)=>part[id]=B.PARTS[(i+turn)%4]);
   const n=Q.lives(),score={};ids.forEach(id=>score[id]=0);
-  K.H.ext={room:r0.id,idx:-1,lives:n,max:n,easy:c.feel==="easy",part,score,done:[],tries:0,fails:0};
+  K.H.ext={room:r0.id,idx:-1,lives:n,max:Math.max(n,Q.full()),easy:c.feel==="easy",part,score,done:[],tries:0,fails:0};
   start(0,true);
 }
 function start(i,fresh){

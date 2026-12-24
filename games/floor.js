@@ -80,6 +80,7 @@ function makeClue(catId,used){
 
 function cfgRows(box,c,set,segRow){
   box.append(segRow("Clock for each player",[[20,"20 sec"],[30,"30 sec"],[45,"45 sec"],[60,"1 min"]],c.clock,set("clock"),"Like a chess clock: it only runs on your turn. Pass costs 3 seconds."));
+  GN_LIVES.row(box,c,set,segRow,"Lose a duel and you lose a chance but keep your squares. Lose your last one and you're off the block.");
   box.append(segRow("Game length",[[0,"Last one standing"],[6,"6 duels"],[10,"10 duels"]],c.duels,set("duels"),"With a duel limit, whoever owns the most squares wins."));
   box.append(segRow("Wrong answer",[[1500,"1½ sec freeze"],[3000,"3 sec freeze"],[0,"No freeze"]],c.freeze,set("freeze")));
 }
@@ -104,6 +105,7 @@ async function deal(ids){
   const r=await K.api({action:"dealCards",code:K.H.code,hostToken:K.H.hostToken,game:ID,cards});
   K.H.round=r.round;
   K.H.ext={grid:layout(order.length),cells:order.slice(),cat,wins:{},duels:0,maxDuels:c.duels||0,clockMs:(c.clock||30)*1000,freeze:c.freeze==null?1500:c.freeze,
+    ch:GN_LIVES.on(c)?GN_LIVES.make(order.map(p=>({id:p,name:K.nameOf(p)})),order.length>14?1:order.length>8?2:GN_TOUR.full()):null,
     used:new Set(),challenger:null,lastChallengers:[],duel:null,last:null,spin:0};
   pickChallenger();
 }
@@ -163,8 +165,8 @@ function tick(){
 }
 function endDuel(winner){
   const x=X();const d=x.duel;spend();d.over={winner,loser:winner===d.a?d.b:d.a};
-  const loser=d.over.loser;const took=squares(x,loser);
-  x.cells=x.cells.map(o=>o===loser?winner:o);x.wins[winner]=(x.wins[winner]||0)+1;x.duels++;
+  const loser=d.over.loser;GN_LIVES.lose(x.ch,[loser]);const hurt=!!x.ch&&GN_LIVES.left(x.ch,loser)>0,took=hurt?0:squares(x,loser);
+  if(!hurt)x.cells=x.cells.map(o=>o===loser?winner:o);x.wins[winner]=(x.wins[winner]||0)+1;x.duels++;
   x.last={winner,loser,took,cat:d.cat,at:Date.now()};
   K.addScores({[winner]:1});
   if(K.mode==="host"){K.FX.play("buzzer");setTimeout(()=>{if(!K.Music.sting("win"))K.FX.play("win");K.FX.confetti(90)},600)}
@@ -177,7 +179,7 @@ function afterDuel(keep){
   x.duel=null;K.setPhase("floor");
 }
 function finish(){
-  const x=X();const rank=alive(x).sort((p,q)=>squares(x,q)-squares(x,p)||(x.wins[q]||0)-(x.wins[p]||0));
+  const x=X();const rank=alive(x).sort((p,q)=>squares(x,q)-squares(x,p)||GN_LIVES.left(x.ch,q)-GN_LIVES.left(x.ch,p)||(x.wins[q]||0)-(x.wins[p]||0));
   x.champ=rank[0];K.addScores({[x.champ]:5});K.H.reveal={rp:{[x.champ]:5}};K.setPhase("result");
 }
 function pub(){
@@ -247,7 +249,7 @@ function renderHost(main,side){
   if(h.phase==="duelEnd"){
     const L=x.last;const flash=x.cells.map((o,i)=>o===L.winner?i:-1).filter(i=>i>=0);
     main.append(el("p",{class:"verdict win",text:n(L.winner)+" wins the duel!"}),
-      el("p",{class:"reveal-line",text:n(L.loser)+" is off the block. "+n(L.winner)+" takes "+L.took+(L.took===1?" square":" squares")+" and now owns "+squares(x,L.winner)+"."}),
+      el("p",{class:"reveal-line",text:!L.took?GN_LIVES.said(x.ch)+" "+n(L.loser)+" stays on the block with "+GN_LIVES.left(x.ch,L.loser)+" left.":n(L.loser)+" is off the block. "+n(L.winner)+" takes "+L.took+(L.took===1?" square":" squares")+" and now owns "+squares(x,L.winner)+"."}),
       el("div",{class:"row floor-next"},neighbors(x,L.winner).length?el("button",{class:"btn-big",text:n(L.winner)+" keeps going",onclick:()=>afterDuel(true)}):null,
         el("button",{class:"btn-felt",text:"Back to the randomizer 🎰",onclick:()=>afterDuel(false)})),
       el("p",{class:"sub",text:n(L.winner)+" can choose on their phone too."}));

@@ -53,8 +53,8 @@ async function deal(ids){
   K.H.round=r.round;
   const L=D.says[n],turn=K.H.sortTrip=(K.H.sortTrip||0)+1;
   const score={};ids.forEach(id=>score[id]=0);
-  K.H.ext={trip:pickWings(n,c.wing||(K.H.level&&K.H.level.id)),says:L[(turn-1)%L.length].split(" "),idx:-1,lives:3+Math.min(2,perk("heart")),score,done:[],air:Math.round((c.air||180)*(1+.1*perk("clock"))),names:c.names,friend:K.H.sortDoor==="in",door:null};
-  K.H.ext.max=K.H.ext.lives;
+  K.H.ext={trip:pickWings(n,c.wing||(K.H.level&&K.H.level.id)),says:L[(turn-1)%L.length].split(" "),idx:-1,lives:GN_TOUR.left(ID),score,done:[],air:Math.round((c.air||180)*(1+.1*perk("clock"))),names:c.names,friend:K.H.sortDoor==="in",door:null};
+  K.H.ext.max=Math.max(K.H.ext.lives,GN_TOUR.full());
   startWing();
 }
 function startWing(){

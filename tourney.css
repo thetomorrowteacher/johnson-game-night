@@ -211,3 +211,22 @@ header.top .fs-btn{white-space:nowrap;flex:none}header.top .fs-label{white-space
   .leg-tv i{animation:legBlink 3.4s linear infinite}@keyframes legBlink{0%,44%,50%,100%{transform:none}47%{transform:scaleY(.1)}}
 }
 @media (prefers-reduced-motion:reduce){.leg-dash{left:40vw}.leg-dash+.leg-dash{left:58vw}.leg-dash+.leg-dash+.leg-dash{left:24vw}}
+
+/* chances for each player or team (lives.js) */
+.gl-board ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.gl-board li{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.gl-board li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.gl-board li.out span:first-child{text-decoration:line-through;opacity:.6}
+.gl-board li.lost .hearts{animation:gl-lost .5s ease-out 2}
+.gl-mine{display:flex;justify-content:center;align-items:center;gap:10px;margin:0 0 8px}
+@keyframes gl-lost{0%,100%{transform:none}30%{transform:translateX(-5px)}65%{transform:translateX(5px)}}
+@media (prefers-reduced-motion:reduce){.gl-board li.lost .hearts{animation:none}}
+.gl-board .hearts i.gone{background:currentColor;opacity:.22}
+/* On a stage the board would cover somebody, so the chances move up between the logo and the buttons. */
+.staged .gl-board,html:not(.staged) body:not(.staged) .gl-strip{display:none!important}
+.gl-strip{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;flex:1;min-width:0;margin:0 16px;font-size:.95rem;color:#fff}
+.gl-strip span{display:inline-flex;align-items:center;gap:6px}
+.gl-strip .hearts{zoom:.72}
+.gl-strip .out b{text-decoration:line-through;opacity:.6}
+.gl-strip .lost .hearts{animation:gl-lost .5s ease-out 2}
+@media (prefers-reduced-motion:reduce){.gl-strip .lost .hearts{animation:none}}

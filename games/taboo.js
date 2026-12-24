@@ -66,7 +66,8 @@ const H=()=>K.H;
 
 function cfgRows(box,c,set,segRow){
   box.append(segRow("Turn length",[[30,"30 sec"],[45,"45 sec"],[60,"1 min"],[90,"1½ min"]],c.turn,set("turn"),"How long each describer has."));
-  box.append(segRow("Turns each",[[1,"1"],[2,"2"],[3,"3"]],c.laps,set("laps"),"How many times everyone gets to describe."));
+  GN_LIVES.row(box,c,set,segRow,"Three for each team. After both teams have had a turn, the one that got less loses a chance.");
+  if(c.chances==="off")box.append(segRow("Turns each",[[1,"1"],[2,"2"],[3,"3"]],c.laps,set("laps"),"How many times everyone gets to describe."));
   box.append(segRow("Banned word said",[[0,"No penalty"],[1,"−1 point"]],c.buzz,set("buzz"),"The other team buzzes on their phones."));
   box.append(segRow("Skipping a card",[[0,"Free"],[1,"−1 point"]],c.skip,set("skip")));
 }
@@ -82,6 +83,7 @@ async function deal(ids){
   const per=Math.min(4,Math.max(givers.A.length,givers.B.length));const order=[];
   for(let lap=0;lap<(c.laps||1);lap++)for(let i=0;i<per;i++){order.push(givers.A[i%givers.A.length]);order.push(givers.B[i%givers.B.length])}
   K.H.ext={teams,order,turnNo:0,score:{A:0,B:0},deck:deckFor(),deckPos:0,turn:null,endsAt:0,last:null,lastSec:null};
+  if(GN_LIVES.on(c)){K.H.ext.ch=GN_LIVES.make(["A","B"].map(t=>({id:t,name:TEAMS[t].name,pids:teams[t]})),GN_TOUR.full());K.H.ext.was={A:0,B:0};K.H.ext.lap=order.slice()}
   await dealTurn();
 }
 /* a themed level (content-more.js) starts with its own cards, then goes on with the rest */
@@ -109,17 +111,22 @@ function startTurn(){
   K.Music.sting("go")||K.FX.play("whoosh");K.ANN.say("go");
   x.turn.at=x.endsAt-K.cfg(ID).turn*1000;K.setPhase("turn");
 }
-function endTurn(){const x=X();if(!x||K.H.phase!=="turn")return;x.endsAt=0;K.setPhase("turnEnd")}
+function endTurn(){const x=X();if(!x||K.H.phase!=="turn")return;x.endsAt=0;
+  /* both teams have been up: whoever got less this time loses a chance */
+  if(x.ch){x.ch.last=[];if(x.turnNo%2){const a=x.score.A-x.was.A,b=x.score.B-x.was.B;GN_LIVES.lose(x.ch,a===b?[]:[a<b?"A":"B"]);x.was=Object.assign({},x.score);x.judged=1}else x.judged=0;
+    if(!GN_LIVES.out(x.ch).length&&x.turnNo>=x.order.length-1&&x.turnNo<11)x.order=x.order.concat(x.lap)}
+  K.setPhase("turnEnd")}
+const over=x=>x.turnNo>=x.order.length-1||GN_LIVES.out(x.ch).length>0;
 async function nextTurn(){
   const x=X();if(!x||x.busy)return;
-  if(x.turnNo>=x.order.length-1)return finish();
+  if(over(x))return finish();
   x.busy=true;K.renderHost();
   try{x.turnNo++;await dealTurn();K.H.err="";K.setPhase("ready")}
   catch(e){x.turnNo--;K.H.err=e.message}
   finally{x.busy=false;K.renderHost()}
 }
 function finish(){
-  const x=X();const a=x.score.A,b=x.score.B;const win=a===b?null:a>b?"A":"B";
+  const x=X();const a=x.score.A,b=x.score.B;const ha=GN_LIVES.left(x.ch,"A"),hb=GN_LIVES.left(x.ch,"B"),win=ha!==hb?(ha>hb?"A":"B"):a===b?null:a>b?"A":"B";
   const rp={};if(win)x.teams[win].forEach(id=>rp[id]=3);
   K.addScores(rp);K.H.reveal={rp,win};K.setPhase("result");
 }
@@ -163,7 +170,7 @@ function pub(){
   const x=X();if(!x)return null;const t=x.turn||{};const h=K.H;
   const showLog=h.phase==="turnEnd"||h.phase==="result";
   return {teams:x.teams,score:x.score,turnNo:x.turnNo,turns:x.order.length,giver:t.giver,team:t.team,clue:h.phase==="turn"&&t.bot&&t.deck[t.idx]?t.deck[t.idx][1].slice(0,clueN(t)):null,idx:t.idx,endsAt:x.endsAt,
-    got:(t.log||[]).filter(l=>l.k==="got").length,last:x.last,log:showLog?t.log:null,next:x.order[x.turnNo+1]||null,win:h.reveal&&h.reveal.win};
+    got:(t.log||[]).filter(l=>l.k==="got").length,last:x.last,log:showLog?t.log:null,next:over(x)?null:x.order[x.turnNo+1]||null,win:h.reveal&&h.reveal.win};
 }
 
 const n=pid=>K.nameOf(pid);
@@ -183,7 +190,7 @@ function renderHost(main,side){
   const h=K.H,x=X(),el=K.el;if(!x)return;const t=x.turn;
   if(h.phase==="ready"){
     const mates=x.teams[t.team].filter(id=>id!==t.giver);
-    main.append(el("p",{class:"eyebrow",text:"Turn "+(x.turnNo+1)+" of "+x.order.length}),
+    main.append(el("p",{class:"eyebrow",text:"Turn "+(x.turnNo+1)+(x.ch?"":" of "+x.order.length)}),
       el("p",{class:"big-msg"},el("span",{class:TEAMS[t.team].cls+"-txt",text:n(t.giver)}),document.createTextNode(" is up for "+TEAMS[t.team].name+"!")),
       el("p",{class:"sub",text:t.bot?n(t.giver)+" doesn't know the rules. It just says the banned words. "+names(mates)+", tap the right word on your phone.":names(mates)+" guess out loud. "+TEAMS[other(t.team)].name+" watches the card and buzzes banned words."}));
     const b=el("button",{class:"btn-big",text:"Start the turn",onclick:startTurn});
@@ -193,7 +200,7 @@ function renderHost(main,side){
   if(h.phase==="turn"){
     const got=t.log.filter(l=>l.k==="got").length;
     const flash=x.last&&Date.now()-x.last.at<1500?x.last.k:null;
-    main.append(el("p",{class:"eyebrow",text:TEAMS[t.team].name+" · turn "+(x.turnNo+1)+" of "+x.order.length}),
+    main.append(el("p",{class:"eyebrow",text:TEAMS[t.team].name+" · turn "+(x.turnNo+1)+(x.ch?"":" of "+x.order.length)}),
       el("p",{class:"big-msg",text:n(t.giver)+" is talmbout it…"}),
       el("div",{class:"taboo-live"},el("div",{class:"timer",id:"tabooTimer",text:K.fmt(Math.max(0,(x.endsAt-Date.now())/1000))}),
         el("div",{class:"got-count"},el("b",{text:String(got)}),el("span",{text:got===1?"word":"words"})),
@@ -203,7 +210,7 @@ function renderHost(main,side){
     side.append(teamBoard(x,true));return;
   }
   if(h.phase==="turnEnd"){
-    const got=t.log.filter(l=>l.k==="got").length;const nx=x.order[x.turnNo+1];
+    const got=t.log.filter(l=>l.k==="got").length;const nx=over(x)?null:x.order[x.turnNo+1];if(x.ch&&x.judged)main.append(el("p",{class:"sub",text:GN_LIVES.said(x.ch)}));
     main.append(el("p",{class:"eyebrow",text:"Time!"}),el("p",{class:"big-msg",text:n(t.giver)+" got "+got+(got===1?" word.":" words.")}),
       el("div",{class:"panel"},el("h3",{text:"This turn"}),logList(t.log,n)));
     main.append(el("button",{class:"btn-big",text:x.busy?"Dealing…":nx?"Next: "+n(nx)+" for "+TEAMS[teamOf(x,nx)].name:"See who won",onclick:nextTurn}),K.errLine());

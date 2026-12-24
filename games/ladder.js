@@ -29,6 +29,7 @@ const TEAMS={A:{name:"Team Red",cls:"t-red"},B:{name:"Team Green",cls:"t-green"}
 function cfgRows(box,c,set,segRow){
   box.append(segRow("Word length",[[3,"3 letters"],[4,"4 letters"],[5,"5 letters"],[0,"Mix"]],c.len,set("len"),"3 is easiest for little ones. 5 is tough!"));
   box.append(segRow("Ladders per game",[[1,"1"],[3,"3"],[5,"5"]],c.count,set("count")));
+  GN_LIVES.row(box,c,set,segRow,"Three each. Finish a ladder in the faster half and you keep yours. Everybody else loses one. The ladders keep coming until somebody runs out.");
   box.append(segRow("Time per ladder",[[120,"2 min"],[180,"3 min"],[300,"5 min"]],c.time,set("time")));
   box.append(segRow("Play as",[["solo","Everyone for themselves"],["teams","Two teams"]],c.mode,set("mode"),"Teams share one ladder, and anyone on the team can add the next word (needs 4+ players)."));
 }
@@ -57,6 +58,7 @@ async function deal(ids){
   K.H.round=r.round;
   K.H.ext={teams,units,puzzles:pickPuzzles(c),idx:-1,time:c.time||180,history:[],score:{}};
   Object.keys(units).forEach(u=>K.H.ext.score[u]=0);
+  if(GN_LIVES.on(c))K.H.ext.ch=GN_LIVES.make(Object.keys(units).map(u=>({id:u,name:units[u].name,pids:units[u].members})),GN_TOUR.full());
   startLadder();
 }
 function startLadder(){
@@ -107,13 +109,17 @@ function endLadder(){
   const rp={};Object.entries(pts).forEach(([uid,n])=>{x.score[uid]+=n;x.units[uid].members.forEach(m=>rp[m]=(rp[m]||0)+n)});
   K.addScores(rp);
   x.history.push({start:x.start,goal:x.goal,best:x.best,pts,fewest,fewestUnits,ladders:Object.fromEntries(Object.entries(x.units).map(([k,u])=>[k,u.ladder.slice()])),finish:x.finish.slice()});
+  if(x.ch){const place={};Object.keys(x.units).forEach(u=>place[u]=x.finish.includes(u)?-x.finish.indexOf(u):null);GN_LIVES.lose(x.ch,GN_LIVES.half(place))}
   x.endsAt=0;K.setPhase("reveal");
   if(x.finish.length){if(!K.Music.sting("win"))K.FX.play("win")}else K.FX.play("lose");
 }
+const over=x=>x.ch?GN_LIVES.out(x.ch).length>0||x.idx>=8:x.idx>=x.puzzles.length-1;
 function next(){
   const x=X();if(K.H.phase!=="reveal")return;
-  if(x.idx>=x.puzzles.length-1){
-    const best=Math.max(...Object.values(x.score));const champs=Object.keys(x.score).filter(u=>x.score[u]===best&&best>0);
+  /* with chances on, the ladders keep coming until somebody runs out (or nobody can be shaken off) */
+  if(x.ch&&!GN_LIVES.out(x.ch).length&&x.idx>=x.puzzles.length-1&&x.idx<8){const m=pickPuzzles(K.cfg(ID));x.puzzles.push(m[m.length-1])}
+  if(over(x)){
+    const most=x.ch?Math.max(...x.ch.u.map(u=>u.h)):0,left=Object.keys(x.score).filter(u=>!x.ch||GN_LIVES.left(x.ch,u)===most),best=Math.max(...left.map(u=>x.score[u]));const champs=left.filter(u=>x.score[u]===best&&best>0);
     x.champs=champs;const rp={};champs.forEach(u=>x.units[u].members.forEach(m=>rp[m]=2));K.addScores(rp);
     K.H.reveal={rp};K.setPhase("result");return;
   }
@@ -132,7 +138,7 @@ function tick(){
 function pub(){
   const x=X();if(!x)return null;
   return {teams:x.teams,units:Object.fromEntries(Object.entries(x.units).map(([k,u])=>[k,{name:u.name,cls:u.cls||null,members:u.members,ladder:u.ladder,doneAt:u.doneAt}])),
-    idx:x.idx,count:x.puzzles.length,start:x.start,goal:x.goal,startsAt:x.startsAt,endsAt:x.endsAt,snap:Date.now(),
+    idx:x.idx,count:x.ch?0:x.puzzles.length,start:x.start,goal:x.goal,startsAt:x.startsAt,endsAt:x.endsAt,snap:Date.now(),
     hints:x.best?x.best.slice(1,1+x.hints):[],canHint:x.best?x.hints<x.best.length-2:false,bestLen:x.best?x.best.length-1:0,
     finish:x.finish,score:x.score,last:x.history[x.history.length-1]||null,champs:x.champs||null};
 }
@@ -162,7 +168,7 @@ function renderHost(main,side){
   const h=K.H,x=X(),el=K.el;if(!x)return;const p=pub();
   if(h.phase==="climb"){
     const now=Date.now();const counting=now<x.startsAt;
-    main.append(el("p",{class:"eyebrow",text:"Switch It · ladder "+(x.idx+1)+" of "+x.puzzles.length+" · change one letter at a time"}),
+    main.append(el("p",{class:"eyebrow",text:"Switch It · ladder "+(x.idx+1)+(x.ch?"":" of "+x.puzzles.length)+" · change one letter at a time"}),
       el("div",{class:"lad-goal"},el("div",null,el("small",{text:"Start"}),tiles(x.start,x.goal,{big:true})),el("span",{class:"lad-arrow",text:"→"}),el("div",null,el("small",{text:"Goal"}),tiles(x.goal,null,{big:true,cls:"goal"}))));
     if(counting){main.append(el("div",{class:"duel-count",text:String(Math.ceil((x.startsAt-now)/1000))}));setTimeout(()=>{if(K.H&&K.H.phase==="climb")K.renderHost()},Math.min(1000,x.startsAt-now+20));}
     else main.append(el("div",{class:"timer",id:"ladTimer",text:K.fmt(Math.max(0,(x.endsAt-now)/1000))}));
@@ -181,7 +187,7 @@ function renderHost(main,side){
   }
   if(h.phase==="reveal"){
     const L=x.history[x.history.length-1];
-    main.append(el("p",{class:"eyebrow",text:"Ladder "+(x.idx+1)+" of "+x.puzzles.length}),
+    main.append(el("p",{class:"eyebrow",text:"Ladder "+(x.idx+1)+(x.ch?" · "+GN_LIVES.said(x.ch):" of "+x.puzzles.length)}),
       el("p",{class:"verdict "+(L.finish.length?"win":"lose"),text:L.finish.length?x.units[L.finish[0]].name+" got there first!":"Nobody made it this time!"}),
       el("p",{class:"reveal-line",text:"Shortest we know: "+(L.best.length-1)+" steps"+(L.fewest?". Best tonight: "+L.fewest+" steps.":".")}));
     const best=el("div",{class:"panel"},el("h3",{text:"The shortest ladder"}),el("div",{class:"lad-chain"},...L.best.map((w,i)=>el("span",{class:i===L.best.length-1?"goal":"",text:UP(w)}))));
@@ -189,7 +195,7 @@ function renderHost(main,side){
     const cols=el("div",{class:"lad-cols"});
     Object.entries(x.units).forEach(([uid,u])=>{const lad=L.ladders[uid];cols.append(el("div",{class:"lad-col"+(u.cls?" "+u.cls:"")},el("b",{text:u.name+(L.pts[uid]?" +"+L.pts[uid]:"")}),ladderView(lad,L.goal,{small:true})))});
     side.append(el("div",{class:"panel"},el("h3",{text:"Everyone's ladders"}),cols));
-    main.append(el("button",{class:"btn-big",text:x.idx>=x.puzzles.length-1?"See who won":"Next ladder",onclick:next}));
+    main.append(el("button",{class:"btn-big",text:over(x)?"See who won":"Next ladder",onclick:next}));
     return;
   }
   if(h.phase==="result"){
@@ -262,7 +268,7 @@ window.GN_PLUGINS[ID]={
   cfgRows,deal,pub,onAct,renderHost,renderPlayer,
   scene(phase){
     const x=K&&K.H?pub():(K&&K.P&&K.P.state&&K.P.state.ext);if(!x)return null;
-    if(phase==="climb")return [UP(x.start)+" → "+UP(x.goal),"Ladder "+(x.idx+1)+" of "+x.count];
+    if(phase==="climb")return [UP(x.start)+" → "+UP(x.goal),"Ladder "+(x.idx+1)+(x.count?" of "+x.count:"")];
     if(phase==="reveal")return ["Time to compare","Switch It"];
     if(phase==="result")return ["🏆 Final","Switch It"];
     return null;

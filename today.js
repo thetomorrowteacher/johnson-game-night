@@ -28,6 +28,8 @@ const SETS={
       {pic:"names",name:"Six million names",text:"Coretta Scott King led the work, and people signed for it: more than six million names. Stevie Wonder wrote a song for it too. If you've ever sung his “Happy Birthday,” you've sung about this day.",ask:"What is worth getting six million people to sign?"},
       {pic:"month",name:"A day on",text:"It became law in 1983 and was first celebrated in 1986. The last state joined in 1999. Now, on the third Monday of January, people all over the country spend the day helping somebody.",ask:"Who helped you this year without being asked?"}]}
 };
+/* Black History Month: a person a day (history.js) */
+const H=window.GN_HISTORY;if(H)SETS.bhm={of:"Black History Month",n:d=>d.getDate(),days:H.P,pic:d=>H.coin(d.pic,d.yr),eye:n=>"February "+n+": "+(n===29?"leap day":H.WEEKS[H.week(n)])};
 const S=id=>SETS[id],year=d=>d.getFullYear();
 const at=(id,d,n)=>{const s=S(id);if(!s)return null;n=Math.max(1,Math.min(s.days.length,n||s.n(d)));return {n,key:id+"-"+year(d)+"-"+n,label:s.days[n-1].name}};
 const save=()=>window.GN_SAVE&&GN_SAVE.get("editions",{})||{},pk=id=>"p-"+id+"-"+year(new Date());
@@ -43,7 +45,7 @@ function open(id,n,o){
   const close=()=>{if(!card)return;const c=card;card=null;document.removeEventListener("keydown",key,true);c.classList.add("out");setTimeout(()=>c.remove(),reduce?0:350);if(was&&was.isConnected&&was!==document.body)was.focus({preventScroll:true});if(o.closed)o.closed()};
   const put=(eye,h,ps,bs)=>{box.textContent="";box.append(mk("p","eyebrow",eye),mk("h2","",h),...ps.map(([c,t])=>mk("p",c,t)));const row=mk("div","td-row");bs.forEach(([t,f,c])=>{const b=mk("button",c||"btn-big",t);b.type="button";b.onclick=f;row.append(b)});box.append(row);setTimeout(()=>{const b=row.querySelector("button");if(b&&card)b.focus({preventScroll:true})},80)};
   const last=()=>{if(!s.promise||promise(id))return close();put(s.of,s.promise.ask,[],[...s.promise.list.map((t,i)=>[t,()=>{if(window.GN_SAVE)GN_SAVE.patch("editions",x=>{x[pk(id)]=i+1});if(window.GN_FX&&GN_FX.play)GN_FX.play("solve");put(s.promise.said,t,[["ed-say","It's on the board in the cockpit now, where everybody can see it."]],[["Let's play",close]])}]),["Decide later",close,"ed-no"]])};
-  const show=()=>{const d=s.days[n-1];pic.innerHTML=PIC[d.pic]||"";put(s.of+", "+n+" of "+s.days.length,d.name,[["ed-say",d.text],["kz-ask","Talk about it: "+d.ask]],[o.all&&n<s.days.length?["Next",()=>{n++;show()}]:[s.promise&&!promise(id)?"What can we do?":"Let's play",last]])};
+  const show=()=>{const d=s.days[n-1];pic.innerHTML=s.pic?s.pic(d):PIC[d.pic]||"";put(s.eye?s.eye(n):s.of+", "+n+" of "+s.days.length,d.name,[["ed-say",d.text],["kz-ask","Talk about it: "+d.ask]],[...(o.all&&n<s.days.length?[["Next",()=>{n++;show()}]]:[]),...(o.all&&n<Math.min(s.days.length,8)&&s.days.length<8?[]:[[s.promise&&!promise(id)?"What can we do?":"Let's play",last]])])};
   const key=x=>{if(x.metaKey||x.ctrlKey||x.altKey||x.key==="f"||x.key==="F")return;x.stopPropagation();const bs=[...box.querySelectorAll("button")],i=bs.indexOf(document.activeElement);
     if(x.key==="Escape"){x.preventDefault();close()}else if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Tab"].includes(x.key)){x.preventDefault();const back=x.key==="ArrowUp"||x.key==="ArrowLeft"||x.key==="Tab"&&x.shiftKey;bs[(i+(back?-1:1)+bs.length)%bs.length].focus()}};
   show();document.addEventListener("keydown",key,true);document.body.append(card);return true;

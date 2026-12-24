@@ -8,7 +8,7 @@
      GN_EDITION.played()    the TV says so when a round ends: the family has played this edition
    An edition whose days went by without a single round on the TV isn't lost. It waits on the home screen as a "backstory", and one tap takes the ship
    back to it, until it has been played. That is kept in the family's save (GN_SAVE, drawer "editions"), so every TV and phone knows.
-   Try one on any day with ?edition=christmas, ?edition=kwanzaa&day=3, ?edition=mlk&day=2, or ?edition=none. The pictures in editions/ are made by tools/editions. */
+   Try one on any day with ?edition=christmas, ?edition=kwanzaa&day=3, ?edition=mlk&day=2, ?edition=bhm&day=13, or ?edition=none. The pictures in editions/ are made by tools/editions. */
 window.GN_EDITION=(function(){
 "use strict";
 const reduce=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches),KEY="flaudjer:edition";
@@ -34,11 +34,19 @@ const EDS=[
   {id:"kwanzaa",name:"Kwanzaa",days:[1226,101],sets:[["kwanzaa",ROOMS]]},
   /* Saturday to Monday, the third Monday of January. A true story each day and a promise to help somebody (today.js). */
   {id:"mlk",name:"MLK Day",days:y=>{const m=15+(8-new Date(y,0,1).getDay())%7;return [98+m,100+m]},sets:[["mlk",ROOMS]]},
+  /* two days inside Black History Month, whose story of the day stays where it is */
+  {id:"valentine",name:"Valentine's Day",days:[213,214],hi:"Happy Valentine's Day, Johnsons!",say:"Before the first game, everybody says one thing they love about the person on their left. Sahab counts as a person today.",go:"I'll start",sets:[["valentine",ROOMS]]},
+  /* a real person every day, and the garland changes with the week: the sky, makers, voices, movers (history.js). The 29th is only there in a leap year. */
+  {id:"bhm",name:"Black History Month",days:[201,229],sets:[["bhm",ROOMS]]},
   /* birthdays have no date here, on purpose: this page is public. The server only says whose day it is, on the day (see birthday() below). */
   ...[["coral","Coral","Everybody else got a party hat. Coral got the crown, and Sahab got the best seat at the cake."],["eden","Eden","The crown is regulation size, the cake has three layers, and nobody is allowed to block Eden's shot today."],["ennis","Ennis","The crew hid the cake for a whole week. Please act surprised, and mind the crown."],["essence","Esse","The candles are lit, the balloons are up, and the crown matches the headphones. That was the hard part."]].map(([w,n,say])=>({
     id:"birthday-"+w,look:"birthday",who:w,name:n+"'s birthday",hi:"Happy birthday, "+n+"!",say,go:"Light the candles",
     soon:()=>bday.soon.includes(w)&&!bday.who.includes(w)&&{name:n+"'s birthday is coming",hi:n+"'s birthday is on the way!",say:"The crew is putting up the decorations. The crown stays in its box until the day, and Sahab is guarding the cake.",go:"Help out"},
     sets:[["birthday",Object.assign({},SHIP,ROOMS)],["crown",{["avatars/"+w]:POSES["avatars/"+w],cockpit:w}],["party",Object.assign({},POSES,SEATS)]]}))
+  /* Ennis and Coral's day. The date is private too, so it comes from the server like the birthdays. */
+  ,{id:"anniversary",look:"valentine",who:"anniversary",name:"Anniversary edition",hi:"Happy anniversary, Ennis and Coral!",say:"The roses are for you two. Eden and Esse run the ship tonight, and Sahab runs them.",go:"Dim the lights",
+    soon:()=>bday.soon.includes("anniversary")&&!bday.who.includes("anniversary")&&{hi:"An anniversary is on the way!",say:"Eden and Esse are hanging up hearts. Ennis and Coral haven't noticed yet, so nobody say anything.",go:"Our lips are sealed"},
+    sets:[["valentine",ROOMS]]}
 ];
 EDS.forEach(e=>{e.look=e.look||e.id;e.has=new Map();e.crown=new Set();e.sets.forEach(([dir,l])=>Object.entries(l).forEach(([d,fs])=>fs.split(" ").forEach(f=>{const k=d+"/"+f;if(dir==="crown")return e.crown.add(k);if(!e.has.has(k))e.has.set(k,"editions/"+dir+"/"+d.replace("worlds/","")+"/"+f)})))});
 const find=id=>EDS.find(e=>e.id===id)||null;
@@ -70,7 +78,7 @@ const START=20261224,done=()=>window.GN_SAVE&&GN_SAVE.get("editions",{})||{};
 function missed(){
   if(led!==undefined||asked)return [];const d=new Date(),y=d.getFullYear(),t=y*1e4+day(d),D=done(),l=[];
   EDS.forEach(e=>{if(!e.days||inDays(e,d))return;const Y=span(e,y)[1]<day(d)?y:y-1,[a,b]=span(e,Y),end=Y*1e4+b,key=e.id+"-"+(Math.floor(end/1e4)-(a>b?1:0));if(end>=START&&end<t&&!D[key])l.push({id:e.id,key,end})});
-  if(bday.on===stamp(d))bday.past.forEach(k=>{const [w,yr]=k.split("-"),key="birthday-"+w+"-"+yr;if(!D[key])l.push({id:"birthday-"+w,key,end:0})});
+  if(bday.on===stamp(d))bday.past.forEach(k=>{const [w,yr]=k.split("-"),e=EDS.find(e=>e.who===w),key=e.id+"-"+yr;if(!D[key])l.push({id:e.id,key,end:0})});
   return l.sort((a,b)=>b.end-a.end);
 }
 function played(){
@@ -96,7 +104,7 @@ function moment(){
     const n=back?+(now.id==="kwanzaa"):asked?now.id==="kwanzaa"?Math.min(7,asks()||1):0:K.day(d);
     return n?{n,key:"kwanzaa-"+(d.getFullYear()-(n===7?1:0))+"-"+n,label:back?"The seven candles":"Day "+n+": "+K.DAYS[n-1].name,open:o=>K.open(n,o)}:null;
   }
-  const m=T&&T.at(now.id,d,back?1:asked?asks():0);return m&&Object.assign(m,{label:back?"The whole story":m.label,open:o=>T.open(now.id,m.n,o)});
+  const tid=now.id==="valentine"&&!back?"bhm":now.id,m=T&&T.at(tid,d,back?1:asked?asks()||(now.id==="valentine"?14:0):0);return m&&Object.assign(m,{label:back?"The whole story":m.label,open:o=>T.open(tid,m.n,o)});
 }
 const saw=m=>{if(!back)write({day:m.key})},openDay=m=>m.open({all:!!back,closed:()=>{saw(m);const box=document.getElementById("cpit");if(box)trim(box)}});
 const busy=()=>!!(window.GN_KWANZAA&&GN_KWANZAA.busy()||window.GN_TODAY&&GN_TODAY.busy());
@@ -122,21 +130,25 @@ function trim(box){
   const orb=box.querySelector(".cpit-orb");
   if(L==="kwanzaa"){const k=mk("div","ed ed-tree ed-kinara",GN_KWANZAA.kinara(back?7:(moment()||{n:7}).n));k.setAttribute("aria-hidden","true");orb.before(pic("frame","ed-frame"),k);return}
   if(L==="mlk"){const p=GN_TODAY.promise("mlk"),k=mk("div","ed ed-board");k.append(pic("board",""),mk("span"));k.lastChild.textContent=p||"What can we do for somebody?";orb.before(pic("frame","ed-frame"),k);return}
-  const sky=mk("div","ed ed-sky ed-"+{christmas:"snow",newyear:"works",birthday:"confetti"}[L]);sky.setAttribute("aria-hidden","true");
+  if(L==="bhm"){const n=(moment()||{n:1}).n,H=window.GN_HISTORY,k=mk("div","ed ed-coin",H?H.coin(H.P[n-1].pic,0,true):"");k.setAttribute("aria-hidden","true");orb.before(pic("frame-"+(H?H.week(n)+1:1),"ed-frame"),k);return}
+  const sky=mk("div","ed ed-sky ed-"+{christmas:"snow",newyear:"works",birthday:"confetti",valentine:"hearts"}[L]);sky.setAttribute("aria-hidden","true");
   if(L==="newyear")[["a",13,16,0],["b",46,30,-1.9],["c",74,9,-3.4],["b",30,6,-4.6],["a",88,32,-5.5],["c",58,44,-6.6]].forEach(([k,x,y,t])=>{const i=pic("burst-"+k,"");i.style.cssText=`left:${x}%;top:${y}%;animation-delay:${t}s`;sky.append(i)});
   else for(let i=0;i<26;i++){const f=mk("i"),z=(i*.618)%1;f.style.cssText=`left:${(i*37.3)%100}%;--z:${(.35+z*.95).toFixed(2)};--d:${(13-z*7).toFixed(1)}s;--s:${((i%5)-2)*2.4}vw;--c:${["#ff4d8d","#ffd23f","#33e0ff","#3df08a","#b04bff"][i%5]};animation-delay:-${(i*1.7%13).toFixed(1)}s`;sky.append(f)}
   box.prepend(sky);
+  if(L==="valentine"){orb.before(pic("frame","ed-frame"),pic("vase","ed-tree ed-vase"));box.prepend(sky);return}
   if(L==="christmas")box.prepend(sky,pic("drone","ed-drone"));
   if(L==="birthday")["balloon","balloon-b","balloon-c"].forEach((f,i)=>{const b=pic(f,"ed-balloon");b.style.cssText=`left:${[14,49,83][i]}%;animation-delay:${[-3,-11,-19][i]}s`;box.prepend(b)});
   orb.before(pic("frame","ed-frame"),pic("bulbs-a","ed-frame ed-a"),pic("bulbs-b","ed-frame ed-b"),pic(early(now)?"balloon":"tree",L==="newyear"?"ed-ball":early(now)?"ed-tree ed-tied":"ed-tree"));
 }
 /* ---------- putting it on and taking it off ---------- */
-function wear(){const c=document.documentElement.classList;c.toggle("ed-on",!!now);["christmas","newyear","kwanzaa","mlk","birthday"].forEach(l=>c.toggle("ed-"+l,!!now&&now.look===l));EDS.forEach(e=>{if(e.who)c.toggle("ed-for-"+e.who,e===now&&!early(e))})}
+function wear(){const c=document.documentElement.classList;c.toggle("ed-on",!!now);["christmas","newyear","kwanzaa","mlk","bhm","valentine","birthday"].forEach(l=>c.toggle("ed-"+l,!!now&&now.look===l));EDS.forEach(e=>{if(e.who)c.toggle("ed-for-"+e.who,e===now&&!early(e))})}
 let worn="";
 const kwanzaa=()=>window.GN_KWANZAA&&!asked?GN_KWANZAA.day(new Date()):0;
+/* the editions with a moment change every day, so a TV that stays on has to look again after midnight */
+function today(){return kwanzaa()||window.GN_TODAY&&new Date().getMonth()<2?new Date().getDate():""}
 function dress(){
   if(back&&back.over&&!playing())back=null;
-  const e=pick(),w=e?e.id+early(e)+(kwanzaa()?new Date().getDate():"")+(back?"b":""):"";if(w===worn&&e===now)return;now=e;worn=w;
+  const e=pick(),w=e?e.id+early(e)+today()+(back?"b":""):"";if(w===worn&&e===now)return;now=e;worn=w;
   wear();
   document.querySelectorAll("img").forEach(i=>{const s=i.getAttribute("src")||"";if(!/^(editions|avatars|cockpit|worlds\/rooms)\//.test(s)||i.classList.contains("ed"))return;const t=art(plain(s));if(t!==s)i.src=t});
   const box=document.getElementById("cpit");if(box)trim(box);home();
@@ -162,7 +174,7 @@ function greet(again){
   if(!free()||!now.hi||(back?!again:read().seen===season(now))||document.documentElement.classList.contains("intro-on")||window.GN_SHIP&&(GN_SHIP.playing()||GN_SHIP.filming()))return;
   if(!back)write({seen:season(now)});
   const e=words(now),was=document.activeElement;card=mk("div","ed-card");card.setAttribute("role","dialog");card.setAttribute("aria-modal","true");card.setAttribute("aria-label",e.name);
-  const crew=mk("div","ed-crew");if(window.GN_AV)(e.who&&!early(now)?(o=>[o[0],["sahab","idle"],[e.who,"champ"],o[1],o[2]])(["coral","ennis","essence","eden"].filter(k=>k!==e.who).map(k=>[k,k==="ennis"?"talk":"win"])):[["coral","win"],["ennis","hero"],["sahab","idle"],["essence","surge"],["eden","win"]]).forEach(([k,m],i)=>{const f=mk("figure");f.style.setProperty("--i",i);f.append(GN_AV.el(k,m,"xl full"));crew.append(f)});
+  const crew=mk("div","ed-crew");if(window.GN_AV)(e.who==="anniversary"?[["eden","win"],["ennis","hero"],["coral","champ"],["essence","surge"],["sahab","idle"]]:e.who&&!early(now)?(o=>[o[0],["sahab","idle"],[e.who,"champ"],o[1],o[2]])(["coral","ennis","essence","eden"].filter(k=>k!==e.who).map(k=>[k,k==="ennis"?"talk":"win"])):[["coral","win"],["ennis","hero"],["sahab","idle"],["essence","surge"],["eden","win"]]).forEach(([k,m],i)=>{const f=mk("figure");f.style.setProperty("--i",i);f.append(GN_AV.el(k,m,"xl full"));crew.append(f)});
   const bg=mk("img","ed-bg");bg.alt="";bg.src=art("worlds/rooms/quarters.jpg");
   const b=mk("div","ed-box"),go=mk("button","btn-big"),no=mk("button","ed-no");b.append(mk("p","eyebrow",e.name),mk("h2"),mk("p","ed-say"));b.children[1].textContent=e.hi;b.children[2].textContent=e.say;
   go.type=no.type="button";go.textContent=e.go;no.textContent=back?"Not now":"Keep the normal look";b.append(go,no);card.append(bg,crew,b);
@@ -173,7 +185,7 @@ function greet(again){
 /* the clock is looked at once a minute, so a screen that stays on changes at midnight, but never in the middle of a game */
 const playing=()=>{const v=document.getElementById("vHome");return !v||v.hidden};
 function start(){dress();home();setTimeout(()=>greet(),1400);document.addEventListener("gn:aboard",()=>setTimeout(()=>greet(),1100));birthday();setInterval(()=>{birthday();if(!playing()){dress();greet()}},60000)}
-now=pick();worn=now?now.id+early(now)+(kwanzaa()?new Date().getDate():"")+(back?"b":""):"";wear();
+now=pick();worn=now?now.id+early(now)+today()+(back?"b":""):"";wear();
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 return {id,art,guest,trim,off,follow,played,film:p=>now&&now.film||p,_:{due,greet,EDS,birthday,missed}};
 })();

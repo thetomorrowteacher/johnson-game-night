@@ -237,7 +237,7 @@ function make(kind){
     ember(g){put(g,G("Icosahedron",.17,0),mat("#4a1c14"));put(g,G("Icosahedron",.17,0),shell("#ff8a2a"),0,0,0,null,1.2);eyes(g,.07,.05,.15,.05);const f=[0,1,2].map(i=>put(g,G("Cone",.07,.2,6),glow(["#ffcf3a","#ff8a2a","#ff5a1a"][i]),(i-1)*.08,.2,-.02));return t=>f.forEach((q,i)=>{q.scale.y=1+Math.sin(t*12+i*2)*.4})}
   };
   if(MORE)Object.assign(BUG,MORE.bugs({T,put,G,grp,glow,mat,shell,eyes,BLK,MAG,CY}));
-  const TL=new T.TextureLoader(),catT=TL.load("avatars/sahab/leap.webp",t=>{t.colorSpace=T.SRGBColorSpace});
+  const TL=new T.TextureLoader(),catT=TL.load(GN_EDITION.art("avatars/sahab/leap.webp"),t=>{t.colorSpace=T.SRGBColorSpace});
   const bubM=new T.MeshBasicMaterial({color:"#8fe8ff",transparent:true,opacity:.25,depthWrite:false,fog:false});
   const live={},UP={F:[0,0,1],L:[1,0,0],R:[-1,0,0],C:[0,-1,0],D:[0,1,0]};
   function body(q){

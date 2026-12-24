@@ -115,10 +115,10 @@ function draw(a,m){
   return `<svg viewBox="-8 -4 116 124" aria-hidden="true">${hairBack(a)}<path d="M8 122Q8 92 36 88H64Q92 92 92 122Z" fill="${a.c}" stroke="${INK}" stroke-width="3.500"/><path d="M40 76H60V90Q50 99 40 90Z" fill="${a.skin}" stroke="${INK}" stroke-width="3"/>${letter}`+
     `<ellipse cx="24.500" cy="52" rx="5" ry="7" fill="${a.skin}" stroke="${INK}" stroke-width="3"/><ellipse cx="75.500" cy="52" rx="5" ry="7" fill="${a.skin}" stroke="${INK}" stroke-width="3"/>`+
     `<path d="M26 44Q26 22 50 22T74 44Q75 66 64 76Q50 85 36 76Q25 66 26 44Z" fill="${a.skin}" stroke="${INK}" stroke-width="3.500"/><path d="M66 32Q72 52 60 77Q73 68 73 44Q72 36 66 32Z" fill="#000" opacity=".2"/>`+
-    `${a.hair==="beard"?hairFront(a):""}${eyes(m,a.hair==="shades")}<path d="M50 52Q55 58 48 59" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>${mouth(m)}${a.hair==="beard"?"":hairFront(a)}${arms(a,m)}</svg>`;
+    `${a.hair==="beard"?hairFront(a):""}${eyes(m,a.hair==="shades")}<path d="M50 52Q55 58 48 59" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>${mouth(m)}${a.hair==="beard"?"":hairFront(a)}${GN_EDITION.guest()}${arms(a,m)}</svg>`;
 }
 const has=(o,k)=>o&&Object.prototype.hasOwnProperty.call(o,k)?o[k]:null;
-function src(id,m,full){return "avatars/"+id+"/"+(full?has(BODIES[id],m)||BODY[m]||m:"face-"+(has(FACES[id],m)||FACE[m]||m))+".webp"}
+function src(id,m,full){return GN_EDITION.art("avatars/"+id+"/"+(full?has(BODIES[id],m)||BODY[m]||m:"face-"+(has(FACES[id],m)||FACE[m]||m))+".webp")}
 /* el(id, mood, size class): an avatar element. Moods: idle talk point think win lose power hit shock, the costumes, and the action poses run land leap guard surge. "walk" is six frames in a row (.av-walk), full body only. Add the class "full" for the whole body. */
 function el(id,mood,cls,name){
   const a=id==="sahab"?SAHAB:by[norm(id,name)],m=mood||"idle";const s=document.createElement("span");s.className="av"+(cls?" "+cls:"");s.style.setProperty("--ac",a.c);

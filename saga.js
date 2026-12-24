@@ -55,7 +55,7 @@ const where=n=>"Season "+(part(n)+1)+", episode "+(n-part(n)*13);
 const found=id=>{const f=DB().get("found",{});return !!(f["*"]||f[id])};
 const find=id=>{const f=DB().get("found",{});if(!f[id]){f[id]=season().n;DB().set("found",f);if(A&&A.found)A.found(id)}};
 const opened=id=>!!(A&&A.GAMES[id])&&(!A.GAMES[id].story||found(id));
-const NEW=(n,kind)=>RD.NEW.filter(x=>x[0]===n&&(!kind||x[1]===kind)&&(!x[10]||x[10]===road()));
+const NEW=(n,kind)=>RD.NEW.filter(x=>x[0]===n&&(!kind||x[1]===kind)&&(!x[9]||x[9]===road()));
 /* takes turns through a list, over the whole season */
 function turn(key,list){
   const s=season(),was=s.seen[key]||[];let free=list.map((_,i)=>i).filter(i=>!was.includes(i));if(!free.length)free=list.map((_,i)=>i).filter(i=>list.length<2||i!==was[was.length-1]);

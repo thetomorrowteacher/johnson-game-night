@@ -130,7 +130,7 @@ async function play(i){
     await show(p,[p.r1[w1?0:1]].concat(p.talk).flatMap(s=>s==="LATE"?late:[s]),1);if(!ok())return false;
     const b=await ask(p,p.q2,1);if(b==null||!ok())return false;
     await show(p,[p.q2[2+b*2]],1);if(!ok())return false;
-    const w2=await game(p.m2);if(!ok())return false;wins+=w2;keep(w,i,[a,b,wins]);left=false;
+    const w2=await game(p.m2);if(!ok())return false;wins+=w2;keep(w,i,[a,b,wins]);left=false;if(p.day&&window.GN_EDITION)GN_EDITION.played();
     const n=S.parts[i+1];
     await show(p,[p.end[w2?0:1],p.day?{title:"Happy birthday, "+NAME[w]+"!",eyebrow:"From the whole crew",win:true}:{title:n&&n.day?"See you at the party":"To be continued",eyebrow:p.t,sub:n&&!n.day?"Next: "+n.t:"The last part opens on the day.",win:true}],p.day?1:0,"win");
     return true;
@@ -143,6 +143,8 @@ function offer(){
   if(next>=0)add(next,S.name+", part "+(next+1));else if(!today())add(0,"Play "+S.name+" again");
   return l;
 }
+/* is there a party for this person that nobody has played yet? */
+const left=w=>{const S=STORIES[w];return !!S&&!got(w)[S.parts.length-1]};
 let from=false;
-return {init(a){A=a},come(){from=true},came(){const f=from;from=false;return f},offer,play,busy:()=>on,stop:()=>{if(scene)scene.end()},_:{STORIES,got,who,today}};
+return {init(a){A=a},left,come(){from=true},came(){const f=from;from=false;return f},offer,play,busy:()=>on,stop:()=>{if(scene)scene.end()},_:{STORIES,got,who,today}};
 })();

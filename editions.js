@@ -15,10 +15,11 @@ const reduce=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)"
 const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const day=d=>(d.getMonth()+1)*100+d.getDate();
 /* the pictures every set of hats has */
-const POSES={"avatars/coral":"champ face-idle face-lose face-point face-shock face-think face-win guard hero hit idle jump-l jump-r land leap lose point power run run-l run-r shock sleuth surge talk think walk win",
-      "avatars/eden":"ball champ face-idle face-point face-power face-shock face-think face-win guard hero hit idle jump-l jump-r land leap lose point power run run-l run-r shock surge talk walk win",
-      "avatars/ennis":"champ face-idle face-point face-power face-shock face-think face-win guard hero idle jump-l jump-r land leap lose point power run run-l run-r shock sleuth surge talk think walk win",
-      "avatars/essence":"champ face-idle face-lose face-point face-shock face-think face-win guard hit idle jump-l jump-r land leap lose point power run run-l run-r shock surge talk think walk win",
+const MOVES="walk-l stop-r stop-l dash-r dash-l hit-r hit-l use-r use-l";
+const POSES={"avatars/coral":"champ face-idle face-lose face-point face-shock face-think face-win guard hero hit idle jump-l jump-r land leap lose point power run run-l run-r shock sleuth surge talk think walk win "+MOVES,
+      "avatars/eden":"ball champ face-idle face-point face-power face-shock face-think face-win guard hero hit idle jump-l jump-r land leap lose point power run run-l run-r shock surge talk walk win "+MOVES,
+      "avatars/ennis":"champ face-idle face-point face-power face-shock face-think face-win guard hero idle jump-l jump-r land leap lose point power run run-l run-r shock sleuth surge talk think walk win "+MOVES,
+      "avatars/essence":"champ face-idle face-lose face-point face-shock face-think face-win guard hit idle jump-l jump-r land leap lose point power run run-l run-r shock surge talk think walk win "+MOVES,
       "avatars/sahab":"dash face-idle face-lose face-point face-shock face-think face-win guard idle land leap lose nap point power run shock surge talk think win"};
 const SHIP={"avatars/ship":"core empty rover transport"},SEATS={cockpit:"coral eden ennis essence sahab-loaf sahab-nap sahab-over sahab-sit"},ROOMS={"worlds/rooms":"quarters deck chamber vault"};
 /* days: from and to, both included, on this screen's own clock. sets: which folder of editions/ has which pictures; the first one that has it wins. */

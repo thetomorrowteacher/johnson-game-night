@@ -325,7 +325,9 @@ return {go,cue,stop,
   /* get a suite's recordings ready before anything plays */
   prep(id){if(ctx())Object.keys(FILES[id]||{}).forEach(n=>load(id,n))},
   has:id=>!!SUITES[id],unlock:ctx,playing:()=>cur&&{id:cur.id,scene:cur.next||cur.scene},
-  volume(v){if(v===vol)return;vol=v;if(bus)bus.gain.linearRampToValueAtTime(v,C.currentTime+.35)},SUITES,FILES,
+  /* what is playing now, for the story's music (saga-stage.js): the note it is built on (0 is C), major or minor, the length of a beat, and how far into the music we are, in seconds */
+  clock(){if(!cur||C.state!=="running")return null;const now=C.currentTime,r=cur.src,q=r&&BEAT[cur.id]&&BEAT[cur.id][r.want]||60/cur.S.bpm,rec=r&&r.want!=="theme"&&r.go<=now;return {id:cur.id,root:cur.S.root%12,major:cur.S.scale===MAJOR,q,pos:rec?r.at+now-r.go:now-cur.t0}},
+  volume(v){if(v===vol)return;vol=v;if(bus){const t=C.currentTime,g=bus.gain;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(v,t+.35)}},SUITES,FILES,
   /* render a cue or a scene to samples (for checking levels) */
   async _bounce(id,what,secs){const keep=[C,bus,wet,echo,noiseB,cur];C=null;const A=window.AudioContext;window.AudioContext=function(){return new OfflineAudioContext(2,44100*secs,44100)};
     try{ctx();const S=SUITES[id];bus.gain.value=.5;if(what==="air"){AIRS[S.air]({n:[],out:bus});SPARK[S.spark](.6,bus)}else if(CUES[what])CUES[what](S,.05,bus,60/S.bpm/4);else{cur={id,S,scene:what,out:bus,lpf:lp(18000,.7,bus),n:0,t:.05,t0:.05};while(cur.t<secs-1){const x=cur.t;step(x)}}

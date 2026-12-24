@@ -8,15 +8,11 @@
 .saga-set{position:absolute;inset:0 0 25vh;display:flex;align-items:flex-end;justify-content:center;gap:1vw}
 .saga-face{position:absolute;bottom:-3vh;left:6vw;width:min(44vw,68vh);height:66vh;display:flex;align-items:flex-end;justify-content:center;transition:filter .25s,transform .25s,opacity .25s}
 .saga-face.r{left:auto;right:6vw}
-.saga-face img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 1.4vh 2vh rgba(0,0,0,.6))}
+.saga-face :is(img,canvas){width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 1.4vh 2vh rgba(0,0,0,.6))}
 .saga-face.sahab{height:50vh}
 .saga-face.back{filter:brightness(.42);transform:scale(.94);transform-origin:50% 100%}
 .saga-orb{position:relative;left:auto;top:auto;transform:none;width:40vh;height:40vh;margin-bottom:12vh}
 /* the Static: a face made of noise on an old screen */
-.saga-static{position:relative;width:40vh;height:32vh;margin-bottom:12vh;border-radius:7vh/9vh;overflow:hidden;background:#1b1038;box-shadow:0 0 9vh rgba(255,122,192,.7),inset 0 0 6vh #43e0ff}
-.saga-static i{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.2) 0 .3vh,transparent .3vh .8vh),repeating-linear-gradient(90deg,rgba(255,62,165,.42) 0 .4vh,rgba(67,224,255,.35) .4vh 1vh,transparent 1vh 3vh)}
-.saga-static b{position:absolute;top:31%;left:25%;width:12%;height:24%;border-radius:50%;background:#fff;box-shadow:0 0 3vh #fff}.saga-static b+b{left:63%}
-.saga-static u{position:absolute;left:36%;right:36%;top:66%;height:9%;border-radius:0 0 9vh 9vh;background:#fff}
 .saga-stand{height:52vh;width:min(17vw,26vh);display:flex;align-items:flex-end}.saga-stand .av{width:100%!important;height:100%!important}.saga-stand .av img{width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 1vh 1.4vh rgba(0,0,0,.6))}
 .saga-box{position:absolute;left:8vw;right:8vw;bottom:5vh;min-height:17vh;display:flex;flex-direction:column;justify-content:center;gap:.6vh;text-wrap:balance}
 .saga-box p{margin:0;font-weight:700;font-size:clamp(1.2rem,min(3.9vh,3.4vw),2.9rem);line-height:1.28}
@@ -74,13 +70,18 @@
 .saga-box.cap,.saga-box.title,.saga-ask.big :is(h2,.eyebrow,.saga-foot){text-shadow:0 0 .3em #070318,0 0 .5em #070318,0 2px 2px #070318}
 /* the Chair's room */
 .saga-room{position:absolute;inset:0;background:#0a0508;overflow:hidden}
-.saga-wall{position:absolute;inset:4vh 5vw 26vh;display:grid;grid-template-columns:repeat(6,1fr);gap:1.2vh}
-.saga-wall i{border-radius:1.6vh;background:repeating-linear-gradient(0deg,rgba(255,255,255,.12) 0 2px,transparent 2px 5px),radial-gradient(circle at 50% 40%,#c9b8d6,#4a3a5c 75%);opacity:.5}.saga-wall i:nth-child(3n+1){opacity:.8}.saga-wall i:nth-child(5n){opacity:.24}
-.saga-chairback{position:absolute;left:50%;bottom:16vh;height:66vh;aspect-ratio:300/360;transform:translateX(-50%)}.saga-chairback svg,.saga-tv svg{width:100%;height:100%;overflow:visible}
 .dark .saga-shade{background:linear-gradient(transparent 55%,#070318 88%)}
-.saga-tv{position:relative;width:42vh;height:36vh;margin-bottom:12vh;padding:3vh 5vh 0;border-radius:5vh;background:radial-gradient(circle at 50% 30%,#7d6a92,#1a0f1f);box-shadow:inset 0 0 0 1.2vh #2b2150,0 0 7vh rgba(233,220,192,.4);overflow:hidden}.saga-tv i{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.24) 0 2px,transparent 2px 5px)}
-.saga-ask.chair .saga-bg{display:none}.saga-ask.chair{background:#0a0508}.saga-ask.chair .saga-opt{background:#e9dcc0;box-shadow:0 .9vh 0 #8f8064}.saga-ask.chair .saga-opt.o1{background:#6d3f63;color:#fff8e6;box-shadow:0 .9vh 0 #3a1d33}
-.saga-face.later img{filter:drop-shadow(0 0 2vh #8df0ff) saturate(1.25)}.saga-static{background:#1b1038}
+.saga-room{background:#0a0508 url(worlds/story/chair-room.webp) 50% 30%/cover}
+.saga-room i{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 2px,transparent 2px 5px)}
+/* The Chair on a screen: the same picture, a little closer, with lines across it */
+.saga-tv{position:relative;width:64vh;height:42vh;border-radius:4vh;background:url(worlds/story/chair-room.webp) 50% 30%/118%;box-shadow:inset 0 0 0 1.2vh #2b2150,inset 0 0 8vh #0a0508,0 0 7vh rgba(233,220,192,.4);overflow:hidden}.saga-tv i{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.24) 0 2px,transparent 2px 5px)}
+.saga-blip{position:relative;height:56vh;aspect-ratio:602/760}.saga-face .saga-blip img{height:100%;transform:none}
+.saga-blip i{position:absolute;left:23%;top:34%;width:49%;height:39%;border-radius:12%;background:radial-gradient(circle,rgba(67,224,255,.5),rgba(255,122,192,.12) 70%,transparent);mix-blend-mode:screen}
+/* a close face is cut off at the shoulders, so its lower edge melts into the dark */
+.saga-face.near :is(img,canvas),.saga-shot :is(img[src*="-close-"],canvas.low){-webkit-mask:linear-gradient(#000 82%,transparent 99%);mask:linear-gradient(#000 82%,transparent 99%)}
+.saga-shot.all :is(img,canvas){height:104%}
+.saga-ask.chair .saga-bg{display:none}.saga-ask.chair{background:#0a0508 url(worlds/story/chair-room.webp) 50% 0/auto 78vh no-repeat}.saga-ask.chair .saga-opt{background:#e9dcc0;box-shadow:0 .9vh 0 #8f8064}.saga-ask.chair .saga-opt.o1{background:#6d3f63;color:#fff8e6;box-shadow:0 .9vh 0 #3a1d33}
+.saga-face.later :is(img,canvas){filter:drop-shadow(0 0 2vh #8df0ff) saturate(1.25)}
 .n3 .saga-opts{grid-template-columns:repeat(3,1fr);gap:1.8vw}.n4 .saga-opts{grid-template-columns:repeat(4,1fr);gap:1.4vw}:is(.n3,.n4) .saga-opt b{font-size:clamp(1.15rem,min(3.8vh,2.3vw),2.6rem)}
 .saga-opt.o2{background:#ff9ad0;box-shadow:0 .9vh 0 #a5427a}.saga-opt.o3{background:#fff8e6;box-shadow:0 .9vh 0 #a89f86}
 .saga-phone .saga-opt.o2{box-shadow:0 5px 0 #a5427a}.saga-phone .saga-opt.o3{box-shadow:0 5px 0 #a89f86}.saga-phone.big:has(.o2) .saga-opt{min-height:74px}.saga-phone.big:has(.o3) .saga-opt{min-height:64px}
@@ -89,9 +90,9 @@
    One big shot, a thin white line, and black below it. In a decision the line is the timer and the answers are plain text on the black. saga-shots.js picks the drawings. */
 .saga-shot{position:absolute;bottom:0;left:50%;height:100%;width:min(100vw,150vh);transform:translateX(-58%)}
 .saga-shot.r{transform:translateX(-42%)}
-.saga-shot img{position:absolute;left:0;bottom:0;width:100%;height:98%;object-fit:contain;object-position:50% 100%;transform-origin:50% 34%;filter:drop-shadow(0 0 6vh rgba(0,0,0,.7))}
-.saga-shot.tight img{height:132%;bottom:-34%}
-.saga-shot.fill{left:0;width:100%;transform:none}.saga-shot.fill img{height:100%;object-fit:cover;object-position:50% 40%}
+.saga-shot :is(img,canvas){position:absolute;left:0;bottom:0;width:100%;height:98%;object-fit:contain;object-position:50% 100%;transform-origin:50% 34%;filter:drop-shadow(0 0 6vh rgba(0,0,0,.7))}
+.saga-shot.tight :is(img,canvas){height:132%;bottom:-34%}
+.saga-shot.fill{left:0;width:100%;transform:none}.saga-shot.fill :is(img,canvas){height:100%;object-fit:cover;object-position:50% 40%}
 .saga-shot.behind{filter:brightness(.42) blur(.5vh);left:22%;height:92%}.saga-shot.behind.r{left:78%}
 .saga-shot.guest .av{position:absolute;inset:0;width:100%!important;height:170%!important}.saga-shot.guest .av img{width:100%;height:100%;object-fit:contain;object-position:50% 0}
 .saga-set>.saga-shot{height:calc(100% + 1vh)}
@@ -120,8 +121,8 @@
 /* talking: the same frame. One face fills the picture, the line, and what they say on black. */
 .saga-scene:has(.saga-box.say) .saga-set{inset:0 0 24vh}.saga-scene:has(.saga-box.say) .saga-shade{background:radial-gradient(circle at 50% 36%,transparent 34%,rgba(0,0,0,.55))}
 .saga-face{left:0;right:0;bottom:0;width:auto;height:100%;transform:translateX(-9vw)}.saga-face.r{left:0;right:0;transform:translateX(9vw)}
-.saga-face img{height:98%}.saga-face.sahab{height:100%}.saga-face.tight img{height:128%;transform:translateY(24%)}
-.saga-face>.saga-orb,.saga-face>.saga-static,.saga-face>.saga-tv{margin-bottom:17vh}
+.saga-face :is(img,canvas){height:98%}.saga-face.sahab{height:100%}.saga-face.tight :is(img,canvas){height:128%;transform:translateY(24%)}
+.saga-face>.saga-orb,.saga-face>.saga-tv{margin-bottom:17vh}.saga-face>.saga-blip{margin-bottom:5vh}
 .saga-box.say{left:0;right:0;bottom:0;height:24vh;min-height:0;padding:1vh 8vw;border-radius:0;background:#000;box-shadow:inset 0 .45vh 0 #fff;align-items:center;text-align:center}
 .saga-box.say.r{align-items:center;text-align:center}
 .saga-scene.dark:has(.saga-box.say) .saga-shade{background:none}
@@ -160,7 +161,7 @@ body.saga-on{overflow:hidden}
  .saga-face{animation:sgL .32s cubic-bezier(.2,1.2,.4,1) both}.saga-face.r{animation-name:sgR}.saga-face.back{animation:none}
  .saga-box.say,.saga-box.cap p{animation:cFade .22s ease both}.saga-box.title h2{animation:sgT .5s cubic-bezier(.2,1.3,.4,1) both}
  .saga-stand{animation:tIn .5s cubic-bezier(.2,1.2,.4,1) both;animation-delay:calc(var(--i)*.1s)}
- .saga-static i{animation:tNoise .5s steps(5) infinite}.saga-static i+i{animation-duration:.8s;opacity:.5}
+ .saga-blip{animation:sgBob 3.4s ease-in-out infinite}.saga-blip i{animation:sgGlow 1.9s ease-in-out infinite}.saga-face.talk .saga-blip i{animation-duration:.4s}
  .saga-ask.strip,.saga-note{animation:sgUp .35s cubic-bezier(.2,1.2,.4,1) both}.saga-phone{animation:cFade .18s ease both}
  .saga-roll{animation:sgRoll var(--s,30s) linear both}
 }
@@ -178,13 +179,12 @@ body.saga-on{overflow:hidden}
  .saga-opt{animation:sgCard .5s cubic-bezier(.2,1.3,.4,1) both;animation-delay:calc(var(--i,0)*.1s)}.saga-opt.won{animation:sgWon .6s cubic-bezier(.2,1.5,.4,1) both}.saga-opt.lost{animation:sgLost .5s ease both}
  .saga-ask.last .saga-time{animation:sgBeat 1s ease-in-out infinite}.saga-votes .av{animation:sgSlam .35s cubic-bezier(.2,1.5,.4,1) both}
  .saga-ask.split .saga-opt:first-child{animation-name:sgSL}.saga-ask.split .saga-opt:last-child{animation-name:sgSR}
- .saga-wall i{animation:sgFlick 3.2s steps(4) infinite}.saga-wall i:nth-child(2n){animation-duration:4.7s}.saga-wall i:nth-child(3n){animation-duration:2.3s;animation-delay:-1s}
- .saga-chairback{animation:sgLoom 9s ease-out both}.saga-chairback .hand,.saga-tv .hand{animation:sgTap 4.6s ease-in-out infinite;transform-origin:270px 214px}.saga-chairback .bird .head,.saga-tv .bird .head{animation:sgEagle 5.2s steps(1) infinite;transform-origin:54px 130px}
+ .saga-room{animation:sgRoom 24s ease-out both}
  .saga-place .far{animation:sgFar 16s ease-out both}.saga-place .mark{animation:sgMark 16s ease-out both}.saga-place .near{animation:sgNear 16s ease-out both}.saga-place .sun{animation:sgSun 16s ease-out both}
  .saga-place .fly{animation:sgFly var(--s) linear var(--d) infinite backwards}.saga-place .float{animation:sgFloat 5s ease-in-out var(--d) infinite alternate}.saga-place .bird{animation:sgBird 14s linear var(--d) infinite}.saga-place .glow{animation:sgGlow 2.8s ease-in-out infinite alternate}
 }
 @media (prefers-reduced-motion:no-preference){
- .saga-shot img{animation:sgPush 26s linear both}.saga-shot.behind img{animation-duration:60s}.saga-shot.cut img{animation:sgCut .5s cubic-bezier(.2,1,.3,1) both}
+ .saga-shot :is(img,canvas){animation:sgPush 26s linear both}.saga-shot.behind :is(img,canvas){animation-duration:60s}.saga-shot.cut :is(img,canvas){animation:sgCut .5s cubic-bezier(.2,1,.3,1) both}
  .saga-ask.film .saga-pic{transition:transform 1.2s cubic-bezier(.3,0,.2,1);transform-origin:50% 34%}.saga-ask.film.last .saga-pic .saga-shot:not(.behind){transition:scale 1.4s cubic-bezier(.3,0,.2,1);transform-origin:50% 40%;scale:1.12}
  .saga-ask.film .saga-opt{animation:cFade .5s ease both;animation-delay:calc(.35s + var(--i,0)*.16s)}.saga-ask.film .saga-opt.won,.saga-ask.film .saga-opt.lost{animation:none}
  .saga-ask.film .saga-qa{animation:cFade .5s ease both}.saga-ask.film.last .saga-time{animation:none}
@@ -197,11 +197,11 @@ body.saga-on{overflow:hidden}
 @keyframes sgDash{from{opacity:0;transform:translateX(-90vw) skewX(-12deg)}}@keyframes sgHop{to{transform:translateY(-3%)}}@keyframes sgHug{from{opacity:0;transform:translateX(calc((var(--i) - 1.5)*22vw))}}@keyframes sgRise{from{opacity:0;transform:translateY(60vh)}}@keyframes sgSpin{from{opacity:0;transform:rotateY(180deg) scale(.6)}}
 @keyframes sgCard{from{opacity:0;transform:translateY(12vh) rotate(3deg)}}@keyframes sgWon{40%{transform:scale(1.09) rotate(-1.4deg)}to{transform:scale(1.03)}}@keyframes sgLost{to{opacity:.35;transform:translateY(3vh) scale(.94)}}@keyframes sgBeat{50%{transform:scaleY(1.7)}}
 @keyframes sgSL{from{opacity:0;transform:translateX(24vw)}}@keyframes sgSR{from{opacity:0;transform:translateX(-24vw)}}
-@keyframes sgFlick{0%{filter:none}25%{filter:brightness(1.16)}50%{filter:brightness(.86)}75%{filter:brightness(1.08)}}@keyframes sgLoom{from{transform:translateX(-50%) scale(.86)}to{transform:translateX(-50%)}}
-@keyframes sgTap{0%,86%,92%,100%{transform:none}89%,95%{transform:translateY(-6px) rotate(-3deg)}}@keyframes sgEagle{0%,100%{transform:none}38%{transform:rotate(-9deg)}52%{transform:rotate(7deg)}80%{transform:rotate(-4deg)}}
 @keyframes sgFar{from{transform:translateX(-14px)}to{transform:translateX(14px)}}@keyframes sgMark{from{transform:translateX(-30px)}to{transform:translateX(26px)}}@keyframes sgNear{from{transform:translateX(-80px) scale(1.1)}to{transform:translateX(60px) scale(1.1)}}@keyframes sgSun{from{transform:translateY(60px)}to{transform:translateY(-30px)}}
 @keyframes sgFly{to{transform:translateX(1760px)}}@keyframes sgFloat{to{transform:translateY(-26px)}}@keyframes sgBird{from{transform:translateX(-500px)}to{transform:translate(1300px,-90px)}}@keyframes sgGlow{from{opacity:.65}}
 @keyframes sgL{from{opacity:0;transform:translateX(-8vw)}}@keyframes sgR{from{opacity:0;transform:translateX(8vw)}}@keyframes sgT{from{opacity:0;transform:scale(1.4)}}@keyframes sgUp{from{opacity:0;transform:translateY(40px)}}
 @keyframes sgRoll{from{transform:translateY(100vh)}to{transform:translateY(calc(-100% + 62vh))}}
 /* keep the keyboard hint out of the recording; every phone has Next and Skip */
 body:has(.saga-rec.on) .cine-skip{visibility:hidden}
+
+@keyframes sgBob{50%{transform:translateY(-1.4vh) rotate(1.2deg)}}@keyframes sgGlow{50%{opacity:.35}}@keyframes sgRoom{from{transform:scale(1.02)}to{transform:scale(1.12) translate(-1.5%,0)}}

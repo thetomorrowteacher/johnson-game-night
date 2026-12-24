@@ -127,7 +127,7 @@ const STING=[
  ["They gave back an hour. They could have kept it.","Write that down."],
  ["The weather man is out of business.","He was one of ours. Send flowers."],
  ["Who are they?","A family.","No. Who do they work for?"],
- ["They take orders from a cat.","So do I."],
+ ["They take orders from a cat.","Then find out what the cat wants."],
  ["Two sisters are speaking again. That's eleven years of work.","Put the family on my wall."],
  ["We've met that name before. Johnson.","1862. It was raining."],
  ["I heard a song today. I didn't choose it.","Find the station. Close it."],

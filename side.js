@@ -230,6 +230,7 @@ function phone(s,send,me){
     p.it.forEach((x,i)=>{const b=mk("button","",x[0]);b.type="button";b.setAttribute("aria-label",x[1]);const c=(i*61.8+17)%100,d=(i*37.7+i*i*7)%100;b.style.cssText=`left:${8+c*.68}%;top:${4+d*.74}%;--r:${(i*47)%50-25}deg;z-index:${i+1}`;
       press(b,()=>{if(busy||b.classList.contains("out"))return;if(i===p.f){busy=true;b.classList.add("got");buzz([30,30,60]);F.play("accept");[...z.children].forEach(q=>q!==b&&q.classList.add("out"));out({f:1,n})}
         else{busy=true;setTimeout(()=>busy=false,170);b.classList.add("out");b.style.setProperty("--x",(i%2?1:-1)*(60+i%5*20)+"vw");n++;buzz(10);F.play("tap");out({n});setTimeout(()=>b.remove(),380)}});z.append(b)})}
+  else if(p.t==="boss"&&window.GN_BOSS)P.stop=GN_BOSS.pad(p,{e,out,press,buzz,mk});   /* a boss battle draws its own (boss.js) */
   else if(p.t==="dare"){e.append(mk("p","mp-sub","Your secret dare"),mk("p","mp-order",p.x),mk("p","mp-sub","Do it before the next break. Don't show anybody."));const b=big("Got it","small");press(b,()=>{b.disabled=true;b.textContent="Shh…";out({ok:1})})}
 }
 /* the dare stays on the phone, folded up, until it's settled */

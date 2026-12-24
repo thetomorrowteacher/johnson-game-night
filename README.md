@@ -115,6 +115,7 @@ The opening plays once per visit, can be skipped, and is short on phones. People
 - `side-story.js`, `side-story.css`: ten more mini games that the season finds, each on its own night (`story:true`). Until then they stay out of every random pick.
 - Every mini game gives the crew three chances (`S.miss()` in `side.js`), except Show Out, which nobody can lose. A missed round costs one, running out of time costs one and buys more time.
 - `side-games.js`: the first 17 mini games. `side-text.js`: their questions and words, and the dares. `side.css`: how they look on the TV and the phones.
+- `boss.js` (`GN_BOSS`): the eight boss battles of the season, run by `side.js` as hidden games. `GN_BOSS.play({id})` resolves like `GN_MINI.play`, also when it's skipped. Three chances per fight: a lost round costs one and is played again, a little easier. "Boss rematch" shows up in the lobby once the story has reached one. How a boss is written is explained at the top; `boss.css` is how they look. The Chair is never seen from the front, and the Quiet can't be beaten, only held off.
 - `cpu.js`: computer players. A game answers for one with `cpu(pid)`.
 - `twists.js` (`GN_TWISTS`): the twist the family votes on before a round. It changes clocks, chances, points, XP, the world or the TV's look. `H.twist` is the one being played.
 - `beats.js` (`GN_BEATS`): cut-ins and surprise decisions inside a round. A game names its quiet phases with `quiet:["ready"]` and its own lines with `beats:{idle:[],lead:[],last:[]}`.

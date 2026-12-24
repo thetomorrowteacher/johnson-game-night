@@ -11,7 +11,7 @@
 .bx-shot>img{flex:1;min-height:0;width:100%;object-fit:contain;object-position:40% 100%;padding-top:2vh}.bx-shot.r>img{object-position:60% 100%}.bx-shot.fill>img{padding:0;object-fit:cover;object-position:50% 40%}
 .bx-words{flex:none;min-height:27vh;padding:2.4vh 7vw 3vh;border-top:.4vh solid #fff;background:#05030a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh}
 .bx-words h2{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(1.8rem,min(5vw,7.6vh),5rem);line-height:1.05;color:#fff;text-wrap:balance}.bx-words p{margin:0;font-weight:700;font-size:clamp(1.15rem,3.6vh,2.3rem);line-height:1.25;text-wrap:balance;max-width:36em}.bx-words .eyebrow{font-size:clamp(.95rem,2.4vh,1.5rem)}
-.bx-talk .bx-lives{position:relative;z-index:4}.bx-talk .bx-field{opacity:0}.bx-over .mini-top{visibility:hidden}.bx-over .bx-field{opacity:.16;transition:opacity .5s}.bx-over.bx-chairroom .bx-field{opacity:1}.bx.bx-over .mini-end{inset:0 0 11vh;z-index:2}
+.bx-talk .bx-lives,.bx-talk .bx-skip{position:relative;z-index:4}.bx-talk .bx-field{opacity:0}.bx-over .mini-top{visibility:hidden}.bx-over .bx-field{opacity:.16;transition:opacity .5s}.bx-over.bx-chairroom .bx-field{opacity:1}.bx.bx-over .mini-end{inset:0 0 11vh;z-index:2}
 .bx-room{margin:0;font-family:var(--display);font-size:clamp(1.5rem,min(4vw,6vh),3.8rem);line-height:1.1;text-wrap:balance;text-shadow:0 .4vh 0 rgba(0,0,0,.6)}.bx-rule{margin:0;font-weight:800;font-size:clamp(1.1rem,3.1vh,2rem);padding:.7vh 2.6vh;border-radius:99px;background:rgba(5,3,20,.78);text-wrap:balance}
 
 /* 1. The Feedback */
@@ -64,7 +64,7 @@
 .bx-glow{position:absolute;left:50%;top:0;bottom:-4vh;width:90vh;margin-left:-45vh;background:radial-gradient(ellipse at 50% 60%,#fff3c8,rgba(255,200,90,.5) 36%,transparent 68%);opacity:calc(var(--t,0)*.2)}
 .bx-chairroom .bx-talkbox{top:0;z-index:1}.bx-chairroom .bx-talkbox .mini-opts{width:min(92vw,164vh)}.bx-chairroom .bx-talkbox .mini-opt{min-height:8vh}.bx-over.won.bx-chairroom .bx-glow{opacity:1}
 
-.bx-skip{position:absolute;z-index:5;right:1.6vw;bottom:2vh;padding:.9vh 2.4vh;border:0;border-radius:99px;background:rgba(255,255,255,.16);color:#fff8e6;font-weight:800;font-size:clamp(.95rem,2.3vh,1.5rem);cursor:pointer}.bx-skip:hover,.bx-skip:focus-visible{background:#ffc62e;color:#15130e}.bx-over .bx-skip{display:none}
+.bx-skip{padding:.7vh 2vh;border:0;border-radius:99px;background:rgba(255,255,255,.16);color:#fff8e6;font-weight:800;font-size:clamp(.95rem,2.3vh,1.5rem);cursor:pointer}.bx-skip:hover,.bx-skip:focus-visible{background:#ffc62e;color:#15130e}
 
 /* the phone */
 #miniPad .mp-grid.c3{grid-template-columns:repeat(3,1fr)}#miniPad .mp-grid button small{flex:none;max-width:52%;font-size:.95rem;opacity:.8}

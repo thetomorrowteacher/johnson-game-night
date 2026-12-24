@@ -46,7 +46,7 @@ const LIVES=3;
 const leftSay=n=>n===1?"Last chance.":n+" chances left.";
 function begin(S,b){
   const X=S.x;X.b=b;X.i=0;X.won=0;X.lives=LIVES;X.again=false;X.rows={};X.stops=[];X.live=false;X.stop=()=>X.stops.splice(0).forEach(f=>f());
-  X.root=S.box.closest(".mg");X.field=S.mk("div","bx-field");S.box.append(X.field);X.hearts=S.mk("div","bx-lives");for(let i=0;i<LIVES;i++)X.hearts.append(S.mk("i","","♥"));X.root.querySelector(".mini-top").append(X.hearts);
+  X.root=S.box.closest(".mg");X.field=S.mk("div","bx-field");S.box.append(X.field);X.hearts=S.mk("div","bx-lives");for(let i=0;i<LIVES;i++)X.hearts.append(S.mk("i","","♥"));const skip=S.mk("button","bx-skip","Skip");skip.type="button";skip.onclick=()=>G().stop();X.root.querySelector(".mini-top").append(X.hearts,skip);
   const hearts=()=>{[...X.hearts.children].forEach((h,i)=>h.classList.toggle("gone",i>=X.lives));X.hearts.setAttribute("aria-label",leftSay(X.lives))};hearts();
   if(b.setup)b.setup(S);
   X.label=()=>"Round "+Math.min(X.i+1,b.n)+" of "+b.n;
@@ -352,8 +352,7 @@ async function play(o){
   try{
     const run=G().play({id:"boss-"+o.id,title:o.title||b.name,sub:tale?b.say:o.sub||b.sub,level:L,road:o.road,from:o.from||"story"}),m=G()._;
     if(m&&m.d.id==="boss-"+o.id){m.box.classList.add("bx","bx-"+o.id);const c=m.box.querySelector(".mini-card"),a=document.createElement("div"),h=document.createElement("p");a.className="bx-art";a.innerHTML=b.art();m.box.insertBefore(a,c);if(!tale){h.className="mini-how";h.textContent=b.say;c.append(h)}}
-    /* the TV can skip it too: Escape, or the button in the corner */
-    if(m){const x=document.createElement("button");x.type="button";x.className="bx-skip";x.textContent="Skip";x.onclick=()=>G().stop();m.box.append(x)}
+    /* the TV can skip it too: Escape, or the button next to the chances */
     document.addEventListener("keydown",esc,true);
     const r=await run;if(!r||r.id!=="boss-"+o.id)return none(o.id);
     return {id:o.id,name:b.name,won:r.won,skipped:r.skipped,stars:r.stars,best:r.best,rows:r.rows,rounds:m&&m.S&&m.S.x.done||{won:0,of:b.n,left:0}};

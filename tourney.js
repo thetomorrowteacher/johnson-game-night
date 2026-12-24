@@ -347,6 +347,8 @@ function showPick(){
   if(hasS){[["season","The season"],["free","Free play"]].forEach(([m,t])=>{const b=mk("button","trip-m",t);b.type="button";b.dataset.m=m;b.onclick=()=>setMode(m);modes.append(b)})}
   const row=mk("div","trip-row");[[3,"The quick trip"],[5,"The family night"],[7,"The long way home"]].forEach(([n,s])=>{const b=mk("button","trip-n");b.type="button";b.append(mk("b","",String(n)),mk("span","","stops"),mk("small","",s));b.onclick=()=>start(n,pick.dataset.mode==="season");row.append(b)});
   const one=mk("button","trip-one","Pick one game instead");one.type="button";one.onclick=hidePick;
+  /* somebody's birthday is near: their adventure waits in the lobby, once people have joined */
+  const party=window.GN_PARTY?GN_PARTY.offer()[0]:null;if(party){const b=mk("button","trip-on trip-party");b.type="button";b.append(mk("b","",party.label),mk("span","",party.sub));b.onclick=()=>{hidePick();GN_PARTY.come();A.launch(null)};box.append(b)}
   /* a trip from before, and everything the family has done so far */
   const old=waiting();if(old){const t=old.t,left=t.n-t.log.length,b=mk("button","trip-on");b.type="button";b.append(mk("b","","Keep going"),mk("span","",(t.season?"Your episode":"Your trip")+": "+(left?left+(left===1?" stop":" stops")+" left of "+t.n:"one last scene")+(board(t)[0]?". "+board(t)[0].name+" is ahead.":"")));b.onclick=goOn;box.append(b)}
   const done=progress();

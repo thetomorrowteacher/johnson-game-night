@@ -1,0 +1,66 @@
+/* The home screen's two ways in (Story Mode and Free Play), the way back to it, the refresh notices and the phones' microphone. See home.js and saga-mics.js. */
+.ways{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 0 16px}
+.way{min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:18px 20px;border-radius:20px;text-align:left;white-space:normal;background:#22e3ff;color:#0c0820;box-shadow:0 5px 0 #0b7f96}
+.way b{font-family:"Bowlby One","Arial Black",sans-serif;font-weight:400;font-size:1.6rem;line-height:1.1}
+.way span{font-weight:700;font-size:1rem;line-height:1.3}
+.way.free{background:#ffc46e;box-shadow:0 5px 0 #97611a}
+.way:focus-visible{outline:4px solid #fff;outline-offset:3px}
+.way.free[aria-expanded=true]{box-shadow:0 5px 0 #97611a,0 0 0 4px #fff}
+body:not(.way-free) :is(#freeList,.free-only),body.way-free .ways-only{display:none}
+.free-top{justify-content:center;margin:4px 0 14px}
+#freeList{scroll-margin-top:12px}
+#vHome>.hero-row{margin:0 0 16px}
+/* on a phone the two ways and the PIN are the first screen, whichever way it is held */
+@media (max-width:700px){
+  .in-ship:not(.cpit-on) .hero{min-height:0;padding:0 16px 118px}.in-ship:not(.cpit-on) .hero-logo{width:min(200px,48vw)}.hero .hub-title{font-size:min(3.1rem,13vw)}
+  .ways{gap:10px}.way{padding:14px}.way b{font-size:min(1.35rem,5.6vw)}.way span{font-size:.92rem}
+}
+@media (max-width:700px) and (max-height:700px){.hero :is(.hub-presents,.sub){display:none}}
+@media (orientation:landscape) and (max-height:480px){
+  .in-ship:not(.cpit-on) .hero{min-height:0;padding:0 16px 8px;border-radius:0}.in-ship:not(.cpit-on) .hero::before,.in-ship:not(.cpit-on) .hero::after,.hero :is(.hero-logo,.hub-presents,.sub){display:none}
+  .hero .hub-title{font-size:min(2.6rem,12vh)}.way{padding:14px 18px}.join-hero{padding:14px 18px}
+}
+/* in the cockpit the two ways lie on the desk, and the games come out for free play */
+.cpit-ways{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:1.4vh}
+.cpit-ways .way{padding:1.2vh 2vh;border-radius:1.8vh;gap:.6vh;box-shadow:0 .7vh 0 #0b7f96}
+.cpit-ways .way.free{box-shadow:0 .7vh 0 #97611a}
+.cpit-ways .way b{font-size:max(18px,min(3.8vh,2.3vw))}.cpit-ways .way span{font-size:max(12px,min(2vh,1.25vw))}
+.cpit-links button{flex:1 1 auto}
+body:not(.way-free) :is(.cpit-reel,.cpit-go),body.way-free .cpit-ways{display:none}
+
+/* the way back, beside full screen */
+.exit-btn[hidden]{display:none}
+.exit-btn.asking .fs-label{display:inline!important}
+
+/* a newer version is online */
+.new-note{position:fixed;z-index:97;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 24px);padding:10px 10px 10px 20px;border-radius:18px;background:#120b2c;color:#fff8e6;box-shadow:inset 0 0 0 3px #22e3ff,0 10px 30px rgba(0,0,0,.5);font-weight:800;line-height:1.25}
+.new-note button{flex:none;min-height:44px;background:#22e3ff;color:#0c0820;box-shadow:none}
+body.tv .new-note{font-size:1.3rem}
+/* the episode is over */
+.ep-over{text-align:center;box-shadow:0 0 0 5px #22e3ff,0 14px 40px rgba(0,0,0,.4)}
+.ep-over h3{margin:0 0 6px;font-size:1.6rem}.ep-over .row{justify-content:center;margin-top:14px;gap:12px}
+.ep-over .btn-big{width:auto;max-width:100%}
+
+/* season night without a recording: one press starts it */
+.saga-ask-rec{position:fixed;z-index:95;left:1.4vw;top:1.6vh;min-height:44px;padding:0 18px;border-radius:99px;background:rgba(18,11,44,.92);color:#fff8e6;box-shadow:inset 0 0 0 2px rgba(255,248,230,.6);font-weight:800;font-size:1rem}
+.saga-ask-rec::before{content:"";display:inline-block;width:12px;height:12px;margin-right:9px;border-radius:50%;background:#ff4d5e}
+.saga-cant{align-self:center;font-weight:700;color:#fff8e6}
+
+/* these sit where the logo is, and the Home button already does its job */
+body:has(.saga-rec.on,.saga-ask-rec) header.top .logo{visibility:hidden}
+/* last night's recording waits beside the picker, not on top of it */
+body:has(.trip) .saga-save{top:2.4vh;bottom:auto}
+
+/* the phone's microphone */
+.mic-card{position:fixed;z-index:98;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:18px;border-radius:20px;display:flex;flex-direction:column;gap:10px;background:#120b2c;color:#fff8e6;box-shadow:inset 0 0 0 4px #ffc62e,0 14px 50px rgba(0,0,0,.6)}
+.mic-card b{font-size:1.25rem;line-height:1.2}.mic-card p{margin:0;font-weight:600;line-height:1.4}
+.mic-card button{width:100%}.mic-card .btn-chalk{color:#fff8e6}
+.mic-pill{position:fixed;z-index:60;left:calc(12px + env(safe-area-inset-left));top:calc(27px + env(safe-area-inset-top));display:flex;align-items:center;gap:8px;min-height:36px;padding:0 13px;border-radius:99px;background:rgba(18,11,44,.94);color:#e6dfff;box-shadow:0 0 0 2px rgba(230,223,255,.35);font-weight:800;font-size:.82rem;line-height:1.1}
+.mic-pill i{flex:none;width:11px;height:11px;border-radius:50%;background:#8b80b5}
+.mic-pill.on{background:#c8102e;color:#fff;box-shadow:0 0 0 2px #fff}.mic-pill.on i{background:#fff}
+body:has(.mic-pill) header.top .logo{visibility:hidden}body:has(.mic-pill) header.top :is(.conn,.round-tag){display:none}
+@media (prefers-reduced-motion:no-preference){.mic-pill.on i{animation:micOn 1.1s ease-in-out infinite alternate}@keyframes micOn{to{opacity:.25}}}
+@media (orientation:landscape) and (max-height:500px){
+  .mic-card{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;width:min(680px,calc(100vw - 24px));padding:14px}.mic-card :is(b,p){grid-column:1/-1}
+  }
+@media (max-height:500px),(max-width:700px){header.top .logo-text{display:none}}

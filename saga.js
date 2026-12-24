@@ -590,7 +590,7 @@ const CALM={copycat:["talk"],flaugin:["clues","talk"],agenda:["talk"],glitch:["t
 let plan=null,brk=null,ticker=0;
 function phase(game,p,round){
   const t=T();if(!t||t.done)return;const g=open();plan=null;
-  if(REC())REC().keep(p==="result"?14:9);
+  if(REC())REC().keep(p==="result"?14:9,p!=="result");
   if(p==="lobby"||game!==t.plan[t.i])return;
   if(g.stop!==t.i){g.stop=t.i;g.mid=0;g.brk=0;g.brkAt=0}
   const retry=p==="result"&&t.stop==="retry",br=retry||(BREAK[game]||[]).includes(p)||p==="roundEnd";
@@ -630,11 +630,12 @@ async function mid(x){
 /* Everybody gets one question that only they see. It comes back in the credits. */
 function secrets(){const g=G();if(!g||!g.did.cost)return {};const out={};crew().forEach(p=>{if(g.sec[p.name]==null)g.sec[p.name]=turn("secret",TK.SECRET);if(g.ans[p.name]==null)out[p.pid]=g.sec[p.name]});return out}
 function pub(){
-  const g=G();if(!g)return null;const s=sheet,rest=["lobby","result"].includes(A.H.phase)&&!s&&!mini();
+  const g=G(),s=sheet,rest=["lobby","result"].includes(A.H.phase)&&!s&&!mini(),mic=REC()&&REC().micPub?REC().micPub(rest):null;if(!g)return mic?{mic}:null;
   return {e:where(g.n),t:ep().t,ask:s?{id:s.id,q:s.o.q,o:s.o.opts.map(x=>[x.label,x.sub||""]),secs:s.secs,strip:s.strip,p:s.pic,say:!!s.o.say,done:s.closed,v:s.votes,r:s.rule||undefined,f:s.feel}:null,
-    sec:rest?secrets():null};
+    sec:rest?secrets():null,mic:mic||undefined};
 }
 function act(p){
+  if(p.k==="rtc"){if(window.GN_MICS)GN_MICS.signal(p.pid,p.s);return}
   const g=G();if(!g)return;
   if(p.k==="v"&&sheet&&p.id===sheet.id)return sheet.vote(p.pid,Number(p.i));
   if(p.k==="calm"){FE.calm();if(sheet){delete sheet.feel;save()}return}
@@ -645,6 +646,7 @@ function act(p){
 let pb=null,pkey="",pt=0,ph=0,mine={};
 function clearPhone(){if(pb)pb.remove();pb=null;pkey="";clearInterval(pt);clearTimeout(ph);document.body.classList.remove("saga-on")}
 function phone(s,send,pid){
+  if(window.GN_MICS)GN_MICS.phone(s&&s.mic||null,send);
   const a=s&&s.ask&&s.ask.done==null?s.ask:null,sec=s&&!a&&s.sec&&pid!=null&&s.sec[pid]!=null&&mine["s"+s.sec[pid]]==null?s.sec[pid]:null;
   if(!a&&sec==null){if(pb)clearPhone();return}
   const key=a?a.id:"sec"+sec;if(key===pkey&&pb&&pb.isConnected){if(a&&!a.f&&pb.querySelector){clearTimeout(ph);pb.querySelectorAll(".feel-phone,.feel-calm:not(:disabled)").forEach(e=>e.remove())}return}   /* somebody else asked for calm */
@@ -696,6 +698,6 @@ const openAll=()=>{DB().set("found",Object.assign(DB().get("found",{}),{"*":1}))
 /* something the family decided outside the story (beats.js): it goes in the credits too */
 function note(kind,x){const g=on()&&G();if(g&&x&&x.q&&g.picks.length<24){g.picks.push({q:String(x.q),a:String(x.a),tr:"",by:"",no:[]});A.saveHost()}}
 function lobby(){const t=T();return t&&t.season&&!t.done&&!t.opened?{eyebrow:where(season().n),title:epOf(season().n).t,say:epOf(season().n).open[0]}:null}
-return {init(a){A=a;if(A.store&&"music" in ST)ST.music=()=>A.store.get("music",true)!==false;clearInterval(ticker);ticker=setInterval(tick,250);if(REC())REC().init(a)},begin,between,finale,phase,pub,act,phone,card,lobby,lineId,reset,hush,chan,note,found,opened,openAll,out,mode,
+return {init(a){A=a;if(A.store&&"music" in ST)ST.music=()=>A.store.get("music",true)!==false;clearInterval(ticker);ticker=setInterval(tick,250);if(REC())REC().init(a)},begin,between,finale,phase,pub,act,phone,card,lobby,lineId,reset,hush,chan,note,found,now(){const t=A&&A.H&&A.H.tour,n=t&&t.season&&!t.done&&t.saga?t.saga.n:season().n;return Object.assign({},epOf(n),{n})},opened,openAll,out,mode,
   _:{get A(){return A},season,epOf,ask,scene,doors,G,busy,deal,split,later,quest,timeTrip,emerge,caught,thread,wayIn,lastVote,fork,lastNight,road,change,skip:()=>stage&&stage.end()}};
 })();

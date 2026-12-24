@@ -97,3 +97,26 @@ body:not(.tv) #vPlayer{overflow-x:clip;overflow-clip-margin:20px}
   /* a vote: the choices side by side */
   #goBar.vote{flex-flow:row wrap;align-content:center;padding:12px 16px}#goBar .gb-title{flex:1 0 100%;font-size:1.4rem}#goBar.vote .gb-card{flex:1 1 0;min-width:0}#goBar.vote .gb-card img{width:72px;height:58px}#goBar.vote .gb-card b{font-size:1.08rem}#goBar.vote .gb-card small{font-size:.9rem}
 }
+/* the PIN and the game's name are on the page already: a narrow top row is for the buttons */
+@media (max-width:520px){body:not(.tv) header.top .round-tag{display:none}}
+/* a question for one person is a sheet as wide as the phone (it shared its class name with the secret cards) */
+.saga-phone.secret{width:auto;max-width:none;aspect-ratio:auto;height:auto;min-height:0;place-items:initial;border-radius:22px 22px 0 0;text-align:left;cursor:auto;background-image:none;touch-action:auto}
+@media (orientation:landscape) and (max-height:500px){
+  /* a story question: who asks and what they ask on the left, the answers on the right */
+  .saga-phone.big{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-auto-rows:min-content;align-content:center;gap:8px 20px;padding:12px max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left))}
+  .saga-phone.big>*{grid-column:1;margin:0}.saga-phone.big h2,.saga-phone.big.film h2{margin:0;padding:0;font-size:1.4rem}
+  .saga-phone.big .saga-po{grid-column:2;grid-row:1/span 9;align-self:center;gap:10px}.saga-phone.big .saga-pp{min-height:0;height:46vh;margin:-12px 0 0 -16px;border:0;background:none}
+  .saga-phone.big .saga-opt:is(*,.o1,.o2,.o3){min-height:56px;padding:9px 14px}.saga-phone.big:has(.o3) .saga-po{gap:7px}.saga-phone.big:has(.o3) .saga-opt{min-height:48px;padding:6px 14px}
+  .saga-phone .saga-opt small{font-size:.88rem;line-height:1.2}
+  /* the walkthroughs: the words and Next on the left, the thing to try on the right */
+  .wk:not(.wait){gap:6px;padding:8px max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left))}
+  .wk .wk-mid{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto auto 1fr auto;gap:6px 20px}
+  .wk .wk-mid>*{grid-column:1}.wk .wk-mid>.wk-stage{grid-column:2;grid-row:1/span 4}.wk h2{font-size:1.4rem;margin:0}.wk-say{font-size:1rem;line-height:1.32}.wk-note{min-height:1.4em;justify-content:flex-start;text-align:left}.wk .wk-next{align-self:end;min-height:48px;padding-block:10px}
+  /* mini games and bosses: the whole height, between Skip on the right and the dare on the left */
+  #miniPad{padding:calc(10px + env(safe-area-inset-top)) max(168px,calc(16px + env(safe-area-inset-right))) calc(14px + env(safe-area-inset-bottom)) max(168px,calc(16px + env(safe-area-inset-left)));justify-content:safe center!important}
+  body.has-mini #goBar:not(.vote) button{padding:8px 14px;font-size:.9rem}#dareChip{max-width:136px}
+  #miniPad .mp-grid.c1:has(>:nth-child(4)){grid-template-columns:1fr 1fr}#miniPad .mp-grid.tall button{min-height:60vh}
+  #miniPad .mp-mash{flex:none;height:56vh}#miniPad .mp-q{font-size:1.1rem}#miniPad .mp-order{font-size:1.5rem;padding:10px 16px}
+  #miniPad .mp-grid:has(>:nth-child(9)){gap:8px}#miniPad .mp-grid:has(>:nth-child(9)) button{min-height:48px}#miniPad.p-say{gap:6px}#miniPad.p-say .mp-grid{gap:9px}#miniPad.p-say .mp-sub{font-size:1rem}
+  #miniPad.p-shapes{display:grid;grid-template-columns:1fr 1.3fr;grid-template-rows:auto 1fr;align-items:center}#miniPad.p-shapes .mp-q{grid-column:1/-1;text-align:center}
+}

@@ -35,7 +35,10 @@ async function arm(){
   try{stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30,width:{ideal:1920},height:{ideal:1080}},audio:{suppressLocalAudioPlayback:false},preferCurrentTab:true,selfBrowserSurface:"include",surfaceSwitching:"exclude"})}catch(e){stream=null;return false}
   stream.getVideoTracks()[0].addEventListener("ended",()=>{const live=rec;stream=null;if(live)halt().then(()=>offer(false));quiet();paintBtn()});
   /* the TV's own sound and the phones' microphones, in one track */
-  try{const C=window.AudioContext||window.webkitAudioContext;ctx=new C();out=ctx.createMediaStreamDestination();if(stream.getAudioTracks().length)ctx.createMediaStreamSource(new MediaStream(stream.getAudioTracks())).connect(out);if(ctx.state==="suspended")ctx.resume().catch(()=>{});if(MICS())MICS().into(ctx,out)}catch(e){ctx=out=null}
+  try{const C=window.AudioContext||window.webkitAudioContext;ctx=new C();out=ctx.createMediaStreamDestination();
+    /* music and voices together can be louder than a file allows: this holds the peaks down */
+    const lim=ctx.createDynamicsCompressor();lim.threshold.value=-6;lim.knee.value=6;lim.ratio.value=12;lim.attack.value=.003;lim.release.value=.2;lim.connect(out);
+    if(stream.getAudioTracks().length)ctx.createMediaStreamSource(new MediaStream(stream.getAudioTracks())).connect(lim);if(ctx.state==="suspended")ctx.resume().catch(()=>{});if(MICS())MICS().into(ctx,lim)}catch(e){ctx=out=null}
   return true;
 }
 function quiet(){hearing=false;if(MICS())MICS().into(null,null);if(ctx)ctx.close().catch(()=>{});ctx=out=null;if(A&&A.H&&A.broadcast)A.broadcast()}

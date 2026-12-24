@@ -404,7 +404,7 @@ function showPick(want){
   /* a trip from before, and everything the family has done so far */
   const old=waiting();if(old&&!!old.t.season===(want==="season")){const t=old.t,left=t.n-t.log.length,b=mk("button","trip-on");b.type="button";b.append(mk("b","","Keep going"),mk("span","",(t.season?"Your episode":"Your trip")+": "+(left?left+(left===1?" stop":" stops")+" left of "+t.n:"one last scene")+(board(t)[0]?". "+board(t)[0].name+" is ahead.":"")));b.onclick=goOn;box.append(b)}
   const done=progress();
-  if(hasS)box.append(slot);box.append(row,note,one);setMode(hasS&&want==="season"?"season":"free");pick.append(bg,crew,box);document.body.append(pick);
+  if(hasS)box.append(slot);box.append(row,note,one);if(want==="season"&&window.GN_KEEP&&GN_KEEP.button){const b=GN_KEEP.button();if(b)box.append(b)}setMode(hasS&&want==="season"?"season":"free");pick.append(bg,crew,box);document.body.append(pick);
   document.addEventListener("keydown",keys,true);if(done)box.append(done);setTimeout(()=>{if(pick)(pick.querySelector(".trip-on")||row.children[1]).focus({preventScroll:true})},60);A.FX.play("swoosh");
 }
 /* who is ahead: trip points first, then this game's score */

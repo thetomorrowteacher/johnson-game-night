@@ -9,6 +9,7 @@ window.GN_HOME=(function(){
 let A=null,way="",fresh=false,pill=null,last=0;
 const $=id=>document.getElementById(id);
 const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const KEEP=()=>window.GN_KEEP;   /* comics and cartoons of the night (keep.js), when they are there */
 const SAGA=()=>window.GN_SAGA,REC=()=>window.GN_SAGA_REC;
 
 /* ---------- story mode or free play ---------- */
@@ -31,7 +32,7 @@ async function check(){
 }
 /* The notice stays away while a round, a scene or a recording is on. */
 function paint(){
-  const show=fresh&&A&&A.quiet()&&!document.body.dataset.making&&!(REC()&&REC().live())&&!document.querySelector(".cine,.tut,.trip,.saga-scene,.saga-credits,.saga-phone,.wk,.mg,.cpit-gate,dialog[open]");
+  const show=fresh&&A&&A.quiet()&&!document.body.dataset.making&&!(window.GN_SHIP&&GN_SHIP.playing())&&!(KEEP()&&KEEP().playing&&KEEP().playing())&&!(REC()&&REC().live())&&!document.querySelector(".cine,.tut,.trip,.saga-scene,.saga-credits,.saga-phone,.wk,.mg,dialog[open]");
   if(!show){if(pill)pill.remove();pill=null;return}
   if(pill)return;pill=mk("div","new-note");pill.setAttribute("role","status");const b=mk("button","btn-small","Refresh");b.type="button";b.onclick=()=>refresh(b);
   pill.append(mk("span","","There's a new version of Game Night."),b);document.body.append(pill);
@@ -52,6 +53,7 @@ function over(){
   const p=mk("div","panel ep-over"),e=SAGA()&&SAGA().now&&SAGA().now(),row=mk("div","row");
   p.append(mk("h3","","That's the end of the episode"),mk("p","sub",(e?"Next is episode "+e.n+", “"+e.t+"”. ":"")+"Refresh the screen to start it."+(REC()&&REC().waiting()?" Your recording stays on this computer until you save it.":"")));
   window.GN_AFTER.filter(x=>x&&x.label&&x.run&&(!x.ready||x.ready())).forEach(x=>{const b=mk("button","btn-felt",x.label);b.type="button";b.onclick=()=>x.run();row.append(b)});
+  const k=KEEP()&&KEEP().row&&KEEP().row();if(k)p.append(k);
   const r=mk("button","btn-big ep-next","Refresh for the next episode");r.type="button";r.onclick=()=>refresh(r,"story");row.append(r);p.append(row);return p;
 }
 

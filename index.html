@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Audiowide&family=Black+Ops+One&family=Bungee&family=Orbitron:wght@900&family=Oxanium:wght@800&family=Pirata+One&family=Press+Start+2P&family=Righteous&family=Zen+Dots&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Audiowide&family=Black+Ops+One&family=Bungee&family=Orbitron:wght@900&family=Oxanium:wght@800&family=Pirata+One&family=Playfair+Display:wght@800&family=Press+Start+2P&family=Righteous&family=Zen+Dots&display=swap">
 <style>
 /* Layout: a lavender-to-sky "game table" with white playing cards; phones get one column, the host/TV screen widens to two. */
 :root{
@@ -892,6 +892,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <link rel="stylesheet" href="boss.css?v=202612240600">
 <link rel="stylesheet" href="side-story.css?v=202612240600">
 <link rel="stylesheet" href="games/ride.css?v=202612240600">
+<link rel="stylesheet" href="games/story-games.css?v=202612240600">
 </head>
 <body>
 <script>try{if(!sessionStorage.getItem("gn:intro")&&!/[?&]pin=/i.test(location.search)&&!/^#[A-Za-z]{4}$/.test(location.hash))document.documentElement.classList.add("intro-on")}catch(e){}</script>
@@ -1023,6 +1024,58 @@ button.uc{cursor:pointer;transition:transform .12s ease}
           <p class="game-desc">Thirteen courses, from Neo Memphis and the Moon to Mansa Musa's Timbuktu and Big Mama's backyard. Turn your phone like a steering wheel, flip off the ramps, throw a house slipper, and send Sahab to sit on the leader's windshield.</p>
           <p class="seats">1 to 30 players, 8 on the grid</p>
           <div class="row"><button data-host="racer">Host on the TV</button></div>
+        </div>
+      </article>
+      <article class="game-tile" data-game="court">
+        <div class="game-art parallax" data-parallax aria-hidden="true">
+          <img class="parallax-img" src="tiles/court.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
+          <span class="place-tag">The Core Hub, courtroom mode</span>
+          <span class="art-tag">Judge Sahab presiding</span>
+        </div>
+        <div class="game-body">
+          <h3 class="game-name">Order in the <span>Court</span></h3>
+          <p class="game-desc">One of you is charged with something silly. Two sides argue it out loud with the evidence on their phones, everybody else is the jury, and the cat has the gavel. Watch his patience. He has three paws of it.</p>
+          <p class="seats">3 to 30 players</p>
+          <div class="row"><button data-host="court">Host on the TV</button></div>
+        </div>
+      </article>
+      <article class="game-tile" data-game="heist">
+        <div class="game-art parallax" data-parallax aria-hidden="true">
+          <img class="parallax-img" src="tiles/heist.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
+          <span class="place-tag">The Banneker's kitchen, seen from the floor</span>
+          <span class="art-tag">Small crew, big crumbs</span>
+        </div>
+        <div class="game-body">
+          <h3 class="game-name">The Smallest <span>Heist</span></h3>
+          <p class="game-desc">You're the size of an ant, and the kitchen belongs to giants. Each phone sees a different piece of the map: the guards, the walls, the keys, the traps. The TV shows only the crew. Talk each other through before the lights come on.</p>
+          <p class="seats">2 to 30 players</p>
+          <div class="row"><button data-host="heist">Host on the TV</button></div>
+        </div>
+      </article>
+      <article class="game-tile" data-game="rush">
+        <div class="game-art parallax" data-parallax aria-hidden="true">
+          <img class="parallax-img" src="tiles/rush.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
+          <span class="place-tag">Bay Street, the last night of the world</span>
+          <span class="art-tag">Drum, bell, horn, dance</span>
+        </div>
+        <div class="game-body">
+          <h3 class="game-name">Rush <span>!</span></h3>
+          <p class="game-desc">A Junkanoo parade, and every phone is a part of the band: goatskin drum, cowbell, horn, dancer. Hold the groove together, answer the call, and bring the sun back up.</p>
+          <p class="seats">2 to 30 players</p>
+          <div class="row"><button data-host="rush">Host on the TV</button></div>
+        </div>
+      </article>
+      <article class="game-tile" data-game="chairs">
+        <div class="game-art parallax" data-parallax aria-hidden="true">
+          <img class="parallax-img" src="tiles/chairs.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
+          <span class="place-tag">The long table, by candlelight</span>
+          <span class="art-tag">Nine seats, eight names</span>
+        </div>
+        <div class="game-body">
+          <h3 class="game-name">Nine <span>Chairs</span></h3>
+          <p class="game-desc">Somebody mixed up the dinner table. Every phone holds different clues about who sat where, so put them together out loud and seat everybody before the candles burn down.</p>
+          <p class="seats">2 to 30 players</p>
+          <div class="row"><button data-host="chairs">Host on the TV</button></div>
         </div>
       </article>
       <article class="game-tile" data-game="ride">
@@ -1381,6 +1434,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <script src="sfx.js?v=202612240600"></script>
 <script src="avatars.js?v=202612240600"></script>
 <script src="worlds.js?v=202612240600"></script>
+<script src="games/story-worlds.js?v=202612240600"></script>
 <script src="places.js?v=202612240600"></script>
 <script src="save.js?v=202612240600"></script>
 <script src="go.js?v=202612240600"></script>
@@ -1413,6 +1467,15 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <script src="games/ladder.js?v=202612240600"></script>
 <script src="games/sort-words.js?v=202612240600"></script>
 <script src="games/sort.js?v=202612240600"></script>
+<script src="games/story-kit.js?v=202612240600"></script>
+<script src="games/court-cases.js?v=202612240600"></script>
+<script src="games/court.js?v=202612240600"></script>
+<script src="games/heist-maps.js?v=202612240600"></script>
+<script src="games/heist.js?v=202612240600"></script>
+<script src="games/rush-band.js?v=202612240600"></script>
+<script src="games/rush.js?v=202612240600"></script>
+<script src="games/chairs-seats.js?v=202612240600"></script>
+<script src="games/chairs.js?v=202612240600"></script>
 <script src="games/buckets.js?v=202612240600"></script>
 <script src="link.js?v=202612240600"></script>
 <script src="games/run-stages.js?v=202612240600"></script>

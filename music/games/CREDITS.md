@@ -27,10 +27,10 @@ These songs were made earlier on the same family account and kept on the family'
 | Quantum Menu | Secret Agenda | `agenda-*` |
 | Glass Interface Drift | Vibe Check | `wave-*` |
 | Alien Heart Frequencies (1) | Flaugin | `flaugin-*` |
-| PS5 Hyperglass HUD | Locked In | `escape-*` |
-| Gravity In Slow Motion | Talmbout | `taboo-*` |
+| PS5 Hyperglass HUD | Locked In; other parts of it in The Smallest Heist | `escape-*`, `heist-*` |
+| Gravity In Slow Motion | Talmbout; other parts of it in Nine Chairs | `taboo-*`, `chairs-*` |
 | Alien Heart Frequencies | RuleBreakers | `rules-*` |
-| Neon Ghost in My Chest | Man Gone | `mafia-*` |
+| Neon Ghost in My Chest | Man Gone; other parts of it in Order in the Court | `mafia-*`, `court-*` |
 | Gravity In Your Eyes | Parrot | `copycat-*` |
 
 These replace the ACE Music files of the same names listed further down. A few ACE cues are still in this folder but nothing plays them: `agenda-reward`, `agenda-transition`, `chess-reward`, `chess-transition`, `dnd-reward`, `dnd-transition`, `escape-reward`, `escape-transition`, `flaugin-gotaway`, `flaugin-reward`, `flaugin-suspicion`, `flaugin-transition`, `glitch-reward`, `glitch-transition`, `home-transition`.

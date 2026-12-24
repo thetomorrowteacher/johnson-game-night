@@ -8,7 +8,7 @@
      GN_SIDE.between(o)  what a break brings (called by tourney.js)                 GN_SIDE.mix(n)   n mini games in a row, from the lobby
 
    The games themselves are in side-games.js, their words in side-text.js. A mini game is an entry in GN_MINI_GAMES:
-     {id, name, tag, kinds, secs, say, bed:[suite, scene] or null for silence, bg, people: fewest phones it needs,
+     {id, name, tag, kinds, secs, say, bed:[suite, scene] (or a function that says so) or null for silence, bg, people: fewest phones it needs,
       start(S), tap(S,p,m): p sent m from a phone, tick(S): ten times a second, cpu(S,p): four times a second, returns a tap or null, end(S): time is up}
    Everybody shares three chances per game (chances: another number, 0 for none; hidden games have none unless they ask). A game spends one with
    S.miss(), true when that was the last. When a game with secs runs out of time that costs one too, and the clock gets more time, until
@@ -103,7 +103,7 @@ function stage(){
   const full=d.chances!=null?d.chances:d.hidden?0:3;let left=full;
   const paint=lost=>{lives.textContent="";lives.setAttribute("role","img");lives.setAttribute("aria-label",left+" of "+full+" chances left");for(let i=0;i<full;i++)lives.append(mk("i",i<left?"":"gone"+(lost&&i===left?" pop":"")))};
   if(full)paint();else lives.hidden=true;
-  const S={pl,hum:pl.filter(p=>!p.cpu),L:M.L,secs:M.o.secs&&!d.fixed?Math.max(15,Math.min(60,M.o.secs)):d.secs,box,mk,AV:A.AV,reduce,pick,shuffle:A.shuffle,snd,tone,turn,T:window.GN_SIDE_TEXT,o:M.o,x:{},
+  const S={music:()=>A.music(),pl,hum:pl.filter(p=>!p.cpu),L:M.L,secs:M.o.secs&&!d.fixed?Math.max(15,Math.min(60,M.o.secs)):d.secs,box,mk,AV:A.AV,reduce,pick,shuffle:A.shuffle,snd,tone,turn,T:window.GN_SIDE_TEXT,o:M.o,x:{},
     lv:(a,b)=>a+(b-a)*(my.L-1)/9,
     get t(){return (Date.now()-my.t0)/1000},get left(){return S.secs-S.t},
     pad(p,map){my.pad=p;my.pads=map||null;sync()},
@@ -238,7 +238,7 @@ function chip(x){let c=document.getElementById("dareChip");if(!x){if(c)c.remove(
 
 return {init(a){A=a;if(window.GN_SIDE)GN_SIDE.init(a)},play,playing:()=>!!M,stop:()=>close(null),pub,act,phone,sync,turn,
   /* the music while one is on: [suite, scene], or null for silence */
-  bed:()=>M&&!M.quiet&&M.d.bed||null,
+  bed:()=>{const b=M&&!M.quiet&&M.d.bed;return (typeof b==="function"?b(M):b)||null},
   has:id=>DEFS().some(d=>d.id===id),list:()=>DEFS().filter(d=>!d.hidden&&found(d)).map(d=>({id:d.id,name:d.name,tag:d.tag,min:d.people||1,say:d.say})),stat,get _(){return M}};
 })();
 

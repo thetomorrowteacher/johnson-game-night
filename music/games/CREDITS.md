@@ -17,21 +17,45 @@ These songs were made earlier on the same family account and kept on the family'
 
 | Song | Plays in | Files |
 |---|---|---|
-| Gamma Portals | Dungeons & Johnsons; other parts of it in Get It Together | `dnd-*`, `sort-*` |
+| Gamma Portals | Dungeons & Johnsons | `dnd-*` |
 | Alien Checkpoint | Run It Back | `runback-*` |
 | Gravity Glitch Gospel | Run the Block | `floor-*` |
 | Neon Halo | Buckets | `buckets-*` |
 | Orbital Mindstream | Stack | `uno-*` |
-| Orbital Mindstream, other parts of the song | Ride Out | `ride-*` |
 | Quantum HUD Drift | Switch It | `ladder-*` |
 | Quantum Menu | Secret Agenda | `agenda-*` |
 | Glass Interface Drift | Vibe Check | `wave-*` |
 | Alien Heart Frequencies (1) | Flaugin | `flaugin-*` |
-| PS5 Hyperglass HUD | Locked In; other parts of it in The Smallest Heist | `escape-*`, `heist-*` |
-| Gravity In Slow Motion | Talmbout; other parts of it in Nine Chairs | `taboo-*`, `chairs-*` |
+| PS5 Hyperglass HUD | Locked In | `escape-*` |
+| Gravity In Slow Motion | Talmbout | `taboo-*` |
 | Alien Heart Frequencies | RuleBreakers | `rules-*` |
-| Neon Ghost in My Chest | Man Gone; other parts of it in Order in the Court | `mafia-*`, `court-*` |
+| Neon Ghost in My Chest | Man Gone | `mafia-*` |
 | Gravity In Your Eyes | Parrot | `copycat-*` |
+
+Twenty more were made on December 24, 2026 and cut the same way. Two takes of each were made; the one in use was picked by measuring how it holds up as a loop, not by ear. The prompts name no artist, song or film. The story song was stretched to 92.3 beats a minute, so it is in step with the story's mood music.
+
+| Song | Plays in | Files |
+|---|---|---|
+| Story theme | Story scenes and episode titles | `story-*` |
+| Good ending | The big endings of the story, the credits of the last episode, a won story moment | `victory-main`, `story-win` |
+| Quiet ending | The tender endings of the story | `heart-*` |
+| Destination vote | Choosing where the ship goes next | `decision-*` |
+| End credits | The credits of an episode | `credits-main` |
+| The Static | The Chair's room, and the endings that belong to the Static | `static-*` |
+| The Chair | The last boss fight; it grows with every round | `showdown-*` |
+| Loud bosses | The Feedback, The Switchboard, The Yes Men, The Old Argument | `loud-*` |
+| Quiet bosses | The Long Hallway, Lullaby, The House That Won't Let Go | `lull-*` |
+| Order in the Court | Order in the Court | `court-*` |
+| The Smallest Heist | The Smallest Heist | `heist-*` |
+| Rush! | Its opening and its win. The music of a round is made in the browser, because it is timed to the taps | `rush-*` |
+| Nine Chairs | Nine Chairs | `chairs-*` |
+| Get It Together | Get It Together | `sort-*` |
+| Kwanzaa | The ship during Kwanzaa | `kwanzaa-main` |
+| New Year's | The ship on New Year's | `newyear-*` |
+| Dignity | The ship on MLK Day and in Black History Month | `dignity-main` |
+| Birthday | The ship on a birthday | `birthday-*` |
+| Love | The ship on Valentine's and the anniversary | `love-main` |
+| Ride Out | Ride Out | `ride-*` |
 
 These replace the ACE Music files of the same names listed further down. A few ACE cues are still in this folder but nothing plays them: `agenda-reward`, `agenda-transition`, `chess-reward`, `chess-transition`, `dnd-reward`, `dnd-transition`, `escape-reward`, `escape-transition`, `flaugin-gotaway`, `flaugin-reward`, `flaugin-suspicion`, `flaugin-transition`, `glitch-reward`, `glitch-transition`, `home-transition`.
 

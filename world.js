@@ -17,7 +17,7 @@ const AIR={glitch:"rain",dnd:"ember",chess:"bit",uno:"bit",ladder:"bit",copycat:
 function air(id,v){const k=v&&PL()&&PL().has(v)?PL().air(v):AIR[id];if(!k||reduce)return "";const n=k==="rain"?34:18,sp={rain:[.6,.5],ember:[6,6],bit:[5,5],spore:[9,9],sand:[2.4,2.6],dust:[14,10]}[k];
   return `<div class="w-fx ${k}">${R(n,i=>`<i style="left:${(rnd(i,7)*104-2).toFixed(1)}%;top:${k==="rain"?-14:(rnd(i,6)*100).toFixed(1)}%;animation-delay:-${(rnd(i,8)*(sp[0]+sp[1])).toFixed(2)}s;animation-duration:${(sp[0]+rnd(i,9)*sp[1]).toFixed(2)}s"></i>`)}</div>`}
 const PL=()=>window.GN_PLACES;
-const pic=(id,v)=>!has(id)?"":v&&PL()&&PL().has(v)?PL().art(v):PAINTED[id]?`<img src="${PAINTED[id]}" alt="">${OVER[id]||""}`:SCENES[id](v);
+const pic=(id,v)=>!has(id)?"":v&&PL()&&PL().has(v)?PL().art(v):PAINTED[id]?`<img src="${GN_EDITION.art(PAINTED[id])}" alt="">${OVER[id]||""}`:SCENES[id](v);
 const has=id=>!!(SCENES[id]||PAINTED[id]);
 let box=null,cur=null;
 /* v: which version of the place, when a game has more than one (the room in Locked In, the story in Dungeons & Johnsons) */
@@ -52,8 +52,8 @@ function sky(){const s=mk("div","warp-sky");for(let i=0;i<28;i++){const st=mk("i
 /* When only the family is aboard, the whole crew is in the picture already. Guests get a seat in the open one. form: core, rover or transport */
 function car(who,form){
   const AV=window.GN_AV;
-  if(AV&&(who||[]).length&&who.every(p=>AV.isFamily(AV.norm(p.av,p.name)))){const c=mk("div","warp-car crew "+(form||"core")),b=mk("div","warp-body");b.innerHTML=`<img src="avatars/ship/${form||"core"}.webp" alt="">`;c.append(b);return c}
-  const c=mk("div","warp-car"),riders=mk("div","warp-riders"),body=mk("div","warp-body");body.innerHTML=`<img src="avatars/ship/empty.webp" alt="" width="913" height="378">`;body.append(riders);c.append(body);
+  if(AV&&(who||[]).length&&who.every(p=>AV.isFamily(AV.norm(p.av,p.name)))){const c=mk("div","warp-car crew "+(form||"core")),b=mk("div","warp-body");b.innerHTML=`<img src="${GN_EDITION.art("avatars/ship/"+(form||"core")+".webp")}" alt="">`;c.append(b);return c}
+  const c=mk("div","warp-car"),riders=mk("div","warp-riders"),body=mk("div","warp-body");body.innerHTML=`<img src="${GN_EDITION.art("avatars/ship/empty.webp")}" alt="" width="913" height="378">`;body.append(riders);c.append(body);
   if(AV){(who||[]).slice(0,5).forEach((p,i)=>riders.append(AV.el(p.av,["win","shock","talk","idle","point"][i%5],"lg",p.name)));const s=AV.el("sahab","shock","lg");s.classList.add("warp-cat");c.append(s)}
   return c;
 }
@@ -67,7 +67,7 @@ function warp(o,next){
 function boot(o,next){
   const ms=show("boot",{game:o.game,eyebrow:"Morpheus is building",title:o.where[0],sub:o.where[1],who:[],cue:"boot",sound:o.sound,ms:4400,done:next});
   if(!box)return ms;
-  const ship=mk("div","boot-ship");ship.innerHTML='<img src="worlds/rooms/chamber.jpg" alt="">';box.prepend(ship);
+  const ship=mk("div","boot-ship");ship.innerHTML='<img src="'+GN_EDITION.art("worlds/rooms/chamber.jpg")+'" alt="">';box.prepend(ship);
   const orb=mk("div","boot-orb");orb.append(mk("i"),mk("i"),mk("i"),mk("b"));box.querySelector(".cine-mid").before(orb,mk("div","boot-scan"));return ms;
 }
 function play(kind,o){

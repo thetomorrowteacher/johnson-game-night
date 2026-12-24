@@ -119,7 +119,7 @@ window.GN_FX=(function(){
     (function f(t){const k=Math.min(1,(t-t0)/ms);const e=1-Math.pow(1-k,3);el.textContent=String(Math.round(from+(to-from)*e));if(k<1)requestAnimationFrame(f)})(t0);
   }
   return {
-    play,vibrate,confetti,countUp,reduce,
+    play,tone,vibrate,confetti,countUp,reduce,
     unlock(){ac()},
     /* where sfx.js plugs in its recordings */
     bus(){const c=ac();return c?{ctx:c,out:master}:null},

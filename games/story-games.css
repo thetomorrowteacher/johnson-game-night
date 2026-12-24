@@ -110,3 +110,9 @@ button.nc-seat{cursor:pointer;touch-action:manipulation}.nc-seat.s0{grid-area:1/
 /* score screens carry a verdict, a picture and a button as well, so the big picture gives some room back */
 @media (min-width:860px){.tv .hs-two .nc-table .nc-seat b{font-size:.74rem}.tv .hs-two .nc-table .nc-side{display:none}.tv .verdict~.ru-sky~.hs-two{grid-template-columns:minmax(0,23vh) minmax(0,1fr)}.tv .verdict~.hs-two{grid-template-columns:minmax(0,36vh) minmax(0,1fr)}}
 .nc-table.tv:not(:has(.nc-seat b)) .nc-cloth{margin-block:14.5%}
+/* special editions (editions.js): a picture with a hat is taller, so the camera steps back until the hat and the whole face are in the shot */
+.gk-shot.close .av.art{aspect-ratio:1}
+.ed-on .gk-shot.close .av:has(img[src^="editions/"]){width:78%!important;left:11%;top:auto;bottom:0}
+.ed-on .hs-who .gk-shot.close .av:has(img[src^="editions/"]){width:58%!important;left:21%}
+.ed-on .gk-shot.med .av:has(img[src^="editions/"]){width:94%!important;left:3%;top:0}
+.ed-on .ct-stage .gk-shot.med .av:has(img[src^="editions/"]){width:80%!important;left:10%;top:-4%}

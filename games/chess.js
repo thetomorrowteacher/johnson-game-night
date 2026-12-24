@@ -70,8 +70,10 @@ function hurt(x,by,to,n,now,ev,o){
   /* A King with somebody standing next to them only takes half. */
   if(to.k==="K"&&!x.late&&guarded(x,to))n=Math.ceil(n/2);const was=to.hp;to.hp=Math.max(o&&o.soft?1:0,to.hp-n);n=was-to.hp;const st=x.st[by.pid];if(st)st.dmg+=n;
   ev.push({k:"hurt",by:by.id,to:to.id,n,crit:!!(o&&o.crit),back:!!(o&&o.soft),hp:to.hp/to.max});
+  /* a King with chances left gets back up, a little weaker and with a shield for a few seconds */
+  if(to.hp<=0&&to.k==="K"&&GN_LIVES.left(x.ch,String(to.t))>1){GN_LIVES.lose(x.ch,[String(to.t)]);if(st)st.ko++;to.hp=Math.round(to.max*.55);to.shield=x.mode==="turns"?0:now+5000;ev.push({k:"stand",by:by.id,to:to.id,t:to.t,n:GN_LIVES.left(x.ch,String(to.t)),hp:to.hp/to.max});level(by,ev);return false}
   if(to.hp<=0){if(st){st.ko++;if(to.k==="K")st.slay=1}ev.push({k:"ko",by:by.id,to:to.id,was:to.k});level(by,ev);
-    if(to.k==="K"){x.won=by.t;x.how="king";x.slayer=by.pid}else{to.dead=now+BACK*1000}return true}
+    if(to.k==="K"){GN_LIVES.lose(x.ch,[String(to.t)]);x.won=by.t;x.how="king";x.slayer=by.pid}else{to.dead=now+BACK*1000}return true}
   return false;
 }
 /* Ask to move piece u to tile r,c. Returns what happened, in order, or null when it isn't allowed. */
@@ -117,12 +119,13 @@ function dropChest(x){
   if(!free.length)return null;const [r,c]=free[Math.floor(Math.random()*free.length)],q={id:"c"+(++x.seq),r,c};x.chests.push(q);return q;
 }
 const threat=(x,t)=>{const k=king(x,t);return !k.dead&&live(x).some(u=>u.t!==t&&moves(x,u).some(m=>m[2]===k.id))};
-const strength=(x,t)=>king(x,t).hp/king(x,t).max+live(x).filter(u=>u.t===t).reduce((s,u)=>s+u.hp,0)/10000;
+const strength=(x,t)=>GN_LIVES.left(x.ch,String(t))*10+king(x,t).hp/king(x,t).max+live(x).filter(u=>u.t===t).reduce((s,u)=>s+u.hp,0)/10000;
 
 /* ---------- the TV runs the fight ---------- */
 async function deal(ids){
   const c=K.cfg(ID),x=newGame(K.shuffle(ids),{mode:c.mode,speed:c.speed,mins:c.mins,army:c.army,tough:c.tough,rain:c.rain}),cards={};
   ids.forEach(id=>{cards[id]={t:x.teams[0].includes(id)?0:1}});
+  if(GN_LIVES.on(c)){x.ch=GN_LIVES.make([0,1].map(t=>({id:String(t),name:"The "+TEAM[t]+" King",pids:x.teams[t]})),GN_TOUR.full());[0,1].forEach(t=>{const k=king(x,t);k.max=Math.round(k.max*.75);k.hp=k.max})}
   const r=await K.api({action:"dealCards",code:K.H.code,hostToken:K.H.hostToken,game:ID,cards});
   K.H.round=r.round;K.H.ext=x;built="";
 }
@@ -164,6 +167,7 @@ function play(ev){
   ev.forEach(e=>{const u=e.id&&U(e.id);
     if(e.k==="move"&&on){const [a,b]=xz(e.r,e.c);S.move(e.id,a,b,{per:130,max:800,jump:e.jump?1.1:0});K.FX.play(e.jump?"whoosh":"tap")}
     else if(e.k==="take"&&on){const [a,b]=xz(e.r,e.c);S.move(e.id,a,b,{per:160})}
+    else if(e.k==="stand"){big=1;say("The "+TEAM[e.t]+" King goes down and gets back up! "+e.n+(e.n===1?" chance":" chances")+" left.",U(e.to).pid,"shock");K.cue("danger","buzzer");if(on)S.setHp(e.to,e.hp)}
     else if(e.k==="ko"){const by=U(e.by),to=U(e.to);big=1;say(e.was==="K"?nameU(by)+" takes the King!":nameU(by)+" takes "+K.nameOf(to.pid)+"'s "+T[e.was].name+"!",by.pid,"win");K.cue("hit","accept");if(e.was==="K"&&K.FX.rec)K.FX.rec("chess-cannon",{vol:.6,delay:.12});if(on){const [a,b]=S.at(e.to);S.focus(a,b,1500,.4)}}
     else if(e.k==="level"&&on){S.aura(e.id,"#f6c21c");S.float(e.id,"LEVEL "+e.lv,"heal");tagU(u)}
     else if(e.k==="power"){say(K.nameOf(u.pid)+": "+e.name+"!",u.pid,"power");K.cue("power","solve");if(on)S.aura(e.id,"#8fc4ff")}
@@ -365,6 +369,7 @@ window.GN_PLUGINS[ID]={
   cfgRows(box,c,set,segRow){
     box.append(segRow("How to play",[["live","Live, no turns"],["turns","Take turns"]],c.mode,set("mode"),"Take turns: each side gets 30 seconds, and everybody moves."));
     box.append(segRow("Speed",[[1.5,"Chill"],[1,"Real"],[.7,"Fast"]],c.speed,set("speed")));
+    GN_LIVES.row(box,c,set,segRow,"Each King can be knocked down three times. The third one ends it.");
     box.append(segRow("Longest battle",[[5,"5 min"],[8,"8 min"],[12,"12 min"],[0,"No limit"]],c.mins,set("mins")));
   },
   deal,pub,onAct,renderHost,renderPlayer,update,

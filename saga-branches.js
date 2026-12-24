@@ -2,7 +2,7 @@
 
    THE STATIC is an organization, very old and very patient. Nobody on the crew has seen it whole. It owns every channel there is, and it wants
    there to be one: one voice, one picture, nobody arguing. It thinks that's peace. Nine chairs sit around its table. The one at the head is only ever
-   seen from behind: a high chair, a glove, a ring, a white cat. The crew calls that one the Chair. It watches the family because they decide things out loud, together,
+   seen from behind: a high chair, a glove, a ring, a mechanical eagle on the armrest. The crew calls that one the Chair. It watches the family because they decide things out loud, together,
    and it can't work out why they don't fall apart. The Quiet is something it keeps, and lets out.
    Blip, the small lonely signal that knocks in episode 1, ran away from it. Blip never says so until it's asked.
    In the games the Static is whoever is behind the trouble: agents, stolen passwords, broken machines. Never show its face, and never have it raise its voice.
@@ -178,6 +178,6 @@ const STING=[
 ];
 const READ={h:["They keep leading with the heart. It's the easiest part to find.","Kind again. I keep waiting for the bill."],n:["No fear in them. Fear, I can work with.","They jump first. One day I'll move the ground."],b:["They thought it through. I don't like it when they think.","Careful tonight. They're learning how I play."],k:["They made a deal. Good. I'm very good at deals.","Hustlers. I started out that way."]};
 /* small signs that somebody is watching, during a game */
-const WATCH=["Every clock in the room just clicked at the same time.","One of the windows blinked.","The picture tears for a second. There's a chair in it.","Somebody's humming on the wire. It stops when you do.","A white cat walks by outside. Sahab's right here.","The red light on the camera was off a minute ago.","Someone in the crowd isn't clapping. You look again, and there's a coat on a hook."];
+const WATCH=["Every clock in the room just clicked at the same time.","One of the windows blinked.","The picture tears for a second. There's a chair in it.","Somebody's humming on the wire. It stops when you do.","A brass eagle's sitting on the roof. It turns its head, and it clicks.","The red light on the camera was off a minute ago.","Someone in the crowd isn't clapping. You look again, and there's a coat on a hook."];
 return {CH,SPLIT,splitTalk,DEAL,STING,READ,WATCH};
 })();

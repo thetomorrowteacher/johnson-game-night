@@ -5,6 +5,7 @@
      Morpheus a chord, Sahab a purr, Blip square and wobbly. The Chair has almost nothing: a low breath and a ring on wood, and the music stops for it.
      S: one sound for each thing that happens (a question, the votes, a tie, each trait, time travel, reality breaking, a quest).
      AMB: what the air sounds like in each reality, in a time trip and in the Chair's room. It only plays during the story, under the voices.
+     UNDERSCORE: strings and a pulse that build toward the big moment of a scene, stop dead right before it, and land with it (under, level, riser, cutoff, hit).
    MOTION, a light canvas over the picture (paint), at half size and 30 frames a second, gone with the scene:
      dust, tunnel (time), tear (reality splits), hearts, sparks, ideas, coins (what a decision did), and one kind of weather for each reality.
    Everything honors the sound switch and reduced motion (one still picture instead). */
@@ -51,6 +52,7 @@ function hum(who,text,right){
 /* ---------- one sound for each thing that happens ---------- */
 const S={
   cap(){note(semi(12),0,.9,{vol:.05,at:.05});note(semi(19),.06,.9,{vol:.03,at:.05})},
+  cut(){air(0,.32,{f:900,to:240,vol:.07,at:.02,kind:"lowpass"});note(70,.02,1.1,{to:32,vol:.26})},
   title(){boom(0,.34);[0,7,12,15].forEach((s,i)=>note(semi(12+s),.03*i,2.4,{vol:.05,type:"sawtooth",cut:1100,at:.04}));rec("transition-epic",{vol:.3})},
   question(){run([24,31],.16,.5,{vol:.07,type:"triangle",cut:2200});air(0,.4,{f:500,to:3000,vol:.04,at:.3})},
   strip(){run([31,36],.09,.2,{vol:.05,type:"triangle"})},
@@ -108,6 +110,44 @@ function amb(id){
   const B=id&&AMB[id]?bus():null;if(!B)return;const g=B.ctx.createGain();g.gain.setValueAtTime(.0001,B.ctx.currentTime);g.gain.exponentialRampToValueAtTime(1,B.ctx.currentTime+1.4);g.connect(B.out);cur={id,c:B.ctx,out:g,n:[],t:[]};try{AMB[id](cur)}catch(e){}
 }
 
+/* ---------- the underscore: music that is played to the picture ----------
+   A low string chord under a scene, always in the ship's key. The closer to the big moment, the brighter and louder it gets, and the faster the pulse.
+     under(tone)   starts it, or bends it to another feeling     level(0 to 1)   how far the scene is
+     riser(secs)   pulls up into the next moment                 cutoff()        silence, at once     hit(tone)   the moment itself, and the strings come back
+     under(null)   lets go */
+const PAD={night:[0,7,12,15],gold:[0,7,16,19],wonder:[0,7,14,21],dream:[0,7,15,22],cold:[0,7,12,14],dread:[0,1,7,12],danger:[0,6,12,13]};
+const TENSE=["dread","danger","cold"];
+let U=null;
+function under(tone){
+  if(!tone||!PAD[tone]){
+    if(!U)return;const u=U;U=null;clearTimeout(u.p);try{const t=u.c.currentTime;u.out.gain.cancelScheduledValues(t);u.out.gain.setTargetAtTime(.0001,t,.35)}catch(e){}
+    setTimeout(()=>{u.n.forEach(x=>{try{x.stop()}catch(e){}});try{u.out.disconnect()}catch(e){}},1900);return}
+  const B=bus();if(!B){if(U)under(null);return}
+  try{
+    if(!U){
+      const c=B.ctx,out=c.createGain(),x=c.createBiquadFilter();out.gain.value=.0001;x.type="lowpass";x.frequency.value=220;x.Q.value=.8;x.connect(out);out.connect(B.out);
+      U={c,out,x,n:[],v:[],lv:0,k:0,tone};
+      for(let i=0;i<4;i++)[-1,1].forEach(d=>{const o=c.createOscillator(),g=c.createGain(),p=c.createStereoPanner?c.createStereoPanner():null;o.type="sawtooth";o.detune.value=d*(5+i);o.frequency.value=semi(PAD[tone][i]);g.gain.value=[.3,.2,.16,.12][i];o.connect(g);if(p){p.pan.value=d*(.2+i*.18);g.connect(p);p.connect(x)}else g.connect(x);o.start();U.n.push(o);U.v.push([o,i])});
+      const u=U,step=()=>{if(U!==u)return;u.p=setTimeout(step,TENSE.includes(u.tone)?1150-560*u.lv:430-150*u.lv);if(document.hidden||u.off)return;
+        if(TENSE.includes(u.tone)){note(58,0,.24,{to:36,vol:.1+.17*u.lv,out:u.out2});if(u.lv>.55)note(54,.19,.2,{to:34,vol:.07+.09*u.lv,out:u.out2})}
+        else if(u.lv>.25){const q=[0,2,1,3,2,1][u.k++%6];note(semi(PAD[u.tone][q]+24),0,.5,{type:"triangle",cut:2200,vol:.012+.026*u.lv,pan:q%2?.4:-.4,out:u.out2})}};
+      U.out2=c.createGain();U.out2.connect(B.out);u.p=setTimeout(step,900);
+    }
+    if(U.tone!==tone){U.tone=tone;U.v.forEach(([o,i])=>o.frequency.setTargetAtTime(semi(PAD[tone][i]),U.c.currentTime,.3))}
+    level(U.lv);
+  }catch(e){}
+}
+function level(v){if(!U)return;U.lv=Math.max(0,Math.min(1,v));if(U.off)return;const t=U.c.currentTime;U.out.gain.cancelScheduledValues(t);U.out.gain.setTargetAtTime(.09+.2*U.lv,t,.7);U.x.frequency.setTargetAtTime(230+1500*U.lv*U.lv,t,.9)}
+function riser(secs){if(!U||U.off)return;const o={out:U.out2};air(0,secs,Object.assign({f:260,to:5200,q:1.3,vol:.1,at:secs*.92},o));[12,19].forEach(q=>note(semi(q),0,secs,Object.assign({to:semi(q+12),type:"sawtooth",cut:1500,vol:.035,at:secs*.85},o)))}
+function cutoff(){if(!U)return;U.off=true;const t=U.c.currentTime;[U.out,U.out2].forEach(g=>{g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(.0001,t,.03)})}
+function hit(tone){
+  if(U){U.off=false;const t=U.c.currentTime;U.out2.gain.cancelScheduledValues(t);U.out2.gain.setTargetAtTime(1,t,.02);
+    /* the riser that was on its way must not come back with it */
+    const g=U.c.createGain();g.connect(bus()?bus().out:U.c.destination);U.out2.disconnect();U.out2=g;level(Math.max(.55,U.lv))}
+  boom(0,.24);note(37,.02,2.6,{vol:.13,at:.03});const l=TENSE.includes(tone)?[0,1,6,13]:[0,7,12,16];l.forEach((q,i)=>note(semi(12+q),.01*i,2.6,{type:"sawtooth",cut:TENSE.includes(tone)?700:1500,vol:.045,at:.02}));
+  if(TENSE.includes(tone))rec("dragon-rumble",{vol:.2,len:2.6});else rec("transition-epic",{vol:.26});
+}
+
 /* ---------- the moving layer ---------- */
 const TAU=Math.PI*2;
 const seeds=n=>Array.from({length:n},(_,i)=>({x:(i*.618034)%1,y:(i*.381966+.13)%1,z:.35+((i*7)%10)/14,r:(i*2.399)%TAU}));
@@ -146,7 +186,7 @@ function paint(box,kind){
   if(cv._k===kind)return;cv._k=kind;const w=cv.width=Math.min(960,Math.round(innerWidth/2)),h=cv.height=Math.round(w*innerHeight/innerWidth),g=cv.getContext("2d"),t0=performance.now();let last=0;
   const one=t=>{g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.clearRect(0,0,w,h);g.save();DRAW[kind](g,w,h,t);g.restore()};
   if(reduce)return one(kind==="tear"||kind==="tunnel"?3:1.4);
-  const f=now=>{if(!cv.isConnected||cv._k!==kind)return;if(now-last>32){last=now;one((now-t0)/1000)}requestAnimationFrame(f)};requestAnimationFrame(f);
+  const f=now=>{if(!cv.isConnected||cv._k!==kind)return;if(now-last>32){last=now;one(Math.max(0,now-t0)/1000)}requestAnimationFrame(f)};requestAnimationFrame(f);
 }
 /* ---------- somewhere else: a painted backdrop for every trip, made from the name and the year ----------
    Past: warm and dusty. Future: tall and lit. Another planet: two suns, floating land. A world that went differently: the picture is doubled.
@@ -199,5 +239,5 @@ function place(x){
   b.innerHTML='<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+c[0]+'"/><stop offset=".62" stop-color="'+c[1]+'"/><stop offset="1" stop-color="'+c[2]+'"/></linearGradient></defs><rect width="1600" height="900" fill="url(#'+id+')"/>'+stars+sun+extra+'<g class="far" fill="'+c[1]+'" opacity=".75">'+hills(690,4,34)+'</g><g transform="translate(-120 -190) scale(1.15)"><g class="mark" fill="'+c[0]+'" style="color:'+c[0]+';--glow:'+c[2]+'">'+(SHAPE[mark]||SHAPE.none)()+(era==="other"?'<g class="twin">'+(SHAPE[mark]||SHAPE.none)()+'</g>':"")+'</g></g><path d="M0 900V664q200 -18 400 0t400 0 400 0 400 0V900z" fill="'+c[0]+'"/><g class="near" fill="#0b0618">'+hills(790,5,12)+'</g></svg>';
   return b;
 }
-return {hum,play,amb,paint,place,has:n=>!!S[n],kinds:Object.keys(DRAW),sounds:Object.keys(S),airs:Object.keys(AMB)};
+return {hum,play,amb,under,level,riser,cutoff,hit,paint,place,has:n=>!!S[n],kinds:Object.keys(DRAW),sounds:Object.keys(S),airs:Object.keys(AMB)};
 })();

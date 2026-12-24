@@ -1,0 +1,64 @@
+/* The look of a cutscene: light, grain, dark edges, black bars. film.js moves the camera. */
+.film-cam{position:absolute;inset:0;transform-origin:50% 42%}
+.film-lights,.film-light,.film-edge,.film-grain{position:absolute;inset:0;pointer-events:none}
+.film-lights{overflow:hidden}
+.film-light.r{transform:scaleX(-1)}
+.film-edge{background:radial-gradient(ellipse at 50% 44%,transparent 46%,rgba(3,1,12,.62) 100%)}
+.film-grain{inset:-80px;background-size:160px;opacity:.055}
+/* one strong light from one side, and its opposite color in the shadows */
+.t-night{background:radial-gradient(ellipse 70% 90% at 88% 6%,rgba(120,170,255,.3),transparent 70%),linear-gradient(75deg,rgba(10,5,44,.62),transparent 58%)}
+.t-gold{background:radial-gradient(ellipse 75% 95% at 86% 0,rgba(255,186,84,.5),transparent 72%),linear-gradient(75deg,rgba(66,14,52,.58),transparent 60%)}
+.t-wonder{background:radial-gradient(ellipse 70% 95% at 82% 0,rgba(110,240,255,.42),transparent 70%),linear-gradient(75deg,rgba(58,12,104,.6),transparent 62%)}
+.t-dream{background:radial-gradient(ellipse 80% 90% at 50% 0,rgba(214,130,255,.42),transparent 72%),linear-gradient(0deg,rgba(9,40,84,.55),transparent 55%)}
+.t-cold{background:linear-gradient(rgba(18,40,74,.34),rgba(8,16,40,.4)),radial-gradient(ellipse 60% 80% at 90% 10%,rgba(150,190,220,.26),transparent 70%)}
+.t-dread{background:radial-gradient(ellipse 46% 66% at 50% 34%,rgba(226,214,190,.13),rgba(4,8,12,.72) 100%)}
+.t-danger{background:radial-gradient(ellipse 62% 95% at 96% 16%,rgba(255,92,48,.42),transparent 72%),linear-gradient(75deg,rgba(6,10,46,.72),transparent 58%)}
+.film-shaft{position:absolute;right:4%;top:-30%;width:16%;height:150%;rotate:24deg;background:linear-gradient(90deg,transparent,rgba(255,244,214,.15),transparent)}.film-shaft+.film-shaft{right:24%;width:8%;opacity:.8}
+/* the season's scenes */
+.saga-scene{background:#000}
+.saga-scene::before,.saga-scene::after{content:"";position:absolute;left:0;right:0;top:0;height:7vh;background:#000;z-index:3;pointer-events:none}
+.saga-scene::after{top:auto;bottom:0;height:0}
+.saga-scene:has(.saga-box.title)::before,.saga-scene:has(.saga-box.title)::after{height:12vh}
+.saga-scene>.cine-skip,.saga-scene>.saga-chan{z-index:4}
+.saga-scene>.saga-box{z-index:3}
+.film-cam .saga-bg{animation:none}
+.saga-scene .saga-set{transform-origin:50% 36%}
+/* a medium shot keeps room over the head, under the black bar, also when the camera has pushed in. Close-ups may crop. */
+.saga-scene:has(.saga-box.say) .saga-set,.saga-scene:has(.saga-box.cap) .saga-set{top:7vh!important}
+.saga-scene :is(.saga-face,.saga-shot):not(.tight,.fill,.guest) img{height:91%}
+/* somebody is on the picture: what's behind them goes soft, the way a lens does it */
+.saga-scene .film-cam{transition:filter .5s}
+.saga-scene:not(.dark):has(.saga-face,.saga-shot) .film-cam{filter:blur(.45vh) brightness(.72)}
+.saga-scene:has(.saga-box.cap) .saga-shade{background:none}
+.saga-scene:has(.saga-box.cap) .saga-set,.saga-scene:has(.saga-box.cap) .saga-set:has(>.saga-shot){inset:0 0 24vh}
+.saga-box.cap{left:0;right:0;bottom:0;height:24vh;min-height:0;padding:1vh 8vw;background:#000}
+.saga-box.cap.long p:not(.eyebrow),.saga-box.say.long p{font-size:clamp(1.05rem,min(3.1vh,2.8vw),2.3rem)}
+/* the picture goes, and so does the sound, before something big */
+.film-black{position:absolute;inset:0;background:#000;z-index:5;opacity:0;pointer-events:none}
+.saga-scene.hold .film-black{opacity:1}
+/* decisions */
+.saga-ask.film .film-lights{height:73vh;bottom:auto}.saga-ask.film .film-edge{height:73vh;bottom:auto}
+/* the other full-screen moments */
+.cine .film-lights,.cine .film-edge{z-index:0}.cine .bar{z-index:1}.cine-mid{z-index:2}
+.leg-stage::after{display:none}.k-leg .film-edge{background:linear-gradient(transparent 38%,rgba(4,2,14,.93) 74%),radial-gradient(ellipse at 50% 34%,transparent 44%,rgba(3,1,12,.6) 100%)}
+.k-leg .film-lights,.k-leg .film-edge{z-index:3}.k-leg .cine-mid,.k-leg>.leg-road,.cine .cine-skip{z-index:5}
+.k-leg .bar{display:block;height:5.5vh;z-index:4}.k-leg .bar.bottom{display:none}
+@media (prefers-reduced-motion:no-preference){
+ .film-light{animation:cFade .8s ease both}.film-light.off{animation:cFade .85s ease reverse both}
+ .film-shaft{animation:flShaft 11s ease-in-out infinite alternate}.film-shaft+.film-shaft{animation-duration:8s;animation-direction:alternate-reverse}
+ .film-grain{animation:flGrain .9s steps(1) infinite}
+ .t-dread{animation:cFade .8s ease both,flLamp 7s ease-in-out 1s infinite}
+ .saga-scene::before,.saga-scene::after{transition:height .6s cubic-bezier(.3,0,.2,1)}
+ .film-black{transition:opacity .5s ease-out}.saga-scene.hold .film-black{transition-duration:.06s}
+ /* titles arrive like a title card: slow and close. The ones that hit, hit. */
+ .saga-box.title .saga-tw{animation:flTitle 1.5s cubic-bezier(.15,.7,.2,1) both;animation-delay:calc(.2s + var(--w)*.16s)}
+ .saga-box.title.slam .saga-tw{animation:flSlam .34s cubic-bezier(.3,0,.1,1) both;animation-delay:calc(var(--w)*.1s)}
+ .saga-box.title .eyebrow{animation:cFade .8s ease both}.saga-box.title .saga-sub{animation:cFade 1s ease 1.1s both}.saga-box.title.slam .saga-sub{animation-delay:.6s}
+ .saga-box.title h2{animation:flDrift 7s linear both}
+}
+@keyframes flShaft{from{transform:translateX(-18%);opacity:.6}to{transform:translateX(28%)}}
+@keyframes flGrain{0%{transform:none}17%{transform:translate(-31px,22px)}34%{transform:translate(18px,-43px)}51%{transform:translate(41px,35px)}68%{transform:translate(-22px,-18px)}85%{transform:translate(9px,51px)}}
+@keyframes flLamp{0%,100%{opacity:1}46%{opacity:.86}52%{opacity:.97}60%{opacity:.84}}
+@keyframes flTitle{from{opacity:0;transform:scale(1.16)}}
+@keyframes flSlam{from{opacity:0;transform:scale(2.3)}}
+@keyframes flDrift{from{transform:scale(.97)}to{transform:scale(1.05)}}

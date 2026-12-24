@@ -264,6 +264,9 @@ function cfg(g){const c=cfgBase(g);if(H&&H.game===g&&mode!=="local"){if(TOUR)Obj
 /* ---------- levels ----------
    Every game has about ten (levels.js, or `levels` in games/*.js): {id,name,say,set, and whatever else the game reads from H.level}.
    A new one comes up each round, and none comes back until the rest have had a turn, on this TV. min: how many players it needs. */
+/* A game the season hasn't reached yet (config.story) stays off every list until the story gets there. */
+const shown=g=>!(GAMES[g]&&GAMES[g].story)||!!(window.GN_SAGA&&GN_SAGA.found(g));
+const tilesShown=()=>document.querySelectorAll(".game-tile[data-game]").forEach(t=>{if(GAMES[t.dataset.game]&&GAMES[t.dataset.game].story)t.hidden=!shown(t.dataset.game)});
 const levelsOf=g=>(PLUG[g]&&PLUG[g].levels)||(window.GN_LEVELS||{})[g]||[];
 function pickLevel(g,n){
   const all=levelsOf(g);if(!all.length)return null;const asked=H&&H.nextLevel&&all.find(l=>l.id===H.nextLevel);if(H)H.nextLevel=null;if(asked&&!(asked.min>n))return asked;const want=TOUR&&TOUR.on()?"":store.get("lvpick:"+g,"");
@@ -589,7 +592,7 @@ function paintCup(){
     seg("How long?",[[0,"Tonight, until we end it"],[3,"3 days"],[7,"1 week"],[30,"1 month"]],d.days,v=>d.days=v),
     seg("Which games?",[[false,"Whatever we feel like"],[true,"Pick the games now"]],d.plan,v=>d.plan=v));
   if(d.plan)f.append(el("div",{class:"cup-block"},el("p",{class:"status",text:d.games.length?"They'll play in this order. Tap one again to take it off.":"Tap the games in the order you want to play them."}),
-    el("div",{class:"cup-pick"},...[...document.querySelectorAll(".game-tile[data-game]")].map(t=>t.dataset.game).filter(g=>GAMES[g]).map(g=>{const at=d.games.indexOf(g);return el("button",{type:"button","aria-pressed":String(at>=0),onclick:()=>{if(at>=0)d.games.splice(at,1);else d.games.push(g);paintCup()}},el("img",{src:"tiles/"+g+".jpg",alt:"",loading:"lazy"}),at>=0?el("i",{text:String(at+1)}):null,el("span",{text:GAMES[g].name}))}))));
+    el("div",{class:"cup-pick"},...[...document.querySelectorAll(".game-tile[data-game]")].map(t=>t.dataset.game).filter(g=>GAMES[g]&&shown(g)).map(g=>{const at=d.games.indexOf(g);return el("button",{type:"button","aria-pressed":String(at>=0),onclick:()=>{if(at>=0)d.games.splice(at,1);else d.games.push(g);paintCup()}},el("img",{src:"tiles/"+g+".jpg",alt:"",loading:"lazy"}),at>=0?el("i",{text:String(at+1)}):null,el("span",{text:GAMES[g].name}))}))));
   const go=el("button",{class:"btn-big",type:"button",text:cupBusy?"Starting…":"Start the tournament",onclick:startCup});go.disabled=cupBusy||d.plan&&!d.games.length;f.append(go);
   const code=el("input",{type:"text",maxlength:"5",placeholder:"5 letters",autocomplete:"off",autocapitalize:"characters","aria-label":"Tournament code"});
   box.append(f,el("form",{class:"panel",onsubmit:e=>{e.preventDefault();api({action:"cup",cup:code.value}).then(j=>{keepCup(j.cup,{play:true});cupErr=""}).catch(x=>{cupErr=/code|tournament/.test(x.message)?x.message:"Couldn't look that up. Try again."}).finally(paintCup)}},el("h3",{text:"Already have a tournament code?"}),el("div",{class:"row"},code,el("button",{type:"submit",class:"btn-felt",text:"Open it"}))));
@@ -634,6 +637,7 @@ async function rate(g,n){
   paintRatings();
 }
 function renderHome(){
+  tilesShown();
   document.querySelectorAll(".game-tile").forEach(t=>{const g=t.dataset.game;const body=t.querySelector(".game-body");if(g&&body&&!body.querySelector("[data-rate]"))body.append(ratingWidget(g,false))});
   if(RATE.sum)paintTop();
   document.querySelectorAll(".resume").forEach(n=>n.remove());
@@ -719,6 +723,7 @@ function renderCfg(){
     else box.append(segRow("Each player's turn",[[0,"Off"],[20,"20 sec"],[30,"30 sec"],[60,"1 min"],[90,"1½ min"]],c.turn,set("turn"),"Everyone gets their own turn to talk or plead their case, in a random order. The clock moves to the next player by itself."));
   }
   box.append(segRow(g==="rules"?"Round time limit":(c.turn>0||c.ask>0)&&g!=="rules"?"Open talk after that":(g==="copycat"||g==="agenda"?"Debate timer":g==="glitch"?"Investigation timer":"Talk timer"),timerOpts,c.timer,set("timer"),g==="rules"?"When time runs out, the rule is revealed.":"When time runs out, voting starts by itself. Everybody can also tap “Ready to vote” on their phone."));
+  if(g==="agenda"&&mode!=="local"&&window.GN_LIVES)GN_LIVES.row(box,c,set,segRow,"Three each, carried from round to round. If your agenda fails, you lose one.");
   if(G.seg){
     const few=mode==="local"&&players.length<6;
     box.append(segRow(G.seg,[[1,"One"],[2,"Two",few]],few?1:c.count,set("count"),mode==="local"?(few?"Two unlocks at 6 players.":""):"Two only kicks in when 6 or more phones join."));
@@ -1288,7 +1293,7 @@ function watchTut(g,first){
   if(first&&window.GN_PARTY&&GN_PARTY.came())return;   /* they came for a birthday, not for this game */
   if(first&&LEAGUE&&window.GN_WORLD&&GN_WORLD.has(g)&&H&&mode==="host"&&H.phase==="lobby"&&H.game===g&&!store.get("leagueSeen",0)){store.set("leagueSeen",1);return watchLeague(()=>watchTut(H&&H.game,true))}
   if(!H||mode!=="host"||H.phase!=="lobby"||H.game!==g||!TUT.has(g)||TUT.playing()||WALK.playing())return;
-  if(first&&TOUR&&TOUR.open())return;   /* the family hasn't picked the first stop yet */
+  if(first&&(TOUR&&TOUR.open()||window.GN_MINI&&GN_MINI.playing()))return;   /* the family hasn't picked the first stop yet */
   /* Once a game night: a night runs until six in the morning. */
   const night=new Date(Date.now()-216e5).toDateString(),seen=store.get("tutSeen",{});if(first&&seen[g]===night)return;seen[g]=night;store.set("tutSeen",seen);
   window.__gnAnnTalking=true;Music.sync();
@@ -1296,7 +1301,7 @@ function watchTut(g,first){
 }
 function gameSwitcher(){
   const row=el("div",{class:"switcher",role:"group","aria-label":"Choose a game"});
-  Object.keys(GAMES).forEach(g=>row.append(el("button",{type:"button","aria-pressed":String(H.game===g),text:GAMES[g].name,onclick:()=>{if(H.game!==g)Trans.play(GAMES[g].name,"Up next");setGame(g);toLobby(g);setTag(GAMES[g].name+" · Room "+H.code);broadcast();renderHost();Music.sync();setTimeout(()=>watchTut(g,true),1700)}})));
+  Object.keys(GAMES).filter(shown).forEach(g=>row.append(el("button",{type:"button","aria-pressed":String(H.game===g),text:GAMES[g].name,onclick:()=>{if(H.game!==g)Trans.play(GAMES[g].name,"Up next");setGame(g);toLobby(g);setTag(GAMES[g].name+" · Room "+H.code);broadcast();renderHost();Music.sync();setTimeout(()=>watchTut(g,true),1700)}})));
   return row;
 }
 function scoreboard(){
@@ -1369,7 +1374,7 @@ function renderHostInner(){
     add(main,savedPanel());main.append(castPanel(ph));
     const go=el("button",{class:"btn-big deal-go",text:dealing?"Dealing…":ph.length<G.min?"Need "+(G.min-ph.length)+" more to start":trip?"Start now with "+ph.length:(H.game==="rules"?"Open the gate":"Deal the cards"),onclick:trip?TOUR.takeOff:hostDeal});go.disabled=ph.length<G.min||dealing;
     if(trip){main.append(go,errLine(),TOUR.tripPanel(),el("div",{class:"row"},TUT.has(H.game)?el("button",{class:"btn-chalk btn-small",text:"Watch how to play",onclick:()=>watchTut(H.game)}):null,WALK.has(H.game)&&people().length&&!TOUR.open()?el("button",{class:"btn-chalk btn-small",text:"Practice on the phones",onclick:()=>WALK.gate(null,true)}):null,el("button",{class:"btn-chalk btn-small",text:"End the trip",onclick:TOUR.end}),el("button",{class:"btn-chalk btn-small",text:"Close room",onclick:closeRoom})));add(side,joinCard(),TOUR.open()?tripCard():epCard(H.game));return}
-    main.append(go,errLine());add(main,levelRow(H.game));if(SIDE&&people().length)main.append(el("div",{class:"row"},el("button",{class:"btn-felt",type:"button",text:"Play five mini games",onclick:()=>SIDE.mix(5)})));main.append(el("p",{class:"sub",text:"Game"}),gameSwitcher(),el("div",{class:"row"},
+    main.append(go,errLine());add(main,levelRow(H.game));if(SIDE&&people().length)main.append(el("div",{class:"row"},el("button",{class:"btn-felt",type:"button",text:"Play five mini games",onclick:()=>SIDE.mix(5)}),window.GN_BOSS&&GN_BOSS.open().length?el("button",{class:"btn-felt",type:"button",text:"Boss rematch",onclick:()=>GN_BOSS.rematch()}):null));main.append(el("p",{class:"sub",text:"Game"}),gameSwitcher(),el("div",{class:"row"},
       TUT.has(H.game)?el("button",{class:"btn-chalk btn-small",text:"Watch how to play",onclick:()=>watchTut(H.game)}):null,WALK.has(H.game)&&people().length?el("button",{class:"btn-chalk btn-small",text:"Practice on the phones",onclick:()=>WALK.gate(null,true)}):null,
       el("button",{class:"btn-chalk btn-small",text:"Game settings",onclick:()=>{openSetup()}}),
       el("button",{class:"btn-chalk btn-small",text:"Close room",onclick:closeRoom})));
@@ -2310,9 +2315,9 @@ if(CPU)CPU.init({get H(){return H},get mode(){return mode},GAMES,PLUG,AV,FX,EV,e
 if(UP)UP.init({get H(){return H},PLUG,AV,FX,el,shuffle,whoKey,avOf,people,phones,broadcast,renderHost});
 {const MA={get H(){return H},get mode(){return mode},humans:people,phones,AV,FX,CINE,shuffle,whoKey,broadcast,renderHost,music:()=>Music.sync(),tell:m=>{if(ch)ch.send({type:"broadcast",event:"mini",payload:{m}}).catch(()=>{})}};if(MINI)MINI.init(MA);if(window.GN_PARTY)GN_PARTY.init(MA)}
 WALK.init({get H(){return H},get mode(){return mode},FX,store,people,whoKey,broadcast,name:g=>GAMES[g].name,face:(p,m)=>avEl(p.av,m,"sm",p.name),after:()=>{renderHost();Music.sync()}});
-if(TOUR)TOUR.init({people,CPU,get H(){return H},get mode(){return mode},GAMES,PLUG,AV,FX,CINE,el,store,shuffle,phones,whoKey,leaderList,saveHost,broadcast,renderHost,hostDeal,launch:launchTrip,
+if(TOUR)TOUR.init({people,CPU,cfg,get H(){return H},get mode(){return mode},GAMES,PLUG,AV,FX,CINE,el,store,shuffle,phones,whoKey,leaderList,saveHost,broadcast,renderHost,hostDeal,launch:launchTrip,
   ready:()=>!$("vHome").hidden&&!document.querySelector(".cine,.tut,dialog[open]"),
-  levelsOf,UP,SAVE,SAVES:()=>saves(),
+  levelsOf,UP,SAVE,SAVES:()=>saves(),found:tilesShown,
   /* pick the interrupted round back up when enough of its people are here: a function, or null */
   lost(g){const s=lostRound(g);return s&&Object.keys(matchSave(s)).length>=GAMES[g].min?()=>continueGame(g):null},watch(g){watchTut(g,true);return TUT.playing()},goLobby(g){setGame(g);toLobby(g);H.err="";setTag(GAMES[g].name+" · Room "+H.code);broadcast();saveHost();renderHost();Music.sync();setTimeout(()=>watchTut(g,true),900)}});
 if($("tripBtn"))$("tripBtn").onclick=()=>TOUR&&TOUR.showPick();

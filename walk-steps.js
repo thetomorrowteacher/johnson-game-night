@@ -17,7 +17,7 @@ chess:[
   {t:"Keep your King covered",s:"Gold is yours here. A King with somebody right beside them only takes half the damage. Move your Rook next to the gold King.",board:{units:[["R",0,3,4],["K",0,0,3],["N",1,4,2]],go:"guard"},ok:"Now that King is hard to hurt.",no:"Closer. Land on a dot that touches your King."},
   {t:"You might run a few pieces",s:"Nobody waits for a turn. A piece that just moved has to catch its breath, so tap another one of yours and keep going.",seq:{rows:[["tile",[["♞","resting"],["♜","ready"],["♟","ready"]]]],go:[["♜","♟"]]},ok:"That one's ready to go.",no:"The Knight is still catching its breath."},
   {t:"Every piece has a power",s:"The purple button is your power. It says what it does. Use it, wait a little, use it again.",seq:{rows:[["power",[["Storm","Hit every enemy next to you"]]]],go:["Storm"]},ok:"Boom."},
-  {t:"Go get the other King",s:"Knock out the other King and your side wins. In the real battle that takes a lot of hits, so bring friends. Knocked out yourself? You're back in 10 seconds as a Pawn.",board:{units:[["Q",0,1,1],["K",0,0,3],["K",1,4,4],["P",1,4,2]],go:"hit",at:"K"},ok:"That's the whole game!",no:"The King is the one with the cross on top."}
+  {t:"Go get the other King",s:"A King can get back up a couple of times. Knock the other one down for good and your side wins. Bring friends. Knocked out yourself? You're back in 10 seconds as a Pawn.",board:{units:[["Q",0,1,1],["K",0,0,3],["K",1,4,4],["P",1,4,2]],go:"hit",at:"K"},ok:"That's the whole game!",no:"The King is the one with the cross on top."}
 ],
 flaugin:[
   {t:"Peek at your card",s:"Everybody gets the same secret word, except one person. Hold the card to look, and don't let anybody see.",hold:{face:["Secret word","PENGUIN","Somebody's card doesn't have this"]},ok:"Now you know the word."},
@@ -121,9 +121,9 @@ ride:[
   {t:"Do what the TV says",s:"Lean, hands up, look down: do it with your phone, all together. Half the couch has to move or it costs a chance.",seq:{rows:[["card",["LEAN LEFT!"]],["pick",["Lean left","Lean right"]]],go:["Lean left"]},ok:"The whole couch made it.",no:"The other left."}
 ],
 court:[
-  {t:"Two sides and a jury",s:"Somebody did something silly. If you're on a side, tap an exhibit on your phone and argue it out loud.",seq:{rows:[["pick",["The spoon","A blurry photo","One sock"]]],go:[["The spoon","A blurry photo","One sock"]]},ok:"Now make it sound important."},
-  {t:"Sounds made up? OBJECTION",s:"Some exhibits are shaky. Hit it when the other side's story doesn't hold up. Be sure: a wrong one costs the judge's patience.",seq:{rows:[["card",["“The goat saw it.”"]],["bad",["OBJECTION!"]]],go:["OBJECTION!"]},ok:"Thrown out!",no:"Hit the red button."},
-  {t:"On the jury? Watch the house rule",s:"Every case has a silly rule, like no saying “um”. Catch whoever breaks it, then vote at the end.",seq:{rows:[["pick",["“Your Honor, no.”","“Um, well...”"]]],go:["“Um, well...”"]},ok:"Caught.",no:"Who said “um”?"}
+  {t:"Two sides and a jury",s:"Somebody did something silly. If you're on a side, pick an exhibit on your phone, show it, and argue it out loud.",seq:{rows:[["pick",["The spoon","A blurry photo","One sock"]],["big",["Show it to the court"]]],go:[["The spoon","A blurry photo","One sock"],"Show it to the court"]},ok:"Now sell it!",no:"Pick an exhibit first, then show it."},
+  {t:"Sounds made up? Object",s:"Some exhibits are shaky. If the other side's story sounds made up, hit it. Be sure: a wrong one costs the judge's patience.",seq:{rows:[["card",["“The goat saw it.”"]],["bad",["OBJECTION!"]]],go:["OBJECTION!"]},ok:"Thrown out!",no:"Hit the red button."},
+  {t:"On the jury? Do you buy it?",s:"Tap if you believe it or not. Every case also has a silly house rule. This one: nobody says “um”.",seq:{rows:[["card",["“Um, it wasn't me.”"]],["big",["I buy it","I don't buy it"]],["key",["They broke the house rule"]]],go:["They broke the house rule"]},ok:"Caught. The jury votes at the end.",no:"They said “um”! Look at the last button."}
 ],
 heist:[
   {t:"Say what you see",s:"Your phone shows one part of the map: guards, walls, keys or traps. Nobody else sees yours, so talk.",hold:{face:["Only you see","A GUARD ON THE LEFT","Say it out loud"]},ok:"Now they know."},
@@ -131,12 +131,13 @@ heist:[
   {t:"Key, door, gap",s:"Get the key, open the door, reach the gap. A guard or the clock costs one of three chances.",seq:{rows:[["tile",["🔑","🚪","OUT"]]],go:["🔑","🚪","OUT"]},ok:"In and out.",no:"Key first, then the door, then out."}
 ],
 rush:[
-  {t:"Tap on the beat",s:"A note comes down your phone. Tap when it reaches the white line. Go by ear.",seq:{rows:[["big",["Tap"]]],go:["Tap","Tap","Tap"]},ok:"That's the beat. The better you play, the louder you get."},
-  {t:"Call and answer",s:"Listen to one bar, then give it right back. You heard: long, short.",seq:{rows:[["key",["Long","Short"]]],go:["Long","Short"]},ok:"Right back at them.",no:"Long first, then short."}
+  {t:"Tap when the note hits the line",s:"You're one part of the band. Notes come down your phone, and each side has its own button. You're the drum here: low, high, low.",seq:{rows:[["big",["Low","High"]]],go:["Low","High","Low"]},ok:"That's the beat. The better you play, the louder you get.",no:"Low, then high, then low."},
+  {t:"Hold the long ones",s:"A long note has a tail. Keep your thumb down until the tail is gone.",press:"Blow",ok:"Beautiful."},
+  {t:"Call and answer",s:"When it says Listen, wait one bar. Then give it right back. You heard: high, high, low.",seq:{rows:[["big",["Low","High"]]],go:["High","High","Low"]},ok:"Right back at them.",no:"High, high, low."}
 ],
 chairs:[
-  {t:"Read your clue out loud",s:"Nine people need their own chairs back. Your phone has a clue nobody else can see.",hold:{face:["Only you know","THE BAKER SITS BY THE WINDOW","Say it to the room"]},ok:"Now listen for the others."},
-  {t:"Tap a guest, then a chair",s:"It's one table for everybody, so anybody can move anybody.",seq:{rows:[["pick",["👨‍🍳 The baker"]],["key",["Door","Window","Middle"]]],go:["👨‍🍳 The baker","Window"]},ok:"The baker's home.",no:"The baker first, then the window."},
-  {t:"Everybody sitting? Check it",s:"A wrong check burns the candles down, so agree first.",seq:{rows:[["big",["Check it"]]],go:["Check it"]},ok:"Supper's served."}
+  {t:"Read your clue out loud",s:"Nine people need their own chairs back. Your phone has a clue nobody else can see.",seq:{rows:[["card",["Pearl sits by the window."]],["big",["I read it out"]]],go:["I read it out"]},ok:"Now listen for the others.",no:"Read it to the room, then tap the button."},
+  {t:"Tap a guest, then a chair",s:"It's one table for everybody, so anybody can move anybody. Pearl sits by the window.",seq:{rows:[["pick",["Pearl"]],["tile",[["🪑","window"],["🪑 ","kitchen"]]]],go:["Pearl","🪑"]},ok:"Pearl's home.",no:"Tap Pearl first, then the chair by the window."},
+  {t:"Everybody sitting? Check the table",s:"A wrong check burns the candles down, so agree first. If they go out, that costs one of three chances.",seq:{rows:[["big",["Check the table"]]],go:["Check the table"]},ok:"Supper's served."}
 ]
 };

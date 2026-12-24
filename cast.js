@@ -92,7 +92,7 @@ const SCENES={
     return Object.assign(o,{who:x.voted||null,whoPose:"shock",pose:x.voted?"point":"think"})},
   escape:H=>{const x=H.ext;if(!x||H.phase==="result")return null;    return {mode:"backs",pose:"back",ok:x.last?id=>(x.hold instanceof Set?x.hold.has(id):Array.isArray(x.hold)?x.hold.includes(id):!!(x.hold||{})[id]):null}},
   spades:H=>{const x=H.ext;if(!x||!/bid|play/.test(H.phase))return null;return {mode:"table",order:x.seats,who:x.seats[x.pause&&x.last?x.last.winner:x.turn],whoPose:x.pause?"win":null}},
-  uno:H=>{const x=H.ext;if(!x||H.phase!=="play")return null;const c=id=>x.hands&&x.hands[id]?x.hands[id].length:0;return {mode:"line",order:x.order,who:x.order[x.turn],pose:"listen",whoPose:x.pending?"shock":"think",txt:id=>c(id)+(c(id)===1?" card!":" cards"),hot:id=>c(id)===1}},
+  uno:H=>{const x=H.ext;if(!x||H.phase!=="play")return null;const c=id=>x.hands&&x.hands[id]?x.hands[id].length:0;return {mode:"line",order:x.order,who:x.order[x.turn],pose:"listen",out:Object.keys(x.out||{}),whoPose:x.pending||x.ask?"shock":"think",txt:GN_PLUGINS.uno.tag,hot:id=>!x.mode&&c(id)===1}},
   floor:H=>{const x=H.ext;if(!x)return null;const live=Object.keys(x.cat).filter(id=>x.cells.includes(id)),out=H.roster.map(r=>r.pid).filter(id=>!live.includes(id));
     if(H.phase==="floor")return {mode:"line",out,who:x.challenger,whoPose:"power",pose:"listen"};
     if(H.phase==="duel"&&x.duel)return {mode:"versus",pair:[x.duel.a,x.duel.b],who:x.duel.active,pose:"guard",whoPose:"think"};

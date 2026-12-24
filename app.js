@@ -2329,7 +2329,7 @@ if(CPU)CPU.init({get H(){return H},get mode(){return mode},GAMES,PLUG,AV,FX,EV,e
   pack:()=>PACKS[H.packId]||{words:[]},rulePool:k=>C.rules[k],finishGuess:hit=>{if(H.phase==="guess")hostFinish(hit?"stole":"caught")},
   busy:()=>$("vHost").hidden||dealing||!!(GO&&GO.voting())||H.revealing||CINE.playing()||TUT.playing()||WALK.playing()||!!(LEAGUE&&LEAGUE.playing())||!!document.querySelector("dialog[open]")});
 if(UP)UP.init({get H(){return H},PLUG,AV,FX,el,shuffle,whoKey,avOf,people,phones,broadcast,renderHost});
-if(GEAR)GEAR.init({get H(){return H},PLUG,GAMES,AV,FX,el,whoKey,avOf,people,broadcast,renderHost,trip:()=>!!(TOUR&&TOUR.on()),cup:cupOn,busy:()=>CINE.playing()||TUT.playing()||WALK.playing()||!!document.querySelector(".cine")});
+if(GEAR)GEAR.init({get H(){return H},PLUG,GAMES,AV,FX,el,whoKey,avOf,people,broadcast,renderHost,trip:()=>!!(TOUR&&TOUR.on()),cup:cupOn,busy:()=>CINE.playing()||TUT.playing()||WALK.playing()||!!(LEAGUE&&LEAGUE.playing())||!!document.querySelector(".cine")});
 {const MA={get H(){return H},get mode(){return mode},humans:people,phones,AV,FX,CINE,shuffle,whoKey,broadcast,renderHost,music:()=>Music.sync(),tell:m=>{if(ch)ch.send({type:"broadcast",event:"mini",payload:{m}}).catch(()=>{})}};if(MINI)MINI.init(MA);if(window.GN_PARTY)GN_PARTY.init(MA)}
 if(KEEP)KEEP.init({people:()=>H?people():[],AV,FX,quiet:()=>Music.sync(),send:(event,payload)=>{if(ch&&mode==="host")ch.send({type:"broadcast",event,payload}).catch(()=>{})}});
 WALK.init({get H(){return H},get mode(){return mode},FX,store,people,whoKey,broadcast,name:g=>GAMES[g].name,face:(p,m)=>avEl(p.av,m,"sm",p.name),after:()=>{renderHost();Music.sync()}});

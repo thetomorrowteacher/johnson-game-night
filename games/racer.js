@@ -43,7 +43,7 @@ const TINT={memphis:"#ff4fd8",rings:"#8fb8ff",cay:"#2ff0d0",moon:"#ffd98a",andro
 const HITS={cat:"Sahab!",bass:"Bass drop!",grits:"Hot grits!",conch:"Conch shell!",slipper:"Caught that slipper!",freeze:"Freeze cup!",fuzz:"Static!",small:"Fun size!",gold:"Run over!",move:"Watch the road!"};
 let snow="";function noise(){if(!snow){const c=document.createElement("canvas");c.width=c.height=96;const g=c.getContext("2d"),d=g.createImageData(96,96);for(let i=0;i<9216;i++){const v=90+Math.random()*130;d.data[i*4]=d.data[i*4+1]=d.data[i*4+2]=v;d.data[i*4+3]=255}g.putImageData(d,0,0);snow="url("+c.toDataURL()+")"}return snow}
 function dash(id,name){
-  const place=el("b",{class:"sr-place"}),lap=el("span",{class:"sr-lap"}),fuel=el("u"),big=el("div",{class:"sr-big","aria-live":"polite"}),cat=el("img",{class:"sr-cat",src:"avatars/sahab/win.webp",alt:"Sahab is on your windshield"}),fuzz=el("div",{class:"sr-fuzz"});
+  const place=el("b",{class:"sr-place"}),lap=el("span",{class:"sr-lap"}),fuel=el("u"),big=el("div",{class:"sr-big","aria-live":"polite"}),cat=el("img",{class:"sr-cat",src:GN_EDITION.art("avatars/sahab/win.webp"),alt:"Sahab is on your windshield"}),fuzz=el("div",{class:"sr-fuzz"});
   const one=icon(),two=icon(),cnt=el("b"),nm=el("span"),item=el("div",{class:"sr-item"},el("div",{class:"sr-slot"},one,cnt),el("div",{class:"sr-slot next"},two),nm),stars=el("span",{class:"sr-stars"}),wi=icon(),warn=el("div",{class:"sr-warn"},wi,el("b",{text:"Incoming!"}));fuzz.style.backgroundImage=noise();
   const d=el("div",{class:"sr-dash"},fuzz,cat,el("div",{class:"sr-top"},place,el("div",null,name?el("b",{text:name}):el("b"),lap,stars)),item,el("i",{class:"sr-fuel"},fuel),warn,big);let bt=0,wt=0,spun=0;
   return {el:d,id,

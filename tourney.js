@@ -238,10 +238,10 @@ function finale(){
 
 /* ---------- the scenes between stops ---------- */
 const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-const room=n=>b=>{const i=mk("img","leg-room");i.src="worlds/rooms/"+n+".jpg";i.alt="";b.prepend(i)};
+const room=n=>b=>{const i=mk("img","leg-room");i.src=GN_EDITION.art("worlds/rooms/"+n+".jpg");i.alt="";b.prepend(i)};
 /* somebody standing in the scene: x in % from the left, h in % of the height */
 function put(b,who,mood,x,h,o){o=o||{};const w=mk("div","leg-p "+(o.c||""));w.style.cssText=`left:${x}%;height:${h}%;bottom:${o.y==null?17:o.y}%;--f:${o.f||1};animation-delay:${o.d||0}s`;w.append(A.AV.el(who.av||who,mood,"xl full",who.name));b.append(w);return w}
-function ship(b,form,c){const w=mk("div","leg-ship "+(c||""));const i=mk("img");i.src="avatars/ship/"+form+".webp";i.alt="";w.append(i);b.append(w);return w}
+function ship(b,form,c){const w=mk("div","leg-ship "+(c||""));const i=mk("img");i.src=GN_EDITION.art("avatars/ship/"+form+".webp");i.alt="";w.append(i);b.append(w);return w}
 const space=b=>{const s=mk("div","leg-space");for(let i=0;i<46;i++){const d=mk("i");d.style.cssText=`left:${(i*61.8)%100}%;top:${(i*37.7)%100}%;--s:${1+i%3};animation-delay:-${(i*.29%3).toFixed(2)}s`;s.append(d)}b.prepend(s)};
 const planet=(b,c,x,y,s)=>{const p=mk("div","leg-planet");p.style.cssText=`left:${x}%;top:${y}%;width:${s}vh;height:${s}vh;--c:${c}`;b.append(p)};
 const noise=(b,c)=>b.append(mk("div","leg-static "+(c||"")));
@@ -253,7 +253,7 @@ let legAt=null;
 function world(b){const id=legAt;if(!id){space(b);return}const i=mk("img","leg-room");i.alt="";i.src="data:image/svg+xml,"+encodeURIComponent(GN_PLACES.art(id));b.prepend(i)}
 /* Dot's drawn cycles: k is "run" or "jump", going right */
 function dash(b,who,k,o){o=o||{};const id=who.av||who;if(!["ennis","coral","essence","eden","sahab"].includes(id)){return put(b,who,"run",o.x||20,o.h||34,{c:"leg-go",d:o.d,y:o.y})}
-  const w=mk("div","leg-dash "+k);w.style.cssText=`bottom:${o.y==null?16:o.y}%;--h:${o.h||40}vh;animation-delay:${o.d||0}s`;const i=mk("i");i.style.backgroundImage=`url(avatars/${id}/${k}-r.webp)`;w.append(i);b.append(w);return w}
+  const w=mk("div","leg-dash "+k);w.style.cssText=`bottom:${o.y==null?16:o.y}%;--h:${o.h||40}vh;animation-delay:${o.d||0}s`;const i=mk("i");i.style.backgroundImage=`url(${GN_EDITION.art("avatars/"+id+"/"+k+"-r.webp")})`;w.append(i);b.append(w);return w}
 /* the nine: chairs in a half circle around one closed eye. Nobody ever sees a face. */
 function nine(b){const r=mk("div","leg-nine");r.append(mk("u"));for(let i=0;i<9;i++){const c=mk("i",i===4?"head":"");c.style.setProperty("--k",i-4);r.append(c)}b.append(r)}
 function blip(b,x,o){const t=mk("div","leg-tv");t.style.left=x+"%";t.append(mk("i"),mk("i"));b.append(t)}
@@ -383,7 +383,7 @@ function progress(){
 function showPick(){
   if(pick||!A||!A.ready())return;
   pick=mk("div","trip");pick.setAttribute("role","dialog");pick.setAttribute("aria-modal","true");pick.setAttribute("aria-label","Pick how many stops");
-  const bg=mk("img","trip-bg");bg.src="worlds/rooms/deck.jpg";bg.alt="";
+  const bg=mk("img","trip-bg");bg.src=GN_EDITION.art("worlds/rooms/deck.jpg");bg.alt="";
   const crew=mk("div","trip-crew");[["coral","point"],["ennis","hero"],["essence","surge"],["eden","ball"]].forEach(([id,m],i)=>{const f=mk("figure");f.style.setProperty("--i",i);f.append(A.AV.el(id,m,"xl full"),mk("figcaption","",A.AV.LIST.find(a=>a.id===id).name));crew.append(f)});
   const box=mk("div","trip-box");box.append(mk("p","eyebrow","The whole crew is on board"),mk("h2","trip-title","How far are we going tonight?"));
   /* season: tonight is an episode of the story. free: the same trips without the story, or any one game. */

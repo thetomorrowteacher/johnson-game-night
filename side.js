@@ -167,7 +167,7 @@ function close(res){
 function paintBg(b,k){
   if(!k||k==="space"){const s=mk("div","leg-space");for(let i=0;i<40;i++){const d=mk("i");d.style.cssText=`left:${(i*61.8)%100}%;top:${(i*37.7)%100}%;--s:${1+i%3};animation-delay:-${(i*.29%3).toFixed(2)}s`;s.append(d)}return b.append(s)}
   const id=Array.isArray(k)?pick(k):k;
-  if(["deck","vault","quarters","chamber"].includes(id)){const i=mk("img");i.src="worlds/rooms/"+id+".jpg";i.alt="";return b.append(i)}
+  if(["deck","vault","quarters","chamber"].includes(id)){const i=mk("img");i.src=GN_EDITION.art("worlds/rooms/"+id+".jpg");i.alt="";return b.append(i)}
   if(window.GN_PLACES&&GN_PLACES.has(id))b.innerHTML=GN_PLACES.art(id);
 }
 

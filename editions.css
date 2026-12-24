@@ -1,0 +1,48 @@
+/* Special editions (editions.js): what they add on top of the normal look. Everything here needs .ed-on on the page. */
+/* a picture with a hat is wider and taller than the face it is on: keep the face the size it was */
+:where(.ed-on .av.art:not(.full)){position:relative}
+.ed-on .av.art:not(.full) img[src^="editions/"]{--hw:1.45;position:absolute;left:50%;bottom:0;translate:-50% 0;width:calc(100%*var(--hw));height:auto;max-width:none}
+.ed-on .av.art[data-id=eden] img{--hw:1.347!important}.ed-on .av.art[data-id=ennis] img{--hw:1.42!important}.ed-on .av.art[data-id=sahab] img{--hw:1.05!important}.ed-on .av.art[data-id=essence] img{--hw:1.487!important}.ed-on .av.art[data-id=coral] img{--hw:1.493!important}
+.ed-on .av.art:is(.sm,.md):not(.full) img[src^="editions/"]{transform:none;width:calc(82%*var(--hw))}
+/* the cockpit */
+.ed{pointer-events:none}
+.ed-frame{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+.ed-snow{position:absolute;z-index:0;left:5vw;right:5vw;top:7vh;height:58vh;overflow:hidden}
+.ed-snow i{position:absolute;top:-3vh;width:calc(1.1vh*var(--z));height:calc(1.1vh*var(--z));border-radius:50%;background:#fff;opacity:calc(.35 + .45*var(--z))}
+.ed-tree{position:absolute;z-index:2;left:70.4%;bottom:31vh;width:15vh;height:auto;filter:drop-shadow(0 .4vh .5vh rgba(0,0,0,.6))}
+.cpit .ed-switch{position:absolute;z-index:3;left:11.6vw;top:1.7vh;padding:0 1.4vw;min-height:max(30px,4.2vh);border-radius:1vh;background:rgba(10,8,30,.88);box-shadow:inset 0 0 0 2px rgba(176,75,255,.75);color:#eadcff;font-size:max(12px,1.65vh);font-weight:800;white-space:nowrap}
+.cpit.op .ed-switch{visibility:hidden}
+.ed-drone{position:absolute;z-index:1;left:-16vh;top:24vh;width:15vh;height:auto;visibility:hidden}
+.ed-christmas .cpit.jump .ed-snow{opacity:0}
+/* the little cockpit above the list of games on a phone (cockpit.css) */
+.ed-christmas .in-ship:not(.cpit-on) .hero::after{background:url(editions/christmas/cockpit/ennis.webp) 2% 0/22% auto no-repeat,url(editions/christmas/cockpit/essence.webp) 27% 0/22% auto no-repeat,url(editions/christmas/cockpit/sahab-loaf.webp) 50% 100%/13% auto no-repeat,url(editions/christmas/cockpit/coral.webp) 73% 0/22% auto no-repeat,url(editions/christmas/cockpit/eden.webp) 98% 0/22% auto no-repeat}
+.ed-christmas .cpit-hud{top:18.6vh}
+/* one line on the list of games */
+.ed-line{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0 0;color:var(--on-bg)}
+body.cpit-on .ed-line{display:none}
+/* the greeting */
+.ed-card{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;background:#05030f;color:#fff8e6}
+.ed-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ed-card:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(5,3,15,.92) 72%)}
+.ed-crew{position:absolute;left:0;right:0;bottom:40vh;display:flex;align-items:flex-end;justify-content:center;gap:2vw;z-index:1}.ed-crew figure{margin:0}
+.ed-crew .av{width:20vh!important;height:44vh!important}.ed-crew .av.cat{width:19vh!important;height:19vh!important}.ed-crew .av img{position:static!important;translate:none!important;width:100%!important;height:100%!important;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 1vh 1.2vh rgba(0,0,0,.6))}
+.ed-box{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:1.4vh;padding:0 5vw 4.5vh;text-align:center}.ed-box p{margin:0}
+.ed-box h2{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(1.8rem,min(6vw,7.4vh),4.6rem);line-height:1.05;text-wrap:balance;color:#fff;text-shadow:0 .5vh 0 #8d0716}
+.ed-say{font-weight:600;font-size:clamp(1rem,2.7vh,1.7rem);line-height:1.4;max-width:46ch;text-wrap:balance}
+.ed-box .btn-big{width:min(80vw,60vh);background:#e3202b;color:#fff;box-shadow:0 .6vh 0 #7a0a12}
+.ed-no{border:0;background:rgba(0,0,0,.55);color:#fff8e6;font-weight:800;padding:1vh 2.4vh;min-height:44px;border-radius:99px;font-size:clamp(.95rem,2.1vh,1.3rem);cursor:pointer}
+.ed-box button:focus-visible{outline:.5vh solid #fff;outline-offset:.4vh}
+@media (max-width:700px){.ed-crew{gap:0;bottom:46vh}.ed-crew .av{width:21vw!important;height:32vh!important}.ed-crew .av.cat{width:20vw!important;height:20vw!important}}
+@media (prefers-reduced-motion:no-preference){
+  .ed-snow i{animation:edSnow var(--d) linear infinite}
+  .ed-a{animation:edBlink 1.6s steps(1) infinite}.ed-b{animation:edBlink 1.6s steps(1) -.8s infinite}
+  .ed-drone{animation:edDrone 54s linear 6s infinite}
+  .ed-card{animation:edIn .4s ease both}.ed-card.out{animation:edIn .35s ease reverse both}
+  .ed-crew figure{animation:edHop .6s cubic-bezier(.2,1.2,.4,1) both;animation-delay:calc(var(--i)*.1s + .15s)}
+}
+@media (prefers-reduced-motion:reduce){.ed-snow i{top:calc(var(--z)*44vh)}.ed-drone{display:none}}
+@keyframes edSnow{to{transform:translate3d(var(--s),66vh,0)}}
+@keyframes edBlink{0%{opacity:1}50%{opacity:.12}}
+@keyframes edDrone{0%{visibility:visible;transform:translate3d(0,0,0)}6%{transform:translate3d(30vw,3vh,0) rotate(3deg)}12%{transform:translate3d(62vw,-2vh,0) rotate(-2deg)}18%{transform:translate3d(96vw,2vh,0)}21%{visibility:visible;transform:translate3d(118vw,0,0)}21.1%,100%{visibility:hidden;transform:translate3d(118vw,0,0)}}
+@keyframes edIn{from{opacity:0}}
+@keyframes edHop{from{opacity:0;transform:translateY(8vh) scale(.9)}}

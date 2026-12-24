@@ -71,12 +71,12 @@ function open(){
   const met=stat(d.id).n>0,crew=mk("div","mini-crew");M.pl=players();
   M.pl.slice(0,8).forEach((p,i)=>{const f=mk("span");f.style.setProperty("--i",i);f.append(A.AV.el(p.av,pick(["point","guard","think","surge","power"]),"xl full",p.name));crew.append(f)});
   card.append(mk("p","eyebrow",d.hidden?d.eyebrow:d.story&&!met?"New mini game · "+d.name:d.name+" · Level "+M.L),mk("h2","mini-title",title),mk("p","mini-sub",sub));
-  if(!d.hidden)card.append(mk("p","mini-how",d.say));
+  if(!d.hidden&&!(M.o.from==="story"&&M.o.id&&M.o.sub))card.append(mk("p","mini-how",d.say));   /* the story has just said how it works */
   box.append(bg,card,crew);document.body.append(box);document.body.classList.add("mini-on");
   M.how={t:"word",big:d.hidden?title:d.name,sub:d.hidden?sub:d.say};M.pad=M.how;
   M.off=window.GN_GO?GN_GO.add({label:"Skip",run:()=>close(null)}):null;
   A.music();snd(d.open||"transition-fast",{vol:.4},"whoosh");cue("transition");sync();
-  after(d.hidden?d.card||1800:M.o.from==="story"?2600:reduce?3400:met?3600:5600,()=>d.hidden?go():count());
+  after(d.hidden?d.card||1800:M.o.from==="story"&&M.o.id?2600:reduce?3400:met?3600:5600,()=>d.hidden?go():count());
 }
 function count(){
   M.ph="count";const n=mk("div","mini-count","3");M.box.append(n);let i=3;

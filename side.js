@@ -304,5 +304,5 @@ const alive=t=>!!(A.H&&A.H.tour===t);
 async function chance(title,sub){const r=await GN_MINI.play({title,sub,stakes:"And one chance back"});if(r.won&&A.H&&A.H.run)GN_TOUR.heart(1);return r}
 /* from the lobby: a run of mini games, for when nobody wants to sit through a whole game */
 async function mix(n){if(mixing||GN_MINI.playing())return;mixing=true;const H=A.H;let w=0,k=0,i=0;try{for(;i<n;i++){const r=await GN_MINI.play();if(A.H!==H||!r.id)break;if(!r.skipped)k++;if(r.won)w++}}finally{mixing=false}if(A.H===H&&k)await scene("win",{eyebrow:k+(k===1?" mini game":" mini games"),title:w+" out of "+k,sub:w===k?"A perfect run. Tell somebody.":w*2>=k?"The crew still has it.":"Same time tomorrow?",who:A.humans().slice(0,4).map(p=>({av:p.av,name:p.name})),sahab:w*2>=k?"win":"nap"});if(A.H===H)A.renderHost()}
-return {init(a){A=a},between,chance,mix,busy:()=>mixing,BETS,dares:()=>A&&A.H&&A.H.tour&&A.H.tour.mini&&A.H.tour.mini.dares||null};
+return {init(a){A=a},between,chance,mix,busy:()=>mixing||!!(window.GN_PARTY&&GN_PARTY.busy()),BETS,dares:()=>A&&A.H&&A.H.tour&&A.H.tour.mini&&A.H.tour.mini.dares||null};
 })();

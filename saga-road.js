@@ -58,7 +58,7 @@ const THREAD={
  38:["The oldest copy of the song has nine kinds of handwriting on it. Somebody tore off the end.",[D,"They used to sing."]],
  39:["The night light has a name scratched on the back. FOR LITTLE BIT, SO IT ISN'T DARK.",[X,"THAT'S MINE. THAT'S MY LIGHT. THEY KEPT IT ON."]],
  40:{of:39,a:["The Quiet's asleep, and the Static has lost its oldest pet. So now it's coming for us itself.",[Z,"Every wrong Earth has the same chair on the porch. It's still rocking."]],b:["We chased the Quiet off, and it's been going door to door ever since. Every wrong Earth has one hushed house.",[Z,"And a chair on the porch. It's still rocking."]]},
- 41:["The cat senate has a file on the Chair's white cat. She left home over a disagreement about a cushion.",[N,"Sahab, is this your COUSIN?"],[Q,"…"]],
+ 41:["The cat senate has a file on the Chair's mechanical eagle. It's one page. It says “DO NOT CHASE. IT'S BRASS.”",[N,"Sahab, you CHASED it?"],[Q,"…"]],
  42:["There's one gray book on the bottom shelf, by somebody named Lee. The title is What I Should Have Said. There's a card marking page one.",card(8,"Lee"),[C,"It's blank. It's three hundred pages of blank."]],
  43:["Two gray coats are standing at the rail on Bay Street. One of them's holding perfectly still. The other one's shoulders are going.",[D,"That one's Pearl. Give Pearl a cowbell."]],
  44:["The other Ennis has seen that room, on his Earth. Nine chairs, and he's drawn it from memory. They all face the door.",[N,"I thought they'd face the screens."],[C,"They're still waiting on somebody."]],

@@ -266,7 +266,8 @@ function check(force){
 /* A race with chances: the slower team loses one, and the next race starts on another world. */
 function raceOver(){
   const x=X();if(!x.ch)return finish();GN_LIVES.lose(x.ch,[String(1-x.winT)]);if(GN_LIVES.out(x.ch).length)return finish();
-  K.setPhase("board");
+  /* the next race starts on one new world and ends on another */
+  nextWorld(x);nextWorld(x);x.wi=x.worlds.length-3;K.setPhase("board");
 }
 const nextWorld=x=>{const all=Object.keys(PLANETS).filter(p=>!x.worlds.includes(p));x.worlds.push(all.length?all[K.rnd(all.length)]:x.worlds[0])};
 /* somebody shooting alone has a score to reach, and it goes up on every world */
@@ -274,7 +275,7 @@ const aim=x=>4+x.wi;
 const over=x=>x.ch?GN_LIVES.out(x.ch).length>0||x.wi>=6:x.wi>=x.worlds.length;
 function after(x,s){
   if(s.kind==="heat"){if(x.queue.length)return nextHeat();
-    if(x.ch){const was=x.was||{},got={};x.order.forEach(p=>{const v=x.pts[p]-(was[p]||0);got[p]=v>0?v:null;if(x.order.length<2&&v<aim(x))got[p]=null});x.was=Object.assign({},x.pts);GN_LIVES.lose(x.ch,GN_LIVES.half(got))}K.setPhase("board");return}
+    if(x.ch){const was=x.was||{},got={};x.order.forEach(p=>{const v=x.pts[p]-(was[p]||0);got[p]=v>0?v:null;if(x.order.length<2&&v<aim(x))got[p]=null});x.was=Object.assign({},x.pts);GN_LIVES.lose(x.ch,GN_LIVES.half(got));if(!GN_LIVES.out(x.ch).length&&x.wi<6&&x.wi+1>=x.worlds.length)nextWorld(x)}K.setPhase("board");return}
   const hit=p=>s.got[p][0]>0;
   if(s.kind==="call"){
     if(!hit(s.lanes[0])){x.note=K.nameOf(s.lanes[0])+" missed. Next up!";return nextCall()}
@@ -296,7 +297,7 @@ function nextCall(){
 function next(){
   const x=X();if(!x||K.H.phase!=="board")return;
   if(x.play==="horse")return nextCall();
-  if(x.play==="race"){x.legs=(x.legs||0)+1;x.order.forEach(p=>x.pts[p]=0);x.winT=null;nextWorld(x);nextWorld(x);x.pair=x.worlds.slice(-2);x.story=x.pair[0];x.fresh=1;return openSet({kind:"race",lanes:x.order,D:SPOTS[x.far].D,balls:0})}
+  if(x.play==="race"){x.legs=(x.legs||0)+1;x.order.forEach(p=>x.pts[p]=0);x.winT=null;x.pair=x.worlds.slice(-2);x.story=x.pair[0];x.fresh=1;return openSet({kind:"race",lanes:x.order,D:SPOTS[x.far].D,balls:0})}
   x.wi++;if(over(x))return finish();if(x.wi>=x.worlds.length)nextWorld(x);queueWorld();
 }
 function finish(){
@@ -390,7 +391,7 @@ function renderHost(main,side){
         el("div",{class:"bk-faces"},...m.slice(0,6).map(p=>K.pic(p,"lose","xl full"))),el("button",{class:"btn-big",text:alive(x).length<2?"See who won":"Next call",onclick:next}),el("button",{class:"btn-chalk btn-small",text:"End the game here",onclick:finish}));
       side.append(el("div",{class:"panel"},el("h3",{text:"Letters"}),table(x)));return;
     }
-    main.append(el("p",{class:"eyebrow",text:L.name+" is done"}),el("p",{class:"big-msg",text:K.nameOf(b)+" is out front with "+x.pts[b]}),el("div",{class:"bk-faces"},K.pic(b,"win","xl full")),nx?el("p",{class:"sub",text:"Next stop: "+PLANETS[nx].name+". "+PLANETS[nx].say}):"",
+    main.append(el("p",{class:"eyebrow",text:L.name+" is done"}),el("p",{class:"big-msg",text:x.play==="race"?TEAMS[x.winT].name+" takes this one":K.nameOf(b)+" is out front with "+x.pts[b]}),el("div",{class:"bk-faces"},K.pic(b,"win","xl full")),nx?el("p",{class:"sub",text:"Next stop: "+PLANETS[nx].name+". "+PLANETS[nx].say}):"",
       el("button",{class:"btn-big",text:nx?"Fly to "+PLANETS[nx].name:"See who won",onclick:next}));
     side.append(el("div",{class:"panel"},el("h3",{text:"Standings"}),table(x)));return;
   }

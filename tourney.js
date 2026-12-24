@@ -96,7 +96,7 @@ function dealt(){
 const left=g=>{const r=A&&A.H&&A.H.run;return r&&r.g===g&&r.hearts>0?r.hearts:full()};
 /* Stack and Secret Agenda: one hand is one round, so everybody's chances carry over from hand to hand.
    HANDS says who loses one. Somebody new gets as many as whoever has the fewest. */
-const HANDS={uno:()=>{const x=A.H.ext,s={};x.order.forEach(p=>s[p]=-x.hands[p].length);return LV().half(s)},agenda:()=>(A.H.reveal&&A.H.reveal.rows||[]).filter(r=>!r.done).map(r=>r.pid)};
+const HANDS={uno:()=>{const g=A.PLUG.uno;if(g&&g.handLosers)return g.handLosers();const x=A.H.ext,s={};x.order.forEach(p=>s[p]=-x.hands[p].length);return LV().half(s)},agenda:()=>(A.H.reveal&&A.H.reveal.rows||[]).filter(r=>!r.done).map(r=>r.pid)};
 const hands=g=>!!(LV()&&HANDS[g]&&(on()||LV().on(A.cfg(g))));
 function table(old){
   const was=old&&!LV().out(old).length?old:null,ch=LV().make(A.H.roster.map(p=>({id:p.pid,name:p.name})),full());if(!was)return ch;
@@ -346,7 +346,7 @@ function paintHud(){
   if(!show||!on()&&ownHud()){if(h)h.remove();return}
   const s=tag(),n=H.run.own&&H.phase!=="result"&&H.ext&&H.ext.lives>=0?H.ext.lives:H.run.hearts,key=s+"|"+n+"|"+H.game;
   if(!h){h=mk("div","");h.id="tourHud";const at=document.getElementById("roundTag");at.parentNode.insertBefore(h,at)}
-  if(h.dataset.k===key)return;h.dataset.k=key;h.textContent="";h.append(mk("span","",s));if(!ownHud()&&H.run.won!==null&&(crewGame(H.game)||H.run.own))h.append(hearts(n));
+  if(h.dataset.k===key)return;h.dataset.k=key;h.textContent="";h.append(mk("span","",s));if(!ownHud()&&!chOf()&&H.run.won!==null&&(crewGame(H.game)||H.run.own))h.append(hearts(n));
 }
 /* games the whole crew wins or loses together */
 const crewGame=g=>{const p=A.PLUG[g];return p&&p.won?p.crew!==false:["flaugin","copycat","glitch","rules","mafia","escape","dnd","runback"].includes(g)};

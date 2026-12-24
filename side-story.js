@@ -79,7 +79,7 @@ const list=[
 /* ---------- episode 10 ---------- */
 {id:"level",name:"Blip's Level",story:true,tag:"move",kinds:["aim","quick"],secs:34,fixed:1,late:"end",bed:["runback","main"],bg:"arcade",say:"One button. Jump over everything. At least half of us have to make it to the flag.",
  frames:[["Blip made this one","It's very proud. Say something nice."],["Player one, all of you","Watch the first step. And the others."],["A level nobody ordered","There are two chairs in every room. One of them's yours."]],
- start(S){const X=S.x,J=X.J=JUMPS[S.L-1],T=16,W=480,H=212,G=172,v=X.v=S.lv(5.2,8);X.pl=S.pl.slice(0,12);X.r={};X.rows={};X.allow=2;const n=X.pl.length,step=Math.min(22,150/n);
+ start(S){const X=S.x,J=X.J=JUMPS[S.L-1],T=16,W=480,H=212,G=172,v=X.v=S.lv(5.2,8);X.pl=S.pl.slice(0,12);X.us=X.pl.filter(p=>!p.cpu);X.r={};X.rows={};X.allow=2;const n=X.pl.length,step=Math.min(22,150/n);
   X.pl.forEach((p,i)=>X.r[p.pid]={p,i,x:(26+i*step)/T,y:0,at:-9,hits:0,safe:0,c:INK[i%INK.length],h:J.h,d:J.d,q:-1});
   X.len=30;X.o=[];for(let t=3;t<X.len-4;t+=between(S.lv(2,1.25),S.lv(2.7,1.75))){const k=rnd(3),w=k===1?S.lv(1.3,2):k===2?(v>6.5?1.7:1.1):1;X.o.push({x:t*v+(26+n*step)/T,w,k,h:k===2?.75:1})}
   X.flag=(X.len-2.6)*v+(26+n*step)/T;S.meter(0,"To the flag!");
@@ -108,9 +108,9 @@ const list=[
  tap(S,p){const r=S.x.r[p.pid];if(r)this.jump(S,r)},
  tick(S){const X=S.x;S.meter((X.now||0)/X.flag,"To the flag!");
   /* too many of us out: that's a chance, and everybody is back in from here */
-  if(X.pl.filter(p=>X.r[p.pid].hits<=X.allow).length<Math.ceil(X.pl.length/2)){if(S.miss("Too many of us fell!"))return S.finish({won:false,line:"“It's the jump,” Blip says. “I'll fix the jump.”",rows:X.rows});X.pl.forEach(p=>{const r=X.r[p.pid];r.hits=0;r.safe=S.t+2.5;S.mark(p.pid,"","back in")});S.snd("transition-magic",{vol:.3},"accept")}
+  if(X.us.filter(p=>X.r[p.pid].hits<=X.allow).length<Math.ceil(X.us.length/2)){if(S.miss("Too many of us fell!"))return S.finish({won:false,line:"“It's the jump,” Blip says. “I'll fix the jump.”",rows:X.rows});X.pl.forEach(p=>{const r=X.r[p.pid];r.hits=0;r.safe=S.t+2.5;S.mark(p.pid,"","back in")});S.snd("transition-magic",{vol:.3},"accept")}
   if((X.now||0)+X.r[X.pl[0].pid].x>=X.flag)this.end(S)},
- end(S){const X=S.x,made=X.pl.filter(p=>X.r[p.pid].hits<=X.allow);X.pl.forEach(p=>S.mark(p.pid,made.includes(p)?"ok":"bad"));const won=made.length>=Math.ceil(X.pl.length/2);S.finish({won,line:made.length+" of "+X.pl.length+" made it to the flag. "+(won?"Blip is so happy.":"“It's the jump,” Blip says. “I'll fix the jump.”"),rows:X.rows})}},
+ end(S){const X=S.x,made=X.pl.filter(p=>X.r[p.pid].hits<=X.allow);X.pl.forEach(p=>S.mark(p.pid,made.includes(p)?"ok":"bad"));const won=X.us.filter(p=>made.includes(p)).length>=Math.ceil(X.us.length/2);S.finish({won,line:made.length+" of "+X.pl.length+" made it to the flag. "+(won?"Blip is so happy.":"“It's the jump,” Blip says. “I'll fix the jump.”"),rows:X.rows})}},
 
 /* ---------- episode 17 ---------- */
 {id:"float",name:"Float Shot",story:true,tag:"move",kinds:["aim"],secs:40,fixed:1,bed:["buckets","peak"],bg:"space",say:"No gravity. Aim where the hoop is going to be, let go, and wait.",
@@ -135,7 +135,7 @@ const list=[
    hs.forEach(h=>ring(g,h,true));X.fx=X.fx.filter(f=>t-f.t<1.1);g.textAlign="center";g.font="800 46px Outfit,system-ui,sans-serif";X.fx.forEach(f=>{g.fillStyle="#fff";g.strokeStyle="#05030f";g.lineWidth=8;g.strokeText(f.s,f.x,f.y-40-(t-f.t)*40);g.fillText(f.s,f.x,f.y-40-(t-f.t)*40)})});
   const r=S.mk("div","mx-shooters");X.pl.forEach(p=>r.append(S.AV.el(p.av,"idle","",p.name)));S.box.append(r);S.meter(0,"0 of "+X.goal);S.pad({t:"aim"})},
  tap(S,p,m){const X=S.x,a=Number(m.a);if(X.b[p.pid]||X.at[p.pid]==null||!isFinite(a))return;X.b[p.pid]=X.path(p,Math.max(-80,Math.min(80,a)));S.mark(p.pid,"in",X.rows[p.pid]?"+"+X.rows[p.pid]:"");S.snd("transition-air",{vol:.16},"swoosh")},
- cpu(S,p){const X=S.x;if(X.b[p.pid]){X.wait[p.pid]=S.t+between(.8,2.6);return null}if(S.t<(X.wait[p.pid]||1.2))return null;const h0=X.at[p.pid],k=X.hoops.length>1?rnd(2):0;let T=.8,q;for(let i=0;i<5;i++){q=X.hoop(k,S.t+T);T=Math.hypot(q.x-h0,560-q.y)/470}return {a:Math.atan2(q.x-h0,560-q.y)*180/Math.PI+between(-1,1)*S.lv(8,10)}},
+ cpu(S,p){const X=S.x;if(X.b[p.pid]){X.wait[p.pid]=S.t+between(.8,2.6);return null}if(S.t<(X.wait[p.pid]||1.2))return null;const h0=X.at[p.pid],k=X.hoops.length>1?rnd(2):0;let T=.8,q;for(let i=0;i<5;i++){q=X.hoop(k,S.t+T);T=Math.hypot(q.x-h0,560-q.y)/470}return {a:Math.atan2(q.x-h0,560-q.y)*180/Math.PI+between(-1,1)*S.lv(14,12)}},
  tick(S){const X=S.x;S.meter(X.n/X.goal,X.n+" of "+X.goal);if(X.n>=X.goal)S.finish({won:true,line:X.n+" points, and nobody came down.",rows:X.rows})},
  end(S){S.finish({won:false,line:S.x.n+" of "+S.x.goal+" points. Some of those are still floating.",rows:S.x.rows})}},
 
@@ -211,7 +211,7 @@ const list=[
   X.fly=q=>{const want=Math.random()<.5;let d;for(let g=0;g<60;g++){d={c:S.pick(X.c),b:S.pick(X.b),z:Math.random()<.4};if(!!X.rule.ok(d)===want)break}const e=svg(S,"mx-dragon","0 0 120 90",dragon(d.c[1]));e.append(S.mk("i","",d.b[0]),S.mk("small","",d.c[0]+(d.z?" 💤":"")));e.style.setProperty("--ms",X.life*1000+"ms");q.s.append(e);q.d={...d,e,t:S.t};q.k=(q.k||0)+1};
   X.say=(q,land,p)=>{const d=q.d;q.d=null;q.at=S.t+between(.7,1.3);const ok=!!X.rule.ok(d)===land;d.e.classList.add(land?"land":"away");S.after(650,()=>d.e.remove());if(ok){X.n++;plus(X.rows,p.pid);S.mark(p.pid,"ok",String(X.rows[p.pid]));S.snd(land?"land":"transition-air",{vol:.22},"accept")}else{X.miss++;S.mark(p.pid,"bad",land?"wrong dragon":"that was yours");S.snd("dragon-hit",{vol:.25},"reject")}}},
  tap(S,p,m){const X=S.x,q=X.l[p.pid];if(!q||!q.d||S.t-q.d.t<.15)return;X.say(q,m.v===1,p)},
- cpu(S,p){const X=S.x,q=X.l[p.pid];if(!q||!q.d||!S.soon(p,"d"+q.k,.9,X.life-.4))return null;const y=!!X.rule.ok(q.d);return {v:(Math.random()<.84?y:!y)?1:0}},
+ cpu(S,p){const X=S.x,q=X.l[p.pid];if(!q||!q.d||!S.soon(p,"d"+q.k,.9,X.life-.4))return null;const y=!!X.rule.ok(q.d);return {v:(Math.random()<.74?y:!y)?1:0}},
  tick(S){const X=S.x,t=S.t;if(t>X.till&&S.left>9)X.next();
   Object.values(X.l).forEach(q=>{if(!q.d&&t>q.at&&S.left>1.5)X.fly(q);else if(q.d&&t-q.d.t>X.life){const d=q.d;q.d=null;q.at=t+1.2;d.e.classList.add("away");S.after(650,()=>d.e.remove());S.mark(q.p.pid,"bad","it left")}});
   S.meter(X.n/X.goal,X.n+" of "+X.goal);if(X.n>=X.goal)S.finish({won:true,line:"Everybody's down, and nobody landed on the potato salad.",rows:X.rows})},

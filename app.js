@@ -261,6 +261,9 @@ function cfg(g){const c=cfgBase(g);if(H&&H.game===g&&mode!=="local"){if(TOUR)Obj
 /* ---------- levels ----------
    Every game has about ten (levels.js, or `levels` in games/*.js): {id,name,say,set, and whatever else the game reads from H.level}.
    A new one comes up each round, and none comes back until the rest have had a turn, on this TV. min: how many players it needs. */
+/* A game the season hasn't reached yet (config.story) stays off every list until the story gets there. */
+const shown=g=>!(GAMES[g]&&GAMES[g].story)||!!(window.GN_SAGA&&GN_SAGA.found(g));
+const tilesShown=()=>document.querySelectorAll(".game-tile[data-game]").forEach(t=>{if(GAMES[t.dataset.game]&&GAMES[t.dataset.game].story)t.hidden=!shown(t.dataset.game)});
 const levelsOf=g=>(PLUG[g]&&PLUG[g].levels)||(window.GN_LEVELS||{})[g]||[];
 function pickLevel(g,n){
   const all=levelsOf(g);if(!all.length)return null;const asked=H&&H.nextLevel&&all.find(l=>l.id===H.nextLevel);if(H)H.nextLevel=null;if(asked&&!(asked.min>n))return asked;const want=TOUR&&TOUR.on()?"":store.get("lvpick:"+g,"");
@@ -586,7 +589,7 @@ function paintCup(){
     seg("How long?",[[0,"Tonight, until we end it"],[3,"3 days"],[7,"1 week"],[30,"1 month"]],d.days,v=>d.days=v),
     seg("Which games?",[[false,"Whatever we feel like"],[true,"Pick the games now"]],d.plan,v=>d.plan=v));
   if(d.plan)f.append(el("div",{class:"cup-block"},el("p",{class:"status",text:d.games.length?"They'll play in this order. Tap one again to take it off.":"Tap the games in the order you want to play them."}),
-    el("div",{class:"cup-pick"},...[...document.querySelectorAll(".game-tile[data-game]")].map(t=>t.dataset.game).filter(g=>GAMES[g]).map(g=>{const at=d.games.indexOf(g);return el("button",{type:"button","aria-pressed":String(at>=0),onclick:()=>{if(at>=0)d.games.splice(at,1);else d.games.push(g);paintCup()}},el("img",{src:"tiles/"+g+".jpg",alt:"",loading:"lazy"}),at>=0?el("i",{text:String(at+1)}):null,el("span",{text:GAMES[g].name}))}))));
+    el("div",{class:"cup-pick"},...[...document.querySelectorAll(".game-tile[data-game]")].map(t=>t.dataset.game).filter(g=>GAMES[g]&&shown(g)).map(g=>{const at=d.games.indexOf(g);return el("button",{type:"button","aria-pressed":String(at>=0),onclick:()=>{if(at>=0)d.games.splice(at,1);else d.games.push(g);paintCup()}},el("img",{src:"tiles/"+g+".jpg",alt:"",loading:"lazy"}),at>=0?el("i",{text:String(at+1)}):null,el("span",{text:GAMES[g].name}))}))));
   const go=el("button",{class:"btn-big",type:"button",text:cupBusy?"Starting…":"Start the tournament",onclick:startCup});go.disabled=cupBusy||d.plan&&!d.games.length;f.append(go);
   const code=el("input",{type:"text",maxlength:"5",placeholder:"5 letters",autocomplete:"off",autocapitalize:"characters","aria-label":"Tournament code"});
   box.append(f,el("form",{class:"panel",onsubmit:e=>{e.preventDefault();api({action:"cup",cup:code.value}).then(j=>{keepCup(j.cup,{play:true});cupErr=""}).catch(x=>{cupErr=/code|tournament/.test(x.message)?x.message:"Couldn't look that up. Try again."}).finally(paintCup)}},el("h3",{text:"Already have a tournament code?"}),el("div",{class:"row"},code,el("button",{type:"submit",class:"btn-felt",text:"Open it"}))));
@@ -631,6 +634,7 @@ async function rate(g,n){
   paintRatings();
 }
 function renderHome(){
+  tilesShown();
   document.querySelectorAll(".game-tile").forEach(t=>{const g=t.dataset.game;const body=t.querySelector(".game-body");if(g&&body&&!body.querySelector("[data-rate]"))body.append(ratingWidget(g,false))});
   if(RATE.sum)paintTop();
   document.querySelectorAll(".resume").forEach(n=>n.remove());
@@ -1282,7 +1286,7 @@ function watchTut(g,first){
 }
 function gameSwitcher(){
   const row=el("div",{class:"switcher",role:"group","aria-label":"Choose a game"});
-  Object.keys(GAMES).forEach(g=>row.append(el("button",{type:"button","aria-pressed":String(H.game===g),text:GAMES[g].name,onclick:()=>{if(H.game!==g)Trans.play(GAMES[g].name,"Up next");setGame(g);toLobby(g);setTag(GAMES[g].name+" · Room "+H.code);broadcast();renderHost();Music.sync();setTimeout(()=>watchTut(g,true),1700)}})));
+  Object.keys(GAMES).filter(shown).forEach(g=>row.append(el("button",{type:"button","aria-pressed":String(H.game===g),text:GAMES[g].name,onclick:()=>{if(H.game!==g)Trans.play(GAMES[g].name,"Up next");setGame(g);toLobby(g);setTag(GAMES[g].name+" · Room "+H.code);broadcast();renderHost();Music.sync();setTimeout(()=>watchTut(g,true),1700)}})));
   return row;
 }
 function scoreboard(){
@@ -2294,7 +2298,7 @@ if(UP)UP.init({get H(){return H},PLUG,AV,FX,el,shuffle,whoKey,avOf,people,phones
 if(MINI)MINI.init({get H(){return H},get mode(){return mode},humans:people,phones,AV,FX,CINE,shuffle,whoKey,broadcast,renderHost,music:()=>Music.sync(),tell:m=>{if(ch)ch.send({type:"broadcast",event:"mini",payload:{m}}).catch(()=>{})}});
 if(TOUR)TOUR.init({people,CPU,get H(){return H},get mode(){return mode},GAMES,PLUG,AV,FX,CINE,el,store,shuffle,phones,whoKey,leaderList,saveHost,broadcast,renderHost,hostDeal,launch:launchTrip,
   ready:()=>!$("vHome").hidden&&!document.querySelector(".cine,.tut,dialog[open]"),
-  levelsOf,UP,SAVE,SAVES:()=>saves(),
+  levelsOf,UP,SAVE,SAVES:()=>saves(),found:tilesShown,
   /* pick the interrupted round back up when enough of its people are here: a function, or null */
   lost(g){const s=lostRound(g);return s&&Object.keys(matchSave(s)).length>=GAMES[g].min?()=>continueGame(g):null},watch(g){watchTut(g,true);return TUT.playing()},goLobby(g){setGame(g);toLobby(g);H.err="";setTag(GAMES[g].name+" · Room "+H.code);broadcast();saveHost();renderHost();Music.sync();setTimeout(()=>watchTut(g,true),900)}});
 if($("tripBtn"))$("tripBtn").onclick=()=>TOUR&&TOUR.showPick();

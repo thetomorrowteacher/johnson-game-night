@@ -32,7 +32,9 @@ const on=()=>!!T()&&!T().done;
 const G=id=>A.GAMES[id];
 let gl;function has3d(){if(gl==null){try{const c=document.createElement("canvas");gl=!!(c.getContext("webgl2")||c.getContext("webgl"))}catch(e){gl=false}}return gl}
 const NEEDS3D=["buckets","runback","racer"];
-const fits=(g,n)=>!!G(g)&&G(g).min<=n&&(has3d()||!NEEDS3D.includes(g));
+/* a game that the story hasn't reached yet stays out of sight (saga.js) */
+const hid=g=>!!(G(g)&&G(g).story&&!(window.GN_SAGA&&GN_SAGA.found(g)));
+const fits=(g,n)=>!!G(g)&&!hid(g)&&G(g).min<=n&&(has3d()||!NEEDS3D.includes(g));
 
 /* ---------- planning ---------- */
 /* Games nobody has had on a trip lately come first. */
@@ -144,7 +146,7 @@ function takeOff(){const t=T();if(moving||GO().voting())return;if(t.stop==="won"
   if(!open())return twist(()=>A.hostDeal());
   t.routed=true;const was=t.plan[0];story("begin",{id:t.at,stops:t.plan.slice(),options:routes(0),crew:A.phones().map(p=>({pid:p.pid,name:p.name,av:p.av,cpu:!!p.cpu}))},r=>route(0,r,()=>{if(t.plan[0]===was&&!A.watch(was))twist(()=>A.hostDeal());else begin()}))}
 /* how the family wants to play it (twists.js) */
-function twist(next){if(!TW())return next();TW().ask(A.H.game,next)}
+function twist(next){const t=T(),m=t&&saga("mode")&&S().mode(t.i,A.H.game);if(m){A.H.nextLevel=m.level;const x=m.odd&&TW()?TW().some(A.H.game,1)[0]:null;A.H.nextTwist=x?x.id:null;return next()}if(!TW())return next();TW().ask(A.H.game,next)}
 /* ---------- the family picks the way ---------- */
 const GO=()=>window.GN_GO;
 const scout=()=>UP()&&UP().crew("scout")?1:0;
@@ -185,7 +187,7 @@ const stops=t=>t.log.map(l=>({game:l.g,level:l.lv,won:l.won}));
 function then(kind,f){if(moving)return;moving=true;const h=A.H;const go=()=>{if(!moving)return;moving=false;if(A.H===h)f()};if(!scene(kind,go))go()}
 function onward(){const t=T();if(!t||moving)return;
   if(t.i+1>=t.n)return side("last",()=>then("last",()=>story("finale",{stops:stops(t),standings:board(t)},finale)));
-  const p=t.log[t.log.length-1]||{};story("between",{i:t.i,n:t.n,prev:{game:p.g,won:p.won},next:t.plan[t.i+1],options:saga("between")?routes(t.i+1):[]},r=>side("stop",()=>route(t.i+1,r,()=>then(t.log.length&&t.log[t.log.length-1].won===false?"limp":"next",()=>{t.i++;fitStop();begin()}))));
+  const p=t.log[t.log.length-1]||{};story("between",{i:t.i,n:t.n,prev:{game:p.g,won:p.won,cleared:p.cleared||0,hearts:p.hearts,out:!!p.out},next:t.plan[t.i+1],options:saga("between")?routes(t.i+1):[]},r=>side("stop",()=>route(t.i+1,r,()=>then(t.log.length&&t.log[t.log.length-1].won===false?"limp":"next",()=>{t.i++;fitStop();begin()}))));
 }
 function retry(){const H=A.H;if(A.phones().length<G(H.game).min){A.renderHost();return}const go=()=>pickLevel(()=>then("retry",()=>A.hostDeal()));if(H.run.bonus)go();else side("retry",go)}
 /* Out of chances: one mini game, once per stop, can win one back. */

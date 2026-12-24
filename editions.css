@@ -4,19 +4,30 @@
 .ed-on .av.art:not(.full) img[src^="editions/"]{--hw:1.45;position:absolute;left:50%;bottom:0;translate:-50% 0;width:calc(100%*var(--hw));height:auto;max-width:none}
 .ed-on .av.art[data-id=eden] img{--hw:1.347!important}.ed-on .av.art[data-id=ennis] img{--hw:1.42!important}.ed-on .av.art[data-id=sahab] img{--hw:1.05!important}.ed-on .av.art[data-id=essence] img{--hw:1.487!important}.ed-on .av.art[data-id=coral] img{--hw:1.493!important}
 .ed-on .av.art:is(.sm,.md):not(.full) img[src^="editions/"]{transform:none;width:calc(82%*var(--hw))}
+/* party hats and crowns stand taller, so their pictures are wider */
+.ed-on .av.art[data-id=eden] img[src^="editions/party/"]{--hw:1.6!important}.ed-on .av.art[data-id=ennis] img[src^="editions/party/"]{--hw:1.573!important}.ed-on .av.art[data-id=sahab] img[src^="editions/party/"]{--hw:1.18!important}.ed-on .av.art[data-id=essence] img[src^="editions/party/"]{--hw:1.647!important}.ed-on .av.art[data-id=coral] img[src^="editions/party/"]{--hw:1.66!important}
+.ed-on .av.art[data-id=eden] img[src^="editions/crown/"]{--hw:1.567!important}.ed-on .av.art[data-id=ennis] img[src^="editions/crown/"]{--hw:1.547!important}.ed-on .av.art[data-id=essence] img[src^="editions/crown/"]{--hw:1.613!important}.ed-on .av.art[data-id=coral] img[src^="editions/crown/"]{--hw:1.627!important}
 /* the cockpit */
 .ed{pointer-events:none}
 .ed-frame{position:absolute;inset:0;width:100%;height:100%;z-index:2}
-.ed-snow{position:absolute;z-index:0;left:5vw;right:5vw;top:7vh;height:58vh;overflow:hidden}
+.ed-sky{position:absolute;z-index:0;left:5vw;right:5vw;top:7vh;height:58vh;overflow:hidden}
 .ed-snow i{position:absolute;top:-3vh;width:calc(1.1vh*var(--z));height:calc(1.1vh*var(--z));border-radius:50%;background:#fff;opacity:calc(.35 + .45*var(--z))}
+.ed-confetti i{position:absolute;top:-3vh;width:calc(1vh*var(--z));height:calc(1.7vh*var(--z));border-radius:.2vh;background:var(--c);opacity:calc(.4 + .45*var(--z))}
+.ed-works img{position:absolute;width:21vh;margin:-10vh 0 0 -10vh;opacity:.75}
+.ed-balloon{position:absolute;z-index:1;top:66vh;width:6.4vh;height:auto}
+.ed-ball{position:absolute;z-index:2;left:58.6%;top:8.4vh;width:12vh;height:auto;transform-origin:50% 0}
 .ed-tree{position:absolute;z-index:2;left:70.4%;bottom:31vh;width:15vh;height:auto;filter:drop-shadow(0 .4vh .5vh rgba(0,0,0,.6))}
 .cpit .ed-switch{position:absolute;z-index:3;left:11.6vw;top:1.7vh;padding:0 1.4vw;min-height:max(30px,4.2vh);border-radius:1vh;background:rgba(10,8,30,.88);box-shadow:inset 0 0 0 2px rgba(176,75,255,.75);color:#eadcff;font-size:max(12px,1.65vh);font-weight:800;white-space:nowrap}
 .cpit.op .ed-switch{visibility:hidden}
+.ed-tree.ed-tied{width:7vh;left:73%}
 .ed-drone{position:absolute;z-index:1;left:-16vh;top:24vh;width:15vh;height:auto;visibility:hidden}
-.ed-christmas .cpit.jump .ed-snow{opacity:0}
+.cpit.jump :is(.ed-sky,.ed-balloon){opacity:0}
 /* the little cockpit above the list of games on a phone (cockpit.css) */
 .ed-christmas .in-ship:not(.cpit-on) .hero::after{background:url(editions/christmas/cockpit/ennis.webp) 2% 0/22% auto no-repeat,url(editions/christmas/cockpit/essence.webp) 27% 0/22% auto no-repeat,url(editions/christmas/cockpit/sahab-loaf.webp) 50% 100%/13% auto no-repeat,url(editions/christmas/cockpit/coral.webp) 73% 0/22% auto no-repeat,url(editions/christmas/cockpit/eden.webp) 98% 0/22% auto no-repeat}
-.ed-christmas .cpit-hud{top:18.6vh}
+.ed-on .cpit-hud{top:18.6vh}
+:is(.ed-newyear,.ed-birthday) .in-ship:not(.cpit-on) .hero::after{background:var(--s-ennis) 2% 0/22% auto no-repeat,var(--s-essence) 27% 0/22% auto no-repeat,url(editions/party/cockpit/sahab-loaf.webp) 50% 100%/13% auto no-repeat,var(--s-coral) 73% 0/22% auto no-repeat,var(--s-eden) 98% 0/22% auto no-repeat}
+:is(.ed-newyear,.ed-birthday){--s-ennis:url(editions/party/cockpit/ennis.webp);--s-essence:url(editions/party/cockpit/essence.webp);--s-coral:url(editions/party/cockpit/coral.webp);--s-eden:url(editions/party/cockpit/eden.webp)}
+.ed-for-ennis{--s-ennis:url(editions/crown/cockpit/ennis.webp)!important}.ed-for-essence{--s-essence:url(editions/crown/cockpit/essence.webp)!important}.ed-for-coral{--s-coral:url(editions/crown/cockpit/coral.webp)!important}.ed-for-eden{--s-eden:url(editions/crown/cockpit/eden.webp)!important}
 /* one line on the list of games */
 .ed-line{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0 0;color:var(--on-bg)}
 body.cpit-on .ed-line{display:none}
@@ -30,18 +41,25 @@ body.cpit-on .ed-line{display:none}
 .ed-box h2{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(1.8rem,min(6vw,7.4vh),4.6rem);line-height:1.05;text-wrap:balance;color:#fff;text-shadow:0 .5vh 0 #8d0716}
 .ed-say{font-weight:600;font-size:clamp(1rem,2.7vh,1.7rem);line-height:1.4;max-width:46ch;text-wrap:balance}
 .ed-box .btn-big{width:min(80vw,60vh);background:#e3202b;color:#fff;box-shadow:0 .6vh 0 #7a0a12}
+.ed-newyear .ed-box h2{text-shadow:0 .5vh 0 #6b4a00}.ed-newyear .ed-box .btn-big{background:#ffc72e;color:#1b1302;box-shadow:0 .6vh 0 #8a5a00}
+.ed-birthday .ed-box h2{text-shadow:0 .5vh 0 #6a1f8f}.ed-birthday .ed-box .btn-big{background:#b04bff;color:#fff;box-shadow:0 .6vh 0 #5c1a92}
 .ed-no{border:0;background:rgba(0,0,0,.55);color:#fff8e6;font-weight:800;padding:1vh 2.4vh;min-height:44px;border-radius:99px;font-size:clamp(.95rem,2.1vh,1.3rem);cursor:pointer}
 .ed-box button:focus-visible{outline:.5vh solid #fff;outline-offset:.4vh}
 @media (max-width:700px){.ed-crew{gap:0;bottom:46vh}.ed-crew .av{width:21vw!important;height:32vh!important}.ed-crew .av.cat{width:20vw!important;height:20vw!important}}
 @media (prefers-reduced-motion:no-preference){
   .ed-snow i{animation:edSnow var(--d) linear infinite}
+  .ed-confetti i{animation:edFall var(--d) linear infinite}.ed-works img{animation:edBurst 7.8s ease-out infinite both}.ed-balloon{animation:edRise 26s linear infinite both}.ed-ball{animation:edSway 6s ease-in-out infinite}
   .ed-a{animation:edBlink 1.6s steps(1) infinite}.ed-b{animation:edBlink 1.6s steps(1) -.8s infinite}
   .ed-drone{animation:edDrone 54s linear 6s infinite}
   .ed-card{animation:edIn .4s ease both}.ed-card.out{animation:edIn .35s ease reverse both}
   .ed-crew figure{animation:edHop .6s cubic-bezier(.2,1.2,.4,1) both;animation-delay:calc(var(--i)*.1s + .15s)}
 }
-@media (prefers-reduced-motion:reduce){.ed-snow i{top:calc(var(--z)*44vh)}.ed-drone{display:none}}
+@media (prefers-reduced-motion:reduce){.ed-balloon{top:36vh}.ed-snow i,.ed-confetti i{top:calc(var(--z)*44vh)}.ed-drone{display:none}}
 @keyframes edSnow{to{transform:translate3d(var(--s),66vh,0)}}
+@keyframes edFall{to{transform:translate3d(var(--s),66vh,0) rotate(900deg)}}
+@keyframes edBurst{0%,60%,100%{opacity:0;transform:scale(.05)}62%{opacity:1}74%{opacity:.9;transform:scale(1)}86%{opacity:0;transform:scale(1.12) translateY(2vh)}}
+@keyframes edRise{0%{transform:translate3d(0,0,0) rotate(-3deg)}25%{transform:translate3d(2vw,-22vh,0) rotate(3deg)}50%{transform:translate3d(-1vw,-44vh,0) rotate(-3deg)}75%{opacity:1}85%,100%{opacity:0;transform:translate3d(1vw,-72vh,0) rotate(3deg)}}
+@keyframes edSway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
 @keyframes edBlink{0%{opacity:1}50%{opacity:.12}}
 @keyframes edDrone{0%{visibility:visible;transform:translate3d(0,0,0)}6%{transform:translate3d(30vw,3vh,0) rotate(3deg)}12%{transform:translate3d(62vw,-2vh,0) rotate(-2deg)}18%{transform:translate3d(96vw,2vh,0)}21%{visibility:visible;transform:translate3d(118vw,0,0)}21.1%,100%{visibility:hidden;transform:translate3d(118vw,0,0)}}
 @keyframes edIn{from{opacity:0}}

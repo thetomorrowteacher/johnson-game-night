@@ -7,6 +7,7 @@
 "use strict";
 const SB_URL="https://hyxiagexyptzvetqjmnj.supabase.co";   // PFLX Applications project (gamenight_* tables)
 const SB_KEY="sb_publishable_BtN0DbvxdMjshCpuc7mS_g_izfzJJ5j";
+window.GN_FN=SB_URL+"/functions/v1/";   // for the scripts beside this one
 const SRV="pflx";   // rooms and seats saved before the server move are ignored
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false}}):null;
 const SITE=location.origin+location.pathname.replace(/index\.html$/,"");

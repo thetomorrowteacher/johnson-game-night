@@ -146,9 +146,9 @@ const PAD={night:[0,7,12,15],gold:[3,10,15,19],wonder:[0,7,14,22],dream:[0,7,15,
 const TENSE=["dread","danger","cold"];
 /* ---------- recorded beds ---------- */
 const BEDOF={night:"calm",gold:"joy",wonder:"awe",dream:"awe",cold:"sadness",dread:"suspense",danger:"stress"};
-const beds={};let bd=null,want=null;
+const beds={};let bd=null,want=null;const kept=[];   // a decoded song is about 15 MB, so only the last four stay
 const listed=(tone,feel)=>{const L=window.GN_SAGA_BEDS||{};return [feel,BEDOF[tone]].find(x=>x&&L[x])||null};
-function fetchBed(c,name){return beds[name]||(beds[name]=fetch("music/story/"+name+".mp3").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>c.decodeAudioData(b)).then(b=>{
+function fetchBed(c,name){const k=kept.indexOf(name);if(k>=0)kept.splice(k,1);kept.push(name);while(kept.length>4)delete beds[kept.shift()];return beds[name]||(beds[name]=fetch("music/story/"+name+".mp3").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>c.decodeAudioData(b)).then(b=>{
   /* what comes after the loop point is laid over the opening, so the repeat can't be heard */
   const L=Math.round(window.GN_SAGA_BEDS[name].bars*4*BEAT*b.sampleRate),n=Math.min(b.length-L,Math.round(1.5*b.sampleRate));
   if(n<-.05*b.sampleRate)throw new Error(name+" is shorter than its bars");

@@ -323,7 +323,7 @@ function lobbyTop(main){
 /* A question for the whole room, answered on any phone (go.js). */
 function choices(){
   const H=A.H,t=T();
-  if(t&&t.done&&t.season&&H.phase==="lobby"&&window.GN_HOME)return document.body.dataset.making?null:{key:"again|"+t.at,label:"Refresh for the next episode",run:()=>GN_HOME.refresh(document.querySelector(".ep-next"),"story")};
+  if(t&&t.done&&t.season&&H.phase==="lobby"&&window.GN_HOME)return document.body.dataset.making||window.GN_KEEP&&GN_KEEP.playing()?null:{key:"again|"+t.at,label:"Refresh for the next episode",run:()=>GN_HOME.refresh(document.querySelector(".ep-next"),"story")};
   if(t&&t.done&&H.phase==="lobby")return {key:"again|"+t.at,opts:[3,5,7].map(n=>({label:n+" more stops",run:()=>start(n,t.season)}))};
   if(H.phase!=="result")return null;
   if(t&&!t.done&&t.stop==="more"&&H.game===t.plan[t.i])return {key:"on|"+H.epoch,opts:[{label:H.run.ch?"Next hand":"Next level",run:more},{label:t.i+1>=t.n?"Finish the trip":"Fly on",run:flyOn}]};

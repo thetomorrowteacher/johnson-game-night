@@ -13,6 +13,8 @@ const T={
   N:{hp:20,atk:8,cd:5,name:"Knight",e:"♞",pow:"Charge",line:"Your next hit does double",goal:"Jump in an L, right over everybody."},
   P:{hp:14,atk:6,cd:3,name:"Pawn",e:"♟",pow:"Second Wind",line:"Heal, and hit harder next time",goal:"Fast feet. Reach the far side and become a Queen."}
 };
+/* How each piece moves, for somebody who never played chess: on the card before the battle and under the board during it. */
+const HOW={K:"One step, any way you want.",Q:"Any direction, as far as you want.",R:"Straight lines, as far as you want.",B:"Diagonals, as far as you want.",N:"An L: two one way, then one to the side. Jumps over people.",P:"One step ahead or to the side. Hits only on the two tiles diagonally ahead."};
 const LINE=[["K",4],["Q",3],["R",0],["B",2],["N",6],["P",4],["P",3],["P",5],["R",7],["N",1],["B",5],["P",2],["P",6],["P",1],["P",0]];
 /* Other armies for other levels: who stands where, in the order pieces are handed out. */
 const ARMIES={
@@ -315,7 +317,8 @@ function bars(){
   document.getElementById("ckName").textContent=T[s.k].e+"\uFE0E "+T[s.k].name+(s.lv>1?" · Lv "+s.lv:"");
   v.querySelector(".hpbar u").style.width=s.hp/s.max*100+"%";v.querySelector(".hpbar").classList.toggle("low",s.hp/s.max<.35);v.querySelector(".hpbar span").textContent=s.dead?"Down":s.hp+" / "+s.max+" HP";
   const cd=T[s.k].cd*1000,left=Math.max(0,s.ready-now);rc.style.width=(s.dead?0:Math.max(0,1-left/cd)*100)+"%";rc.parentNode.classList.toggle("full",!left&&!s.dead);
-  const t=G.won!=null?"It's over! Look at the TV.":now<G.start?"Get ready…":s.dead?"Knocked out! Back as a Pawn in "+Math.max(1,Math.ceil((s.dead-now)/1000)):G.m==="turns"&&!myTurn()?(G.used[K.P.pid]&&mine()[0].t===G.turn?"Good move. Wait for your team.":TEAM[G.turn]+" is moving"):G.check[s.t]?"CHECK! Protect your King!":queued?"Lined up. Going as soon as you're ready.":left>80?"Catching your breath…":"Your move!";
+  const go=s.dead?[]:moves(G,s),hits=go.some(m=>m[2]),how=document.getElementById("ckHow");if(how.textContent!==HOW[s.k])how.textContent=HOW[s.k];
+  const t=G.won!=null?"It's over! Look at the TV.":now<G.start?"Get ready…":s.dead?"Knocked out! Back as a Pawn in "+Math.max(1,Math.ceil((s.dead-now)/1000)):G.m==="turns"&&!myTurn()?(G.used[K.P.pid]&&mine()[0].t===G.turn?"Good move. Wait for your team.":TEAM[G.turn]+" is moving"):G.check[s.t]?"CHECK! Protect your King!":queued?"Lined up. Going as soon as you're ready.":left>80?"Catching your breath…":!go.length?"This one is blocked in. Try another piece.":hits?"Red ring? Tap it to hit!":"Tap a blue dot to move";
   if(st.textContent!==t)st.textContent=t;st.classList.toggle("hot",/CHECK/.test(t));
   const pl=G.m==="turns"?s.pow:Math.ceil(Math.max(0,s.pow-now)/1000);const lab=T[s.k].pow+(pl?" · "+pl:"");if(pw.firstChild.textContent!==lab)pw.firstChild.textContent=lab;if(pw.lastChild.textContent!==T[s.k].line)pw.lastChild.textContent=T[s.k].line;
   pw.disabled=!!pl||!!s.dead||now<G.start||!myTurn();
@@ -324,17 +327,24 @@ function bars(){
   if(queued&&now>=G.start&&s.id===queued.u&&s.ready<=now&&!s.dead&&myTurn()){const q=queued;if(moves(G,s).some(m=>m[0]===q.r&&m[1]===q.c))send(s,q.r,q.c);else{queued=null;paint()}}
 }
 setInterval(()=>{if(K&&K.P&&G&&cells&&cells[0].isConnected)bars()},120);
+/* a small picture of where a piece can go: dots to move, rings to hit */
+function moveCard(k){
+  const el=K.el,u={t:0,k,r:3,c:3,id:"me"},x={units:k==="P"?[u,{t:1,k:"P",r:4,c:2,id:"a"},{t:1,k:"P",r:4,c:4,id:"b"}]:[u]},go=moves(x,u),b=el("div",{class:"ck-board","aria-hidden":"true"});
+  for(let r=5;r>0;r--)for(let c=1;c<6;c++){const w=at(x,r,c),m=go.find(q=>q[0]===r&&q[1]===c);b.append(el("div",{class:"ck-cell "+((r+c)%2?"l":"d")+(w?" t"+w.t:"")+(w===u?" mine":"")+(m?m[2]?" hit":" to":"")},el("b",{text:w?T[w.k].e+"\uFE0E":""})))}
+  return el("div",{class:"ck-move"},b,el("div",{},el("p",{},el("b",{text:T[k].name})),el("p",{text:HOW[k]})));
+}
 function renderPlayer(v,s){
   const x=s.ext,el=K.el,me=K.P.pid;if(!x)return;const t=x.teams[0].includes(me)?0:1,own=x.u.filter(a=>a[1]===me);
   if(s.phase==="result"){const w=x.won===t;cells=null;v.append(el("p",{class:"verdict "+(w?"win":"lose"),text:w?"Your crown wins!":TEAM[x.won]+" wins this one."}),el("p",{class:"reveal-line",text:x.st&&x.st[me]?x.st[me].ko+" taken, "+x.st[me].dmg+" damage"+(x.mvp===me?". You're the MVP! +2":"."):""}),K.myScore(s));return}
   if(s.phase==="muster"){
     sel=null;queued=null;const top=own.map(a=>a[3]).sort((a,b)=>"KQRBNP".indexOf(a)-"KQRBNP".indexOf(b)),k=top[0]||"P";
     v.append(el("p",{class:"eyebrow",text:"You fight for the "+TEAM[t]+" crown"}),el("div",{class:"panel ck-card t"+t},K.pic(me,"power","xl"),el("div",{},el("b",{class:"ck-glyph",text:top.map(q=>T[q].e+"\uFE0E").join(" ")}),el("p",{class:"big-msg",text:top.length>1?"You run "+top.length+" pieces":"You are the "+T[k].name}),el("p",{text:T[k].goal}),el("p",{},el("b",{text:T[k].pow+": "}),document.createTextNode(T[k].line)))));
-    v.append(x.in[me]?el("p",{class:"status on-felt",text:Object.keys(x.in).length+" of "+s.roster.length+" ready"}):el("button",{class:"btn-big",text:"I'm ready",onclick:()=>{K.act("go");K.FX.vibrate(30)}}));return;
+    v.append(el("p",{class:"sub",text:"Tap your piece, then tap a blue dot to move or a red ring to hit."}),el("div",{class:"ck-moves"},...[...new Set(top)].map(moveCard)));
+    v.append(x.in[me]?el("p",{class:"status on-felt",text:Object.keys(x.in).length+" of "+s.roster.length+" ready"}):el("button",{class:"btn-big ck-in",text:"I'm ready",onclick:()=>{K.act("go");K.FX.vibrate(30)}}));return;
   }
   G=unpack(s);const b=el("div",{class:"ck-board",role:"group","aria-label":"Battlefield"});cells=[];const flip=t===1;
   for(let i=0;i<64;i++){const e=el("div",{role:"button",tabindex:"0"},el("b"),el("i"));const row=Math.floor(i/8),col=i%8,r=flip?row:7-row,c=flip?7-col:col;e.addEventListener("pointerdown",ev=>{ev.preventDefault();tap(r,c)});e.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();tap(r,c)}});cells.push(e);b.append(e)}
-  v.append(el("div",{class:"ck-phone"},el("p",{id:"ckStat",class:"ck-stat","aria-live":"polite"}),b,el("div",{class:"ck-ready"},el("i",{id:"ckReady"})),own.length>1?el("div",{id:"ckList",class:"ck-list"}):null,
+  v.append(el("div",{class:"ck-phone"},el("p",{id:"ckStat",class:"ck-stat","aria-live":"polite"}),b,el("p",{id:"ckHow",class:"ck-how"}),el("div",{class:"ck-ready"},el("i",{id:"ckReady"})),own.length>1?el("div",{id:"ckList",class:"ck-list"}):null,
     el("div",{id:"ckMe",class:"ck-me t"+t},K.pic(me,"idle","md"),el("div",{},el("b",{id:"ckName"}),el("div",{class:"hpbar"},el("u"),el("span"))),el("button",{id:"ckPow",type:"button",class:"ck-pow",onclick:()=>{const u=mine().find(q=>q.id===sel);if(u){K.act("pw",{u:u.id});K.FX.vibrate([20,20,40])}}},el("b"),el("small")))));
   paint();
 }
@@ -364,7 +374,7 @@ window.GN_PLUGINS[ID]={
   },
   deal,pub,onAct,renderHost,renderPlayer,update,
   cpu,
-  auto(ph){const x=X();if(!x||ph!=="muster")return null;return {secs:30,all:K.allIn(K.H.roster.map(r=>r.pid),id=>x.in[id]),wait:900,label:"The battle starts",go:begin}},
+  auto(ph){const x=X();if(!x||ph!=="muster")return null;return {secs:60,all:K.allIn(K.H.roster.map(r=>r.pid),id=>x.in[id]),wait:900,label:"The battle starts",go:begin}},
   cine(ph){
     const x=X();if(!x)return null;
     if(ph==="muster")return ["intro",{eyebrow:"Tonight's battle",title:"The Battle Grid",sub:"One crown broke in two, and both halves say they're in charge. The board decides.",who:K.cineCast(x.teams[0].concat(x.teams[1])),sahab:"lose",where:["The Battle Grid","Inside the console"]}];

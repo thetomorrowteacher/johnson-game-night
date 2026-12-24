@@ -183,7 +183,8 @@ const Court=(function(){
 const SHOTS=8,isGold=n=>n===3||n===7,cap=5;
 function cfgRows(box,c,set,segRow){
   box.append(segRow("How to play",[["three","3-point contest"],["horse","H-O-R-S-E"],["race","Team race"]],c.play,set("play"),{three:"Eight balls each, side by side. Gold balls count double.",horse:"One player calls a shot. Make it, or take a letter.",race:"Two teams, two hoops, everybody shooting at once. Gravity switches halfway."}[c.play]));
-  if(c.play==="three")box.append(segRow("Worlds",[[2,"2"],[3,"3"],[4,"All 4"]],c.worlds,set("worlds"),"Every world has its own gravity."));
+  if(c.play!=="horse")GN_LIVES.row(box,c,set,segRow,c.play==="race"?"Three for each team. Lose a race and it costs one, then it's on to the next world.":"Three each. Shoot in the better half on a world and you keep yours. Everybody else loses one.");
+  if(c.play==="three"&&c.chances==="off")box.append(segRow("Worlds",[[2,"2"],[3,"3"],[4,"All 4"]],c.worlds,set("worlds"),"Every world has its own gravity."));
   if(c.play==="horse")box.append(segRow("Letters",[["CAT","C-A-T, quick"],["HORSE","H-O-R-S-E"]],c.word,set("word")));
   box.append(segRow("The rims",[["easy","Friendly"],["normal","Regular"],["pro","Pro"]],c.help,set("help"),"Friendly rims forgive a flick that's a little off."));
 }
@@ -195,6 +196,8 @@ async function deal(ids){
     pts:{},made:{},shots:{},run:{},best:{},letters:{},last:{},teams:null,call:null,queue:[]};
   order.forEach(p=>{x.pts[p]=x.made[p]=x.shots[p]=x.run[p]=x.best[p]=x.letters[p]=0});
   if(play==="race")x.teams=[order.filter((_,i)=>i%2===0),order.filter((_,i)=>i%2)];
+  /* C-A-T already works this way: every letter is a chance */
+  if(play!=="horse"&&GN_LIVES.on(c))x.ch=GN_LIVES.make(play==="race"?[0,1].map(t=>({id:String(t),name:TEAMS[t].name,pids:x.teams[t]})):order.map(p=>({id:p,name:K.nameOf(p)})),GN_TOUR.full());
 }
 /* phones hear about a burst of shots together: Supabase allows about ten messages a second */
 let bt=0;function tell(){if(bt)return;bt=setTimeout(()=>{bt=0;if(K.H&&K.H.game===ID)K.broadcast()},280)}
@@ -240,8 +243,8 @@ function land(sid,pid,n,o,gold){
 const teamOf=(x,p)=>x.teams[0].includes(p)?0:1,goal=(x,t)=>x.teams[t].length*6,sum=(x,t)=>x.teams[t].reduce((a,p)=>a+x.pts[p],0),part=(x,t)=>Math.min(1,sum(x,t)/goal(x,t));
 function race(x,s){
   const a=part(x,0),b=part(x,1);
-  if(a>=1||b>=1){s.over=1;x.winT=a>=1?0:1;setTimeout(finish,1700);return}
-  if(!s.half&&Math.max(a,b)>=.5){s.half=1;s.stop=Date.now()+3400;x.story=TOURS()[1]||"moon";setTimeout(()=>{if(X()!==x)return;Court.el&&setStage();K.renderHost();K.broadcast();K.playCine("act",{eyebrow:"Gravity switch",title:"Welcome to "+PLANETS[x.story].name.replace(/^The /,"the "),sub:x.story==="moon"?"Everything just got six times lighter. Barely flick it.":PLANETS[x.story].say,cue:"danger",ms:2400})},700)}
+  if(a>=1||b>=1){s.over=1;x.winT=a>=1?0:1;setTimeout(()=>{if(X()===x)raceOver()},1700);return}
+  if(!s.half&&Math.max(a,b)>=.5){s.half=1;s.stop=Date.now()+3400;x.story=x.pair?x.pair[1]:TOURS()[1]||"moon";setTimeout(()=>{if(X()!==x)return;Court.el&&setStage();K.renderHost();K.broadcast();K.playCine("act",{eyebrow:"Gravity switch",title:"Welcome to "+PLANETS[x.story].name.replace(/^The /,"the "),sub:x.story==="moon"?"Everything just got six times lighter. Barely flick it.":PLANETS[x.story].say,cue:"danger",ms:2400})},700)}
 }
 /* A computer player shoots about as well as a cousin who says they used to play. */
 function cpu(pid){
@@ -260,8 +263,18 @@ function check(force){
   if(!s.open&&!force)return;
   s.over=1;setTimeout(()=>{if(X()===x&&x.set===s)after(x,s)},force?200:1500);
 }
+/* A race with chances: the slower team loses one, and the next race starts on another world. */
+function raceOver(){
+  const x=X();if(!x.ch)return finish();GN_LIVES.lose(x.ch,[String(1-x.winT)]);if(GN_LIVES.out(x.ch).length)return finish();
+  K.setPhase("board");
+}
+const nextWorld=x=>{const all=Object.keys(PLANETS).filter(p=>!x.worlds.includes(p));x.worlds.push(all.length?all[K.rnd(all.length)]:x.worlds[0])};
+/* somebody shooting alone has a score to reach, and it goes up on every world */
+const aim=x=>4+x.wi;
+const over=x=>x.ch?GN_LIVES.out(x.ch).length>0||x.wi>=6:x.wi>=x.worlds.length;
 function after(x,s){
-  if(s.kind==="heat"){if(x.queue.length)return nextHeat();K.setPhase("board");return}
+  if(s.kind==="heat"){if(x.queue.length)return nextHeat();
+    if(x.ch){const was=x.was||{},got={};x.order.forEach(p=>{const v=x.pts[p]-(was[p]||0);got[p]=v>0?v:null;if(x.order.length<2&&v<aim(x))got[p]=null});x.was=Object.assign({},x.pts);GN_LIVES.lose(x.ch,GN_LIVES.half(got))}K.setPhase("board");return}
   const hit=p=>s.got[p][0]>0;
   if(s.kind==="call"){
     if(!hit(s.lanes[0])){x.note=K.nameOf(s.lanes[0])+" missed. Next up!";return nextCall()}
@@ -283,13 +296,14 @@ function nextCall(){
 function next(){
   const x=X();if(!x||K.H.phase!=="board")return;
   if(x.play==="horse")return nextCall();
-  x.wi++;if(x.wi>=x.worlds.length)return finish();queueWorld();
+  if(x.play==="race"){x.legs=(x.legs||0)+1;x.order.forEach(p=>x.pts[p]=0);x.winT=null;nextWorld(x);nextWorld(x);x.pair=x.worlds.slice(-2);x.story=x.pair[0];x.fresh=1;return openSet({kind:"race",lanes:x.order,D:SPOTS[x.far].D,balls:0})}
+  x.wi++;if(over(x))return finish();if(x.wi>=x.worlds.length)nextWorld(x);queueWorld();
 }
 function finish(){
   const x=X();if(!x||K.H.phase==="result")return;const rp={};
   if(x.play==="race"){if(x.winT==null)x.winT=part(x,0)===part(x,1)?-1:part(x,0)>part(x,1)?0:1;if(x.winT>=0)x.teams[x.winT].forEach(p=>{rp[p]=3});const top=rank(x)[0];if(top&&x.pts[top]>0)rp[top]=(rp[top]||0)+2;x.win=x.winT>=0?x.teams[x.winT].slice():[]}
   else{
-    const list=rank(x),v=p=>x.play==="horse"?[-x.letters[p],(x.out||[]).indexOf(p)]:[x.pts[p],0],same=(a,b)=>v(a)+""===v(b)+"";let place=0;
+    const list=rank(x),v=p=>x.play==="horse"?[-x.letters[p],(x.out||[]).indexOf(p)]:[x.pts[p],GN_LIVES.left(x.ch,p)],same=(a,b)=>v(a)+""===v(b)+"";let place=0;
     list.forEach((p,i)=>{if(i&&!same(p,list[i-1]))place=i;const won=[5,3,2][place]||1;if(x.play==="horse"||x.pts[p]>0)rp[p]=won});
     x.win=list.filter(p=>same(p,list[0]));
   }
@@ -297,7 +311,7 @@ function finish(){
 }
 function rank(x){
   if(x.play==="horse"){const o=x.out||[];return x.order.slice().sort((a,b)=>x.letters[a]-x.letters[b]||o.indexOf(b)-o.indexOf(a))}
-  return x.order.slice().sort((a,b)=>x.pts[b]-x.pts[a]||x.made[b]/(x.shots[b]||1)-x.made[a]/(x.shots[a]||1));
+  return x.order.slice().sort((a,b)=>(x.play==="three"?GN_LIVES.left(x.ch,b)-GN_LIVES.left(x.ch,a):0)||x.pts[b]-x.pts[a]||x.made[b]/(x.shots[b]||1)-x.made[a]/(x.shots[a]||1));
 }
 function pub(){
   const x=X();if(!x)return null;const s=x.set;
@@ -348,7 +362,7 @@ function hud(){
   }
   const c=x.call;
   if(s.kind==="heat"){
-    hudEl.append(plate,el("div",{class:"bk-title"},el("b",{text:"World "+(x.wi+1)+" of "+x.worlds.length+(x.heats>1?" · Group "+(x.heats-x.queue.length)+" of "+x.heats:"")}),el("span",{text:s.open?L.say:"Get set…"})));
+    hudEl.append(plate,el("div",{class:"bk-title"},el("b",{text:"World "+(x.wi+1)+(x.ch?x.order.length<2?" · Score "+aim(x)+" to keep your chances":"":" of "+x.worlds.length)+(x.heats>1?" · Group "+(x.heats-x.queue.length)+" of "+x.heats:"")}),el("span",{text:s.open?L.say:"Get set…"})));
     s.lanes.forEach(p=>tag(p,pips(s.got[p],s.thrown[p],SHOTS),el("em",{text:String(x.pts[p])})));
     const wait=s.lanes.filter(p=>s.got[p].filter(q=>q!=null).length<SHOTS);
     footEl.append(el("p",{class:"rpg-cap",text:!s.open?"Gold balls count double.":s.over||!wait.length?"That's the rack!":wait.length<=2&&s.lanes.length>2?"Waiting on "+wait.map(n).join(" and "):"Eight balls each. Gold ones count double."}),el("button",{class:"btn-chalk btn-small",text:"Skip ahead",onclick:()=>check(true)}));
@@ -528,7 +542,7 @@ window.GN_PLUGINS[ID]={
     return null;
   },
   music(ph){return ph==="shoot"?["tense",.13]:["party",.3]},
-  score(ph){const x=X();return ph==="shoot"?(x&&(x.play==="race"||x.wi===x.worlds.length-1)?"peak":"main"):ph==="board"?"after":"quiet"},
+  score(ph){const x=X();return ph==="shoot"?(x&&(x.play==="race"||(x.ch?x.ch.u.some(u=>u.h===1):x.wi===x.worlds.length-1))?"peak":"main"):ph==="board"?"after":"quiet"},
   test:{fly,ideal,PLANETS,SPOTS,Court}
 };
 })();

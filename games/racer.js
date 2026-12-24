@@ -81,6 +81,7 @@ function cfgRows(box,c,set,segRow){
   const grid=el("div",{class:"sr-courses",role:"group","aria-label":"Pick one course"},...ALL.map(t=>el("button",{type:"button","aria-pressed":String(t===cur||!!CUPS[cur]&&CUPS[cur].list.includes(t)||cur==="tour"),onclick:()=>pick(t)},mini(t),el("b",{text:TR[t].name}),el("small",{text:HARD[TR[t].level]}))));
   box.append(el("div",{class:"cfg-block"},el("div",{class:"cfg-row"},el("span",{class:"cfg-label",text:"Course"}),big),grid,el("p",{class:"status",style:"margin:0",text:name})));
   box.append(segRow("Laps",[["2","2"],["3","3"],["5","5"]],c.laps,set("laps")),segRow("Steering help",[["chill","A lot"],["regular","A little"]],c.tough,set("tough"),{chill:"The ship helps you round the bends and leans you off the walls.",regular:"You do the driving. It takes the bends faster if you're good."}[c.tough]),
+    segRow("How it ends",[["on","Three chances"],["off","The usual way"]],c.chances==="off"?"off":"on",set("chances"),c.chances==="off"?"One race or one cup, then the podium.":"Three each. Finish in the front half of the family and you keep yours. The races keep coming until somebody runs out."),
     segRow("Drones",[["off","Just us"],["on","Fill the grid"]],c.fill,set("fill")),segRow("How good computers drive",[["0","Easy"],["1","Medium"],["2","Hard"]],c.drones,set("drones"),{0:"They're just happy to be here.",1:"They'll make you work for it.",2:"They came to win."}[c.drones]));
 }
 async function deal(ids){
@@ -88,10 +89,16 @@ async function deal(ids){
   K.H.round=r.round;stop();const races=[],heats=Math.ceil(order.length/RC.CAP),lv=K.H.level&&TR[K.H.level.id]?K.H.level.id:"",own=pickOf(c.track),what=lv&&(trip()||level()||TR[own]||own==="random")?lv:own,tracks=courses(what);seen(tracks);if(K.H.level&&what!==lv&&tracks.length){const l=window.GN_PLUGINS[ID].levels.find(l=>l.id===tracks[0]);if(l)K.H.level=l}
   tracks.forEach((t,n)=>{const o=order.slice(n*3%order.length).concat(order.slice(0,n*3%order.length));for(let h=0;h<heats;h++){const crew=o.filter((_,i)=>i%heats===h),grid=crew.slice();if(c.fill!=="off")for(let i=0;grid.length<RC.CAP;i++)grid.unshift("cpu"+i);races.push({track:t,crew,grid,heat:heats>1?h+1:0})}});
   const pts={},best={};order.forEach(p=>{pts[p]=0;best[p]=0});K.H.ext={up:{},picks:{},offer:{},order,races,n:0,laps:+c.laps||3,chill:c.tough!=="regular",skill:Math.max(0,Math.min(2,+c.drones||0)),cup:CUPS[what]?CUPS[what].name:what==="tour"?"The Grand Tour":"",ready:{},eye:{},pts,best,last:null,many:Math.max(...races.map(q=>q.crew.filter(p=>!bot(p)).length))>4};
+  if(GN_LIVES.on(c))Object.assign(K.H.ext,{ch:GN_LIVES.make(order.map(p=>({id:p,name:K.nameOf(p)})),GN_TOUR.full()),fill:c.fill!=="off",sets:1,set:0,place:{}});
   order.forEach(p=>stock(p,1+(UPG()&&!bot(p)?UPG().has(p,"racer-crew"):0)));
   if(!wire&&window.GN_LINK)wire=GN_LINK.host((pid,s)=>K.tell(pid,s),(pid,t)=>input(pid,t));
 }
 let back=null;
+/* Another race on another course: with chances on, they keep coming until somebody runs out. */
+function more(x){
+  const seenHere=x.races.map(q=>q.track),pool=ALL.filter(t=>!seenHere.includes(t)),t=(pool.length?pool:ALL)[K.rnd((pool.length?pool:ALL).length)],heats=Math.ceil(x.order.length/RC.CAP),n=x.sets++,o=x.order.slice(n*3%x.order.length).concat(x.order.slice(0,n*3%x.order.length));
+  for(let h=0;h<heats;h++){const crew=o.filter((_,i)=>i%heats===h),grid=crew.slice();if(x.fill)for(let i=0;grid.length<RC.CAP;i++)grid.unshift("cpu"+i);x.races.push({track:t,crew,grid,heat:heats>1?h+1:0})}
+}
 /* The garage. Everybody gets one upgrade before the first race and one more after each race they were in, or two if they came in the bottom half.
    The phone offers three. Anything nobody picked gets picked for them when the race starts. */
 function deck(p){const x=X(),u=x.up[p]||{};x.offer[p]=x.picks[p]>0?K.shuffle(UK.filter(k=>(u[k]||0)<3)).slice(0,3):[];if(!x.offer[p].length)x.picks[p]=0}
@@ -184,11 +191,18 @@ function finish(){
   const x=X();if(!x||K.H.phase!=="race")return;const R=S?S.rank():[],race=x.races[x.n];
   x.last=R.map((q,i)=>({id:q.id,name:inf[q.id].name,av:inf[q.id].av,end:q.end,pts:GP[i]||0}));x.fast=laps(R,race.track);if(SV()&&K.H.level&&race.track!==K.H.level.id&&!race.heat)SV().played(ID,race.track,true);x.lastTrack=race.track;x.lastHeat=race.heat;
   R.forEach((q,i)=>{if(x.pts[q.id]!=null){x.pts[q.id]+=GP[i]||0;if(q.end&&(!x.best[q.id]||q.end<x.best[q.id]))x.best[q.id]=q.end}});cancelAnimationFrame(raf);raf=0;hush();x.n++;
+  if(x.ch){
+    const fam=R.filter(q=>race.crew.includes(q.id)),place={};fam.forEach((q,i)=>place[q.id]=-i);GN_LIVES.half(place).forEach(p=>x.place[p]=1);
+    /* racing alone: the drones are the competition */
+    if(x.order.length<2&&R.length>1&&fam[0]&&R.indexOf(fam[0])>=Math.ceil(R.length/2))x.place[fam[0].id]=1;x.ch.last=[];
+    /* everybody has raced this course: take the chances */
+    if(x.n>=x.races.length||x.races[x.n].track!==race.track){GN_LIVES.lose(x.ch,Object.keys(x.place));x.place={};if(GN_LIVES.out(x.ch).length)x.races.length=x.n;else if(x.n>=x.races.length&&x.sets<6)more(x)}
+  }
   if(x.n<x.races.length){R.forEach((q,i)=>{if(x.pts[q.id]!=null)stock(q.id,i>=R.length/2?2:1)});return K.setPhase("between")}
-  const rp={},rk=rank(x);let pl=0;rk.forEach((p,i)=>{if(!i||x.pts[p]!==x.pts[rk[i-1]])pl=i;rp[p]=[5,3,2][pl]||1});K.addScores(rp);K.H.reveal={rp};K.setPhase("result");K.FX.confetti(180);
+  const rp={},rk=rank(x);let pl=0;rk.forEach((p,i)=>{if(!i||x.pts[p]!==x.pts[rk[i-1]]||GN_LIVES.left(x.ch,p)!==GN_LIVES.left(x.ch,rk[i-1]))pl=i;rp[p]=[5,3,2][pl]||1});K.addScores(rp);K.H.reveal={rp};K.setPhase("result");K.FX.confetti(180);
 }
 const isGP=x=>x.races.some(q=>q.track!==x.races[0].track);
-const rank=x=>x.order.slice().sort((a,b)=>x.pts[b]-x.pts[a]||(x.best[a]||1e9)-(x.best[b]||1e9));
+const rank=x=>x.order.slice().sort((a,b)=>GN_LIVES.left(x.ch,b)-GN_LIVES.left(x.ch,a)||x.pts[b]-x.pts[a]||(x.best[a]||1e9)-(x.best[b]||1e9));
 function pub(){
   const x=X();if(!x)return null;const race=x.races[Math.min(x.n,x.races.length-1)],o={order:x.order,ready:x.ready,many:x.many,n:x.n,of:x.races.length,track:race.track,crew:race.crew,laps:x.laps,chill:x.chill,pts:x.pts,cup:x.cup};
   if(["gear","between"].includes(K.H.phase)){o.up=x.up;o.picks=x.picks;o.offer=x.offer}
@@ -211,15 +225,15 @@ function renderHost(main,side){
     if(!view){main.append(el("p",{class:"big-msg",text:"Building the track…"}));get();return}
     ui={wall:el("div",{class:"sr-wall"}),map:makeMap(),big:dash("",""),list:el("ol",{class:"sr-list"}),key:""};ui.big.el.className="sr-dash sr-all";paneKey="";
     view.el.querySelectorAll(".sr-wall,.sr-map,.sr-list,.sr-all").forEach(n=>n.remove());view.el.append(ui.wall,ui.map.el);if(x.many)view.el.append(ui.big.el,ui.list);
-    main.append(el("div",{class:"rpg-stage bk sr-stage"},view.el,el("div",{class:"rpg-foot"},el("span",{class:"sr-foot",text:TR[race.track].name+(race.heat?" · Heat "+race.heat:"")+(x.races.length>1?" · Race "+(x.n+1)+" of "+x.races.length:"")}),el("button",{class:"btn-chalk btn-small",text:"End this race",onclick:finish}))));setup();return;
+    main.append(el("div",{class:"rpg-stage bk sr-stage"},view.el,el("div",{class:"rpg-foot"},el("span",{class:"sr-foot",text:TR[race.track].name+(race.heat?" · Heat "+race.heat:"")+(x.ch?" · Race "+(x.n+1):x.races.length>1?" · Race "+(x.n+1)+" of "+x.races.length:"")}),el("button",{class:"btn-chalk btn-small",text:"End this race",onclick:finish}))));setup();return;
   }
   const table=()=>{const ul=el("ul",{class:"turn-log"});(x.last||[]).forEach((q,i)=>ul.append(el("li",{class:cpu(q.id)?"":"k-got"},el("span",{class:"bk-row"},cpu(q.id)?null:K.pic(q.id,"idle","sm"),nth(i+1)+" "+q.name),el("b",{text:(q.end?clock(q.end):"Still out there")+" · +"+q.pts}))));const r=record(x.lastTrack);return el("div",{class:"panel"},el("h3",{text:TR[x.lastTrack].name+(x.lastHeat?", heat "+x.lastHeat:"")}),x.fast||r?el("p",{class:"sr-rec",text:x.fast?(x.fast.old?"New best lap! ":"First best lap here: ")+x.fast.who+", "+clock(x.fast.s):"Best lap: "+r.who+", "+clock(r.s)}):null,ul)};
   if(ph==="between"){
-    const nx=x.races[x.n];main.append(el("p",{class:"eyebrow",text:(x.cup||"Next up")+" · race "+(x.n+1)+" of "+x.races.length}),el("div",{class:"sr-road one"},el("div",null,mini(nx.track))),el("p",{class:"big-msg",text:TR[nx.track].name+(nx.heat?", heat "+nx.heat:"")}),el("p",{class:"sub",text:(nx.heat?"On the grid: "+nx.crew.map(K.nameOf).join(", ")+".":TR[nx.track].where+". "+TR[nx.track].say)}));
+    const nx=x.races[x.n];main.append(el("p",{class:"eyebrow",text:(x.cup||"Next up")+" · race "+(x.n+1)+(x.ch?". "+GN_LIVES.said(x.ch):" of "+x.races.length)}),el("div",{class:"sr-road one"},el("div",null,mini(nx.track))),el("p",{class:"big-msg",text:TR[nx.track].name+(nx.heat?", heat "+nx.heat:"")}),el("p",{class:"sub",text:(nx.heat?"On the grid: "+nx.crew.map(K.nameOf).join(", ")+".":TR[nx.track].where+". "+TR[nx.track].say)}));
     const ul=el("ul",{class:"turn-log"});rank(x).forEach(p=>ul.append(el("li",{class:"k-got"},el("span",{class:"bk-row"},K.pic(p,"idle","sm"),K.nameOf(p),kitOf((x.up||{})[p])),el("b",{text:x.pts[p]+" points"}))));main.append(el("button",{class:"btn-big",text:"Next race",onclick:begin}),el("div",{class:"panel"},el("h3",{text:"So far"}),ul));side.append(table());return;
   }
   if(ph==="result"){
-    const r=rank(x);main.append(el("p",{class:"verdict win",text:K.nameOf(r[0])+" wins "+(isGP(x)?(x.cup==="The Grand Tour"?"the Grand Tour!":"the "+x.cup+"!"):"the race!")}),el("p",{class:"sub",text:x.last&&x.races.length===1&&cpu(x.last[0].id)?x.last[0].name+" crossed the line first, but drones don't get trophies.":"That trophy rides on the Banneker tonight."}),el("div",{class:"bk-faces"},...r.slice(0,3).map(p=>K.pic(p,"win","xl full"))));
+    const r=rank(x);main.append(el("p",{class:"verdict win",text:K.nameOf(r[0])+" wins "+(x.ch&&!x.cup?"with "+GN_LIVES.left(x.ch,r[0])+(GN_LIVES.left(x.ch,r[0])===1?" chance left!":" chances left!"):isGP(x)?(x.cup==="The Grand Tour"?"the Grand Tour!":"the "+x.cup+"!"):"the race!")}),el("p",{class:"sub",text:x.last&&x.races.length===1&&cpu(x.last[0].id)?x.last[0].name+" crossed the line first, but drones don't get trophies.":"That trophy rides on the Banneker tonight."}),el("div",{class:"bk-faces"},...r.slice(0,3).map(p=>K.pic(p,"win","xl full"))));
     const sb=K.scoreboard();sb.append(el("p",{class:"sub",style:"font-size:.82rem",text:"1st: +5. 2nd: +3. 3rd: +2. Everybody else: +1."}));main.append(sb);K.resultFooter(main);
     side.append(table());const les=window.GN_LEAGUE&&GN_LEAGUE.lesson(ID,K.H.round);if(les)side.append(les);
   }

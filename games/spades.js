@@ -28,6 +28,7 @@ function trickWinner(trick){
 
 function cfgRows(box,c,set,segRow){
   box.append(segRow("Play to",[[200,"200"],[300,"300"],[500,"500"]],c.to,set("to")));
+  GN_LIVES.row(box,c,set,segRow,"Each team has three. Miss your bid and it costs one. Out of chances, or first to the score, ends the game.");
   box.append(segRow("Partners",[["random","Random"],["join","Order they joined"]],c.seats,set("seats"),"Partners sit across from each other: seats 1 and 3 vs. seats 2 and 4."));
 }
 
@@ -35,6 +36,7 @@ function cfgRows(box,c,set,segRow){
 async function deal(ids,roster){
   const c=K.cfg(ID);const seats=(c.seats==="join"?ids.slice():K.shuffle(ids)).slice(0,4);
   K.H.ext={seats,dealer:K.rnd(4),score:{A:0,B:0},bags:{A:0,B:0},handNo:0,to:c.to||300,hist:[],rules:{bag:c.bag||0,ten:!!c.ten,board:c.board||0,quick:c.quick||0}};
+  if(GN_LIVES.on(c))K.H.ext.ch=GN_LIVES.make(["A","B"].map(t=>({id:t,name:TN[t],pids:seats.filter((_,s)=>TEAM[s]===t)})),GN_TOUR.full());
   await dealHand();
 }
 async function dealHand(){
@@ -88,8 +90,10 @@ function endHand(){
     res[t]={bid,got,pts:pts[t]};x.score[t]+=pts[t];
   });
   x.handPts=res;x.hist.push(res);
-  const done=(x.score.A>=x.to||x.score.B>=x.to)&&x.score.A!==x.score.B;
-  if(done){const w=x.score.A>x.score.B?"A":"B";const rp={};x.seats.forEach((pid,s)=>{if(TEAM[s]===w)rp[pid]=3});K.addScores(rp);x.winner=w;K.H.reveal={rp,win:w};K.setPhase("result");return}
+  /* a missed bid costs the team a chance; if both teams run out on the same hand, the score settles it */
+  GN_LIVES.lose(x.ch,["A","B"].filter(t=>res[t].got<res[t].bid));const gone=GN_LIVES.out(x.ch);
+  const done=gone.length===1||(gone.length||x.score.A>=x.to||x.score.B>=x.to)&&x.score.A!==x.score.B;
+  if(done){const w=gone.length===1?(gone[0]==="A"?"B":"A"):x.score.A>x.score.B?"A":"B";const rp={};x.seats.forEach((pid,s)=>{if(TEAM[s]===w)rp[pid]=3});K.addScores(rp);x.winner=w;K.H.reveal={rp,win:w};K.setPhase("result");return}
   K.setPhase("handEnd");
 }
 async function nextHand(){
@@ -157,7 +161,7 @@ function renderHost(main,side){
     const r=x.handPts;
     main.append(el("p",{class:"eyebrow",text:"Hand "+x.handNo+" is done"}),el("p",{class:"big-msg",text:"Books are in."}));
     const ul=el("ul",{class:"turn-log"});["A","B"].forEach(t=>ul.append(el("li",{class:r[t].pts>=0?"k-got":"k-buzz"},el("span",{text:TN[t]+": bid "+r[t].bid+", got "+r[t].got}),el("b",{text:(r[t].pts>=0?"+":"")+r[t].pts}))));
-    main.append(el("div",{class:"panel"},el("h3",{text:"This hand"}),ul),el("button",{class:"btn-big",text:x.busy?"Shuffling…":"Deal the next hand",onclick:nextHand}),K.errLine());
+    main.append(el("div",{class:"panel"},el("h3",{text:"This hand"}),ul),x.ch?el("p",{class:"sub",text:GN_LIVES.said(x.ch)}):null,el("button",{class:"btn-big",text:x.busy?"Shuffling…":"Deal the next hand",onclick:nextHand}),K.errLine());
     return;
   }
   if(h.phase==="result"){

@@ -63,8 +63,8 @@ async function deal(ids){
   const c=K.cfg(ID),lv=(K.H.level&&K.H.level.set)||{},r=await K.api({action:"dealCards",code:K.H.code,hostToken:K.H.hostToken,game:ID,cards:Object.fromEntries(ids.map(p=>[p,{ok:1}]))});
   K.H.round=r.round;stop();const seen=window.GN_SAVE?(GN_SAVE.get(ID,{}).seen||[]):get("seen",[]),want=lv.ride,rides=[],len=clamp(+c.len||80,60,150);
   for(let i=0;i<clamp(+c.rides||1,1,3);i++){const l=i===0&&want&&RD.LEVELS.some(q=>q.id===want)?want:RD.fresh(seen,rides.map(q=>q.l));rides.push({l,s:1+Math.floor(Math.random()*1e6),n:ids.length,len,w:c.feel==="smooth"?0:1});const at=seen.indexOf(l);if(at>=0)seen.splice(at,1);seen.push(l)}
-  if(window.GN_SAVE)GN_SAVE.patch(ID,d=>{d.seen=seen});else put("seen",seen);const chances=RD.HEARTS+up(null,"heart"),order=K.shuffle(ids),z=()=>Object.fromEntries(order.map(p=>[p,0]));
-  K.H.ext={order,rides,n:0,lives:chances,most:chances,ready:Object.fromEntries(order.filter(isCpu).map(p=>[p,1])),pts:z(),bugs:z(),leans:z(),nodes:z(),cats:z(),last:null,lost:false};photo=null;
+  if(window.GN_SAVE)GN_SAVE.patch(ID,d=>{d.seen=seen});else put("seen",seen);const chances=GN_TOUR.left(ID),order=K.shuffle(ids),z=()=>Object.fromEntries(order.map(p=>[p,0]));
+  K.H.ext={order,rides,n:0,lives:chances,most:Math.max(chances,GN_TOUR.full()),ready:Object.fromEntries(order.filter(isCpu).map(p=>[p,1])),pts:z(),bugs:z(),leans:z(),nodes:z(),cats:z(),last:null,lost:false};photo=null;
   if(!wire&&window.GN_LINK)wire=GN_LINK.host((pid,s)=>K.tell(pid,s),(pid,t)=>{let m;try{m=JSON.parse(t)}catch(e){return}input(pid,m)});
 }
 let bt=0;const tell=()=>{if(!bt)bt=setTimeout(()=>{bt=0;if(K.H&&K.H.game===ID)K.broadcast()},300)};

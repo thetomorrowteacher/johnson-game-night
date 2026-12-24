@@ -24,7 +24,8 @@ const X=()=>K.H&&K.H.ext;
 const pts=d=>d<=4?4:d<=10?3:d<=17?2:0;
 
 function cfgRows(box,c,set,segRow){
-  box.append(segRow("Psychic turns each",[[1,"1"],[2,"2"],[3,"3"]],c.laps,set("laps"),"Everyone takes a turn as the Psychic."));
+  GN_LIVES.row(box,c,set,segRow,"Three each. Miss the colored part of the dial and you lose one. If everybody misses, so does the Psychic.");
+  if(c.chances==="off")box.append(segRow("Psychic turns each",[[1,"1"],[2,"2"],[3,"3"]],c.laps,set("laps"),"Everyone takes a turn as the Psychic."));
   box.append(segRow("The clue",[["type","Typed on the phone"],["say","Said out loud"]],c.clue,set("clue"),"Typed clues show up on the TV and everyone's phone."));
 }
 
@@ -59,6 +60,7 @@ async function deal(ids){
   const c=K.cfg(ID);const order=[];
   for(let l=0;l<(c.laps||1);l++)K.shuffle(ids).forEach(id=>order.push(id));
   K.H.ext={order,turnNo:0,deck:deckFor(),deckPos:0,turn:null,clueMode:c.clue||"type"};
+  if(GN_LIVES.on(c)){K.H.ext.ch=GN_LIVES.make(ids.map(p=>({id:p,name:K.nameOf(p)})),GN_TOUR.full());K.H.ext.lap=K.H.ext.order.slice()}
   await dealTurn();
 }
 /* a themed level (content-more.js) starts with its own scales, then goes on with the rest */
@@ -98,13 +100,15 @@ function reveal(){
   const x=X();const t=x.turn;const rp={};let sum=0,n=0;
   Object.entries(t.guesses).forEach(([id,v])=>{const s=pts(Math.abs(v-t.target));rp[id]=s;sum+=s;n++});
   const ps=n?Math.round(sum/n):0;rp[t.psychic]=ps;t.rp=rp;
+  if(x.ch){GN_LIVES.lose(x.ch,Object.keys(t.guesses).filter(id=>!rp[id]).concat(n&&!sum?[t.psychic]:[]));if(!GN_LIVES.out(x.ch).length&&x.turnNo>=x.order.length-1&&x.turnNo<x.lap.length*3-1&&x.turnNo<14)x.order=x.order.concat(x.lap)}
   K.addScores(rp);K.FX.play("drum",0.7);
   setTimeout(()=>{const best=Math.max(0,...Object.values(rp));if(best>=4){K.FX.play("win");K.FX.confetti(80)}else if(best>=2)K.FX.play("accept");else K.FX.play("lose")},800);
   K.setPhase("reveal");
 }
+const over=x=>x.turnNo>=x.order.length-1||GN_LIVES.out(x.ch).length>0;
 async function next(){
   const x=X();if(!x||x.busy)return;
-  if(x.turnNo>=x.order.length-1){K.H.reveal={rp:{}};K.setPhase("result");return}
+  if(over(x)){K.H.reveal={rp:{}};K.setPhase("result");return}
   x.busy=true;K.renderHost();
   try{x.turnNo++;await dealTurn();K.H.err="";K.setPhase("clue")}
   catch(e){x.turnNo--;K.H.err=e.message}
@@ -112,13 +116,13 @@ async function next(){
 }
 function pub(){
   const x=X();if(!x)return null;const t=x.turn||{};const ph=K.H.phase;
-  return {psychic:t.psychic,spec:t.spec,clue:ph==="clue"?"":t.clue,turnNo:x.turnNo,turns:x.order.length,clueMode:x.clueMode,
-    target:ph==="reveal"?t.target:null,guesses:ph==="reveal"?t.guesses:null,rp:ph==="reveal"?t.rp:null,next:x.order[x.turnNo+1]||null};
+  return {psychic:t.psychic,spec:t.spec,clue:ph==="clue"?"":t.clue,turnNo:x.turnNo,turns:x.ch?0:x.order.length,clueMode:x.clueMode,
+    target:ph==="reveal"?t.target:null,guesses:ph==="reveal"?t.guesses:null,rp:ph==="reveal"?t.rp:null,next:over(x)?null:x.order[x.turnNo+1]||null};
 }
 const COLORS=["#2f9a2b","#3b7dd8","#9b4dca","#e07a1f","#1f9e9e","#d64593","#6b8e23","#8b5a2b"];
 function renderHost(main,side){
   const h=K.H,x=X(),el=K.el,n=K.nameOf;if(!x)return;const t=x.turn;
-  const head=el("p",{class:"eyebrow",text:"Psychic "+(x.turnNo+1)+" of "+x.order.length});
+  const head=el("p",{class:"eyebrow",text:"Psychic "+(x.turnNo+1)+(x.ch?"":" of "+x.order.length)});
   if(h.phase==="clue"){
     main.append(head,el("p",{class:"big-msg",text:n(t.psychic)+" is the Psychic."}),
       el("p",{class:"sub",text:x.clueMode==="type"?n(t.psychic)+" sees a secret spot on the dial and types a clue that points to it.":n(t.psychic)+" sees a secret spot on the dial. Listen for the clue!"}),
@@ -164,7 +168,7 @@ function renderPlayer(v,s){
   const card=K.card();
   if(!card){if(K.cardErr())v.append(el("div",{class:"panel"},el("p",{class:"status err",text:K.cardErr()}),el("button",{class:"btn-felt",text:"Try again",onclick:K.retryCard})));else v.append(el("p",{class:"status on-felt",text:"Getting your card…"}));return}
   const spec=card.spec;const me=card.role==="psychic";
-  v.append(el("p",{class:"eyebrow",text:"Psychic "+(x.turnNo+1)+" of "+x.turns}));
+  v.append(el("p",{class:"eyebrow",text:"Psychic "+(x.turnNo+1)+(x.turns?" of "+x.turns:"")}));
   if(s.phase==="clue"){
     if(me){
       v.append(el("p",{class:"big-msg",text:"You're the Psychic!"}),el("p",{class:"sub",text:"The red spot is secret. Give a clue that points to it."}),

@@ -716,6 +716,7 @@ function renderCfg(){
     else box.append(segRow("Each player's turn",[[0,"Off"],[20,"20 sec"],[30,"30 sec"],[60,"1 min"],[90,"1½ min"]],c.turn,set("turn"),"Everyone gets their own turn to talk or plead their case, in a random order. The clock moves to the next player by itself."));
   }
   box.append(segRow(g==="rules"?"Round time limit":(c.turn>0||c.ask>0)&&g!=="rules"?"Open talk after that":(g==="copycat"||g==="agenda"?"Debate timer":g==="glitch"?"Investigation timer":"Talk timer"),timerOpts,c.timer,set("timer"),g==="rules"?"When time runs out, the rule is revealed.":"When time runs out, voting starts by itself. Everybody can also tap “Ready to vote” on their phone."));
+  if(g==="agenda"&&mode!=="local"&&window.GN_LIVES)GN_LIVES.row(box,c,set,segRow,"Three each, carried from round to round. If your agenda fails, you lose one.");
   if(G.seg){
     const few=mode==="local"&&players.length<6;
     box.append(segRow(G.seg,[[1,"One"],[2,"Two",few]],few?1:c.count,set("count"),mode==="local"?(few?"Two unlocks at 6 players.":""):"Two only kicks in when 6 or more phones join."));
@@ -2292,7 +2293,7 @@ if(CPU)CPU.init({get H(){return H},get mode(){return mode},GAMES,PLUG,AV,FX,EV,e
   busy:()=>$("vHost").hidden||dealing||!!(GO&&GO.voting())||H.revealing||CINE.playing()||TUT.playing()||!!(LEAGUE&&LEAGUE.playing())||!!document.querySelector("dialog[open]")});
 if(UP)UP.init({get H(){return H},PLUG,AV,FX,el,shuffle,whoKey,avOf,people,phones,broadcast,renderHost});
 if(MINI)MINI.init({get H(){return H},get mode(){return mode},humans:people,phones,AV,FX,CINE,shuffle,whoKey,broadcast,renderHost,music:()=>Music.sync(),tell:m=>{if(ch)ch.send({type:"broadcast",event:"mini",payload:{m}}).catch(()=>{})}});
-if(TOUR)TOUR.init({people,CPU,get H(){return H},get mode(){return mode},GAMES,PLUG,AV,FX,CINE,el,store,shuffle,phones,whoKey,leaderList,saveHost,broadcast,renderHost,hostDeal,launch:launchTrip,
+if(TOUR)TOUR.init({people,CPU,cfg,get H(){return H},get mode(){return mode},GAMES,PLUG,AV,FX,CINE,el,store,shuffle,phones,whoKey,leaderList,saveHost,broadcast,renderHost,hostDeal,launch:launchTrip,
   ready:()=>!$("vHome").hidden&&!document.querySelector(".cine,.tut,dialog[open]"),
   levelsOf,UP,SAVE,SAVES:()=>saves(),
   /* pick the interrupted round back up when enough of its people are here: a function, or null */

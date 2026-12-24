@@ -1,7 +1,7 @@
 """Brings Dot's December 24 packs into the game: movement, Run It Back bosses and bots, dragons, driving, close-ups and story pictures.
-   python3 -I tools/dot-art.py <folder with the unpacked packs in 09 to 25> [moves bosses dragons drive faces story]
+   python3 -I tools/dot-art.py <folder with the unpacked packs in 09 to 25> [moves bosses dragons drive faces story feelings]
    Pack numbers: 11 walk left and stop, 12 dash and slide, 14 turn and hit, 15 the Chair and Blip, 16 powers, 17 close-ups, 18 dragons,
-   19 and 20 bosses and bots, 21 driving, 24 choice plates, 25 big reactions.
+   19 and 20 bosses and bots, 21 driving, 24 choice plates, 25 big reactions, 26 pairs, 30 feelings in three poses, and photo.png beside them.
    Nothing is ever mirrored here: left and right are always Dot's own two drawings. Frames keep the place they have on their
    512 canvas, so a strip lines up with run-r and jump-r, and a blink lines up with the open eyes."""
 import glob, os, sys
@@ -9,7 +9,7 @@ from PIL import Image
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKS = sys.argv[1]
-ONLY = sys.argv[2:] or ["moves", "bosses", "dragons", "drive", "faces", "story"]
+ONLY = sys.argv[2:] or ["moves", "bosses", "dragons", "drive", "faces", "story", "feelings"]
 FAMILY = ["ennis", "coral", "essence", "eden"]
 total = 0
 
@@ -110,4 +110,29 @@ if "story" in ONLY:
     im = im.crop(im.getchannel("A").point(lambda v: 255 if v > 24 else 0).getbbox())
     im.thumbnail((760, 760), Image.LANCZOS)
     save(im, "worlds/story/cast/blip-happy.webp")
+
+if "feelings" in ONLY:
+    # Each feeling is three poses: before, the big one, after. Dot drew them in the columns of a sheet, and each column sits a little further to the
+    # side. SHIFT brings the body back to one place (measured on the lower half of the jacket), so only the person moves and not the picture.
+    SHIFT = {"ennis": ((-5, -2, -3), (-10, 4, 6)), "coral": ((-22, -7, -3), (-22, -2, 8)), "essence": ((-17, -21, -11), (-16, -9, -17)),
+             "eden": ((-16, -18, -2), (-14, -7, -11)), "sahab": ((0, -2, -1), (-19, -9, 2))}
+    SHEET = (("stress", "startle", "joy", "sadness"), ("frustration", "curiosity", "relief", "comedy"))
+    W, H = 400, 344
+    for who in FAMILY + ["sahab"]:
+        for n, names in enumerate(SHEET):
+            for feel in names:
+                out = Image.new("RGBA", (W * 3, H))
+                for i, phase in enumerate(("anticipate", "action", "settle")):
+                    im = load(find(f"30/*/frames/{who}/{who}-{feel}-{phase}.png")[0])
+                    x0, y0, x1, y1 = im.getchannel("A").point(lambda v: 255 if v > 90 else 0).getbbox()
+                    im = im.crop((0, max(0, y1 - H), im.width, y1))
+                    out.paste(im, (i * W + (W - im.width) // 2 + SHIFT[who][n][i], H - im.height))
+                save(out, f"worlds/story/feel/{who}-{feel}.webp", 86)
+    for f in find("26/*/source/*.png"):
+        im = load(f)
+        x0, y0, x1, y1 = im.getchannel("A").point(lambda v: 255 if v > 60 else 0).getbbox()
+        save(im.crop((x0, y0, x1, y1)), "worlds/story/cast/pair-" + os.path.basename(f)[:-4] + ".webp", 82)
+    f = os.path.join(PACKS, "photo.png")
+    if os.path.exists(f):
+        save(Image.open(f).convert("RGB"), "worlds/story/photo.webp", 82)
 print(total // 1024, "KB")

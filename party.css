@@ -1,0 +1,29 @@
+/* Birthday adventures (party.js) */
+.pty{position:fixed;inset:0;z-index:87;overflow:hidden;background:#070318;color:#fff8e6;cursor:pointer}
+.pty.out{opacity:0;transition:opacity .28s}
+.pty-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pty-shade{position:absolute;inset:0;background:linear-gradient(rgba(7,3,24,.25),rgba(7,3,24,.1) 40%,rgba(7,3,24,.9) 78%,#070318)}
+.pty.titled .pty-shade{background:rgba(7,3,24,.72)}.pty.titled .pty-set{opacity:.25}
+.pty-set{position:absolute;inset:0 0 27vh;display:flex;align-items:flex-end;justify-content:center;gap:1vw}
+.pty-who{height:50vh;width:min(18vw,26vh);display:flex;align-items:flex-end;transform-origin:50% 100%;transition:transform .3s cubic-bezier(.2,1.3,.4,1)}
+.pty-who.sahab{height:22vh;width:min(15vw,22vh)}
+.pty-who .av{width:100%!important;height:100%!important}.pty-who .av img{position:static!important;translate:none!important;width:100%!important;height:100%!important;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 1vh 1.4vh rgba(0,0,0,.6))}
+.pty-who.talk{transform:scale(1.12);z-index:1}
+.pty-box{position:absolute;left:8vw;right:8vw;bottom:6vh;min-height:17vh;display:flex;flex-direction:column;justify-content:center;gap:.6vh;text-wrap:balance}
+.pty-box p{margin:0;font-weight:700;font-size:clamp(1.15rem,min(3.9vh,3.4vw),2.9rem);line-height:1.28}
+.pty-box .eyebrow{font-size:clamp(.9rem,2.3vh,1.5rem);color:#8df0ff}
+.pty-box.say{padding:2.2vh 3vw;border-radius:2.6vh;background:#120b2c;box-shadow:inset 0 0 0 .5vh var(--c)}
+.pty-box.say b{color:var(--c);font-family:var(--display);font-weight:400;font-size:clamp(1rem,2.8vh,1.9rem)}
+.pty-box.cap{text-align:center;align-items:center;text-shadow:0 0 .3em #070318,0 0 .5em #070318,0 2px 2px #070318}
+.pty-box.title{inset:0;align-items:center;text-align:center;gap:2vh;padding:0 6vw}
+.pty-box h2{margin:0;font-family:var(--display);font-weight:400;color:#fff;font-size:clamp(2.2rem,min(8vw,12vh),7rem);line-height:1.04;text-wrap:balance;text-shadow:0 .7vh 0 #6a1f8f}
+.mg-partypick .mini-bg>div{position:absolute;inset:0}.mg-partypick .mini-bg>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pty-opts .mini-opt{flex-direction:column;border:0;min-height:18vh;cursor:pointer;font-family:inherit;text-wrap:balance}.pty-opts .mini-opt:focus-visible{outline:.6vh solid #ffc62e;outline-offset:.5vh}
+.pty-opts .mini-opt:disabled{opacity:1}.pty-opts .mini-opt:disabled:not(.right){filter:brightness(.55)}
+.pty-opts .mini-voters{min-height:5vh}
+.pty-row{display:grid;gap:10px;margin:0 0 14px}.pty-row .pty-go{width:100%;background:#b04bff;color:#fff}.pty-row .pty-go:disabled{opacity:.75}
+.pty-go{display:flex;flex-direction:column;align-items:center;gap:2px}.pty-go small{font-weight:600;font-size:.85em}
+.trip-party{flex-direction:row;gap:1.4vh;padding:.9vh 3vh;min-height:44px;background:#b04bff;color:#fff}.trip-party b{font-size:1.25em}
+@media (max-width:700px){.pty-opts{grid-template-columns:1fr}.pty-who{height:34vh;width:19vw}.pty-who.sahab{height:14vh}}
+@media (prefers-reduced-motion:no-preference){.pty{animation:cFade .25s ease both}.pty-who{animation:tIn .5s cubic-bezier(.2,1.2,.4,1) backwards;animation-delay:calc(var(--i)*.08s)}.pty-box.title h2{animation:mPop .4s cubic-bezier(.2,1.4,.4,1) both}}
+@media (prefers-reduced-motion:reduce){.pty-who{transition:none}}

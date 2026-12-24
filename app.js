@@ -1275,8 +1275,14 @@ function errLine(){return H.err?el("p",{class:"status on-felt err",text:H.err}):
 const LEAGUE=window.GN_LEAGUE||null;
 /* The opening film: once by itself on this TV, before the first story game, and any time from the home screen. */
 function watchLeague(then){window.__gnAnnTalking=true;Music.sync();if(!LEAGUE||!LEAGUE.play({sound:FX.isOn(),onEnd:()=>{window.__gnAnnTalking=false;Music.sync();if(then)then()}})){window.__gnAnnTalking=false;Music.sync()}}
+/* a birthday adventure, when somebody's birthday is near (party.js) */
+function partyRow(){
+  const l=window.GN_PARTY?GN_PARTY.offer():[],on=people().length>0;if(!l.length)return null;
+  return el("div",{class:"pty-row"},...l.map(o=>el("button",{class:"btn-felt pty-go",type:"button",disabled:on?null:"",onclick:o.run},el("b",{text:o.label}),el("small",{text:on?o.sub:"Join on a phone to start"}))));
+}
 function watchTut(g,first){
   if(LEAGUE&&LEAGUE.playing())return;
+  if(first&&window.GN_PARTY&&GN_PARTY.came())return;   /* they came for a birthday, not for this game */
   if(first&&LEAGUE&&window.GN_WORLD&&GN_WORLD.has(g)&&H&&mode==="host"&&H.phase==="lobby"&&H.game===g&&!store.get("leagueSeen",0)){store.set("leagueSeen",1);return watchLeague(()=>watchTut(H&&H.game,true))}
   if(!H||mode!=="host"||H.phase!=="lobby"||H.game!==g||!TUT.has(g)||TUT.playing())return;
   if(first&&TOUR&&TOUR.open())return;   /* the family hasn't picked the first stop yet */
@@ -1364,7 +1370,7 @@ function renderHostInner(){
       TUT.has(H.game)?el("button",{class:"btn-chalk btn-small",text:"Watch how to play",onclick:()=>watchTut(H.game)}):null,
       el("button",{class:"btn-chalk btn-small",text:"Game settings",onclick:()=>{openSetup()}}),
       el("button",{class:"btn-chalk btn-small",text:"Close room",onclick:closeRoom})));
-    add(side,joinCard(),epCard(H.game),cupPanel(cupPublic(),{max:8}),nightPanel(nightRows(),{max:8}),el("div",{class:"row"},el("button",{class:"btn-chalk btn-small",text:"All-time leaderboard",onclick:()=>openBoard("all")}),el("button",{class:"btn-chalk btn-small",text:"Tournament",onclick:openCup})));return;
+    add(side,joinCard(),partyRow(),epCard(H.game),cupPanel(cupPublic(),{max:8}),nightPanel(nightRows(),{max:8}),el("div",{class:"row"},el("button",{class:"btn-chalk btn-small",text:"All-time leaderboard",onclick:()=>openBoard("all")}),el("button",{class:"btn-chalk btn-small",text:"Tournament",onclick:openCup})));return;
   }
   if(PLUG[H.game])return PLUG[H.game].renderHost(main,side);
   if(H.game==="flaugin")return renderHostFlaugin(main,side);
@@ -2282,14 +2288,14 @@ const CORE={
 Object.values(PLUG).forEach(g=>{if(g.init)g.init(CORE)});
 /* ---------- the family trip (tourney.js) ---------- */
 let tripNext=null;
-/* A room from earlier tonight is used again, so nobody has to type a new PIN. */
+/* A room from earlier tonight is used again, so nobody has to type a new PIN. Without a trip it is just a room, for a birthday adventure (party.js). */
 function launchTrip(t,run){
-  const g0=t.plan[t.i]||t.plan[0];setGame(g0);mode="host";const old=store.get("host",null);
-  const land=()=>{H.tour=t;toLobby(g0);H.run=run||null;setTag((TOUR.open()?"The family trip":GAMES[H.game].name)+" · Room "+H.code);saveHost();document.body.classList.add("tv");show("vHost");broadcast();renderHost();Music.sync();setTimeout(()=>watchTut(H&&H.game,true),900)};
+  const g0=t?t.plan[t.i]||t.plan[0]:curGame;setGame(g0);mode="host";const old=store.get("host",null);
+  const land=()=>{H.tour=t;toLobby(g0);H.run=run||null;setTag((TOUR.open()?"The family trip":GAMES[H.game].name)+" · Room "+H.code);saveHost();document.body.classList.add("tv");show("vHost");broadcast();renderHost();Music.sync();if(t)setTimeout(()=>watchTut(H&&H.game,true),900)};
   if(H)return land();
   if(!sb){mode="home";$("homeNote").textContent="The live game server didn't load. Refresh and try again.";if(window.GN_SHIP)GN_SHIP.sync();return}
   if(old&&Date.now()-old.at<12*3600e3){resumeRoom(Object.assign({},old,{tour:t,run:run||null}));saveHost();return}
-  if(tripNext)return;tripNext=t;
+  if(tripNext)return;tripNext=t||true;
   api({action:"create"}).then(r=>{const h={code:r.code,hostToken:r.hostToken,at:Date.now(),scores:{},names:{},round:0,srv:SRV,tour:t,run:run||null};store.set("host",h);if(mode==="host")resumeRoom(h)})
     .catch(e=>{mode="home";$("homeNote").textContent=e.message;if(window.GN_SHIP)GN_SHIP.sync()}).finally(()=>{tripNext=null});
 }
@@ -2297,7 +2303,7 @@ if(CPU)CPU.init({get H(){return H},get mode(){return mode},GAMES,PLUG,AV,FX,EV,e
   pack:()=>PACKS[H.packId]||{words:[]},rulePool:k=>C.rules[k],finishGuess:hit=>{if(H.phase==="guess")hostFinish(hit?"stole":"caught")},
   busy:()=>$("vHost").hidden||dealing||!!(GO&&GO.voting())||H.revealing||CINE.playing()||TUT.playing()||!!(LEAGUE&&LEAGUE.playing())||!!document.querySelector("dialog[open]")});
 if(UP)UP.init({get H(){return H},PLUG,AV,FX,el,shuffle,whoKey,avOf,people,phones,broadcast,renderHost});
-if(MINI)MINI.init({get H(){return H},get mode(){return mode},humans:people,phones,AV,FX,CINE,shuffle,whoKey,broadcast,renderHost,music:()=>Music.sync(),tell:m=>{if(ch)ch.send({type:"broadcast",event:"mini",payload:{m}}).catch(()=>{})}});
+{const MA={get H(){return H},get mode(){return mode},humans:people,phones,AV,FX,CINE,shuffle,whoKey,broadcast,renderHost,music:()=>Music.sync(),tell:m=>{if(ch)ch.send({type:"broadcast",event:"mini",payload:{m}}).catch(()=>{})}};if(MINI)MINI.init(MA);if(window.GN_PARTY)GN_PARTY.init(MA)}
 if(TOUR)TOUR.init({people,CPU,get H(){return H},get mode(){return mode},GAMES,PLUG,AV,FX,CINE,el,store,shuffle,phones,whoKey,leaderList,saveHost,broadcast,renderHost,hostDeal,launch:launchTrip,
   ready:()=>!$("vHome").hidden&&!document.querySelector(".cine,.tut,dialog[open]"),
   levelsOf,UP,SAVE,SAVES:()=>saves(),found:tilesShown,

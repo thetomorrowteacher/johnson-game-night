@@ -1,7 +1,7 @@
--- The family's own days, for the birthday editions. Only the gamenight-today function can read it.
+-- The family's own days, for the birthday and anniversary editions. Only the gamenight-today function can read it.
 -- Do not add the dates here: this repository is public. They are entered by hand in the database.
 create table if not exists public.gamenight_days (
-  who text primary key check (who in ('coral', 'eden', 'ennis', 'essence')),
+  who text primary key check (who in ('coral', 'eden', 'ennis', 'essence', 'anniversary')),
   month smallint not null check (month between 1 and 12),
   day smallint not null check (day between 1 and 31),
   -- how many days ahead the decorations start to go up

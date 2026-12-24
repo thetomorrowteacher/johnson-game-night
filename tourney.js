@@ -38,14 +38,14 @@ const on=()=>!!T()&&!T().done;
 const G=id=>A.GAMES[id];
 let gl;function has3d(){if(gl==null){try{const c=document.createElement("canvas");gl=!!(c.getContext("webgl2")||c.getContext("webgl"))}catch(e){gl=false}}return gl}
 const NEEDS3D=["buckets","runback","racer"];
-/* a game that the story hasn't reached yet stays out of sight (saga.js) */
+/* a game that the story hasn't reached yet stays out of a season trip (saga.js); free play has them all */
 const hid=g=>!!(G(g)&&G(g).story&&!(window.GN_SAGA&&GN_SAGA.found(g)));
-const fits=(g,n)=>!!G(g)&&!hid(g)&&G(g).min<=n&&(has3d()||!NEEDS3D.includes(g));
+const fits=(g,n,story)=>!!G(g)&&!((story==null?on()&&T().season:story)&&hid(g))&&G(g).min<=n&&(has3d()||!NEEDS3D.includes(g));
 
 /* ---------- planning ---------- */
 /* Games nobody has had on a trip lately come first. */
-function plan(n){
-  const all=Object.keys(A.GAMES).filter(g=>fits(g,A.CPU&&A.CPU.on()?5:4));let seen=A.store.get("tour:seen",[]).filter(g=>all.includes(g));
+function plan(n,season){
+  const all=Object.keys(A.GAMES).filter(g=>fits(g,A.CPU&&A.CPU.on()?5:4,!!season));let seen=A.store.get("tour:seen",[]).filter(g=>all.includes(g));
   const out=[];let long=0;const room=n>5?2:1;
   while(out.length<n){
     const last=out.length?KIND[out[out.length-1]]:"";
@@ -59,18 +59,24 @@ function plan(n){
   A.store.set("tour:seen",seen.concat(out).slice(-Math.max(1,all.length-3)));
   return out;
 }
-const fresh=(n,season)=>({season:!!season,n,i:0,plan:plan(n),pts:{},log:[],base:null,stop:"play",done:false,at:Date.now()});
+const fresh=(n,season)=>({season:!!season,n,i:0,plan:plan(n,season),pts:{},log:[],base:null,stop:"play",done:false,at:Date.now()});
 /* If somebody left and the next game needs more people, a game that fits takes its place. */
 function fitStop(){const t=T(),n=Math.max(1,A.phones().length);if(fits(t.plan[t.i],Math.max(n,2)))return;
   const g=A.shuffle(Object.keys(A.GAMES).filter(x=>fits(x,n)&&!t.plan.includes(x)))[0];if(g)t.plan[t.i]=g}
 function begin(){const t=T();if(!t)return;t.stop="play";t.base=null;t.since=0;A.H.run=null;A.goLobby(t.plan[t.i])}
-function start(n,season){hidePick();A.launch(fresh(n,season))}
+/* Story mode records from the first second. The browser only shows its question right after a press, so that comes before anything else. */
+const REC=()=>window.GN_SAGA_REC||null;
+let starting=false;
+async function board0(season,go){if(starting)return;starting=true;try{if(season&&REC())await REC().ready()}finally{starting=false}hidePick();go();if(season&&REC())REC().roll()}
+function start(n,season){return board0(season,()=>A.launch(fresh(n,season)))}
 /* ---------- a trip that isn't finished ----------
    Every step of the trip is saved (save.js, drawer "trip"), so it can go on another night, in another room. */
 function keep(){const s=SV(),t=T();if(!s||!t)return;if(t.done){s.del("trip");return}if(t.i||t.log.length||t.routed)s.set("trip",{at:Date.now(),t:Object.assign({},t,{base:null}),run:A.H.run?{g:A.H.run.g,hearts:A.H.run.hearts,max:A.H.run.max,own:A.H.run.own,cleared:A.H.run.cleared||0}:null})}
 function waiting(){const x=SV()&&SV().get("trip",null);return x&&x.t&&!x.t.done&&Array.isArray(x.t.plan)&&x.t.plan.every(G)&&Date.now()-x.at<120*864e5?x:null}
-function goOn(){const x=waiting();if(!x)return;hidePick();A.launch(x.t,x.run)}
-function end(){const H=A.H;if(!H||!H.tour)return;H.tour=null;H.run=null;if(SV())SV().del("trip");A.saveHost();A.broadcast();A.renderHost()}
+function goOn(){const x=waiting();if(!x)return;return board0(x.t.season,()=>A.launch(x.t,x.run))}
+/* Somebody picked a single game while a trip was on: the trip waits in its drawer and the picker offers it again. */
+function park(){const H=A.H,t=T();if(!t)return;if(!t.done)keep();H.tour=null;H.run=null;if(t.season&&REC())REC().stop()}
+function end(){const H=A.H;if(!H||!H.tour)return;if(H.tour.season&&REC())REC().stop();H.tour=null;H.run=null;if(SV())SV().del("trip");A.saveHost();A.broadcast();A.renderHost()}
 
 /* ---------- chances ---------- */
 /* Did the crew win? null when people play against each other. */
@@ -310,13 +316,14 @@ function tripPanel(){const t=T();if(!t)return null;return el("div",{class:"panel
 /* top of the lobby while a trip is on */
 function lobbyTop(main){
   const t=T();if(!t)return false;
-  if(t.done){const b=board(t);main.append(el("p",{class:"eyebrow",text:"The trip is over"}),el("p",{class:"big-msg",text:b[0]?b.length>1&&b[1].pts===b[0].pts?"It's a tie at the top!":b[0].name+" wins the trip!":"Home safe"}),tripPanel(),
-    el("p",{class:"sub",text:"Go again? The whole crew is still on board."}),el("div",{class:"row trip-again"},...[3,5,7].map(n=>el("button",{class:"btn-felt",type:"button",text:n+" stops",onclick:()=>start(n,t.season)})),el("button",{class:"btn-chalk btn-small",type:"button",text:"Pick one game",onclick:end})));const k=t.season&&window.GN_KEEP&&GN_KEEP.row();if(k)main.append(k);return true}
+  if(t.done){const b=board(t);if(t.season&&window.GN_HOME)main.append(GN_HOME.over());main.append(el("p",{class:"eyebrow",text:"The trip is over"}),el("p",{class:"big-msg",text:b[0]?b.length>1&&b[1].pts===b[0].pts?"It's a tie at the top!":b[0].name+" wins the trip!":"Home safe"}),tripPanel(),
+    el("p",{class:"sub",text:"Go again? The whole crew is still on board."}),el("div",{class:"row trip-again"},...(t.season&&window.GN_HOME?[]:[3,5,7]).map(n=>el("button",{class:"btn-felt",type:"button",text:n+" stops",onclick:()=>start(n,t.season)})),el("button",{class:"btn-chalk btn-small",type:"button",text:"Pick one game",onclick:end})));return true}
   main.append(el("p",{class:"eyebrow",text:"The family trip · Stop "+(t.i+1)+" of "+t.n}),el("p",{class:"big-msg",text:open()?"Grab your phones!":G(t.plan[t.i]).name}));if(open())main.append(el("p",{class:"sub",text:"Once the crew is in, everybody votes on where we go first."}));return false;
 }
 /* A question for the whole room, answered on any phone (go.js). */
 function choices(){
   const H=A.H,t=T();
+  if(t&&t.done&&t.season&&H.phase==="lobby"&&window.GN_HOME)return document.body.dataset.making||window.GN_KEEP&&GN_KEEP.playing()?null:{key:"again|"+t.at,label:"Refresh for the next episode",run:()=>GN_HOME.refresh(document.querySelector(".ep-next"),"story")};
   if(t&&t.done&&H.phase==="lobby")return {key:"again|"+t.at,opts:[3,5,7].map(n=>({label:n+" more stops",run:()=>start(n,t.season)}))};
   if(H.phase!=="result")return null;
   if(t&&!t.done&&t.stop==="more"&&H.game===t.plan[t.i])return {key:"on|"+H.epoch,opts:[{label:H.run.ch?"Next hand":"Next level",run:more},{label:t.i+1>=t.n?"Finish the trip":"Fly on",run:flyOn}]};
@@ -380,29 +387,28 @@ function keys(e){if(!pick||e.metaKey||e.ctrlKey||e.altKey)return;if(["3","5","7"
 function progress(){
   const s=SV();if(!s||s.empty())return null;let b=0,n=0;Object.keys(A.GAMES).forEach(g=>{const c=s.count(g,A.levelsOf(g));b+=c[0];n+=c[1]});const u=window.GN_UP?GN_UP.total():0;
   const p=mk("p","trip-done",(n?b+" of "+n+" levels beaten":"Progress saved")+(u?", "+u+(u===1?" upgrade":" upgrades"):"")+". "),w=mk("button","","Erase progress");w.type="button";
-  w.onclick=()=>{if(!w.dataset.sure){w.dataset.sure=1;w.textContent="Tap again to erase levels, upgrades and the season";return}s.wipe();Object.keys(A.GAMES).forEach(g=>A.store.del("lv:"+g));if(S()&&S().reset)S().reset();hidePick();setTimeout(showPick,400)};p.append(w);return p}
-function showPick(){
+  w.onclick=()=>{if(!w.dataset.sure){w.dataset.sure=1;w.textContent="Tap again to erase levels, upgrades and the season";return}s.wipe();Object.keys(A.GAMES).forEach(g=>A.store.del("lv:"+g));if(S()&&S().reset)S().reset();const m=pick&&pick.dataset.mode;hidePick();setTimeout(()=>showPick(m),400)};p.append(w);return p}
+function showPick(want){
   if(pick||!A||!A.ready())return;
   pick=mk("div","trip");pick.setAttribute("role","dialog");pick.setAttribute("aria-modal","true");pick.setAttribute("aria-label","Pick how many stops");
   const bg=mk("img","trip-bg");bg.src=GN_EDITION.art("worlds/rooms/deck.jpg");bg.alt="";
   const crew=mk("div","trip-crew");[["coral","point"],["ennis","hero"],["essence","surge"],["eden","ball"]].forEach(([id,m],i)=>{const f=mk("figure");f.style.setProperty("--i",i);f.append(A.AV.el(id,m,"xl full"),mk("figcaption","",A.AV.LIST.find(a=>a.id===id).name));crew.append(f)});
-  const box=mk("div","trip-box");box.append(mk("p","eyebrow","The whole crew is on board"),mk("h2","trip-title","How far are we going tonight?"));
+  const box=mk("div","trip-box");box.append(mk("p","eyebrow",want==="season"?"Story Mode":"Free Play"),mk("h2","trip-title","How far are we going tonight?"));
   /* season: tonight is an episode of the story. free: the same trips without the story, or any one game. */
-  const hasS=!!(S()&&S().begin),modes=mk("div","trip-modes"),slot=mk("div","trip-slot"),note=mk("p","trip-note","");
-  const setMode=m=>{pick.dataset.mode=m;A.store.set("trip:mode",m);[...modes.children].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===m)));
+  const hasS=!!(S()&&S().begin),slot=mk("div","trip-slot"),note=mk("p","trip-note","");
+  const setMode=m=>{pick.dataset.mode=m;
     slot.textContent="";if(m==="season"&&S().card)slot.append(S().card());note.textContent=m==="season"?"Tonight is an episode. What the family picks changes the story.":"A new game at every stop. Three chances at each one."};
-  if(hasS){[["season","The season"],["free","Free play"]].forEach(([m,t])=>{const b=mk("button","trip-m",t);b.type="button";b.dataset.m=m;b.onclick=()=>setMode(m);modes.append(b)})}
   const row=mk("div","trip-row");[[3,"The quick trip"],[5,"The family night"],[7,"The long way home"]].forEach(([n,s])=>{const b=mk("button","trip-n");b.type="button";b.append(mk("b","",String(n)),mk("span","","stops"),mk("small","",s));b.onclick=()=>start(n,pick.dataset.mode==="season");row.append(b)});
-  const one=mk("button","trip-one","Pick one game instead");one.type="button";one.onclick=hidePick;
+  const one=mk("button","trip-one",want==="season"?"Back to the home screen":"Pick one game instead");one.type="button";one.onclick=hidePick;
   /* somebody's birthday is near: their adventure waits in the lobby, once people have joined */
   const party=window.GN_PARTY?GN_PARTY.offer()[0]:null;if(party){const b=mk("button","trip-on trip-party");b.type="button";b.append(mk("b","",party.label),mk("span","",party.sub));b.onclick=()=>{hidePick();GN_PARTY.come();A.launch(null)};box.append(b)}
   /* a trip from before, and everything the family has done so far */
-  const old=waiting();if(old){const t=old.t,left=t.n-t.log.length,b=mk("button","trip-on");b.type="button";b.append(mk("b","","Keep going"),mk("span","",(t.season?"Your episode":"Your trip")+": "+(left?left+(left===1?" stop":" stops")+" left of "+t.n:"one last scene")+(board(t)[0]?". "+board(t)[0].name+" is ahead.":"")));b.onclick=goOn;box.append(b)}
+  const old=waiting();if(old&&!!old.t.season===(want==="season")){const t=old.t,left=t.n-t.log.length,b=mk("button","trip-on");b.type="button";b.append(mk("b","","Keep going"),mk("span","",(t.season?"Your episode":"Your trip")+": "+(left?left+(left===1?" stop":" stops")+" left of "+t.n:"one last scene")+(board(t)[0]?". "+board(t)[0].name+" is ahead.":"")));b.onclick=goOn;box.append(b)}
   const done=progress();
-  if(hasS)box.append(modes,slot);box.append(row,note,one);setMode(hasS&&A.store.get("trip:mode","season")==="season"?"season":"free");pick.append(bg,crew,box);document.body.append(pick);
+  if(hasS)box.append(slot);box.append(row,note,one);setMode(hasS&&want==="season"?"season":"free");pick.append(bg,crew,box);document.body.append(pick);
   document.addEventListener("keydown",keys,true);if(done)box.append(done);setTimeout(()=>{if(pick)(pick.querySelector(".trip-on")||row.children[1]).focus({preventScroll:true})},60);A.FX.play("swoosh");
 }
 /* who is ahead: trip points first, then this game's score */
 function standing(){const H=A.H,t=T();return H.roster.map(p=>({pid:p.pid,name:p.name,n:(t&&t.pts[A.whoKey(p.av,p.name)]||{pts:0}).pts*1000+(H.scores[p.pid]||0)})).sort((a,b)=>b.n-a.n)}
-return {left,full,standing,crewGame,ownLives,busy:v=>{moving=!!v},heart,give,keep,waiting,goOn,open,takeOff,init(a){A=a;if(S()&&S().init)S().init(A)},on,choices,step,dealt,settle,footer,lobbyTop,tripPanel,pub,phone,showPick,hidePick,picking:()=>!!pick,paintHud,hearts,end,begin,crewWon,moving:()=>moving,cap(g,c){if(on()&&T().plan[T().i]===g)Object.entries(CAP[g]||{}).forEach(([k,v])=>{if(c[k]>v)c[k]=v});return c},set:g=>{const p=A.PLUG[g];return on()&&T().plan[T().i]===g?Object.assign({},SET[g],p&&p.tour&&p.tour.set):null},_:{plan,scene,SCENES,onward,retry}};
+return {left,full,standing,crewGame,ownLives,busy:v=>{moving=!!v},heart,give,keep,waiting,goOn,park,open,takeOff,init(a){A=a;if(S()&&S().init)S().init(A)},on,choices,step,dealt,settle,footer,lobbyTop,tripPanel,pub,phone,showPick,hidePick,picking:()=>!!pick,paintHud,hearts,end,begin,crewWon,moving:()=>moving,cap(g,c){if(on()&&T().plan[T().i]===g)Object.entries(CAP[g]||{}).forEach(([k,v])=>{if(c[k]>v)c[k]=v});return c},set:g=>{const p=A.PLUG[g];return on()&&T().plan[T().i]===g?Object.assign({},SET[g],p&&p.tour&&p.tour.set):null},_:{plan,scene,SCENES,onward,retry}};
 })();

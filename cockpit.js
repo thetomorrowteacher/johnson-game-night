@@ -129,7 +129,7 @@ function build(){
 <div class="cpit-sahab" aria-hidden="true"><img src="${GN_EDITION.art("cockpit/sahab-loaf.webp")}" alt=""></div>
 <div class="cpit-orb" aria-hidden="true"><i></i><i></i><i></i><b></b></div><p class="cpit-say" aria-live="off"></p>
 ${seat("ennis","l in")}${seat("coral","r in")}${seat("essence","l out")}${seat("eden","r out")}
-<div class="cpit-desk"><div class="cpit-reel"><button class="cpit-arrow" type="button" aria-label="Previous game">‹</button><div class="cpit-strip" role="listbox" aria-label="Games"></div><button class="cpit-arrow" type="button" aria-label="Next game">›</button></div>
+<div class="cpit-desk"><div class="cpit-ways" role="group" aria-label="How do you want to play?"><button class="way story" type="button"><b>Story Mode</b><span></span></button><button class="way free" type="button"><b>Free Play</b><span>Pick any game and just play.</span></button></div><div class="cpit-reel"><button class="cpit-arrow" type="button" aria-label="Previous game">‹</button><div class="cpit-strip" role="listbox" aria-label="Games"></div><button class="cpit-arrow" type="button" aria-label="Next game">›</button></div>
 <div class="cpit-go"><button class="btn-big" type="button"></button><button class="cpit-one" type="button">One-phone game</button></div><div class="cpit-links"></div></div>
 <div class="cpit-shut a">${TT}</div><div class="cpit-shut b"></div><div class="cpit-dark"></div>
 <div class="cpit-title"><img src="logo.png" alt=""><span>presents</span><b>Family Game Night</b></div><p class="cpit-cap" aria-live="polite"></p>
@@ -139,12 +139,18 @@ ${seat("ennis","l in")}${seat("coral","r in")}${seat("essence","l out")}${seat("
   list.forEach((d,i)=>{const b=mk("button","cpit-card"+(d.sim?" sim":""));b.type="button";b.setAttribute("role","option");b.innerHTML=`<img src="tiles/${d.id}.jpg" alt="" decoding="async"><span></span>`;b.lastChild.textContent=d.name;b.onclick=()=>i===at?launch():choose(i,true);ui.reel.append(b)});
   const [p,n]=box.querySelectorAll(".cpit-arrow");p.onclick=()=>choose(at-1,true);n.onclick=()=>choose(at+1,true);
   ui.go.onclick=()=>launch();ui.one.onclick=()=>launch(true);
-  [["tripBtn","Start the family trip"],["goJoin","Join with a PIN"],["boardBtn","Leaderboard"],["cupBtn","Long tournament"],["leagueBtn","How it started"]].forEach(([id,s])=>{const o=document.getElementById(id);if(!o)return;const b=mk("button",id==="tripBtn"?"trip-link":"");b.type="button";b.textContent=s;b.onclick=()=>o.click();$(".cpit-links",box).append(b)});
-  {const b=mk("button","");b.type="button";b.textContent="Watch the intro";b.onclick=()=>film(()=>b.focus({preventScroll:true}));$(".cpit-links",box).append(b)}
+  {const [s,f]=box.querySelectorAll(".way");s.onclick=()=>HOME().story();f.onclick=()=>HOME().set("free",true)}
+  {const b=mk("button","free-only");b.type="button";b.textContent="Story or free play";b.onclick=()=>HOME().set("",true);$(".cpit-links",box).append(b)}
+  [["tripBtn","3, 5 or 7 in a row"],["goJoin","Join with a PIN"],["boardBtn","Leaderboard"],["cupBtn","Long tournament"],["leagueBtn","How it started"]].forEach(([id,s])=>{const o=document.getElementById(id);if(!o)return;const b=mk("button",id==="tripBtn"?"trip-link free-only":id==="leagueBtn"?"ways-only":"");b.type="button";b.textContent=s;b.onclick=()=>o.click();$(".cpit-links",box).append(b)});
+  {const b=mk("button","ways-only");b.type="button";b.textContent="Watch the intro";b.onclick=()=>film(()=>b.focus({preventScroll:true}));$(".cpit-links",box).append(b)}
   GN_EDITION.trim(box);
   document.addEventListener("keydown",e=>{if(!shell()||covered()||busy||e.metaKey||e.ctrlKey||e.altKey)return;
+    if(!free()){const w=[...box.querySelectorAll(".way")],i=w.indexOf(document.activeElement);if(e.key==="ArrowRight"||e.key==="ArrowLeft"){w[i===0?1:0].focus();e.preventDefault()}return}
     if(e.key==="ArrowRight")choose(at+1,true);else if(e.key==="ArrowLeft")choose(at-1,true);else if(e.key==="Enter"&&(document.activeElement===document.body||!document.activeElement))launch();else return;e.preventDefault()});
 }
+/* Story Mode or Free Play first (home.js); the games only come out for free play */
+const HOME=()=>window.GN_HOME,free=()=>!HOME()||HOME().way()==="free";
+function ways(go){if(!box)return;if(HOME())$(".way.story span",box).textContent=HOME().line();if(!dest)return;choose(at,false);if(go)(free()?ui.go:$(".way",box)).focus({preventScroll:true})}
 let yearT=0;
 function year(s){clearInterval(yearT);if(reduce){ui.year.textContent=s;return}let n=0;yearT=setInterval(()=>{if(++n>13){clearInterval(yearT);ui.year.textContent=s}else ui.year.textContent=String(1700+Math.random()*1500|0)},55)}
 function talk(s){clearInterval(talkT);ui.say.textContent=s}
@@ -155,9 +161,10 @@ function choose(i,by){
   [...ui.reel.children].forEach((c,k)=>{c.classList.toggle("on",k===i);c.setAttribute("aria-selected",String(k===i));c.tabIndex=k===i?0:-1});
   slide(b.offsetLeft-(ui.reel.clientWidth-b.offsetWidth)/2);
   const put=(q,s)=>{const e=$(q,box);e.textContent=s;e.hidden=!s};
-  put(".cpit-eye",(d.sim?"Morpheus can build this":"The Banneker flies here")+" · "+(i+1)+" of "+list.length);put(".cpit-name",d.name);put(".cpit-place",[d.place,d.when].filter(Boolean).join(" · "));put(".cpit-desc",d.desc);put(".cpit-seats",d.seats);
-  const hud=$(".cpit-hud",box);hud.classList.remove("in");void hud.offsetWidth;hud.classList.add("in");
-  ui.go.textContent=d.sim?"Step inside":"Fly there";ui.one.hidden=!d.one;talk(LINES[d.id]||d.tag);
+  if(!free()){put(".cpit-eye","Welcome aboard the Banneker");put(".cpit-name","How are we playing tonight?");put(".cpit-place","");put(".cpit-desc","Story Mode is one episode with the whole family in it: the TV records it, and every phone can add its voice. Free Play is any game you want, for as long as you want.");put(".cpit-seats","")}
+  else{put(".cpit-eye",(d.sim?"Morpheus can build this":"The Banneker flies here")+" · "+(i+1)+" of "+list.length);put(".cpit-name",d.name);put(".cpit-place",[d.place,d.when].filter(Boolean).join(" · "));put(".cpit-desc",d.desc);put(".cpit-seats",d.seats)}
+  const hud=$(".cpit-hud",box),was=hud.dataset.k,now=free()?d.id:"ways";hud.dataset.k=now;if(was!==now){hud.classList.remove("in");void hud.offsetWidth;hud.classList.add("in")}
+  ui.go.textContent=d.sim?"Step inside":"Fly there";ui.one.hidden=!d.one;talk(free()?LINES[d.id]||d.tag:"Story or free play? The engine's warm either way.");
   year((/\b(1[5-9]|2[0-9])\d\d\b/.exec(d.when)||[])[0]||"Now");
   if(by){FX.play("swoosh");nudge()}still();
 }
@@ -186,7 +193,7 @@ function layout(){
 }
 function view(id){screen=id;layout();run(playing||!document.body.classList.contains("in-world"));still()}
 new MutationObserver(()=>{if(screen)run(playing||!document.body.classList.contains("in-world"))}).observe(document.body,{attributes:true,attributeFilter:["class"]});
-function sync(){if(!box||!wide())return;const m=[...document.querySelectorAll("#vHome .resume")];ui.msgs.querySelectorAll(".resume").forEach(e=>{if(m.length)e.remove()});m.forEach(e=>ui.msgs.append(e));
+function sync(){if(!box||!wide())return;if(HOME())$(".way.story span",box).textContent=HOME().line();const m=[...document.querySelectorAll("#vHome .resume")];ui.msgs.querySelectorAll(".resume").forEach(e=>{if(m.length)e.remove()});m.forEach(e=>ui.msgs.append(e));
   const n=document.getElementById("homeNote"),o=$(".cpit-note",ui.msgs);if(o)o.remove();if(n&&n.textContent)ui.msgs.append(mk("p","resume cpit-note",n.textContent))}
 /* ---------- the title film: intro/adventures.mp4, drawn by tools/intro ---------- */
 const FILM="intro/adventures.mp4?v=1",SAID=[[.9,6.2,"In a universe right next door to ours… one family never, ever, misses game night."],[36.1,39.2,"Strap in, y'all. And somebody hold the cat."]];
@@ -216,7 +223,7 @@ function intro(){
   build();playing=true;layout();run(true);box.classList.add("off","shut","op");drop();
   const aboard=()=>document.dispatchEvent(new Event("gn:aboard"));if(SCORE)SCORE.prep("home");
   const T=[];let live=true;const say=s=>{ui.cap.textContent=s;ui.cap.classList.remove("in");void ui.cap.offsetWidth;ui.cap.classList.toggle("in",!!s)};
-  const end=()=>{if(!live)return;live=false;T.forEach(clearTimeout);document.removeEventListener("keydown",key,true);say("");playing=false;earthAt=null;busy=false;want=.05;box.classList.remove("off","shut","op","jump","title","wake");box.classList.add("rise");ui.gate.remove();layout();dest=null;old=null;choose(0,false);ui.go.focus({preventScroll:true});aboard()};
+  const end=()=>{if(!live)return;live=false;T.forEach(clearTimeout);document.removeEventListener("keydown",key,true);say("");playing=false;earthAt=null;busy=false;want=.05;box.classList.remove("off","shut","op","jump","title","wake");box.classList.add("rise");ui.gate.remove();layout();dest=null;old=null;choose(0,false);ways(true);aboard()};
   const key=e=>{if(e.key==="Tab"||e.key==="f"||e.key==="F"||e.metaKey||e.ctrlKey)return;e.preventDefault();e.stopPropagation();if(ui.gate.hidden)end();else board()};
   const steps=[[0,()=>{box.classList.remove("off");box.classList.add("wake");FX.play("thud");if(!SCORE||!SCORE.playing())cue("boot")}],[500,()=>say("Morpheus online. Good to see you, Johnsons.")],
     [3300,()=>{earthAt={k:0,v:0};box.classList.remove("shut");FX.play("whoosh");say("That's home. And it needs answers we don't have yet.")}],[5200,()=>{earthAt.v=.2}],
@@ -232,5 +239,5 @@ function short(drop){
   const b=mk("div","cpit-short",`<div class="cpit-shut a">${TT}</div><div class="cpit-shut b"></div><div class="cpit-title"><img src="logo.png" alt=""><span>presents</span><b>Family Game Night</b></div>`);b.setAttribute("aria-hidden","true");document.body.append(b);document.body.classList.add("cpit-hush");drop();
   let done=false;const end=()=>{if(done)return;done=true;document.body.classList.remove("cpit-hush");b.classList.add("out");want=.05;setTimeout(()=>b.remove(),500)};want=1.6;setTimeout(()=>b.classList.add("open"),60);setTimeout(()=>{want=.05},1500);setTimeout(end,reduce?1400:3200);b.onclick=end;
 }
-return {view,sync,intro,film,filming:()=>filming,wide,busy:()=>busy||playing,playing:()=>playing,waiting:()=>playing&&!ui.gate.hidden,games:list,_:{state:()=>({at,speed,on,res,busy,zoom})}};
+return {view,sync,ways,intro,film,filming:()=>filming,wide,busy:()=>busy||playing,playing:()=>playing,waiting:()=>playing&&!ui.gate.hidden,games:list,_:{state:()=>({at,speed,on,res,busy,zoom})}};
 })();

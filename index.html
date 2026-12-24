@@ -905,11 +905,11 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <link rel="stylesheet" href="story.css?v=202612311300">
 <link rel="stylesheet" href="cockpit.css?v=202612311300">
 <link rel="stylesheet" href="cast.css?v=202612311300">
-<link rel="stylesheet" href="tourney.css?v=202612311300">
+<link rel="stylesheet" href="tourney.css?v=202612311600">
 <link rel="stylesheet" href="saga.css?v=202612311300">
 <link rel="stylesheet" href="film.css?v=202612311300">
 <link rel="stylesheet" href="feel.css?v=202612311300">
-<link rel="stylesheet" href="keep.css?v=202612311400">
+<link rel="stylesheet" href="keep.css?v=202612311600">
 <link rel="stylesheet" href="side.css?v=202612311300">
 <link rel="stylesheet" href="side-story.css?v=202612311300">
 <link rel="stylesheet" href="boss.css?v=202612311300">
@@ -918,6 +918,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <link rel="stylesheet" href="editions.css?v=202612311300">
 <link rel="stylesheet" href="party.css?v=202612311300">
 <link rel="stylesheet" href="walk.css?v=202612311100">
+<link rel="stylesheet" href="home.css?v=202612311600">
 </head>
 <body>
 <script>try{if(!sessionStorage.getItem("gn:intro")&&!/[?&]pin=/i.test(location.search)&&!/^#[A-Za-z]{4}$/.test(location.hash))document.documentElement.classList.add("intro-on")}catch(e){}</script>
@@ -925,7 +926,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <div class="wrap" id="app">
   <header class="top">
     <button class="logo" id="homeLink" aria-label="Game Night home"><img src="logo.png" alt="" width="84" height="52"><span class="logo-text">Game <span>Night</span></span></button>
-    <span class="row" style="gap:12px"><span class="conn" id="conn" hidden><i></i><span>Live</span></span><span class="round-tag" id="roundTag"></span><button class="fs-btn help-btn" id="helpBtn" type="button" hidden aria-label="How to play" title="How to play"><b aria-hidden="true">?</b></button><button class="fs-btn save-btn" id="saveBtn" type="button" hidden aria-label="Save and exit" title="Save and exit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg><span class="fs-label">Save and exit</span></button><button class="fs-btn music-btn" id="sfxBtn" type="button" aria-label="Sound effects and announcer" title="Sound effects (S)" aria-pressed="true"><svg class="m-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg><svg class="m-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg><span class="fs-label">Sounds</span></button><button class="fs-btn music-btn" id="musicBtn" type="button" aria-label="Theme music" title="Theme music (M)" aria-pressed="false"><svg class="m-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><svg class="m-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path d="M3 3l18 18"/></svg><span class="fs-label">Music</span></button><button class="fs-btn" id="fsBtn" type="button" aria-label="Full screen" title="Full screen (F)" hidden><svg class="fs-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="fs-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fs-label">Full screen</span></button></span>
+    <span class="row" style="gap:12px"><span class="conn" id="conn" hidden><i></i><span>Live</span></span><span class="round-tag" id="roundTag"></span><button class="fs-btn help-btn" id="helpBtn" type="button" hidden aria-label="How to play" title="How to play"><b aria-hidden="true">?</b></button><button class="fs-btn save-btn" id="saveBtn" type="button" hidden aria-label="Save and exit" title="Save and exit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg><span class="fs-label">Save and exit</span></button><button class="fs-btn music-btn" id="sfxBtn" type="button" aria-label="Sound effects and announcer" title="Sound effects (S)" aria-pressed="true"><svg class="m-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg><svg class="m-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg><span class="fs-label">Sounds</span></button><button class="fs-btn music-btn" id="musicBtn" type="button" aria-label="Theme music" title="Theme music (M)" aria-pressed="false"><svg class="m-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><svg class="m-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path d="M3 3l18 18"/></svg><span class="fs-label">Music</span></button><button class="fs-btn exit-btn" id="exitBtn" type="button" hidden aria-label="Exit to the home screen" title="Exit to the home screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5 12 4l8.5 7.5M6 10v10h12V10M10 20v-5.5h4V20"/></svg><span class="fs-label">Home</span></button><button class="fs-btn" id="fsBtn" type="button" aria-label="Full screen" title="Full screen (F)" hidden><svg class="fs-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="fs-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fs-label">Full screen</span></button></span>
   </header>
 
   <!-- HOME: Game Night hub -->
@@ -935,13 +936,19 @@ button.uc{cursor:pointer;transition:transform .12s ease}
       <p class="hub-presents">presents</p>
       <h1 class="hub-title">Family Game Night</h1>
       <p class="sub">Pick a game for the TV, then everyone joins on their own phone.</p>
-      <div class="row hero-row"><button class="btn-small" id="tripBtn" type="button">Start the family trip</button><button class="btn-chalk btn-small" id="boardBtn" type="button">Leaderboard</button>
-      <button class="btn-chalk btn-small" id="cupBtn" type="button">Long tournament</button>
-      <button class="btn-chalk btn-small" id="leagueBtn" type="button">Watch how it started</button></div>
       <p class="top-line" id="topLine" hidden></p>
     </div>
     <button class="fs-hero" id="fsHero" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Go full screen</span><small>or press F</small></button>
+    <div class="ways" id="ways" role="group" aria-label="How do you want to play?">
+      <button class="way story" id="storyBtn" type="button"><b>Story Mode</b><span id="storyLine">Tonight is an episode, and the family decides what happens.</span></button>
+      <button class="way free" id="freeBtn" type="button" aria-expanded="false" aria-controls="freeList"><b>Free Play</b><span>Pick any game and just play.</span></button>
+    </div>
     <button class="join-hero" id="goJoin"><b>Join a game</b><span>Got a PIN from the TV? Tap here and type it in.</span></button>
+    <div class="row hero-row"><button class="btn-chalk btn-small" id="boardBtn" type="button">Leaderboard</button>
+      <button class="btn-chalk btn-small" id="cupBtn" type="button">Long tournament</button>
+      <button class="btn-chalk btn-small" id="leagueBtn" type="button">Watch how it started</button></div>
+    <div id="freeList">
+    <div class="row free-top"><button class="btn-small" id="tripBtn" type="button">Play 3, 5 or 7 games in a row</button></div>
     <div class="shelf-head"><h2 class="shelf-label">Adventures</h2><p class="sub">The Banneker flies there.</p></div>
     <div class="shelf">
       <article class="game-tile" data-game="dnd">
@@ -1265,6 +1272,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
         </div>
       </article>
     </div>
+    </div>
     <p class="status on-felt" id="homeNote"></p>
   </section>
 
@@ -1473,7 +1481,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <script src="missions.js?v=202612311300"></script>
 <script src="league.js?v=202612311300"></script>
 <script src="score.js?v=202612311300"></script>
-<script src="cockpit.js?v=202612311300"></script>
+<script src="cockpit.js?v=202612311600"></script>
 <script src="episodes.js?v=202612311300"></script>
 <script src="tutorials.js?v=202612311300"></script>
 <script src="content.js?v=202612311300"></script>
@@ -1550,17 +1558,19 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <script src="saga-stage.js?v=202612311300"></script>
 <script src="puppet.js?v=202612311300"></script>
 <script src="feel.js?v=202612311301"></script>
-<script src="saga-rec.js?v=202612311300"></script>
-<script src="keep.js?v=202612311400"></script>
-<script src="keep-art.js?v=202612311400"></script>
-<script src="keep-comic.js?v=202612311400"></script>
-<script src="keep-toon.js?v=202612311400"></script>
-<script src="saga.js?v=202612311400"></script>
+<script src="saga-mics.js?v=202612311600"></script>
+<script src="saga-rec.js?v=202612311600"></script>
+<script src="keep.js?v=202612311600"></script>
+<script src="keep-art.js?v=202612311600"></script>
+<script src="keep-comic.js?v=202612311600"></script>
+<script src="keep-toon.js?v=202612311600"></script>
+<script src="saga.js?v=202612311600"></script>
 <script src="lives.js?v=202612311300"></script>
 <script src="party.js?v=202612311300"></script>
-<script src="tourney.js?v=202612311400"></script>
+<script src="tourney.js?v=202612311600"></script>
+<script src="home.js?v=202612311600"></script>
 <script src="walk-steps.js?v=202612311100"></script>
 <script src="walk.js?v=202612311100"></script>
-<script src="app.js?v=202612311400"></script>
+<script src="app.js?v=202612311600"></script>
 </body>
 </html>

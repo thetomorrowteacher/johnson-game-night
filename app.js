@@ -135,7 +135,7 @@ const $=id=>document.getElementById(id);
 const VIEWS=["vCup","vBoard","vHome","vSetup","vPass","vClues","vVote","vGuess","vResult","vHost","vJoin","vPlayer"];
 function show(id){if(id!=="vHost"&&window.GN_CAST)GN_CAST.clear();const was=VIEWS.find(v=>!$(v).hidden);
   if(id!=="vHost"&&id!=="vPlayer"){FX.setGame(null);WORLD.set((id==="vPass"||id==="vClues"||id==="vVote"||id==="vResult")&&typeof game!=="undefined"&&game?game.type:null);CINE.stop(true);TUT.stop()}
-  setMood(id==="vPass"?"hype":id==="vVote"||id==="vGuess"?"tense":id==="vResult"?"party":id==="vHost"&&typeof H!=="undefined"&&H?moodFor(H.game,H.phase):"calm");if(booted&&was&&was!==id&&!Trans.busy()&&["vHome","vSetup","vJoin","vHost","vPlayer"].includes(id))Trans.play();VIEWS.forEach(v=>{$(v).hidden=v!==id});document.body.classList.toggle("at-home",id==="vHome");window.scrollTo(0,0);if(was!==id&&id!=="vHost"&&id!=="vPlayer")animIn($(id));if(booted)saveBtn();if(window.GN_SHIP)GN_SHIP.view(id);if(typeof Music!=="undefined")Music.sync()}
+  setMood(id==="vPass"?"hype":id==="vVote"||id==="vGuess"?"tense":id==="vResult"?"party":id==="vHost"&&typeof H!=="undefined"&&H?moodFor(H.game,H.phase):"calm");if(booted&&was&&was!==id&&!Trans.busy()&&["vHome","vSetup","vJoin","vHost","vPlayer"].includes(id))Trans.play();VIEWS.forEach(v=>{$(v).hidden=v!==id});document.body.classList.toggle("at-home",id==="vHome");$("exitBtn").hidden=id==="vHome";window.scrollTo(0,0);if(was!==id&&id!=="vHost"&&id!=="vPlayer")animIn($(id));if(booted)saveBtn();if(window.GN_SHIP)GN_SHIP.view(id);if(typeof Music!=="undefined")Music.sync()}
 function el(tag,attrs,...kids){const e=document.createElement(tag);if(attrs)for(const k in attrs){const v=attrs[k];if(v==null)continue;if(k==="class")e.className=v;else if(k==="text")e.textContent=v;else if(k.startsWith("on"))e[k]=v;else e.setAttribute(k,v)}kids.forEach(c=>c!=null&&e.append(c));return e}
 function rnd(n){try{const u=new Uint32Array(1);crypto.getRandomValues(u);return u[0]%n}catch(e){return Math.floor(Math.random()*n)}}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -264,8 +264,8 @@ function cfg(g){const c=cfgBase(g);if(H&&H.game===g&&mode!=="local"){if(TOUR)Obj
 /* ---------- levels ----------
    Every game has about ten (levels.js, or `levels` in games/*.js): {id,name,say,set, and whatever else the game reads from H.level}.
    A new one comes up each round, and none comes back until the rest have had a turn, on this TV. min: how many players it needs. */
-/* A game the season hasn't reached yet (config.story) stays off every list until the story gets there. */
-const shown=g=>!(GAMES[g]&&GAMES[g].story)||!!(window.GN_SAGA&&GN_SAGA.found(g));
+/* Free play is any game, also the ones the story keeps for later. Only a season trip holds them back (tourney.js). */
+const shown=g=>!!GAMES[g];
 const tilesShown=()=>document.querySelectorAll(".game-tile[data-game]").forEach(t=>{if(GAMES[t.dataset.game]&&GAMES[t.dataset.game].story)t.hidden=!shown(t.dataset.game)});
 const levelsOf=g=>(PLUG[g]&&PLUG[g].levels)||(window.GN_LEVELS||{})[g]||[];
 function pickLevel(g,n){
@@ -484,15 +484,26 @@ function revealDetails(game,rv,nameOf){
 }
 
 /* ---------- home ---------- */
-$("homeLink").onclick=()=>{
-  if(mode==="player"&&!confirmLeave())return;
+/* The logo and the Home button. A round that's on is saved first, so nothing is lost; the TV's room stays open. */
+let leaving=false,leaveAt=0;
+const homeAsk=(t,ms=4000)=>saveAsk(t,ms,"exitBtn","Home");
+async function goHome(){
+  if(leaving)return;
+  if(mode==="player"&&P&&P.state&&!P.closed&&!confirmLeave())return;
+  if(mode==="host"&&inPlay()&&Date.now()-leaveAt>6000){
+    leaving=true;homeAsk("Saving…",20000);try{await saveExit(null,"exitBtn")}finally{leaving=false}
+    if(mode!=="host")return;if(inPlay()){if(H.err){leaveAt=Date.now();homeAsk("Couldn't save. Leave anyway?",6000)}return}homeAsk("Home",0)}
+  else if(mode==="host"&&inPlay())dropAuto();
+  if(mode==="local"&&game&&["vPass","vClues","vVote","vGuess"].some(id=>!$(id).hidden)){saveLocal("exitBtn");if(game)return}
+  if(window.GN_HOME)GN_HOME.set("");
   if(mode==="player")leaveLive();       // their seat is remembered; home shows a Rejoin button
   // The TV's room stays open in the background, so everyone stays joined while you pick the next game.
   mode="home";setTag("");document.body.classList.remove("tv");renderHome();show("vHome");
-};
+}
+$("homeLink").onclick=$("exitBtn").onclick=goHome;
 let leaveArmed=0;
-function confirmLeave(){const now=Date.now();if(now-leaveArmed<3000)return true;leaveArmed=now;setTag("Tap the logo again to leave");return false}
-document.querySelectorAll("[data-host]").forEach(b=>b.onclick=()=>{setGame(b.dataset.host);mode="host";setTag(GAMES[curGame].name);if(H){toLobby(curGame);broadcast()}openSetup()});
+function confirmLeave(){const now=Date.now();if(now-leaveArmed<3000)return true;leaveArmed=now;setTag("Tap again to leave the game");homeAsk("Tap again",3000);return false}
+document.querySelectorAll("[data-host]").forEach(b=>b.onclick=()=>{setGame(b.dataset.host);mode="host";setTag(GAMES[curGame].name);if(H){if(TOUR)TOUR.park();toLobby(curGame);broadcast()}openSetup()});
 document.querySelectorAll("[data-local]").forEach(b=>b.onclick=()=>{setGame(b.dataset.local);mode="local";setTag(GAMES[curGame].name);openSetup()});
 /* ---------- leaderboards ----------
    Tonight: kept on the TV for as long as the room is open, and sent to the phones.
@@ -1625,13 +1636,14 @@ function thawText(t,at,by){
   return walk(JSON.parse(t));
 }
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
-let saving=false,saveArmed=0,askT=0;
+let saving=false,saveArmed=0;
 /* The button asks its own question, so it reads the same on the TV and on a small phone. */
-function saveAsk(t,ms=4000){const l=$("saveBtn").querySelector(".fs-label");clearTimeout(askT);l.textContent=t;askT=setTimeout(()=>{l.textContent="Save and exit"},ms)}
-async function saveExit(by){
+const askTs={};
+function saveAsk(t,ms=4000,id="saveBtn",was="Save and exit"){const b=$(id),l=b.querySelector(".fs-label");clearTimeout(askTs[id]);l.textContent=t;b.classList.add("asking");askTs[id]=setTimeout(()=>{l.textContent=was;b.classList.remove("asking")},ms)}
+async function saveExit(by,from){
   if(!inPlay()||saving)return;
   const g=H.game,old=saves()[g];
-  if(!by&&old&&old.id!==H.saveId&&Date.now()-saveArmed>4000){saveArmed=Date.now();saveAsk("Replace the old save?");return}
+  if(!by&&old&&old.id!==H.saveId&&Date.now()-saveArmed>4000){saveArmed=Date.now();from?homeAsk("Replace the old save?"):saveAsk("Replace the old save?");return}
   saving=true;const h=H,round=H.round;let busy=0;
   try{
     /* never in the middle of a deal */
@@ -1688,9 +1700,9 @@ function savedPanel(){
     return el("div",{class:"saved-row"},el("span",null,el("b",{text:GAMES[s.game].name}),el("small",{text:(out.length?"Waiting for "+names(out):"Everybody's here")+" · saved "+savedWhen(s.at)})),el("div",{class:"row"},go,dropBtn(s.game,renderHost)))}));
 }
 /* One phone passed around: the round, whose turn it is and which screen. */
-function saveLocal(){
+function saveLocal(from){
   const v=["vPass","vClues","vVote","vGuess"].find(id=>!$(id).hidden);if(!game||!v)return;const k="one:"+game.type,old=saves()[k];
-  if(old&&old.id!==game.saveId&&Date.now()-saveArmed>4000){saveArmed=Date.now();saveAsk("Replace the old save?");return}
+  if(old&&old.id!==game.saveId&&Date.now()-saveArmed>4000){saveArmed=Date.now();from?homeAsk("Replace the old save?"):saveAsk("Replace the old save?");return}
   const id=game.saveId||Date.now(),s={id,at:Date.now(),one:game.type,view:v,players,roundNo,game:Object.assign({},game,{saveId:id})};
   if(!putSave(k,s)){saveAsk("No room left to save");return}
   resetTimer();game=null;setTag(GAMES[curGame].name);FX.play("accept");openSetup();
@@ -1777,6 +1789,7 @@ function startPlayer(pin,me){
     .on("broadcast",{event:"book"},({payload})=>{if(KEEP&&KEEP.got(payload)&&P)renderPlayer()})   // the night, to make a graphic novel or a cartoon of
     .on("broadcast",{event:"closed"},()=>{if(P){P.closed=true;paintGo(null);paintMini(null);WALK.close();renderPlayer()}})
     .on("broadcast",{event:"tell"},({payload})=>{const p=payload||{},s=P&&P.state;if(s&&p.pid===P.pid&&PLUG[s.game]&&PLUG[s.game].onTell)PLUG[s.game].onTell(p.data)})   // TV -> this phone only
+    .on("broadcast",{event:"mic"},({payload})=>{const p=payload||{};if(P&&p.pid===P.pid&&window.GN_MICS)GN_MICS.answer(p.s)})   // the TV answers this phone's microphone (saga-mics.js)
     .on("presence",{event:"sync"},()=>{if(P&&(!P.state||P.state.phase==="lobby"))renderPlayer()})
     .subscribe(status=>{
       if(status==="SUBSCRIBED"){setConn(true);ch.track({pid:me.pid,name:me.name,av:myAv(me.name)});ch.send({type:"broadcast",event:"hello",payload:{pid:me.pid}}).catch(()=>{})}
@@ -2318,11 +2331,15 @@ if(UP)UP.init({get H(){return H},PLUG,AV,FX,el,shuffle,whoKey,avOf,people,phones
 if(KEEP)KEEP.init({people:()=>H?people():[],AV,FX,quiet:()=>Music.sync(),send:(event,payload)=>{if(ch&&mode==="host")ch.send({type:"broadcast",event,payload}).catch(()=>{})}});
 WALK.init({get H(){return H},get mode(){return mode},FX,store,people,whoKey,broadcast,name:g=>GAMES[g].name,face:(p,m)=>avEl(p.av,m,"sm",p.name),after:()=>{renderHost();Music.sync()}});
 if(TOUR)TOUR.init({people,CPU,cfg,get H(){return H},get mode(){return mode},GAMES,PLUG,AV,FX,CINE,el,store,shuffle,phones,whoKey,leaderList,saveHost,broadcast,renderHost,hostDeal,launch:launchTrip,
+  tellMic:(pid,s)=>{if(ch&&H)ch.send({type:"broadcast",event:"mic",payload:{pid,s}}).catch(()=>{})},
   ready:()=>!$("vHome").hidden&&!document.querySelector(".cine,.tut,dialog[open]"),
   levelsOf,UP,SAVE,SAVES:()=>saves(),found:tilesShown,
   /* pick the interrupted round back up when enough of its people are here: a function, or null */
   lost(g){const s=lostRound(g);return s&&Object.keys(matchSave(s)).length>=GAMES[g].min?()=>continueGame(g):null},watch(g){watchTut(g,true);return TUT.playing()},goLobby(g){setGame(g);toLobby(g);H.err="";setTag(GAMES[g].name+" · Room "+H.code);broadcast();saveHost();renderHost();Music.sync();setTimeout(()=>watchTut(g,true),900)}});
-if($("tripBtn"))$("tripBtn").onclick=()=>TOUR&&TOUR.showPick();
+if($("tripBtn"))$("tripBtn").onclick=()=>TOUR&&TOUR.showPick("free");
+if(window.GN_HOME)GN_HOME.init({FX,pick:m=>TOUR&&TOUR.showPick(m),save:()=>{if(H&&mode!=="player"){autoAt=0;autoSave();saveHost()}},
+  /* nothing on this screen that a notice would get in the way of */
+  quiet:()=>mode==="player"?!P||!P.state||P.closed||P.state.phase==="lobby":!$("vHome").hidden||mode==="host"&&!!H&&H.phase==="lobby"&&!(TOUR&&(TOUR.on()||TOUR.moving()))});
 const moment=n=>FX.moment?FX.moment(n):FX.play("pop");
 const inRound=()=>!!H&&mode==="host"&&!$("vHost").hidden&&H.phase!=="lobby"&&H.phase!=="result";
 if(TW)TW.init({get H(){return H},get mode(){return mode},store,shuffle,people,live:inRound,on:()=>!!(TOUR&&TOUR.on()),stop:()=>H.tour?H.tour.i:0,name:g=>GAMES[g].name,busy:v=>TOUR.busy(v),crewGame:g=>!!TOUR&&TOUR.crewGame(g)&&!TOUR.ownLives(g),sound:n=>moment(n)});
@@ -2333,7 +2350,8 @@ if(BEATS)BEATS.init({get H(){return H},get mode(){return mode},PLUG,AV,store,shu
 const qs=new URLSearchParams(location.search);
 const pinIn=(qs.get("pin")||location.hash.replace("#","")||"").toUpperCase().replace(/[^A-Z]/g,"");
 renderHome();
-/* The first time the page opens on a screen it is a launch: it starts with the family trip. A refresh goes back to the room. */
+/* The first time the page opens on a screen it is a launch, and that starts on the home screen. A refresh goes back to the room, unless it was for the next episode. */
+const nextUp=!!(window.GN_HOME&&GN_HOME.next());
 let newLaunch=false;try{newLaunch=!sessionStorage.getItem("gn:launched");sessionStorage.setItem("gn:launched","1")}catch(e){}
 const touchDevice=window.matchMedia&&matchMedia("(hover: none)").matches;
 const savedHost=store.get("host",null);
@@ -2342,13 +2360,10 @@ if(pinIn.length===4){
   history.replaceState(null,"",location.pathname);
   const me=store.get("me:"+pinIn,null);
   if(me&&sb&&Date.now()-(me.at||0)<12*3600e3){mode="player";startPlayer(pinIn,me)}else openJoin(pinIn);
-}else if(!touchDevice&&savedHost&&sb&&(savedHost.tour&&!savedHost.tour.done||!newLaunch)&&Date.now()-savedHost.at<12*3600e3){mode="host";resumeRoom(savedHost)}
+}else if(!nextUp&&!touchDevice&&savedHost&&sb&&(savedHost.tour&&!savedHost.tour.done||!newLaunch)&&Date.now()-savedHost.at<12*3600e3){mode="host";resumeRoom(savedHost)}
 else if(touchDevice&&lastMe&&sb&&Date.now()-(lastMe.at||0)<6*3600e3){mode="player";startPlayer(lastRoom,lastMe)}
 else show("vHome");
 if(document.documentElement.classList.contains("intro-on")){try{sessionStorage.setItem("gn:intro","1")}catch(e){}window.GN_SHIP?GN_SHIP.intro():document.documentElement.classList.remove("intro-on")}
 booted=true;
-if(TOUR&&newLaunch&&!touchDevice&&sb&&!$("vHome").hidden){
-  const ask=()=>{if(window.GN_SHIP&&(GN_SHIP.playing()||GN_SHIP.filming()))return;document.removeEventListener("gn:aboard",ask);setTimeout(()=>TOUR.showPick(),500)};
-  if(window.GN_SHIP&&GN_SHIP.playing())document.addEventListener("gn:aboard",ask);else ask();
-}
+if(TOUR&&nextUp&&sb&&!$("vHome").hidden)setTimeout(()=>TOUR.showPick("season"),400);
 })();

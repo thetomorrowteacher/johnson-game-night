@@ -123,6 +123,16 @@ The opening plays once per visit, can be skipped, and is short on phones. People
 - `worlds/story/`: the choice plates, The Chair's room and the close-ups. `saga-shots.js` lists them in `SHOT`, `FACES` (one person, nine states on one canvas) and `GROUP`.
 - New strips need hats too: `STRIPS="walk-l stop-r" python3 tools/editions/hats.py <hats> - - christmas` makes only those, and `MOVES` in `editions.js` lists them.
 
+## Story Mode, Free Play and the way home
+
+- `home.js` (`GN_HOME`): the home screen asks one thing first. **Story Mode** is an episode (`saga.js`) with recording. **Free Play** opens every game, one at a time or 3, 5 or 7 in a row, without the story and without recording.
+- **Home** sits next to Full screen on the TV and on phones. On the TV a running round is saved first; on a phone it asks for a second tap, and the seat is kept (Rejoin).
+- **Refresh**: `home.js` looks for a newer version every five minutes by comparing the `?v=` numbers in `index.html`, so bump them with every change. The notice waits while a round, a scene or a recording is on, and nothing refreshes by itself. When an episode is over, the lobby and the phones say to refresh, and the refresh opens the next episode.
+- **Voices** (`saga-mics.js`, `GN_MICS`): in Story Mode every phone is asked once whether its mic may be on. The sound goes straight from the phone to the TV (WebRTC, local network), only at story choices and big moments, and the phone shows "Recording your voice" while it does. `saga-rec.js` mixes it with the TV's sound into the one file on that computer. Nothing is uploaded, and the TV doesn't play the voices back. A browser on a phone can't record its own screen, so the picture is always the TV's.
+- After a refresh in the middle of an episode the browser wants a fresh yes: press "Record this episode" in the corner.
+- `GN_AFTER.push({label,run,ready})` adds a button to the "end of the episode" panel.
+- **Upright and sideways**: `home.css` holds the layout for phones held sideways (`orientation:landscape` and up to 500px high). A new game's phone screen should fit 390 by 664 and 740 by 330 with every button in reach.
+
 ## Trips, levels, saving and upgrades
 
 - `tourney.js`: the family trip. Chances, votes on the way, scenes between stops. `H.tour` and `H.run` are explained at the top.

@@ -6,7 +6,7 @@
      GN_BOSS.has(id)   is it built        GN_BOSS.playing()   true while one is on        GN_BOSS.list()   [{id,name,say}]
      GN_BOSS.open()    the ones the story has reached        GN_BOSS.rematch()   the family picks one of those, from the lobby
 
-   A boss is an entry in B: {name, sub, say: what to do in one line, bg, bed: music or null for silence, start: its first level, art(): the picture on the title card,
+   A boss is an entry in B: {name, sub, say: what to do in one line, bg, bed: music (or a function that says so, asked again before every round) or null for silence, start: its first level, art(): the picture on the title card,
      n: rounds, names: [[title, what's new]], play(S, i): start round i, tick(S), tap(S,p,m), cpu(S,p), and out: {won, lost} the last line}.
    play ends its round with S.x.over(ok, line). S is described at `stage` in side.js. Between rounds nobody has to press anything.
    Every fight has three chances (LIVES). A lost round costs one and is played again, one level easier. All rounds cleared: won. No chances left: lost.
@@ -43,20 +43,24 @@ const hideShot=S=>{const X=S.x;if(X.shot)X.shot.remove();X.shot=null;X.root.clas
 
 /* ---------- rounds and chances, the same for every boss ---------- */
 const LIVES=3;
+/* what the music listens to: rounds won in this fight (the Chair's song grows with them), a round is on (the howl has to be heard), nobody is making a sound */
+let turned=0,fighting=false,silent=false;
 const leftSay=n=>n===1?"Last chance.":n+" chances left.";
 function begin(S,b){
-  const X=S.x;X.b=b;X.i=0;X.won=0;X.lives=LIVES;X.again=false;X.rows={};X.stops=[];X.live=false;X.stop=()=>X.stops.splice(0).forEach(f=>f());
+  const X=S.x;turned=0;fighting=silent=false;X.b=b;X.i=0;X.won=0;X.lives=LIVES;X.again=false;X.rows={};X.stops=[];X.live=false;X.stop=()=>X.stops.splice(0).forEach(f=>f());
   X.root=S.box.closest(".mg");X.field=S.mk("div","bx-field");S.box.append(X.field);X.hearts=S.mk("div","bx-lives");for(let i=0;i<LIVES;i++)X.hearts.append(S.mk("i","","♥"));const skip=S.mk("button","bx-skip","Skip");skip.type="button";skip.onclick=()=>G().stop();X.root.querySelector(".mini-top").append(X.hearts,skip);
   const hearts=()=>{[...X.hearts.children].forEach((h,i)=>h.classList.toggle("gone",i>=X.lives));X.hearts.setAttribute("aria-label",leftSay(X.lives))};hearts();
   if(b.setup)b.setup(S);
   X.label=()=>"Round "+Math.min(X.i+1,b.n)+" of "+b.n;
   X.next=()=>{
     if(X.i>=b.n||!X.lives)return finale(S);
+    turned=X.i;
+    if(typeof b.bed==="function")S.music();
     const [t,x]=b.names[X.i],say=X.again?leftSay(X.lives)+" "+x:x;S.clock.textContent="";S.clear();S.meter(X.i/b.n,X.label());shot(S,X.again?"think":X.i===b.n-1?"sure":"think",t,say,X.label()+(X.again?", again":""));S.pad({t:"word",big:t,sub:say,key:"n"+X.i+"."+X.lives});S.snd("impact",{vol:.4},"slam");
-    S.after(reduce?3000:2400+say.length*36,()=>{hideShot(S);X.t=S.t;X.live=true;b.play(S,X.i)});
+    S.after(reduce?3000:2400+say.length*36,()=>{hideShot(S);X.t=S.t;X.live=true;b.play(S,X.i);if(typeof b.bed==="function"){fighting=true;S.music()}});
   };
   X.over=(ok,line)=>{
-    if(!X.live)return;X.live=false;X.again=!ok;if(ok){X.won++;X.i++}else{X.lives--;hearts();const M=window.GN_MINI._;if(M)M.L=Math.max(1,M.L-1)}
+    if(!X.live)return;X.live=fighting=silent=false;X.again=!ok;if(ok){X.won++;X.i++}else{X.lives--;hearts();const M=window.GN_MINI._;if(M)M.L=Math.max(1,M.L-1)}
     if(b.calm)b.calm(S,ok);S.clock.textContent="";S.meter(X.won/b.n,X.won+" of "+b.n+" rounds won");
     const t=ok?S.pick(["Round to us!","That's one!","Held it!"]):X.lives?"That cost us a chance":"That was the last one";S.snd(ok?"hud-target-lock":"powerdown",{vol:.4},ok?"accept":"reject");S.pad({t:"word",big:t,sub:line||"",key:"o"+X.i+"."+X.lives});
     S.after(500,()=>shot(S,ok?"smile":"shock",t,line||""));S.after(3700,X.next);
@@ -94,7 +98,7 @@ const STORM='<svg viewBox="0 0 600 260" aria-hidden="true"><g stroke="#15130e" s
 /* ---------- 1. The Feedback ----------
    A howl as big as a house. Everybody has one note on a slider. Get into its band together and hold: it moves, and gets smaller. */
 const B={};
-B.feedback={name:"The Feedback",sub:"A howl as big as a house. And it's inside the signal with us.",say:"Slide your note into the howl's band. Everybody holds it there together.",bg:"storm",bed:null,start:2,art:()=>HORN,n:3,
+B.feedback={name:"The Feedback",sub:"A howl as big as a house. And it's inside the signal with us.",say:"Slide your note into the howl's band. Everybody holds it there together.",bg:"storm",bed:()=>["loud",fighting?"quiet":"main"],suite:"loud",start:2,art:()=>HORN,n:3,
   names:[["Find its note","Slide up and down until your face is in the band. Then hold."],["It moves","The band drifts now. Follow it together."],["It jumps","Hold it, lose it, find it again. Listen to each other."]],
   out:{w:"It's just a hum now",l:"Cover your ears!",won:"A howl is only one note that never got an answer. We answered.",lost:"It's still howling. But it knows our note now."},
   setup(S){const X=S.x;X.v={};X.off={};X.band=.5;X.horn=html(S,"bx-horn",HORN);X.bandEl=S.mk("div","bx-band");X.bandEl.append(S.mk("b","","Match this"));X.cv={};const row=S.mk("div","bx-notes");
@@ -118,7 +122,7 @@ B.feedback={name:"The Feedback",sub:"A howl as big as a house. And it's inside t
 
 /* ---------- 2. The Long Hallway ----------
    The Quiet walks whenever nobody makes a sound. One phone has the sound and passes it on before it fades. */
-B.hallway={name:"The Long Hallway",sub:"The Quiet is at the other end. It only walks when it's quiet.",say:"When your phone has the sound, pass it on before it fades. Any silence, and it walks.",bg:null,bed:null,start:2,art:QUIET,n:3,soft:true,
+B.hallway={name:"The Long Hallway",sub:"The Quiet is at the other end. It only walks when it's quiet.",say:"When your phone has the sound, pass it on before it fades. Any silence, and it walks.",bg:null,bed:()=>silent?null:["lull","main"],suite:"lull",start:2,art:QUIET,n:3,soft:true,
   names:[["Keep it going","Pass the sound to somebody. Don't let it stop."],["The lights go out","The TV won't say who has it. Watch your own phone."],["Two at once","Two sounds in the room. Neither one can stop."]],
   out:{w:"The lights came back on",l:"So quiet…",won:"It isn't beaten. It just stopped walking, and nodded, and waited.",lost:"It walked right past us. For a second, nobody could remember any songs."},
   setup(S){const X=S.x;X.root.classList.add("bx-hall");const h=S.mk("div","bx-corr");for(let i=0;i<6;i++){const d=S.mk("i");d.style.setProperty("--k",i);h.append(d)}X.q=html(S,"bx-quiet",QUIET());X.say=S.mk("p","bx-say","");X.hold=S.mk("div","bx-holds");X.field.append(h,X.q,X.hold,X.say);X.d=100},
@@ -134,7 +138,7 @@ B.hallway={name:"The Long Hallway",sub:"The Quiet is at the other end. It only w
     const map={};X.tk.forEach(q=>{map[q.h]=q===t?{t:"btns",q:"You have the sound! "+(S.pl.length>1?"Pass it on:":"Keep going:"),b:this.opts(S,q),once:1,cols:1,key:q.n}:X.map[q.h]});X.map=map;this.show(S,X.i===1)},
   cpu(S,p){const X=S.x;if(!X.live)return null;const t=X.tk.find(q=>q.h===p.pid);return t&&t.o&&t.o.length&&S.soon(p,"h"+X.i+"."+t.n,.6,Math.min(1.5,X.ring))?{v:S.pick(t.o).v}:null},
   tick(S){const X=S.x;if(!X.live)return;let hush=0;X.tk.forEach(t=>{if(S.t>t.until){hush++;if(S.t>t.until+3){const o=S.shuffle(S.hum).find(p=>!X.tk.some(q=>q.h===p.pid));if(o)this.pass(S,t,o.pid,false)}}});
-    if(hush){X.d-=X.speed*.1*hush;if(!X.hush){S.snd("heartbeat",{vol:.5},"tick")}}X.hush=hush;X.root.classList.toggle("bx-hush",!!hush);
+    if(hush){X.d-=X.speed*.1*hush;if(!X.hush){S.snd("heartbeat",{vol:.5},"tick")}}if(silent!==!!hush){silent=!!hush;S.music()}X.hush=hush;X.root.classList.toggle("bx-hush",!!hush);
     X.field.style.setProperty("--d",clamp(X.d/100,0,1).toFixed(3));S.meter(X.d/100,hush?"It's walking!":"How far away it is");
     const left=X.secs-(S.t-X.t);clock(S,left);if(X.d<=0)return X.over(false,"It reached us. Back up to the next door!");if(left<=0)X.over(true,"The hallway held.")},
   calm(S){S.x.root.classList.remove("bx-hush")}};
@@ -142,7 +146,7 @@ B.hallway={name:"The Long Hallway",sub:"The Quiet is at the other end. It only w
 /* ---------- 3. Lullaby ----------
    The same Quiet, sung to sleep. Every light belongs to one phone and is touched when it reaches the water. Slower and softer each verse. */
 const TUNE=[0,4,7,4,2,5,9,5,4,7,12,9,7,4,2,0];
-B.lullaby={name:"Lullaby",sub:"It isn't a monster. It's tired. Somebody has to sing it down.",say:"Tap when your light touches the water. Only yours. Too loud, and it wakes.",bg:"trench",bed:null,start:3,art:QUIET,n:3,soft:true,
+B.lullaby={name:"Lullaby",sub:"It isn't a monster. It's tired. Somebody has to sing it down.",say:"Tap when your light touches the water. Only yours. Too loud, and it wakes.",bg:"trench",bed:["lull","tension"],start:3,art:QUIET,n:3,soft:true,
   names:[["First verse","Each light has a face. Tap yours when it touches the water."],["Slower","The same song, slower. Don't rush it."],["Softer","The lights go dim halfway down. Feel when they land."]],
   out:{w:"Shhh. It's asleep.",l:"It's wide awake",won:"It lay down like somebody who's been standing for a thousand years.",lost:"It sat up, looked at us, and asked for one more. That's something."},
   setup(S){const X=S.x;X.q=html(S,"bx-sleeper",QUIET());X.z=S.mk("b","bx-z","z z z");X.q.append(X.z);X.sky=S.mk("div","bx-sky");X.water=S.mk("div","bx-water");X.wk=S.mk("div","bx-wake");X.wk.append(S.mk("span","","Awake"),S.mk("i"));X.field.append(X.q,X.sky,X.water,X.wk);X.notes=[];X.cols=Math.min(7,Math.max(3,S.pl.length));
@@ -174,7 +178,7 @@ const THINGS={
   radio:["radio","The back porch",'<path d="M14 38h72v56H14z"/><path d="M30 38L64 16M24 88h52" fill="none"/>']
 };
 const thing=(k,a)=>'<svg viewBox="0 0 100 110" aria-hidden="true"><g transform="rotate('+LEANS[a[2]][1]+' 50 90)"><g fill="'+COLORS[a[0]][1]+'" stroke="#15130e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">'+THINGS[k][2]+'</g><g fill="'+(a[0]===2||k==="frame"?"#15130e":"#fff8e6")+'"'+(k==="lamp"?' transform="translate(0 -4)"':k==="door"?' transform="translate(20 13) scale(.6 .43)"':"")+'>'+MARKS[a[1]][1]+'</g>'+ODDS[a[3]][1]+'</g></svg>';
-B.house={name:"The House That Won't Let Go",sub:"It looks like home. It has nine kitchens.",say:"Every phone remembers one thing about the real one. Talk, find it, and pick its letter.",bg:null,bed:["mafia","tension"],start:3,art:()=>HOUSE,n:3,
+B.house={name:"The House That Won't Let Go",sub:"It looks like home. It has nine kitchens.",say:"Every phone remembers one thing about the real one. Talk, find it, and pick its letter.",bg:null,bed:["lull","peak"],start:3,art:()=>HOUSE,n:3,
   names:[["The first room","Say out loud what your phone remembers."],["The rooms trade places","Watch the letters. They move."],["The last room","One real thing, and we're out. The house is getting nervous."]],
   out:{w:"The front door!",l:"Still inside",won:"It was only ever a house. It let go, and it left the porch light on.",lost:"The house kept us for dinner. The food was good, actually."},
   setup(S){const X=S.x;X.kinds=S.shuffle(Object.keys(THINGS));X.root.classList.add("bx-house")},
@@ -203,7 +207,7 @@ B.house={name:"The House That Won't Let Go",sub:"It looks like home. It has nine
 /* ---------- 5. The Switchboard ----------
    Everybody unplugs, the wall plugs itself back in, and one person cranks the last light. */
 const CABLE=["#ff5a4d","#43e0ff","#ffc62e","#54e0a0","#ff7ac0","#b48cff"];
-B.switchboard={name:"The Switchboard",sub:"Every quiet world is plugged in here. So we pull the plug.",say:"Pull your cables, and keep pulling: they plug themselves back in. One person cranks the last light.",bg:null,bed:["racer","peak"],start:6,art:()=>WALL,n:3,
+B.switchboard={name:"The Switchboard",sub:"Every quiet world is plugged in here. So we pull the plug.",say:"Pull your cables, and keep pulling: they plug themselves back in. One person cranks the last light.",bg:null,bed:["loud","peak"],start:6,art:()=>WALL,n:3,
   names:[["The first bank","Pull your cables. Keep them out."],["It fights back","They plug back in faster now. New hands on the light."],["The main line","Everything at once. Don't let the light go out."]],
   out:{w:"Dial tone",l:"Still connected",won:"The whole wall went dark, except for one light. Ours.",lost:"The wall is humming again. But it had to work for it."},
   setup(S){const X=S.x;X.root.classList.add("bx-board");X.bulb=S.mk("div","bx-bulb");X.bulb.append(S.mk("i"),S.mk("span","","The last light"));X.wall=S.mk("div","bx-wall");X.field.append(X.bulb,X.wall);X.keep=S.shuffle(S.hum).concat(S.shuffle(S.pl.filter(p=>p.cpu)))},
@@ -232,7 +236,7 @@ const ASKED=[
   ["What's worth staying up for?","Nothing is","One more round","The end of the movie"],["Would you like a coat? They're free.","Yes, please","Not in gray","Does it come with a snack?"],["What do you do with a rule that makes no sense?","Follow it","Ask who made it","Make a better one"],
   ["What's the right way to dance?","Sitting down","Like nobody's filming","Like Uncle did that one time"],["How many questions is too many?","One","There's no such thing","Ask me again later"],["What should you say at the door?","Nothing. Go in.","Who all here?","I can't stay long"],
   ["What's a birthday for?","Getting it over with","Singing it both ways","Cake"],["What do you keep in a drawer?","Nothing. It's empty.","Every sauce packet","Things that might be keys"]];
-B.yesmen={name:"The Yes Men",sub:"Nine gray coats, one table, and they've agreed with you since before you sat down.",say:"Answer their question. If the family sounds too much alike, they win the round.",bg:null,bed:["agenda","main"],start:6,art:()=>'<div class="bx-three">'+COAT+COAT+COAT+"</div>",n:4,
+B.yesmen={name:"The Yes Men",sub:"Nine gray coats, one table, and they've agreed with you since before you sat down.",say:"Answer their question. If the family sounds too much alike, they win the round.",bg:null,bed:["loud","main"],start:6,art:()=>'<div class="bx-three">'+COAT+COAT+COAT+"</div>",n:4,
   names:[["Question one","Not everybody can give the same answer. Talk about it, or don't."],["They lean in","No answer can have more than half of us."],["They stand up","Only one of us can say what they want to hear."],["The last question","Nobody says what they want to hear. And we still can't all agree."]],
   out:{w:"Nine empty coats",l:"We all agree",won:"They'd never heard three opinions at one table. One of them asked to stay for dinner.",lost:"Everybody nodded. It was so pleasant that nobody noticed."},
   setup(S){const X=S.x;X.root.classList.add("bx-gray");X.left=9;X.coats=S.mk("div","bx-coats");for(let i=0;i<9;i++){const c=html(S,"bx-coat",COAT);c.style.setProperty("--i",i);X.coats.append(c)}X.talk=S.mk("div","bx-talkbox");X.field.append(X.coats,X.talk)},
@@ -264,7 +268,7 @@ const WORDS=[
   ["You said you'd be there.","I did. I let you down.","Something came up.","I said maybe."],["It's just a game.","It matters to you, so it matters.","That's what losers say.","Then stop crying."],["You ate my plate.","I did. I'll make you a new one.","It didn't have a name on it.","It was dry anyway."],
   ["Nobody ever told me.","Then let me tell you now.","Everybody knew.","You should've asked."],["You left early.","I wanted to stay. Next time I will.","It was boring.","You didn't even notice."],["I don't need anybody.","OK. I'm still saving you a seat.","Good, then go.","Nobody needs you either."],
   ["That was my chair.","Take it. I'll pull up another one.","I was here first.","I don't see a name."],["You're just like your cousin.","The funny one? Thank you.","Take that back.","You're just like YOURS."],["We had a deal.","We did. I'll keep my side.","You broke it first.","I had my fingers crossed."]];
-B.argument={name:"The Old Argument",sub:"Nobody remembers how it started. It has its own weather now.",say:"When a word has your face on it, answer it on your phone. Pick the better words.",bg:"storm",bed:["dnd","peak"],start:6,art:()=>STORM,n:3,
+B.argument={name:"The Old Argument",sub:"Nobody remembers how it started. It has its own weather now.",say:"When a word has your face on it, answer it on your phone. Pick the better words.",bg:"storm",bed:["loud","peak"],start:6,art:()=>STORM,n:3,
   names:[["The first gust","Your face, your word. Answer before it hits the table."],["It's picking up","More of them now. Save the dishes!"],["The eye of it","This is what it was really about."]],
   out:{w:"Pass the rice",l:"Dinner's on the floor",won:"The storm had one thing left to say. It was “I missed you.”",lost:"The storm took the tablecloth. Everybody's still at the table, though."},
   setup(S){const X=S.x;X.cloud=html(S,"bx-storm",STORM);X.table=html(S,"bx-table",'<svg viewBox="0 0 1200 200" aria-hidden="true"><ellipse cx="600" cy="110" rx="580" ry="84" fill="#7a4a24" stroke="#15130e" stroke-width="8"/><ellipse cx="600" cy="96" rx="560" ry="74" fill="#fff8e6"/>'+[170,330,600,870,1030].map((x,i)=>'<ellipse cx="'+x+'" cy="'+(i%2?70:112)+'" rx="58" ry="20" fill="#d8ccb0" stroke="#15130e" stroke-width="5"/><ellipse cx="'+x+'" cy="'+(i%2?66:108)+'" rx="36" ry="12" fill="'+["#e0662a","#3f9f4a","#ffc62e","#c8211a","#8a5532"][i]+'"/>').join("")+'</svg>');X.air=S.mk("div","bx-air");X.field.append(X.cloud,X.air,X.table);X.w=[];X.lane=0;X.bag=S.shuffle(WORDS);
@@ -294,7 +298,7 @@ const SIGNS=[["🎺","Trumpet"],["🍲","Gumbo"],["🚲","Bicycle"],["🌙","Moo
 const OFFERS=[["You're tired. Let me decide.",0],["Somebody saved you a plate.",1],["Quiet is the same as peace.",0],["Your family is loud.",1],["You'd be happier alone.",0],["You may want to call home.",1],["Nobody would miss one song.",0],["You were kind to Blip.",1],["Everybody should agree.",0],["You could forgive somebody tonight.",1],["Forgetting is easier.",0],["That cat is up to something.",1],
   ["One voice is plenty.",0],["You've come a long way.",1],["Laughing wastes time.",0],["You can change your mind.",1],["Sit down. Stay down.",0],["There's room for one more.",1],["Nothing should ever change.",0],["Mistakes make good stories.",1]];
 const LAST=[["Something for the empty seat",["A clean plate","A paper crown","The good blanket","A song","A house key","An old photo"]],["Something to say first",["Hello","We saved you some","Is this seat taken?","You're late","Sit with us","What's your name?"]]];
-B.chair={name:"The Chair",sub:"“You came all this way. Please. There's no need to shout.”",say:"Four rounds, four rules. The chair turns a little every time we get one right.",bg:null,bed:null,start:7,art:()=>CHAIR,n:4,soft:true,
+B.chair={name:"The Chair",sub:"“You came all this way. Please. There's no need to shout.”",say:"Four rounds, four rules. The chair turns a little every time we get one right.",bg:null,suite:"showdown",bed:()=>["showdown",["quiet","main","tension","peak"][Math.min(3,turned)]],start:7,art:()=>CHAIR,n:4,soft:true,
   names:[["Everybody agrees","Only one thing is on every phone. Find it, and all pick it."],["The fewest votes win","As long as somebody picks it. So how do we get what we want?"],["Decide fast","It says something. Yes or no, right away. Most of us have to get it right."],["One person decides","Everybody else knows something. Tell them."]],
   out:{w:"It's turning around",l:"“Thank you for coming.”",won:"There's light on the other side of the chair. A lot of it.",lost:"The chair didn't move. But the ring stopped tapping."},
   setup(S){const X=S.x;X.root.classList.add("bx-chairroom");X.box=S.mk("div","bx-turn");X.box.append(html(S,"back",CHAIR),S.mk("i","side"));X.glow=S.mk("div","bx-glow");X.ask=S.mk("div","bx-talkbox");X.field.append(X.glow,X.box,X.ask);const ST=window.GN_SAGA_STAGE;if(ST&&ST.amb){ST.amb("chair");X.stops.push(()=>ST.amb(null))}},
@@ -339,7 +343,7 @@ Object.keys(B).forEach(id=>{B[id].id=id});
 
 /* ---------- into the mini game engine ---------- */
 const G=()=>window.GN_MINI;
-(window.GN_MINI_GAMES=window.GN_MINI_GAMES||[]).push(...Object.values(B).map(b=>({id:"boss-"+b.id,name:b.name,hidden:true,eyebrow:"Boss battle",tag:"boss",kinds:[],secs:0,max:480,card:5200,bed:b.bed,suite:b.bed?b.bed[0]:"glitch",bg:b.bg||"none",say:b.say,open:"riser",
+(window.GN_MINI_GAMES=window.GN_MINI_GAMES||[]).push(...Object.values(B).map(b=>({id:"boss-"+b.id,name:b.name,hidden:true,eyebrow:"Boss battle",tag:"boss",kinds:[],secs:0,max:480,card:5200,bed:b.bed,suite:b.suite||(b.bed?b.bed[0]:"glitch"),bg:b.bg||"none",say:b.say,open:"riser",
   start(S){begin(S,b)},tap(S,p,m){b.tap(S,p,m)},tick(S){if(b.tick)b.tick(S)},cpu(S,p){return b.cpu(S,p)},end(S){finale(S)}})));
 const has=id=>!!B[id];
 const none=id=>({id:id||null,name:has(id)?B[id].name:"",won:null,skipped:true,stars:0,best:[],rows:{},rounds:{won:0,of:0,left:0}});

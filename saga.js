@@ -88,13 +88,18 @@ const lineId=(who,text)=>{let h=2166136261;const s=who+"|"+text;for(let i=0;i<s.
 const spoken=id=>{const v=window.GN_SAGA_VOICES;return v&&v[id]?"voice/cast/"+id+".mp3":null};
 const readMs=s=>Math.max(1900,900+String(s).split(/\s+/).length*290);
 /* Big musical moments come from the ship's own score, everything else from saga-stage.js. */
-const cue=(name,s)=>{const S=window.GN_SCORE,n={hit:"",reward:"good",danger:"danger",transition:"course",lose:"bad"}[name];if(!A.FX.isOn())return;if(n!=null)return n&&ST.play(n);if(ST.has&&ST.has(name))return ST.play(name);if(S&&S.has("home")&&["intro","win","reveal"].includes(name)){S.cue("home",name,s||3);if(name==="intro")ST.play("title")}};
-/* The music stops for the Chair, and steps back for the rest of the story. app.js multiplies the volume by hush(). */
-let quietTo=1,hushT=0;const hush=()=>quietTo;
-/* Two pieces of music never play over each other: a game's song in another key or tempo goes silent for the story, and the ship's song does when a recorded bed plays. */
-function setHush(v,tone,feel){if(v<1&&(ST.alone&&ST.alone()||tone&&ST.bedFor&&ST.bedFor(tone,feel)))v=0;const wait=v>0&&!quietTo&&ST.alone&&ST.alone();quietTo=v;clearTimeout(hushT);const S=window.GN_SCORE,go=()=>{if(S&&S.volume)S.volume(v)};
-  /* a game in another key waits until the story's last chord has rung out */
-  if(wait)hushT=setTimeout(go,1300);else go()}
+const cue=(name,s)=>{const S=window.GN_SCORE,n={hit:"",reward:"good",danger:"danger",transition:"course",lose:"bad"}[name];if(!A.FX.isOn())return;if(n!=null)return n&&ST.play(n);if(ST.has&&ST.has(name))return ST.play(name);if(S&&S.has("story")&&["intro","win","reveal"].includes(name)){S.cue("story",name,s||3);if(name==="intro")ST.play("title")}};
+/* The story has songs of its own (score.js: story, static, credits, victory). A scene holds one while it is on, low, under the voices; when the last scene is over
+   the game's song comes back. Something quieter and stranger plays in the Chair's room. app.js multiplies the volume by hush().
+   Two pieces of music never play over each other: when a recorded feeling (saga-beds.js) plays, the song steps out of the room until it's done. */
+let quietTo=1,hushT=0,song="story";const hush=()=>quietTo;
+const tune=(id,v)=>{const S=window.GN_SCORE;clearTimeout(hushT);quietTo=v;if(S&&S.hold)S.hold(id);if(S&&S.volume)S.volume(v)};
+function setHush(v,tone,feel){
+  if(v<1){tune(song,tone&&ST.bedFor&&ST.bedFor(tone,feel)?0:v);
+    /* the breath before a big line is silent; in the Chair's room nothing else brings the song back */
+    if(!v&&song==="static")hushT=setTimeout(()=>tune(song,.3),1400);return}
+  /* another scene may follow right away, and the last chord has to ring out before a game in another key comes back */
+  clearTimeout(hushT);hushT=setTimeout(()=>tune(null,1),1300)}
 
 /* ---------- a scene ----------
    shots: {k:"say",who,text} somebody talks · {k:"cap",text,eyebrow} the story is told · {k:"title",eyebrow,title,sub} a card.
@@ -112,7 +117,7 @@ function draw(o){
   b.append(far,mk("div","saga-shade"),mk("div","saga-set"));FILM.dress(b);b.append(mk("div","film-black"),mk("div","saga-box"),mk("p","cine-skip","Next: Enter. Skip: Esc, or use your phone"));
   if(c.id!=="home"&&!o.room&&!o.place)b.append(mk("p","saga-chan",c.n+" · "+c.name));
   b.querySelector(".saga-box").setAttribute("aria-live","polite");
-  document.body.append(b);ST.paint(b,o.fx||(o.room?"":c.id==="home"||o.place?"dust":c.id));ST.amb(o.room?"chair":o.amb||(c.id==="home"?null:c.id));setHush(o.room?.04:.45);return b;
+  document.body.append(b);ST.paint(b,o.fx||(o.room?"":c.id==="home"||o.place?"dust":c.id));ST.amb(o.room?"chair":o.amb||(c.id==="home"?null:c.id));song=o.room?"static":o.song||"story";setHush(o.room?.3:.45);return b;
 }
 function face(who,right,i,mood,near){
   const f=mk("div","saga-face"+(right?" r":"")+" "+who);
@@ -165,7 +170,8 @@ function scene(shots,o){
       const s=shots[i];let ms=s.ms||0;const tone=lastTone=FILM.toneOf(s,o)||lastTone,landed=held&&i===big,boo=s.k==="scare",at=shots.length<2?.6:i/(shots.length-1);
       box.classList.remove("hold");if(boo)held=false;let pup=null;
       /* the strings climb with the scene; the ship's song steps back to let them */
-      if(!o.room&&!boo){ST.under(tone,s.feel);ST.level(landed?1:.15+.7*at);setHush(landed||["win","reveal","intro"].includes(s.cue)?.7:.42-.2*at,tone,s.feel)}
+      if(o.song&&!boo)setHush(landed||s.k==="title"?.8:.5);else if(!o.room&&s.k==="title"){ST.under(null);setHush(.7)}   // a title belongs to the story's own song
+      else if(!o.room&&!boo){ST.under(tone,s.feel);ST.level(landed?1:.15+.7*at);setHush(landed||["win","reveal","intro"].includes(s.cue)?.7:.42-.2*at,tone,s.feel)}
       if(landed){ST.hit(tone);if(FE.mode==="full")FILM.shake(L,1.3)}else if(shots[i-1]&&shots[i-1].k==="scare")ST.back();
       words.textContent="";words.className="saga-box "+s.k;ST.paint(box,s.fx||s.act||fx0);const src=s.clip||spoken(lineId(s.k==="say"?s.who:"narrator",s.text||s.title));
       if(boo){
@@ -229,7 +235,9 @@ function ask(o){
     const film=!strip&&!o.opts.some(x=>x.game);
     const wheel=ppl.length?ppl[g.wheel%ppl.length]:null,sole=rule==="hours"&&wheel;
     const box=mk("div","saga-ask "+(strip?"strip":"big"+(film?" film":""))+" n"+o.opts.length+(o.opts.some(x=>x.game)?" worlds":"")+(o.c?" "+o.c:""));box.setAttribute("role","group");box.setAttribute("aria-label",o.q);if(c.id!=="home"&&!strip)box.dataset.chan=c.id;
-    if(!strip){const im=o.place&&ST.place(o.place)||mk("img","saga-bg");if(im.tagName==="IMG"){im.alt="";im.src=o.opts.some(x=>x.game)?"worlds/story/choice-destination.webp":one("bg",BG.ship)}box.append(im,mk("div","saga-shade"));ST.amb(o.amb||(c.id==="home"?null:c.id));setHush(.7)}
+    if(!strip){const im=o.place&&ST.place(o.place)||mk("img","saga-bg");if(im.tagName==="IMG"){im.alt="";im.src=o.opts.some(x=>x.game)?"worlds/story/choice-destination.webp":one("bg",BG.ship)}box.append(im,mk("div","saga-shade"));ST.amb(o.amb||(c.id==="home"?null:c.id));
+      /* choosing where to go next has a song of its own */
+      song=o.c==="chair"?"static":film?"story":"decision";setHush(song==="static"?.3:.7)}
     let shot=null,who=null;const pic=film?mk("div","saga-pic"):null,feel=strip?"calm":rule==="hours"?"stress":FE.of(o),emo=FE.EMO[feel],mood=o.mood||(o.c==="split"?"worry":emo.mood);let pup=null;
     if(film){who=Math.random()<.14?{id:"sahab"}:wheel&&askN%2===0?castOf(wheel):star();const right=askN++%2>0;
       if(ppl.length>1&&who.id!=="sahab"&&Math.random()<.3){const b=ppl.map(castOf).find(x=>x.id!==who.id);if(b)pic.append(closeUp(b,"look",{right:!right,back:true,tight:false}))}
@@ -483,6 +491,7 @@ async function deal(i){
 /* ---------- the four parts tourney.js calls ---------- */
 const chanIn=()=>{const c=chan();return c.id==="home"?[]:[{k:"title",eyebrow:"You're watching "+c.n,title:c.name,sub:c.rule,cue:"dial",ms:4400},{k:"cap",text:one("co:"+c.id,c.open)},...say(one("ct:"+c.id,c.talk))]};
 async function begin(){
+  const M=window.GN_SCORE;if(M&&M.prep&&ST.music())M.prep("story");   // the story's song and its two hits, ready before the first title
   const g=open(),e=ep(),s=SC[e.t]||{talk:[]};g.step=g.step||0;if(REC())REC().start(e);KP("night",g,{n:g.n,t:e.t,at:e.at,where:where(g.n),season:seasonName(g.n)});save();
   await once("chan",()=>scene(chanIn()));
   await once("prev",()=>scene(previously()));
@@ -559,10 +568,12 @@ async function lastNight(o,w,good){
     const k=l[r.pick],bad=!good||s.favors>0;g.end=r.by==="static"?"static":k==="off"?(good?"off":"offx"):k==="pull"?(good?"pull":"pullx"):k==="sit"&&bad?"sitx":k;g.picks.push({q:e.fin[0],a:r.by==="static"?"Nobody said":RD.OPT[k][0],tr:"h",by:r.by,no:r.losers.map(p=>p.name)});A.saveHost();await scene(clips(r.key))});
   if(!T())return;const end=RD.END[g.end]||RD.END.static;
   await once("ending",()=>scene([...end[1].map((text,i)=>({k:"cap",text,cue:i?null:"reveal",ms:readMs(text)+1800,mood:["look","smile","smile"][i],who2:i===2&&crew().length?crew():null})),{k:"title",eyebrow:"The end",title:end[0],sub:"One of twelve",cue:"win",ms:5200},
-    ...[13,26,39].filter(n=>s.log[n]).map(n=>({k:"cap",eyebrow:"Because of “"+epOf(n).t+"”",text:RD.AFTER[n][s.log[n].fin?1:0]})),{k:"cap",eyebrow:RD.ROADS[road()],text:RD.AFTER[road()],mood:"smile"}],{bg:one("bgh",BG.home)}));
+    ...[13,26,39].filter(n=>s.log[n]).map(n=>({k:"cap",eyebrow:"Because of “"+epOf(n).t+"”",text:RD.AFTER[n][s.log[n].fin?1:0]})),{k:"cap",eyebrow:RD.ROADS[road()],text:RD.AFTER[road()],mood:"smile"}],{bg:one("bgh",BG.home),song:TUNE[g.end]||"static"}));
   if(!g.did.saved){const f=DB().get("endings",[]);if(!f.includes(g.end))DB().set("endings",f.concat(g.end));change(x=>{x.log[g.n]={fin:0,won:w,of:o.stops.length,at:Date.now(),tr:lead(),end:0,ch:"home"}});g.did.saved=1;A.saveHost()}
   await wrap(o,e,w,end[2]);
 }
+/* the song under each of the twelve endings: the quiet ones, and the ones with the whole family in them. The rest belong to the Static */
+const TUNE={off:"heart",offx:"heart",pull:"heart",pullx:"heart",hush:"heart",all:"victory",sit:"victory",call:"victory",blip:"victory"};
 async function wrap(o,e,w,bye){
   const g=G();if(!g)return;const s0=e.sting||BR.STING[g.n-1]||BR.STING[0];
   if(!g.did.next){change(x=>{x.n=g.n+1;if(x.n>EP.L.length){x.n=1;x.year++;x.log={};x.ch="home";delete x.road}});g.did.next=1;KP("done",g,{won:w,of:o.stops.length,next:bye?"":epOf(season().n).t});A.saveHost()}
@@ -576,7 +587,7 @@ async function wrap(o,e,w,bye){
 }
 /* ---------- credits ---------- */
 function credits(o,e,w){
-  if(REC())REC().keep();const g=G(),h=A.H;cue("win",6);
+  if(REC())REC().keep();const g=G(),h=A.H,played=ST.music();if(played)tune(g.n===EP.L.length?"victory":"credits",REC()&&REC().clips(null).length?.55:.9);else cue("win",6);   // the family's own voices are heard over the song
   return new Promise(done=>{
     const b=mk("div","saga-credits"+(reduce?" still":""));b.setAttribute("role","region");b.setAttribute("aria-label","Credits");const roll=mk("div","saga-roll");
     const block=(t,rows)=>{if(!rows.length)return;const s=mk("section");s.append(mk("h3","",t));rows.forEach(r=>{const p=mk("p");if(Array.isArray(r))p.append(mk("span","",r[0]),mk("b","",r[1]));else p.textContent=r;s.append(p)});roll.append(s)};
@@ -593,7 +604,7 @@ function credits(o,e,w){
     roll.append(mk("p","saga-fin","No cats were asked to move."));
     b.append(roll,mk("p","cine-skip","Skip: Enter, or use your phone"));document.body.append(b);
     const voices=REC()?REC().clips(null).slice(0,6):[];let au=null;const speak=()=>{const c=voices.shift();if(!c||!A.FX.isOn())return;au=new Audio(c.url);au.onended=()=>setTimeout(speak,900);au.play().catch(()=>{})};setTimeout(speak,1500);
-    let over=false,t=0;const end=()=>{if(over)return;over=true;clearTimeout(t);clearInterval(w8);if(au)au.pause();document.removeEventListener("keydown",key,true);if(off)off();stage=null;b.classList.add("out");setTimeout(()=>b.remove(),reduce?0:400);done()};
+    let over=false,t=0;const end=()=>{if(over)return;over=true;clearTimeout(t);clearInterval(w8);if(au)au.pause();document.removeEventListener("keydown",key,true);if(off)off();stage=null;setHush(1);b.classList.add("out");setTimeout(()=>b.remove(),reduce?0:400);done()};
     const key=e2=>{if(["Enter"," ","Escape"].includes(e2.key)){e2.preventDefault();e2.stopPropagation();end()}};document.addEventListener("keydown",key,true);
     const off=window.GN_GO?GN_GO.add({label:"Skip the credits",run:end}):null,w8=setInterval(()=>{if(A.H!==h||!T())end()},500);stage={end};
     const secs=Math.min(48,Math.max(18,roll.offsetHeight/innerHeight*9+8));roll.style.setProperty("--s",secs+"s");

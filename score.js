@@ -3,6 +3,7 @@
    endings all belong together, and changes land on the beat.
      GN_SCORE.go(game, scene)  keep playing `scene` (see SCENES), changing over on the next bar
      GN_SCORE.cue(game, name)  a one-off: intro, transition, hit, reward, power, danger, win, lose
+     GN_SCORE.hold(id, scene)  a story scene plays its own song until hold(null); what the page asks for comes back after it
      GN_SCORE.stop()
    Recorded tracks (Suno and ACE Music) in music/games/ take over from the built-in players wherever they are listed in FILES. */
 window.GN_SCORE=(function(){
@@ -19,21 +20,37 @@ const FILES={
   flaugin:{main:66.98,peak:22.32,intro:3,sting:4,win:.01},
   floor:{main:64,peak:21.33,intro:3,sting:4,win:.01},
   glitch:{main:47.99,suspicion:21.1,peak:21.1,intro:9.2,sting:5.42,gotaway:3.35,win:.01},
-  sort:{main:40,peak:20,intro:3,sting:4,win:.01},
-  court:{main:22.588,peak:22.588,intro:3,sting:4,win:.01},
-  heist:{main:41.798,peak:20.899,intro:3,sting:4,win:.01},
-  chairs:{main:30.72,peak:30.72,intro:3,sting:4,win:.01},
+  sort:{main:53.26,peak:17.554,intro:3,sting:4,win:.01},
+  court:{main:49.768,peak:24.874,intro:3,sting:4,win:.01},
+  heist:{main:41.746,peak:20.872,intro:3,sting:4,win:.01},
+  chairs:{main:43.894,peak:14.144,intro:3,sting:4,win:.01},
   ladder:{main:43.64,peak:17.455,intro:3,sting:4,win:.01},
   mafia:{main:56.47,peak:22.59,intro:3,sting:4,win:.01},
   racer:{main:64,peak:42.67,intro:7.2,sting:5.42,win:.01},
-  ride:{main:39.33,peak:19.66,intro:3,sting:4,win:.01},
+  ride:{main:39.826,peak:19.518,intro:3,sting:4,win:.01},
   rules:{main:56.89,peak:28.45,intro:3,sting:4,win:.01},
   spades:{main:40.79,peak:27.19,intro:7.9,sting:5.42,win:.01},
   taboo:{main:46.08,peak:46.08,intro:3,sting:4,win:.01},
   uno:{main:39.33,peak:19.66,intro:3,sting:4,win:.01},
   wave:{main:60.66,peak:20.22,intro:3,sting:4,win:.01},
   runback:{main:64,peak:21.33,intro:3,sting:4,win:.01},
-  buckets:{main:58.52,peak:19.5,intro:3,sting:4,win:.01}
+  buckets:{main:58.52,peak:19.5,intro:3,sting:4,win:.01},
+  rush:{intro:3,win:.01},
+  /* the holidays' own songs, and the story's */
+  kwanzaa:{main:45.422},
+  newyear:{main:35.206,intro:3},
+  dignity:{main:40.558},
+  birthday:{main:36.226,intro:3,win:.01},
+  love:{main:43.31},
+  story:{main:52.004,sting:3,win:.01},
+  static:{main:47.216,sting:3},
+  credits:{main:41.754},
+  heart:{main:42.658,win:.01},
+  victory:{main:41.29},
+  decision:{main:32.368,suspicion:21.572,peak:21.57},
+  loud:{main:29.782,peak:22.33,sting:4,win:.01},
+  lull:{main:31.994,suspicion:32,peak:32},
+  showdown:{main:41.162,suspicion:41.146,peak:41.14,sting:4,win:.01}
 };
 /* Songs that were cut into beds. Their parts can have different tempos, so the length of a beat is kept for each: a change waits for
    the next beat of the bed that is playing, and a bed that comes back goes on from the bar where it left off. */
@@ -42,17 +59,17 @@ const BEAT={
   glitch:{main:60/80.02,suspicion:60/91,peak:60/91},
   chess:{main:60/75.98,peak:60/75.98},
   racer:{main:60/90,peak:60/90},
-  ride:{main:60/97.65,peak:60/97.65},
+  ride:{main:0.62228,peak:0.60994},
   spades:{main:60/141.2,peak:60/141.2},
   dnd:{main:60/96,peak:60/96},
   runback:{main:60/90,peak:60/90},
   floor:{main:60/90,peak:60/90},
   buckets:{main:60/98.43,peak:60/98.43},
   uno:{main:60/97.65,peak:60/97.65},
-  sort:{main:60/96,peak:60/96},
-  court:{main:60/85,peak:60/85},
-  heist:{main:60/91.87,peak:60/91.87},
-  chairs:{main:60/125,peak:60/125},
+  sort:{main:0.55479,peak:0.54856},
+  court:{main:0.77762,peak:0.77731},
+  heist:{main:0.65228,peak:0.65225},
+  chairs:{main:0.91446,peak:0.884},
   ladder:{main:60/110,peak:60/110},
   agenda:{main:60/91.67,peak:60/91.67},
   wave:{main:60/94.96,peak:60/94.96},
@@ -61,7 +78,22 @@ const BEAT={
   taboo:{main:60/125,peak:60/125},
   rules:{main:60/67.5,peak:60/67.5},
   mafia:{main:60/85,peak:60/85},
-  copycat:{main:60/107.47,peak:60/107.47}
+  copycat:{main:60/107.47,peak:60/107.47},
+  /* measured on the recordings: the length of one beat. Songs in three count a whole bar as one */
+  kwanzaa:{main:0.70972},
+  newyear:{main:0.55009},
+  dignity:{main:1.26744},
+  birthday:{main:0.56603},
+  love:{main:0.90229},
+  story:{main:0.65005},
+  static:{main:0.98367},
+  credits:{main:0.65241},
+  heart:{main:0.88871},
+  victory:{main:0.64516},
+  decision:{main:0.67433,suspicion:0.67413,peak:0.67406},
+  loud:{main:0.46534,peak:0.46521},
+  lull:{main:0.99981,suspicion:1.0,peak:1.0},
+  showdown:{main:0.85754,suspicion:0.85721,peak:0.85708}
 };
 const PHRYG=[0,1,3,5,7,8,10],MINOR=[0,2,3,5,7,8,10],MAJOR=[0,2,4,5,7,9,11],DORIAN=[0,2,3,5,7,9,10];
 /* root: MIDI note. prog: chord degrees, one per bar. motif: [step (16ths), scale degree, length in steps].
@@ -98,16 +130,16 @@ const SUITES={
     k:"x...x...x...x...",s:"....x.......x...",h:"..x...x...x...x.",x:["tick8","x.xxx.x.x.xxx.x."]},
   floor:{bpm:90,root:50,scale:MINOR,prog:[0,5,2,6],motif:[[0,0,3],[3,2,3],[6,4,2],[8,6,4],[12,4,4]],lead:"brass",chord:"strings",bass:"synth",swing:0,air:"city",spark:"siren",
     k:"x...x...x...x...",s:"....x.......x...",h:"..x...x...x...x.",x:["cow","x..x..x..x..x.x."]},
-  sort:{bpm:96,root:53,scale:MINOR,prog:[0,5,3,6],motif:[[0,0,3],[3,2,3],[6,4,2],[8,7,4],[12,4,4]],lead:"vibes",chord:"strings",bass:"808",swing:.05,air:"hum",spark:"chime",
+  sort:{bpm:108.1,root:48,scale:MINOR,prog:[0,5,3,6],motif:[[0,0,3],[3,2,3],[6,4,2],[8,7,4],[12,4,4]],lead:"vibes",chord:"strings",bass:"808",swing:.05,air:"hum",spark:"chime",
     k:"x.....x.x.......",s:"....x.......x...",h:"x.x.x.x.x.x.x.x.",x:["tick8","x...x...x...x..."]},
-  court:{bpm:85,root:45,scale:MINOR,prog:[0,3,4,0],motif:[[0,0,3],[3,4,3],[6,3,2],[8,2,4],[12,0,4]],lead:"brass",chord:"trem",bass:"upright",swing:.12,air:"hum",spark:"gong",
+  court:{bpm:77.1,root:43,scale:MINOR,prog:[0,3,4,0],motif:[[0,0,3],[3,4,3],[6,3,2],[8,2,4],[12,0,4]],lead:"brass",chord:"trem",bass:"upright",swing:.12,air:"hum",spark:"gong",
     k:"x.......x..x....",s:"....x.......x...",h:"x.x.x.x.x.x.x.x.",x:["tom","x.......x.x....."]},
-  heist:{bpm:91.87,root:50,scale:MINOR,prog:[0,0,3,4],motif:[[0,0,1],[2,2,1],[4,3,1],[6,4,2],[10,3,1],[12,2,3]],lead:"clav",chord:"stab",bass:"upright",swing:.16,air:"night",spark:"creak",
+  heist:{bpm:92,root:48,scale:MINOR,prog:[0,0,3,4],motif:[[0,0,1],[2,2,1],[4,3,1],[6,4,2],[10,3,1],[12,2,3]],lead:"clav",chord:"stab",bass:"upright",swing:.16,air:"night",spark:"creak",
     k:"x.....x...x.....",s:"............x...",h:"..x...x...x...x.",x:["tick8","x.x.x.x.x.x.x.x."]},
   /* Rush! is the one game whose band is the family: the four parts are played live in games/rush.js, and this suite only covers the scenes around it */
-  rush:{bpm:112,root:53,scale:MAJOR,prog:[0,3,4,0],motif:[[0,0,2],[2,2,2],[4,4,3],[8,5,2],[10,4,2],[12,7,4]],lead:"brass",chord:"stab",bass:"upright",swing:.08,air:"city",spark:"chime",
+  rush:{bpm:112.6,root:53,scale:MAJOR,prog:[0,3,4,0],motif:[[0,0,2],[2,2,2],[4,4,3],[8,5,2],[10,4,2],[12,7,4]],lead:"brass",chord:"stab",bass:"upright",swing:.08,air:"city",spark:"chime",
     k:"x...x...x...x...",s:"..x...x...x...xx",h:"x.x.x.x.x.x.x.x.",x:["cow","x..x..x.x..x..x."]},
-  chairs:{bpm:125,root:48,scale:MINOR,prog:[0,3,5,4],motif:[[0,4,4],[4,2,4],[8,1,4],[12,0,4]],lead:"vibes",chord:"strings",bass:"upright",swing:0,air:"hum",spark:"chime",
+  chairs:{bpm:131.2,root:50,scale:MINOR,prog:[0,3,5,4],motif:[[0,4,4],[4,2,4],[8,1,4],[12,0,4]],lead:"vibes",chord:"strings",bass:"upright",swing:0,air:"hum",spark:"chime",
     k:"x.......x.......",s:"............x...",h:"....x.......x...",x:["clock","x.......o......."]},
   ladder:{bpm:110,root:53,scale:MAJOR,prog:[0,4,3,0],motif:[[0,0,2],[2,2,2],[4,4,2],[6,6,2],[8,7,4]],lead:"chip",chord:"keys",bass:"synth",swing:.05,air:"grid",spark:"zap",
     k:"x.....x.x.......",s:"....x.......x...",h:"x.x.x.x.x.x.x.xx",x:["tick8","x..x..x.x..x..x."]},
@@ -115,8 +147,39 @@ const SUITES={
     k:"x..x..x...x.x...",s:"....x.......x...",h:"x.xxx.xxx.xxx.xx",x:["line","....x.......x.x."]},
   runback:{bpm:90,root:41,scale:MINOR,prog:[0,5,3,6],motif:[[0,0,2],[2,2,1],[3,4,3],[8,6,2],[10,4,2],[12,7,4]],lead:"brass",chord:"stab",bass:"synth",swing:.06,air:"",spark:"zap",
     k:"x...x..xx...x...",s:"....x.......x..x",h:"x.xxx.xxx.xxx.xx",x:["cow","..x...x...x..x.."]},
-  ride:{bpm:97.65,root:43,scale:DORIAN,prog:[0,3,4,0],motif:[[0,0,2],[3,2,1],[4,4,2],[8,5,1],[10,4,2],[12,7,4]],lead:"brass",chord:"stab",bass:"synth",swing:.05,air:"grid",spark:"zap",
+  ride:{bpm:97.2,root:47,scale:MINOR,prog:[0,3,4,0],motif:[[0,0,2],[3,2,1],[4,4,2],[8,5,1],[10,4,2],[12,7,4]],lead:"brass",chord:"stab",bass:"synth",swing:.05,air:"grid",spark:"zap",
     k:"x..x..x.x..x....",s:"....x.......x...",h:"x.xxx.xxx.xxx.xx",x:["line","..x...x...x..x.."]},
+  /* The holidays. While one of them has the ship, its song takes the place of the ship's own (see holiday) */
+  kwanzaa:{bpm:84.5,root:50,scale:MINOR,prog:[0,5,2,6],motif:[[0,0,3],[3,2,3],[6,4,4],[12,0,4]],lead:"flute",chord:"strings",bass:"upright",swing:0,air:"hum",spark:"chime",
+    k:"x.....x.x.......",s:"............x...",h:"................",x:["bongo","x..ox.o.x..ox.oo"]},
+  newyear:{bpm:109.1,root:50,scale:MINOR,prog:[0,5,2,6],motif:[[0,0,2],[2,2,2],[4,4,4],[8,6,4],[12,7,4]],lead:"brass",chord:"strings",bass:"synth",swing:0,air:"hum",spark:"chime",
+    k:"x...x...x...x...",s:"....x.......x...",h:"..x...x...x...x.",x:["tick8","x...x...x...x..."]},
+  dignity:{bpm:94.7,root:44,scale:MAJOR,prog:[0,3,4,0],motif:[[0,0,4],[4,2,4],[8,4,8]],lead:"brass",chord:"strings",bass:"upright",swing:0,air:"hum",spark:"chime",
+    k:"x.......x.......",s:"............x...",h:"................",x:["tom","x..............."]},
+  birthday:{bpm:106,root:46,scale:MAJOR,prog:[0,3,4,0],motif:[[0,0,2],[3,2,1],[4,4,2],[8,5,2],[10,4,2],[12,7,4]],lead:"brass",chord:"stab",bass:"upright",swing:.06,air:"hum",spark:"chime",
+    k:"x..x....x..x....",s:"....x.......x...",h:"x.x.x.x.x.x.x.x.",x:["cow","x..x..x...x.x..."]},
+  love:{bpm:66.5,root:46,scale:MAJOR,prog:[0,5,3,4],motif:[[0,4,4],[4,2,4],[8,1,4],[12,2,4]],lead:"vibes",chord:"keys",bass:"upright",swing:.08,air:"hum",spark:"chime",
+    k:"x.........x.....",s:"....x.......x...",h:"....x.......x...",x:["vinyl","................"]},
+  /* The story. Its theme was brought to the ship's own key and tempo, so the strings and the feelings in saga-stage.js can play along with it.
+     static: the gray coats and the Chair's room. The bosses: loud, lull (the soft ones, three songs in one) and showdown (the Chair) */
+  story:{bpm:92.3,root:50,scale:MINOR,prog:[0,5,2,6],motif:[[0,0,3],[3,4,3],[6,7,2],[8,6,4],[12,4,4]],lead:"brass",chord:"strings",bass:"808",swing:0,air:"",spark:"sonar",
+    k:"x.....x.x.......",s:"....x.......x...",h:"x.x.x.x.x.x.x.x.",x:["tick8","x...x...x...x..."]},
+  static:{bpm:61,root:50,scale:MINOR,prog:[0,5,3,4],motif:[[0,0,4],[4,2,4],[8,1,6]],lead:"ghost",chord:"strings",bass:"808",swing:0,air:"",spark:"deep",dark:1,
+    k:"x.........x.....",s:"............x...",h:"................",x:["heart","x.......x......."]},
+  credits:{bpm:92,root:53,scale:MINOR,prog:[0,5,2,6],motif:[[0,0,3],[3,4,3],[6,7,2],[8,6,4],[12,4,4]],lead:"brass",chord:"strings",bass:"808",swing:.05,air:"",spark:"sonar",
+    k:"x.....x.x.......",s:"....x.......x...",h:"x.x.x.x.x.x.x.x.",x:["vinyl","................"]},
+  heart:{bpm:67.5,root:50,scale:MINOR,prog:[0,5,2,6],motif:[[0,0,4],[4,2,4],[8,4,8]],lead:"flute",chord:"strings",bass:"upright",swing:0,air:"",spark:"chime",
+    k:"................",s:"................",h:"................",x:["vinyl","................"]},
+  victory:{bpm:93,root:53,scale:MAJOR,prog:[0,4,5,3],motif:[[0,0,3],[3,2,3],[6,4,2],[8,7,8]],lead:"brass",chord:"strings",bass:"808",swing:0,air:"",spark:"chime",
+    k:"x...x...x...x...",s:"....x.......x...",h:"x.x.x.x.x.x.x.x.",x:["tom","x..............x"]},
+  decision:{bpm:89,root:50,scale:MINOR,prog:[0,0,3,4],motif:[[0,0,2],[4,2,2],[8,1,4]],lead:"clav",chord:"trem",bass:"synth",swing:0,air:"",spark:"sonar",
+    k:"x.......x.......",s:"............x...",h:"..x...x...x...x.",x:["clock","x...o...x...o..."]},
+  loud:{bpm:129,root:50,scale:MINOR,prog:[0,0,5,6],motif:[[0,0,2],[2,0,1],[4,3,2],[8,4,2],[12,6,4]],lead:"brass",chord:"stab",bass:"synth",swing:0,air:"",spark:"zap",
+    k:"x...x...x...x...",s:"....x.......x...",h:"..x...x...x...x.",x:["line","..x..x..x..x..x."]},
+  lull:{bpm:60,root:50,scale:MINOR,prog:[0,5,3,4],motif:[[0,0,4],[4,4,4],[8,2,8]],lead:"vibes",chord:"strings",bass:"upright",swing:0,air:"",spark:"deep",vol:.62,
+    k:"................",s:"................",h:"................",x:["vinyl","................"]},
+  showdown:{bpm:70,root:50,scale:MINOR,prog:[0,5,3,4],motif:[[0,0,4],[4,1,4],[8,4,8]],lead:"brass",chord:"strings",bass:"808",swing:0,air:"",spark:"deep",vol:.8,
+    k:"x.......x.......",s:"............x...",h:"................",x:["tom","x..............x"]},
   racer:{bpm:90,root:45,scale:MINOR,prog:[0,5,6,3],motif:[[0,0,1],[2,3,1],[4,4,2],[7,3,1],[8,7,3],[12,4,2]],lead:"brass",chord:"stab",bass:"synth",swing:.03,air:"grid",spark:"zap",
     k:"x...x...x...x.x.",s:"....x.......x...",h:"xxx.xxx.xxx.xxxx",x:["line","..x..x..x..x..x."]}
 };
@@ -245,16 +308,18 @@ function step(now){
 }
 /* recorded beds have fewer layers than the band, so quiet scenes play them from the next room */
 const NEXTDOOR={quiet:[.42,1500],main:[.82,18000],tension:[.8,1100],after:[.6,18000]};
-function fade(c){const F=FILES[c.id],n=F&&(c.scene==="tension"&&F.suspicion?null:NEXTDOOR[c.scene])||[1,18000],t=C.currentTime;
+function fade(c){const F=FILES[c.id]&&FILES[c.id].main?FILES[c.id]:null,v=c.S.vol||1,n=F&&(c.scene==="tension"&&F.suspicion?null:NEXTDOOR[c.scene])||[1,18000],t=C.currentTime;
   c.lpf.frequency.cancelScheduledValues(t);c.lpf.frequency.setValueAtTime(c.lpf.frequency.value,t);c.lpf.frequency.exponentialRampToValueAtTime(n[1],t+1.2);
-  c.lvl.gain.cancelScheduledValues(t);c.lvl.gain.setValueAtTime(c.lvl.gain.value,t);c.lvl.gain.linearRampToValueAtTime(n[0],t+1.2);if(F)bed(c)}
+  c.lvl.gain.cancelScheduledValues(t);c.lvl.gain.setValueAtTime(c.lvl.gain.value,t);c.lvl.gain.linearRampToValueAtTime(n[0]*v,t+1.2);if(F)bed(c)}
 let bufs={};
 const BED=["main","suspicion","peak"],LAP=1.5;
 /* close the loop: the bars after the loop point are laid over the opening bars, so the repeat can't be heard */
 function lap(b,end){const sr=b.sampleRate,L=Math.round(end*sr),n=Math.min(Math.round(LAP*sr),b.length-L);if(n<sr*.2)return;for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++){const k=i/n*Math.PI/2;d[i]=d[i]*Math.sin(k)+d[L+i]*Math.cos(k)}}}
-function load(id,name){const k=id+"-"+name;if(!bufs[k]){const e=bufs[k]={b:null};e.p=fetch("music/games/"+k+".mp3?v=2").then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>C.decodeAudioData(b)).then(b=>{if(BED.includes(name))lap(b,FILES[id][name]);return e.b=b}).catch(()=>null)}return bufs[k].p}
+/* files that were replaced get a new number here */
+const V={sort:3,court:3,heist:3,chairs:3,ride:3};
+function load(id,name){const k=id+"-"+name;if(!bufs[k]){const e=bufs[k]={b:null};e.p=fetch("music/games/"+k+".mp3?v="+(V[id]||2)).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>C.decodeAudioData(b)).then(b=>{if(BED.includes(name))lap(b,FILES[id][name]);return e.b=b}).catch(()=>null)}return bufs[k].p}
 /* fetch a game's other recordings one by one while people are joining, and let go of the last game's */
-async function stock(id){Object.keys(bufs).forEach(k=>{if(k.split("-")[0]!==id)delete bufs[k]});for(const n of Object.keys(FILES[id]||{})){if(!cur||cur.id!==id)return;await load(id,n)}}
+async function stock(id){Object.keys(bufs).forEach(k=>{if(!["story",id,ask&&real(ask[0]),held&&held[0]].includes(k.split("-")[0]))delete bufs[k]});for(const n of Object.keys(FILES[id]||{})){if(!cur||cur.id!==id)return;await load(id,n)}}
 /* recorded beds: crossfade, and keep the place in the bar when the scene changes */
 function bed(c){
   const F=FILES[c.id],want=c.scene==="opening"&&F.theme?"theme":c.scene==="peak"&&F.peak?"peak":c.scene==="tension"&&F.suspicion?"suspicion":F.main?"main":null;if(!want||c.playing===want)return;c.playing=want;
@@ -265,16 +330,30 @@ function bed(c){
     s.start(go,at);
     if(c.src){const o=c.src;o.g.gain.cancelScheduledValues(now);o.g.gain.setValueAtTime(o.g.gain.value,now);o.g.gain.setValueAtTime(o.g.gain.value,go);o.g.gain.exponentialRampToValueAtTime(.0001,go+1.3);o.s.stop(go+1.4)}c.src={s,g,want,at,go}});
 }
-function go(id,scene){
-  const S=SUITES[id];if(!S)return stop();if(!ctx())return;
+/* What the page asks for, and who may answer. The ship's own song ("home") makes way for a holiday's, and a story scene can hold a song of its own:
+   until it lets go, whatever the page asks for waits underneath. stop() means silence for everybody. */
+let ask=null,held=null;
+const LOOK={newyear:"newyear",kwanzaa:"kwanzaa",mlk:"dignity",bhm:"dignity",birthday:"birthday",valentine:"love"};
+function holiday(){const E=window.GN_EDITION,K=window.GN_KWANZAA;if(!E||!E.look)return null;const l=E.look();
+  /* the candles are lit to their own song, also on the days New Year's has the ship */
+  return l==="newyear"&&K&&K.busy&&K.busy()?"kwanzaa":LOOK[l]||null}
+const real=id=>id==="home"&&holiday()||id;
+function go(id,scene){if(!SUITES[id])return stop();ask=[id,scene];tell()}
+function stop(){ask=null;halt()}
+function hold(id,scene){held=id&&SUITES[id]?[id,scene||"main"]:null;tell()}
+function tell(){if(!ask)return;const [i,sc]=held||ask;run(real(i),sc)}
+/* the holiday can change while the ship's song is playing */
+setInterval(()=>{if(cur&&ask&&!held&&ask[0]==="home"&&real("home")!==cur.id)tell()},700);
+function run(id,scene){
+  const S=SUITES[id];if(!ctx())return;
   if(cur&&cur.id===id){if(cur.scene!==scene&&cur.next!==scene)cur.next=scene;else if(cur.scene===scene)cur.next=null;return}
-  stop();echo.delayTime.value=60/S.bpm*.75;
+  halt();echo.delayTime.value=60/S.bpm*.75;
   const out=C.createGain(),lpf=C.createBiquadFilter(),lvl=C.createGain();lvl.connect(lpf);lpf.type="lowpass";lpf.frequency.value=18000;lpf.connect(out);out.connect(bus);out.gain.setValueAtTime(.0001,C.currentTime);out.gain.exponentialRampToValueAtTime(1,C.currentTime+1.2);
   cur={id,S,scene,next:null,out:lpf,end:out,lpf,lvl,n:0,t:C.currentTime+.12,t0:C.currentTime+.12,file:false};
   if(FILES[id])fade(cur);stock(id);airOn(id);
   clearInterval(timer);timer=setInterval(()=>{if(cur&&C.state==="running"){if(cur.t<C.currentTime-.5)cur.t=C.currentTime+.05;step(C.currentTime)}},50);
 }
-function stop(){airOff();if(!cur)return;const c=cur;cur=null;clearInterval(timer);const t=C.currentTime;c.end.gain.cancelScheduledValues(t);c.end.gain.setValueAtTime(Math.max(.0001,c.end.gain.value),t);c.end.gain.exponentialRampToValueAtTime(.0001,t+.7);setTimeout(()=>{if(c.src)try{c.src.s.stop()}catch(e){}c.end.disconnect()},900)}
+function halt(){airOff();if(!cur)return;const c=cur;cur=null;clearInterval(timer);const t=C.currentTime;c.end.gain.cancelScheduledValues(t);c.end.gain.setValueAtTime(Math.max(.0001,c.end.gain.value),t);c.end.gain.exponentialRampToValueAtTime(.0001,t+.7);setTimeout(()=>{if(c.src)try{c.src.s.stop()}catch(e){}c.end.disconnect()},900)}
 /* bend the bed down while a cue speaks */
 function dip(ms,to){if(!cur)return;const g=cur.end.gain,t=C.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(Math.max(.0001,g.value),t);g.linearRampToValueAtTime(to==null?.22:to,t+.12);g.setValueAtTime(to==null?.22:to,t+ms/1000);g.linearRampToValueAtTime(1,t+ms/1000+.8)}
 /* ---------- cues ---------- */
@@ -305,9 +384,10 @@ const REC={caught:["sting",1.72,3.4],gotaway:["gotaway",1.72,5.2],reveal:["sting
 let cueOut=null;
 /* secs: how long the picture stays up, if the cue belongs to one */
 function cue(id,name,secs){
+  id=real(id);
   const S=SUITES[id];if(!S||!CUES[name]||!ctx())return 0;
   if(window.GN_FX&&GN_FX.scene)GN_FX.scene(id,name);
-  const st=60/S.bpm/4,out=C.createGain(),F=FILES[id],R=name==="intro"&&F&&!F.intro?["sting",id==="home"?.15:1.2,4.2]:REC[name],rec=R&&F&&F[R[0]]?bufs[id+"-"+R[0]]:null,b=rec&&rec.b;out.gain.value=.6;out.connect(bus);
+  const st=60/S.bpm/4,out=C.createGain(),F=FILES[id],R=name==="intro"&&F&&!F.intro?["sting",id==="home"||id==="story"?.15:1.2,id==="story"?6:4.2]:REC[name],rec=R&&F&&F[R[0]]?bufs[id+"-"+R[0]]:null,b=rec&&rec.b;out.gain.value=.6;out.connect(bus);
   /* land on the beat if the bed is playing */
   let t=C.currentTime+.03;if(!b&&cur&&cur.id===id&&C.state==="running"){const q=st*2,k=(t-cur.t0)/q;t=cur.t0+Math.ceil(k)*q}
   if(cueOut&&name!=="hit"&&name!=="reward"){const o=cueOut;o.gain.cancelScheduledValues(C.currentTime);o.gain.setValueAtTime(o.gain.value,C.currentTime);o.gain.linearRampToValueAtTime(.0001,C.currentTime+.25)}
@@ -321,9 +401,9 @@ function cue(id,name,secs){
   setTimeout(()=>out.disconnect(),(len+4)*1000);
   return len;
 }
-return {go,cue,stop,
+return {go,cue,stop,hold,
   /* get a suite's recordings ready before anything plays */
-  prep(id){if(ctx())Object.keys(FILES[id]||{}).forEach(n=>load(id,n))},
+  prep(id,names){id=real(id);if(ctx())(names||Object.keys(FILES[id]||{})).forEach(n=>load(id,n))},
   has:id=>!!SUITES[id],unlock:ctx,playing:()=>cur&&{id:cur.id,scene:cur.next||cur.scene},
   /* what is playing now, for the story's music (saga-stage.js): the note it is built on (0 is C), major or minor, the length of a beat, and how far into the music we are, in seconds */
   clock(){if(!cur||C.state!=="running")return null;const now=C.currentTime,r=cur.src,q=r&&BEAT[cur.id]&&BEAT[cur.id][r.want]||60/cur.S.bpm,rec=r&&r.want!=="theme"&&r.go<=now;return {id:cur.id,root:cur.S.root%12,major:cur.S.scale===MAJOR,q,pos:rec?r.at+now-r.go:now-cur.t0}},

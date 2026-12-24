@@ -51,7 +51,7 @@ const CINE=window.GN_CINE||{play(){return 0},stop(){},playing(){return false}};
 const SCORE=window.GN_SCORE||{go(){},cue(){return 0},stop(){},has(){return false},unlock(){},volume(){}};
 const AV=window.GN_AV||null;
 const MISSION=window.GN_MISSION||null;
-const TW=window.GN_TWISTS||null,BEATS=window.GN_BEATS||null,TOUR=window.GN_TOUR||null,CPU=window.GN_CPU||null,GO=window.GN_GO||null,SAGA=window.GN_SAGA||null,SAVE=window.GN_SAVE||null,UP=window.GN_UP||null,MINI=window.GN_MINI||null,SIDE=window.GN_SIDE||null;
+const TW=window.GN_TWISTS||null,BEATS=window.GN_BEATS||null,TOUR=window.GN_TOUR||null,CPU=window.GN_CPU||null,GO=window.GN_GO||null,SAGA=window.GN_SAGA||null,SAVE=window.GN_SAVE||null,KEEP=window.GN_KEEP||null,UP=window.GN_UP||null,MINI=window.GN_MINI||null,SIDE=window.GN_SIDE||null;
 const TUT=window.GN_TUT||{play(){},stop(){},has(){return false},playing(){return false}};
 /* everybody tries the controls on their own phone before the first round of a game (walk.js) */
 const WALK=window.GN_WALK||{init(){},gate(){return false},act(){},pub(){return null},stop(){},phone(){},open(){},close(){},has(){return false},playing(){return false}};
@@ -992,7 +992,7 @@ function resumeRoom(h){
   ch=channelFor(H.code,"host");
   ch.on("presence",{event:"sync"},()=>{noteJoins();renderHost()})
     .on("presence",{event:"join"},()=>broadcast())
-    .on("broadcast",{event:"hello"},()=>broadcast());
+    .on("broadcast",{event:"hello"},()=>{broadcast();if(KEEP&&H&&H.phase==="lobby"&&H.tour&&H.tour.done)KEEP.tell(H.tour.saga)});
   Object.keys(EV).forEach(k=>ch.on("broadcast",{event:k},({payload})=>EV[k](payload||{})));
   ch.subscribe(status=>{
       if(status==="SUBSCRIBED"){setConn(true);ch.track({host:true});broadcast()}
@@ -1786,6 +1786,7 @@ function startPlayer(pin,me){
     .on("broadcast",{event:"gobar"},({payload})=>paintGo((payload||{}).b))
     .on("broadcast",{event:"mini"},({payload})=>{if(payload&&"m" in payload)paintMini(payload.m)})   // without m it is another phone's tap
     .on("broadcast",{event:"keep"},({payload})=>{if(SAVE)SAVE.keep((payload||{}).x)})   // the family's progress, for safekeeping
+    .on("broadcast",{event:"book"},({payload})=>{if(KEEP&&KEEP.got(payload)&&P)renderPlayer()})   // the night, to make a graphic novel or a cartoon of
     .on("broadcast",{event:"closed"},()=>{if(P){P.closed=true;paintGo(null);paintMini(null);WALK.close();renderPlayer()}})
     .on("broadcast",{event:"tell"},({payload})=>{const p=payload||{},s=P&&P.state;if(s&&p.pid===P.pid&&PLUG[s.game]&&PLUG[s.game].onTell)PLUG[s.game].onTell(p.data)})   // TV -> this phone only
     .on("broadcast",{event:"mic"},({payload})=>{const p=payload||{};if(P&&p.pid===P.pid&&window.GN_MICS)GN_MICS.answer(p.s)})   // the TV answers this phone's microphone (saga-mics.js)
@@ -2198,7 +2199,7 @@ var Music=(function(){
   }
   const SHIP=window.GN_SHIP;
   function scene(){
-    if(!on||mode==="player")return [null,0];
+    if(!on||mode==="player"||KEEP&&KEEP.playing())return [null,0];
     if(mode==="host"&&H&&!vis("vSetup")&&!vis("vHome")){
       const g=H.game,ph=H.phase;
       if(ph==="lobby")return ["lobby",0.4];
@@ -2233,7 +2234,7 @@ var Music=(function(){
     btn.hidden=mode==="player";
     btn.setAttribute("aria-pressed",String(on));btn.title=on?"Turn music off (M)":"Turn music on (M)";
     let [track,vol]=unlocked?scene():[null,0];
-    const pt=unlocked?part():null;SCORE.volume((window.__gnAnnTalking?0.3:1)*(SAGA&&SAGA.hush?SAGA.hush():1));
+    const pt=unlocked?part():null;SCORE.volume((window.__gnAnnTalking?0.3:1)*(SAGA&&SAGA.hush?SAGA.hush():1)*(KEEP&&KEEP.playing()?0:1));
     if(unlocked&&MINI&&MINI.playing()){track=null;const b=MINI.bed();if(on&&b)SCORE.go(b[0],b[1]);else SCORE.stop()}   /* a mini game brings its own music, or silence */
     else if(pt){track=null;if(on)SCORE.go(H.game,pt);else SCORE.stop()}
     else if(track==="theme"&&SCORE.FILES&&SCORE.FILES.home){track=null;if(SHIP&&SHIP.filming&&SHIP.filming())SCORE.stop();else if(on)SCORE.go("home",SHIP&&SHIP.playing()?"opening":vis("vHome")?"main":"quiet");else SCORE.stop()}
@@ -2327,6 +2328,7 @@ if(CPU)CPU.init({get H(){return H},get mode(){return mode},GAMES,PLUG,AV,FX,EV,e
   busy:()=>$("vHost").hidden||dealing||!!(GO&&GO.voting())||H.revealing||CINE.playing()||TUT.playing()||WALK.playing()||!!(LEAGUE&&LEAGUE.playing())||!!document.querySelector("dialog[open]")});
 if(UP)UP.init({get H(){return H},PLUG,AV,FX,el,shuffle,whoKey,avOf,people,phones,broadcast,renderHost});
 {const MA={get H(){return H},get mode(){return mode},humans:people,phones,AV,FX,CINE,shuffle,whoKey,broadcast,renderHost,music:()=>Music.sync(),tell:m=>{if(ch)ch.send({type:"broadcast",event:"mini",payload:{m}}).catch(()=>{})}};if(MINI)MINI.init(MA);if(window.GN_PARTY)GN_PARTY.init(MA)}
+if(KEEP)KEEP.init({people:()=>H?people():[],AV,FX,quiet:()=>Music.sync(),send:(event,payload)=>{if(ch&&mode==="host")ch.send({type:"broadcast",event,payload}).catch(()=>{})}});
 WALK.init({get H(){return H},get mode(){return mode},FX,store,people,whoKey,broadcast,name:g=>GAMES[g].name,face:(p,m)=>avEl(p.av,m,"sm",p.name),after:()=>{renderHost();Music.sync()}});
 if(TOUR)TOUR.init({people,CPU,cfg,get H(){return H},get mode(){return mode},GAMES,PLUG,AV,FX,CINE,el,store,shuffle,phones,whoKey,leaderList,saveHost,broadcast,renderHost,hostDeal,launch:launchTrip,
   tellMic:(pid,s)=>{if(ch&&H)ch.send({type:"broadcast",event:"mic",payload:{pid,s}}).catch(()=>{})},

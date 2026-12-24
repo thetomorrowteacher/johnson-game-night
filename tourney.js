@@ -375,6 +375,7 @@ function phone(v,s,me){
   if(!res&&s.phase!=="lobby"&&o.tw)v.append(el("p",{class:"tw-line"},el("b",{text:o.tw[0]+". "}),document.createTextNode(o.tw[1])));
   if(res&&t&&t.next)v.append(el("p",{class:"sub",text:"Next stop: "+t.next+". It starts by itself, so keep your phone handy."}));
   if((res||s.phase==="lobby")&&t&&t.rows.length)v.append(el("div",{class:"panel lb-panel"},el("h3",{text:t.done?"The family trip · final standings":"The family trip"}),A.leaderList(t.rows,{me,max:8})));
+  if(s.phase==="lobby"&&t&&t.done){const k=window.GN_KEEP&&GN_KEEP.phone();if(k)v.insertBefore(k,v.querySelector(":scope>.row"))}
 }
 
 /* ---------- the first question of the night ---------- */
@@ -404,7 +405,7 @@ function showPick(want){
   /* a trip from before, and everything the family has done so far */
   const old=waiting();if(old&&!!old.t.season===(want==="season")){const t=old.t,left=t.n-t.log.length,b=mk("button","trip-on");b.type="button";b.append(mk("b","","Keep going"),mk("span","",(t.season?"Your episode":"Your trip")+": "+(left?left+(left===1?" stop":" stops")+" left of "+t.n:"one last scene")+(board(t)[0]?". "+board(t)[0].name+" is ahead.":"")));b.onclick=goOn;box.append(b)}
   const done=progress();
-  if(hasS)box.append(slot);box.append(row,note,one);if(want==="season"&&window.GN_KEEP&&GN_KEEP.button){const b=GN_KEEP.button();if(b)box.append(b)}setMode(hasS&&want==="season"?"season":"free");pick.append(bg,crew,box);document.body.append(pick);
+  if(hasS)box.append(slot);box.append(row,note,one);setMode(hasS&&want==="season"?"season":"free");pick.append(bg,crew,box);document.body.append(pick);
   document.addEventListener("keydown",keys,true);if(done)box.append(done);setTimeout(()=>{if(pick)(pick.querySelector(".trip-on")||row.children[1]).focus({preventScroll:true})},60);A.FX.play("swoosh");
 }
 /* who is ahead: trip points first, then this game's score */

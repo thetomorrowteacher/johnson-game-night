@@ -172,6 +172,9 @@ Every game is played until about three chances are gone, on a trip and in free p
 - `saga-stage.js`: the story's sounds (made in code, plus `sfx.js`), effects on canvas, and the painted places.
 - `saga-rec.js`: records the TV tab to a file on that computer, and short voice clips from phones. Clips go to the TV only and are gone when it closes.
 - `saga-voices.js`: which lines have a recorded voice. Put clips in `voice/cast/<id>.mp3` and run `node tools/saga-lines.js --write`. `node tools/saga-lines.js coral` prints one person's lines.
+- `keep.js` (`GN_KEEP`): after the last stop, the family makes a graphic novel or a cartoon of the night. It writes each night down as it happens (scenes, decisions, how the stops went; the last 20 nights, in `gn-keep` on that device), `book()` picks the moments, and `open()` is the maker. The TV sends the night to the phones (`book`), so every phone makes its own; nothing goes to a server. `row()` is the pair of buttons after a trip, `button()` the shelf on the season card, `playing()` is true while the maker, the reader or the player is open.
+- `keep-art.js` draws the pictures for both: figures, places, balloons, captions, three looks. `keep-comic.js` lays out pages (tall and wide, again when the screen turns) and writes the PDF. `keep-toon.js` paints the cartoon as a function of time, tall or wide, and saves it by recording it once while it plays.
+- A new kind of scene shows up by itself if it goes through `scene()` or `ask()`. A shot that needs its own picture gets one in `frames()`.
 - The season lives in the `saga` drawer of `GN_SAVE`. Things are kept by name, because a player's id changes when a trip is picked up again.
 - `node tools/check-saga.js` checks that nothing is missing and every line fits.
 

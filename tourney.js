@@ -311,7 +311,7 @@ function tripPanel(){const t=T();if(!t)return null;return el("div",{class:"panel
 function lobbyTop(main){
   const t=T();if(!t)return false;
   if(t.done){const b=board(t);main.append(el("p",{class:"eyebrow",text:"The trip is over"}),el("p",{class:"big-msg",text:b[0]?b.length>1&&b[1].pts===b[0].pts?"It's a tie at the top!":b[0].name+" wins the trip!":"Home safe"}),tripPanel(),
-    el("p",{class:"sub",text:"Go again? The whole crew is still on board."}),el("div",{class:"row trip-again"},...[3,5,7].map(n=>el("button",{class:"btn-felt",type:"button",text:n+" stops",onclick:()=>start(n,t.season)})),el("button",{class:"btn-chalk btn-small",type:"button",text:"Pick one game",onclick:end})));return true}
+    el("p",{class:"sub",text:"Go again? The whole crew is still on board."}),el("div",{class:"row trip-again"},...[3,5,7].map(n=>el("button",{class:"btn-felt",type:"button",text:n+" stops",onclick:()=>start(n,t.season)})),el("button",{class:"btn-chalk btn-small",type:"button",text:"Pick one game",onclick:end})));const k=t.season&&window.GN_KEEP&&GN_KEEP.row();if(k)main.append(k);return true}
   main.append(el("p",{class:"eyebrow",text:"The family trip · Stop "+(t.i+1)+" of "+t.n}),el("p",{class:"big-msg",text:open()?"Grab your phones!":G(t.plan[t.i]).name}));if(open())main.append(el("p",{class:"sub",text:"Once the crew is in, everybody votes on where we go first."}));return false;
 }
 /* A question for the whole room, answered on any phone (go.js). */
@@ -368,6 +368,7 @@ function phone(v,s,me){
   if(!res&&s.phase!=="lobby"&&o.tw)v.append(el("p",{class:"tw-line"},el("b",{text:o.tw[0]+". "}),document.createTextNode(o.tw[1])));
   if(res&&t&&t.next)v.append(el("p",{class:"sub",text:"Next stop: "+t.next+". It starts by itself, so keep your phone handy."}));
   if((res||s.phase==="lobby")&&t&&t.rows.length)v.append(el("div",{class:"panel lb-panel"},el("h3",{text:t.done?"The family trip · final standings":"The family trip"}),A.leaderList(t.rows,{me,max:8})));
+  if(s.phase==="lobby"&&t&&t.done){const k=window.GN_KEEP&&GN_KEEP.phone();if(k)v.insertBefore(k,v.querySelector(":scope>.row"))}
 }
 
 /* ---------- the first question of the night ---------- */

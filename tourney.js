@@ -16,7 +16,7 @@ window.GN_TOUR=(function(){
 "use strict";
 let A=null;
 /* three chances, plus the crew's Extra Heart upgrade */
-const UP=()=>window.GN_UP&&GN_UP.ready()?window.GN_UP:null,SV=()=>window.GN_SAVE||null;
+const UP=()=>window.GN_UP&&GN_UP.ready()?window.GN_UP:null,SV=()=>window.GN_SAVE||null,GR=()=>window.GN_GEAR&&GN_GEAR.ready()?window.GN_GEAR:null;
 const full=()=>3+(UP()?Math.min(2,UP().crew("heart")):0);
 const TW=()=>window.GN_TWISTS||null,LV=()=>window.GN_LIVES||null;
 /* minutes on one game before the next win ends the stop, by the length of the trip */
@@ -129,7 +129,7 @@ function settle(){
   if(won===true)r.cleared=(r.cleared||0)+1;
   if(r.ch)LV().lose(r.ch,HANDS[H.game]());
   if(SV()&&H.level)SV().played(H.game,H.level.id,won);
-  if(UP())UP().earn(won,top>0?H.roster.filter(p=>gain(p.pid)===top).map(p=>p.pid):[],TW()?TW().xp():1);r.from=Object.assign({},H.scores);
+  const best=top>0?H.roster.filter(p=>gain(p.pid)===top).map(p=>p.pid):[],ranked=UP()?UP().earn(won,best,TW()?TW().xp():1):[];if(GR())GR().round({won,top:best,up:ranked||[]});r.from=Object.assign({},H.scores);
   const t=T();if(!t||t.done||H.game!==t.plan[t.i]||t.stop!=="play")return;
   if(won===false){t.stop=r.hearts>0?"retry":"out";if(t.stop==="out"&&r.cleared)finishStop(true);return}
   if(!stayed(t)&&(won===true?r.hearts>0:r.ch&&!LV().out(r.ch).length)){t.stop="more";return}
@@ -237,7 +237,7 @@ function moreChances(){const H=A.H,t=T();H.run.hearts=H.run.max=full();if(t)t.st
 function moveOn(){finishStop(false);onward()}
 function nextRound(){side("round",()=>pickLevel(()=>then("round",()=>A.hostDeal())))}
 function finale(){
-  const H=A.H,t=T();t.done=true;t.end=Date.now();const b=board(t);H.run=null;A.goLobby(H.game);
+  const H=A.H,t=T();t.done=true;t.end=Date.now();if(GR())GR().trip(!!t.season);const b=board(t);H.run=null;A.goLobby(H.game);
   const w=b.filter(r=>b[0]&&r.pts===b[0].pts);A.FX.confetti(200);
   A.CINE.play("win",{game:H.game,eyebrow:t.n+" stops, one champion",title:w.length===1?w[0].name+" takes the trip!":w.length?w.map(r=>r.name).join(" and ")+" share it!":"Home safe",sub:"And everybody made it back. Even the cat.",who:w.map(r=>({av:r.av,name:r.name})),mood:"power",sahab:"win",sound:A.FX.isOn()});
 }
@@ -366,6 +366,7 @@ const crewGame=g=>{const p=A.PLUG[g];return p&&p.won?p.crew!==false:["flaugin","
 /* ---------- on the phones ---------- */
 function pub(){const H=A.H,t=T(),r=H.run;return {h:r&&(crewGame(H.game)||r.own)?r.hearts:null,m:r&&r.max||3,won:r?r.won:null,ch:LV()?LV().pub(chOf()):null,lv:H.level?{name:H.level.name,say:H.level.say,place:H.level.place||null}:null,tw:TW()&&H.phase!=="lobby"?TW().pub():null,t:t?{n:t.n,i:t.i,stop:t.stop,story:storyOut()||undefined,done:t.done,open:open()&&H.phase==="lobby"||undefined,next:t.plan[t.i+1]&&t.stop==="won"?G(t.plan[t.i+1]).name:"",rows:board(t).slice(0,12).map(p=>[p.name,p.av,p.pts,p.wins,t.log.length])}:null}}
 function phone(v,s,me){
+  v.querySelectorAll(":scope>.gl-mine,:scope>.tw-line").forEach(n=>n.remove()); /* Buckets keeps its pad on the screen between updates, so these would pile up */
   const o=s.tour;if(!o)return;const t=o.t,res=s.phase==="result";
   if(s.phase==="lobby"&&t&&!t.done)v.prepend(el("p",{class:"eyebrow",text:"The family trip · Stop "+(t.i+1)+" of "+t.n}));
   if(o.ch&&LV()){const m=(s.roster||[]).find(p=>p.name===me),q=m&&LV().mine(o.ch,m.pid);if(q)v.prepend(q)}

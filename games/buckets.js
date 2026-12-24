@@ -436,18 +436,21 @@ function fire(raw,ax){
   const s=K.P&&K.P.state,x=s&&s.ext;if(!x||performance.now()<ready)return;
   if(s.phase==="warm"){
     if(!norm[way]||tries.length){tries.push(raw);const m=tries.slice().sort((a,b)=>a-b)[Math.floor(tries.length/2)];norm[way]=m;if(tries.length>=3){put("norm",norm);tries=[]}}
-    warmN++;ready=performance.now()+700;K.act("shot",{r:+(raw/norm[way]).toFixed(3),ax:+ax.toFixed(2),ready:warmN>=(pad&&pad.goal||3)?1:0});shotFx(raw/norm[way]);paint(s);return;
+    warmN++;ready=performance.now()+700;K.act("shot",{r:+(raw/norm[way]).toFixed(3),ax:+ax.toFixed(2),ready:warmN>=(pad&&pad.goal||3)?1:0});shotFx(raw/norm[way],ax,s);paint(s);return;
   }
   const q=x.set;if(s.phase!=="shoot"||!q||!q.open||q.over||!q.lanes.includes(K.P.pid)||left(x)<=0)return;
   if(!norm[way])norm[way]=way==="flick"?20:2.2;
   ready=performance.now()+(q.kind==="race"?450:700);if(sent.id!==q.id)sent={id:q.id,n:0};sent.n=Math.max(sent.n,q.thrown[K.P.pid]||0)+1;
-  const r=raw/norm[way];K.act("shot",{r:+r.toFixed(3),ax:+ax.toFixed(2)});shotFx(r);paint(s);
+  const r=raw/norm[way];K.act("shot",{r:+r.toFixed(3),ax:+ax.toFixed(2)});shotFx(r,ax,s);paint(s);
 }
 function left(x){const q=x.set;if(!q.balls)return 99;return q.balls-Math.max(q.thrown[K.P.pid]||0,sent.id===q.id?sent.n:0)}
-function shotFx(r){pad.r=r;K.FX.play("shoot");K.FX.vibrate(25);const b=pad.ball;b.classList.remove("gone");void b.offsetWidth;b.classList.add("gone")}
+/* the Smart Ball Dock (gear.js): how far off that was, in words and as a mark on the meter. It never helps the shot itself */
+const docked=s=>((s.gearNow||{})[K.P.pid]||[])[2]==="dock";
+function reading(e,ax,a){const n=Math.round(Math.abs(e)*100),side=Math.abs(ax)<.35?"":(Math.abs(ax)>.6?"Too far ":"A little ")+(ax<0?"left":"right");return (n<2?"Perfect power.":n+"% too "+(e<0?"soft":"hard")+(Math.abs(e)<=a?", close enough.":"."))+(side?" "+side+".":" Straight.")}
+function shotFx(r,ax,s){const x=s.ext,w=s.phase==="warm",e=r/ideal(PLANETS[w?"earth":x.story].g,!w&&x.set?x.set.D:SPOTS.three.D)-1;pad.say=reading(e,ax,w?HELP.easy:x.a);if(pad.r!=null)pad.old=[pad.r].concat(pad.old).slice(0,3);pad.r=r;K.FX.play("shoot");K.FX.vibrate(25);const b=pad.ball;b.classList.remove("gone");void b.offsetWidth;b.classList.add("gone")}
 function makePad(){
-  const ball=el("button",{type:"button",class:"bk-ball","aria-label":"The ball. Hold it and flick your phone, or swipe up"},el("span",{text:"Hold"})),msg=el("p",{class:"big-msg"}),sub=el("p",{class:"sub"}),meter=el("div",{class:"bk-meter","aria-hidden":"true"},el("u"),el("i")),pipsBox=el("div"),swap=el("button",{type:"button",class:"btn-chalk btn-small"}),note=el("p",{class:"status on-felt"});
-  const box=el("div",{class:"bk-pad"},pipsBox,msg,sub,el("div",{class:"bk-hold"},meter,ball),note,swap);
+  const ball=el("button",{type:"button",class:"bk-ball","aria-label":"The ball. Hold it and flick your phone, or swipe up"},el("span",{text:"Hold"})),msg=el("p",{class:"big-msg"}),sub=el("p",{class:"sub"}),meter=el("div",{class:"bk-meter","aria-hidden":"true"},el("u"),el("i")),pipsBox=el("div"),swap=el("button",{type:"button",class:"btn-chalk btn-small"}),note=el("p",{class:"status on-felt"}),dock=el("p",{class:"bk-dock",role:"status"},el("img",{alt:"",width:"224",height:"224"}),el("span"));for(let n=0;n<3;n++)meter.append(el("s"));
+  const box=el("div",{class:"bk-pad"},pipsBox,msg,sub,el("div",{class:"bk-hold"},meter,ball),dock,note,swap);
   let y0=[];const pt=e=>[performance.now(),e.clientX,e.clientY];
   ball.addEventListener("pointerdown",e=>{e.preventDefault();held=true;y0=[pt(e)];try{ball.setPointerCapture(e.pointerId)}catch(_){}ball.classList.add("on")});
   ball.addEventListener("pointermove",e=>{if(held){y0.push(pt(e));if(y0.length>40)y0.shift()}});
@@ -456,13 +459,14 @@ function makePad(){
   /* without a pointer: one press is one normal shot for this world */
   ball.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&!e.repeat){e.preventDefault();const s=K.P.state,x=s.ext,D=x.set?x.set.D:SPOTS.three.D;if(!norm[way])norm[way]=2.2;fire(norm[way]*(s.phase==="warm"?1:ideal(PLANETS[x.story].g,D))*(.75+Math.random()*.5),0)}});
   swap.onclick=()=>{if(way==="swipe"){tries=[];askMotion()}else{way="swipe";put("way","swipe");tries=[];pad.note="";K.renderPlayer()}};
-  return {box,ball,msg,sub,meter,pipsBox,swap,noteEl:note,note:"",r:null};
+  return {box,ball,msg,sub,meter,pipsBox,swap,noteEl:note,note:"",r:null,dock,say:"",old:[]};
 }
 const mark=r=>Math.max(2,Math.min(98,(Math.log2(Math.max(.2,r))+1.7)/3*100));
 /* Refresh the pad in place: rebuilding it would drop the thumb that is holding the ball. */
 function paint(s){
   const x=s.ext,q=x.set,me=K.P.pid,p=pad,L=PLANETS[x.story],D=q&&s.phase==="shoot"?q.D:SPOTS.three.D,want=ideal(L.g,D),last=x.last[me],a=s.phase==="warm"?HELP.easy:x.a;
   const u=p.meter.children[0],i=p.meter.children[1],lo=mark(want*(1-a)),hi=mark(want*(1+a));u.style.bottom=lo+"%";u.style.height=(hi-lo)+"%";i.hidden=p.r==null;if(p.r!=null)i.style.bottom=mark(p.r)+"%";
+  {const d=docked(s);p.dock.hidden=!d||!p.say;if(d){const g=s.gearNow[me][1];if(p.dock.firstChild.getAttribute("src")!==g)p.dock.firstChild.src=g;p.dock.lastChild.textContent=p.say}[...p.meter.querySelectorAll("s")].forEach((m,n)=>{m.hidden=!d||p.old[n]==null;if(!m.hidden)m.style.bottom=mark(p.old[n])+"%"})}
   p.pipsBox.textContent="";p.ball.firstChild.textContent=way==="swipe"?"Swipe up":"Hold";p.swap.hidden=!hasMotion;p.swap.textContent=way==="swipe"?"Flick the phone instead":"Swipe instead";p.noteEl.textContent=p.note;p.noteEl.hidden=!p.note;
   const how=way==="swipe"?"Swipe up on the ball. Faster is harder.":"Hold the ball with your thumb and flick the phone like a jump shot. Grip it tight!";let live=true;
   if(s.phase==="warm"){const n=Math.min(p.goal,warmN);p.msg.textContent=n>=p.goal?"You're ready!":n?p.goal-n+" more":"Warm up";p.sub.textContent=n>=p.goal?"Keep shooting until tip off.":p.goal===3?"Take 3 of your normal shots. "+how:"Take one to loosen up. "+how}
@@ -490,8 +494,8 @@ function renderPlayer(v,s){
       else{v.append(el("p",{class:"big-msg",text:"Your phone is the ball"}),el("p",{class:"sub",text:"You'll hold it tight and flick it like a jump shot. Turn on motion so the game can feel it."}),el("button",{class:"btn-big",text:"Turn on motion",onclick:askMotion}),el("button",{class:"btn-chalk btn-small",text:"I'd rather swipe",onclick:()=>{way="swipe";put("way","swipe");K.renderPlayer()}}));return}
     }
     if(!pad)pad=makePad();
-    if(s.phase==="warm"&&warmRound!==s.round){warmRound=s.round;warmN=0;pad.r=null;tries=[];pad.goal=need()}
-    if(pad.set!==(x.set&&x.set.id))pad.r=null;
+    if(s.phase==="warm"&&warmRound!==s.round){warmRound=s.round;warmN=0;pad.r=null;pad.say="";pad.old=[];tries=[];pad.goal=need()}
+    if(pad.set!==(x.set&&x.set.id)){pad.r=null;pad.say="";pad.old=[]}
     pad.phase=s.phase;pad.set=x.set&&x.set.id;v.append(pad.box);paint(s);return;
   }
   if(s.phase==="shoot"&&x.set.kind==="call"&&x.call.who===me){

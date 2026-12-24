@@ -88,7 +88,7 @@ async function deal(ids){
   const c=K.cfg(ID),order=K.shuffle(ids),r=await K.api({action:"dealCards",code:K.H.code,hostToken:K.H.hostToken,game:ID,cards:Object.fromEntries(K.H.roster.map(p=>[p.pid,{ok:1}]))});
   K.H.round=r.round;stop();const races=[],heats=Math.ceil(order.length/RC.CAP),lv=K.H.level&&TR[K.H.level.id]?K.H.level.id:"",own=pickOf(c.track),what=lv&&(trip()||level()||TR[own]||own==="random")?lv:own,tracks=courses(what);seen(tracks);if(K.H.level&&what!==lv&&tracks.length){const l=window.GN_PLUGINS[ID].levels.find(l=>l.id===tracks[0]);if(l)K.H.level=l}
   tracks.forEach((t,n)=>{const o=order.slice(n*3%order.length).concat(order.slice(0,n*3%order.length));for(let h=0;h<heats;h++){const crew=o.filter((_,i)=>i%heats===h),grid=crew.slice();if(c.fill!=="off")for(let i=0;grid.length<RC.CAP;i++)grid.unshift("cpu"+i);races.push({track:t,crew,grid,heat:heats>1?h+1:0})}});
-  const pts={},best={};order.forEach(p=>{pts[p]=0;best[p]=0});K.H.ext={up:{},picks:{},offer:{},order,races,n:0,laps:+c.laps||3,chill:c.tough!=="regular",skill:Math.max(0,Math.min(2,+c.drones||0)),cup:CUPS[what]?CUPS[what].name:what==="tour"?"The Grand Tour":"",ready:{},eye:{},pts,best,last:null,many:Math.max(...races.map(q=>q.crew.filter(p=>!bot(p)).length))>4};
+  const pts={},best={};order.forEach(p=>{pts[p]=0;best[p]=0});K.H.ext={up:{},picks:{},offer:{},order,races,n:0,laps:+c.laps||3,chill:c.tough!=="regular",skill:Math.max(0,Math.min(2,+c.drones||0)),cup:CUPS[what]?CUPS[what].name:what==="tour"?"The Grand Tour":"",even:!GEAR()||GEAR().even(),ready:{},eye:{},pts,best,last:null,many:Math.max(...races.map(q=>q.crew.filter(p=>!bot(p)).length))>4};
   if(GN_LIVES.on(c))Object.assign(K.H.ext,{ch:GN_LIVES.make(order.map(p=>({id:p,name:K.nameOf(p)})),GN_TOUR.full()),fill:c.fill!=="off",sets:1,set:0,place:{}});
   order.forEach(p=>stock(p,1+(UPG()&&!bot(p)?UPG().has(p,"racer-crew"):0)));
   if(!wire&&window.GN_LINK)wire=GN_LINK.host((pid,s)=>K.tell(pid,s),(pid,t)=>input(pid,t));
@@ -107,7 +107,9 @@ function bolt(p,k){const x=X();if(!x.picks||!x.picks[p]||!(x.offer[p]||[]).inclu
 const picking=()=>{const x=X();return !!x.picks&&x.order.some(p=>x.picks[p]>0&&!bot(p)&&here(p))};
 /* the drones get to the garage too, so they keep up */
 const crewKit=x=>{const o=Object.assign({},x.up);if(x.up)x.races[x.n].grid.filter(cpu).forEach((p,i)=>{const u=o[p]={};for(let n=0;n<=Math.min(x.n,8);n++){const k=UK[(i*5+n*(i%2?1:5)+K.H.round)%6];u[k]=Math.min(3,(u[k]||0)+1)}});return o};
-const perks=race=>{const u=UPG(),o={};if(u)race.crew.forEach(p=>{if(!bot(p))o[p]={fuel:u.has(p,"racer-tank"),bubble:u.has(p,"racer-bubble")}});return o};
+/* what somebody carries for driving (gear.js) counts in a race for fun. For a cup or on a trip everybody gets the same ship */
+const GEAR=()=>window.GN_GEAR&&GN_GEAR.ready()?GN_GEAR:null;
+const perks=race=>{const u=UPG(),g=X().even?null:GEAR(),o={};race.crew.forEach(p=>{if(!bot(p))o[p]={fuel:u?u.has(p,"racer-tank"):0,bubble:u?u.has(p,"racer-bubble"):0,gear:g?g.tool(p,"drv"):""}});return o};
 const kitOf=(u,all)=>el("span",{class:"sr-kit"},...UK.filter(k=>all||u&&u[k]).map(k=>{const n=u&&u[k]||0,i=el("span",{title:UPS[k].name,"aria-label":UPS[k].name+" "+n},icon(k),el("b",{text:n>1||all?n:""}));return i}));
 let bt=0;function tell(){if(bt)return;bt=setTimeout(()=>{bt=0;if(K.H&&K.H.game===ID)K.broadcast()},300)}
 function onAct(p){
@@ -204,7 +206,7 @@ function finish(){
 const isGP=x=>x.races.some(q=>q.track!==x.races[0].track);
 const rank=x=>x.order.slice().sort((a,b)=>GN_LIVES.left(x.ch,b)-GN_LIVES.left(x.ch,a)||x.pts[b]-x.pts[a]||(x.best[a]||1e9)-(x.best[b]||1e9));
 function pub(){
-  const x=X();if(!x)return null;const race=x.races[Math.min(x.n,x.races.length-1)],o={order:x.order,ready:x.ready,many:x.many,n:x.n,of:x.races.length,track:race.track,crew:race.crew,laps:x.laps,chill:x.chill,pts:x.pts,cup:x.cup};
+  const x=X();if(!x)return null;const race=x.races[Math.min(x.n,x.races.length-1)],o={order:x.order,ready:x.ready,many:x.many,n:x.n,of:x.races.length,track:race.track,crew:race.crew,laps:x.laps,chill:x.chill,pts:x.pts,cup:x.cup,even:x.even?1:undefined};
   if(["gear","between"].includes(K.H.phase)){o.up=x.up;o.picks=x.picks;o.offer=x.offer}
   if(K.H.phase==="race"&&x.many){const f=infos(race);o.grid=race.grid.map(p=>[p,f[p].name,f[p].av,f[p].color,f[p].up])}if(["between","result"].includes(K.H.phase)&&x.last)o.last=x.last.map(q=>[q.id,q.name,+q.end.toFixed(1),q.pts]);return o;
 }

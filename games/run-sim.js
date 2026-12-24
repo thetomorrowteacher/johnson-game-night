@@ -24,9 +24,9 @@ const moverAt=(m,t)=>{const a=(1-Math.cos(t/m.T*Math.PI*2))/2;return [m.x0+m.ax*
 function make(o){
   const stage=ST.get(o.stage),L=stage.L,A=L.arena,G=L.grav||stage.grav||1,DEF=stage.boss,MAX=o.lives||LIVES,U=(p,k)=>((o.ups||{})[p.pid]||{})[k]||0;
   const S={t:0,ev:[],stage,L,A,G,players:{},order:o.order.slice(),bots:[],balls:[],steps:[],stars:[],haz:[],recs:L.recs.map(r=>({x:r[0],y:r[1]})),gate:0,cam:{x:6,y:1,hw:12,vx:0,vy:0,vw:0},boost:0,wipes:0,lives:MAX,max:MAX,over:false,boss:null,won:0,done:false,chill:!!o.chill,magnet:!!o.magnet,shake:0,wind:0,pull:0};
-  o.order.forEach((pid,i)=>{S.players[pid]={pid,power:o.power[pid]||"build",st:i<CAP?"on":"bench",x:1.5+(i%CAP)*.9,y:0,vx:0,vy:0,face:1,on:null,coy:0,buf:0,cd:0,shield:0,smash:0,inv:1.5,rec:0,bops:0,saves:0,oops:0,time:0,bt:0,bossCd:0,run:0,safe:[1.5,0],in:{x:0,h:0,j:0,p:0},sj:0,sp:0};refresh(S.players[pid])});
+  o.order.forEach((pid,i)=>{S.players[pid]={pid,power:o.power[pid]||"build",tool:(o.tool||{})[pid]||"",g:0,rush:0,st:i<CAP?"on":"bench",x:1.5+(i%CAP)*.9,y:0,vx:0,vy:0,face:1,on:null,coy:0,buf:0,cd:0,shield:0,smash:0,inv:1.5,rec:0,bops:0,saves:0,oops:0,time:0,bt:0,bossCd:0,run:0,safe:[1.5,0],in:{x:0,h:0,j:0,p:0},sj:0,sp:0,sg:0};refresh(S.players[pid])});
   /* upgrades people earned: skin (hits you shrug off until the next gate), dbl (a second jump), quick (powers), pop (bubbles), cat (Sahab's stars) */
-  function refresh(p){p.skin=U(p,"tough");p.dj=U(p,"double")}
+  function refresh(p){p.g=p.tool?1:0;p.skin=U(p,"tough");p.dj=U(p,"double")}
   const P=S.players,all=()=>S.order.map(p=>P[p]),on=()=>all().filter(p=>p.st==="on"),up=()=>all().filter(p=>p.st!=="bench"),bench=()=>all().filter(p=>p.st==="bench");
   const ev=(k,x,y,pid)=>S.ev.push([k,x,y,pid]);
   L.bots.forEach(([k,x,y,a,b])=>S.bots.push({k,x,y,y0:y,a:a==null?x:a,b:b==null?x:b,v:-1,t:x%3,vy:0}));
@@ -40,13 +40,13 @@ function make(o){
   function hurt(p,free){
     if(p.st!=="on"||!free&&!low(p)&&(p.inv>0||inShield(p.x,p.y+.7)))return;
     if(!free&&!low(p)&&p.skin>0){p.skin--;p.inv=1.6;p.vy=8;p.vx=-p.face*6;p.on=null;p.up=0;ev("tough",p.x,p.y+.8,p.pid);return}
-    const fell=low(p);p.st="bub";p.bt=0;p.vx=p.vy=0;p.on=null;p.shield=p.smash=0;p.slam=0;p.y=Math.max(p.y,p.safe[1]-4);
+    const fell=low(p);p.st="bub";p.bt=0;p.vx=p.vy=0;p.on=null;p.shield=p.smash=p.rush=0;p.slam=0;p.y=Math.max(p.y,p.safe[1]-4);
     if(!free){p.oops++;if(!S.chill)p.rec=Math.max(0,p.rec-3);S.shake=.3}
     ev(free?"left":fell?"fall":"hurt",p.x,p.y,p.pid);
   }
   function drop(p,x,y){p.st="on";p.x=x;p.y=y+.05;p.vx=0;p.vy=5;p.inv=2;p.on=null;p.bt=0;p.still=.4;p.lx=p.x;p.ly=p.y}
   function spot(p){const f=front();return f?f.safe:p.safe}
-  function swap(outP,inP){const s=outP.st==="on"&&outP.on&&outP.on.k==="ground"?[outP.x,outP.y]:spot(outP);outP.st="bench";outP.on=null;S.order.splice(S.order.indexOf(outP.pid),1);S.order.push(outP.pid);inP.sj=inP.in.j;inP.sp=inP.in.p;drop(inP,s[0],s[1]);ev("tag",s[0],s[1],inP.pid)}
+  function swap(outP,inP){const s=outP.st==="on"&&outP.on&&outP.on.k==="ground"?[outP.x,outP.y]:spot(outP);outP.st="bench";outP.on=null;S.order.splice(S.order.indexOf(outP.pid),1);S.order.push(outP.pid);inP.sj=inP.in.j;inP.sp=inP.in.p;inP.sg=inP.in.g||0;drop(inP,s[0],s[1]);ev("tag",s[0],s[1],inP.pid)}
   function breakBot(b,p,how){b.dead=1;if(p&&how!=="shield")p.bops++;ev("break",b.x,b.y+.5,p&&p.pid)}
   function hitBoss(p,x,y){const b=S.boss;if(!b||!b.open||b.hp<=0||p.bossCd>0)return false;p.bossCd=.5;p.bops++;b.hp--;b.flash=.2;S.shake=.3;ev("bosshit",x,y,p.pid);if(easy()&&!b.half&&b.hp>0&&b.hp<=b.max/2){b.half=1;if(S.lives<MAX){S.lives++;ev("heart",x,y)}}if(b.hp<=0){b.mode="dead";b.open=0;b.t=0;b.fakes=null;S.won=S.t;S.balls=[];S.haz=[];S.wind=S.pull=0;S.bots.forEach(q=>{if(q.k==="scrap"&&!q.dead)breakBot(q)});ev("bossdown",b.cx,A.y+3)}else if(--b.take<=0)go("think");return true}
   /* where the boss can be hit right now */
@@ -54,10 +54,20 @@ function make(o){
 
   function power(p){
     const q=p.power;if(p.cd>0)return;p.cd=POWERS[q].cd*(S.boost>0?.3:1)*(1-.15*U(p,"quick"));p.cd0=p.cd;ev("power",p.x,p.y+.8,p.pid);
-    if(q==="build"){const air=!p.on;const x=air?p.x+clamp(p.vx*.12,-.8,.8):p.x+p.face*2.2,y=air?p.y-.35:p.y+1.5;S.steps.push({k:"step",x:x-1.5,w:3,y,h:.3,t:4.8});if(air&&p.vy<0)p.vy=Math.max(p.vy,-4);S.bots.forEach(b=>{if(!b.dead&&near(b.x,x,1.8)&&near(b.y+.5,y,.9))breakBot(b,p)})}
+    if(q==="build")layStep(p);
     if(q==="shield")p.shield=2.8;
     if(q==="smash"){if(p.on){p.smash=.34;p.vx=p.face*17}else{p.smash=1.5;p.slam=1;p.vy=-27;p.vx*=.3}}
-    if(q==="ball")S.balls.push({x:p.x+p.face*.5,y:p.y+1,vx:p.face*13+p.vx*.3,vy:3.5,t:2.4,pid:p.pid});
+    if(q==="ball")toss(p);
+  }
+  function layStep(p){const air=!p.on;const x=air?p.x+clamp(p.vx*.12,-.8,.8):p.x+p.face*2.2,y=air?p.y-.35:p.y+1.5;S.steps.push({k:"step",x:x-1.5,w:3,y,h:.3,t:4.8});if(air&&p.vy<0)p.vy=Math.max(p.vy,-4);S.bots.forEach(b=>{if(!b.dead&&near(b.x,x,1.8)&&near(b.y+.5,y,.9))breakBot(b,p)})}
+  function toss(p){S.balls.push({x:p.x+p.face*.5,y:p.y+1,vx:p.face*13+p.vx*.3,vy:3.5,t:2.4,pid:p.pid})}
+  /* the thing they carry (gear.js): one go, and another at every gate and at the boss. It never does more than a power does */
+  function gear(p){
+    const q=p.tool,out=p.st==="bub";if(!q||p.g<1||out&&q!=="recover")return;
+    if(q==="recover"){const o=up().filter(b=>b!==p&&b.st==="bub"&&Math.hypot(b.x-p.x,b.y-p.y)<8);if(!out&&!o.length)return;   /* nobody to help yet: keep it */
+      p.g=0;if(out){const s=spot(p);drop(p,s[0],s[1])}o.forEach(b=>{p.saves++;ev("save",b.x,b.y,p.pid);const s=b.y<p.y+4?[b.x,b.y]:spot(b);drop(b,s[0],s[1])})}
+    else{p.g=0;if(q==="shield")p.shield=Math.max(p.shield,2.2);if(q==="step")layStep(p);if(q==="ball")toss(p);if(q==="dash"){p.rush=.24;p.inv=Math.max(p.inv,.4);p.slam=0;p.smash=0;if(!p.on)p.vy=Math.max(p.vy,2)}}
+    ev("gear",p.x,p.y+.8,p.pid);
   }
   const boxes=()=>L.solids,solidNow=s=>!s.gone&&beatOn(s,S.t),floors=()=>[...L.solids,...thin.filter(solidNow),...movers,...S.steps,...(cat.mode==="board"&&cat.deck?[cat.deck]:[])];
 
@@ -65,6 +75,7 @@ function make(o){
   function body(p,w,hold,dt,fl,t){
     const ice=p.on&&p.on.ice;
     if(p.smash>0&&!p.slam){p.vx=p.face*17;p.vy=Math.max(p.vy,-1)}
+    else if(p.rush>0){p.vx=p.face*15;p.vy=Math.max(p.vy,-1)}
     else{const want=w*RUN,turn=want*p.vx<0,a=(p.on?ice?want?11:5:turn?70:want?42:46:want?30:16)*dt;p.vx+=clamp(want-p.vx,-a,a)}
     /* whatever carries you keeps carrying you through the jump */
     if(p.on)p.carry=(p.on.dx||0)/dt+(p.on.v||0);else if(p.carry)p.x+=p.carry*dt;
@@ -90,8 +101,9 @@ function make(o){
     if(p.on)p.dj=U(p,"double");
     if(i.j!==p.sj){p.sj=i.j;if(!p.on&&p.coy<=0&&p.dj>0&&!p.slam&&!p.still){p.dj--;p.vy=JUMP*.92;p.up=1;ev("double",p.x,p.y,p.pid)}else p.buf=.13}
     if(i.p!==p.sp){p.sp=i.p;power(p)}
+    if((i.g||0)!==p.sg){p.sg=i.g||0;gear(p)}
     p.still=Math.max(0,(p.still||0)-dt);const w=p.still?0:clamp(i.x,-1,1);if(Math.abs(w)>.15)p.face=w<0?-1:1;
-    if(p.smash>0)p.smash-=dt;if(p.slam&&p.smash<=0)p.slam=0;
+    if(p.smash>0)p.smash-=dt;if(p.rush>0)p.rush-=dt;if(p.slam&&p.smash<=0)p.slam=0;
     const was=!!p.on,x0=p.x;p.jumped=0;const land=body(p,w,i.h,dt,fl,S.t);if(p.jumped)ev("jump",x0,p.y,p.pid);
     p.x=Math.min(p.x,Math.max(x0,S.cam.x+S.cam.hw-.5));
     if(land){
@@ -139,7 +151,7 @@ function make(o){
     return false;
   }
   function bubble(p,dt){
-    p.bt+=dt;const f=front(),n=up().filter(q=>q.st==="bub").indexOf(p),tx=(f?f.x-1.2:S.cam.x-2.5)-n*1.35,ty=(f?f.y:S.cam.y)+3.4-(n%2)*.7,k=Math.min(1,dt*1.5);p.x+=(tx-p.x)*k;p.y+=(ty-p.y)*k+Math.sin(S.t*3+p.x)*.006;
+    p.bt+=dt;if((p.in.g||0)!==p.sg){p.sg=p.in.g||0;gear(p);if(p.st==="on")return}const f=front(),n=up().filter(q=>q.st==="bub").indexOf(p),tx=(f?f.x-1.2:S.cam.x-2.5)-n*1.35,ty=(f?f.y:S.cam.y)+3.4-(n%2)*.7,k=Math.min(1,dt*1.5);p.x+=(tx-p.x)*k;p.y+=(ty-p.y)*k+Math.sin(S.t*3+p.x)*.006;
     if(p.bt>.5)for(const q of on())if(Math.hypot(q.x-p.x,q.y+.6-p.y-.6)<1.35){q.saves++;ev("save",p.x,p.y,q.pid);return drop(p,p.x,p.y)}
     const b=bench();if(b.length&&p.bt>1.4)return swap(p,b[0]);
     if(on().length&&p.bt>4.5-1.3*U(p,"pop")){const s=spot(p);ev("pop",s[0],s[1],p.pid);drop(p,s[0],s[1])}
@@ -245,7 +257,7 @@ function make(o){
       if(!b.dead&&inShield(b.x,b.y+.5))breakBot(b,null,"shield");
     }
     const fl=floors();
-    for(const p of all()){if(p.st==="on")walk(p,dt,fl);else if(p.st==="bub")bubble(p,dt);else{p.sj=p.in.j;p.sp=p.in.p}}
+    for(const p of all()){if(p.st==="on")walk(p,dt,fl);else if(p.st==="bub")bubble(p,dt);else{p.sj=p.in.j;p.sp=p.in.p;p.sg=p.in.g||0}}
     for(const b of S.balls){b.t-=dt;b.vy-=30*dt;b.x+=b.vx*dt;const y0=b.y;b.y+=b.vy*dt;const s=b.vy<0&&fl.find(q=>b.x>q.x&&b.x<q.x+q.w&&y0-.25>=q.y-.2&&b.y-.25<=q.y);if(s){b.y=s.y+.25;b.vy=9.5;ev("bounce",b.x,b.y)}
       const w=boxes().find(q=>b.x>q.x&&b.x<q.x+q.w&&b.y<q.y-.05&&b.y>q.y-q.h);if(w){b.vx*=-1;b.x+=b.vx*dt*2}
       const p=P[b.pid];for(const q of S.bots)if(!q.dead&&Math.hypot(q.x-b.x,q.y+.5-b.y)<.85){breakBot(q,p);b.vx*=.98}
@@ -282,7 +294,7 @@ function make(o){
   /* a saved run: everybody comes back on the last solid ground they stood on */
   function load(o){
     ["t","gate","boost","wipes","won","order","recs","bots","boss","lives"].forEach(k=>{if(o[k]!==undefined)S[k]=o[k]});
-    S.order.forEach(id=>{const p=P[id];Object.assign(p,o.players[id],{on:null,shield:0,smash:0,slam:0,in:{x:0,h:0,j:0,p:0},sj:0,sp:0});if(p.st==="on")drop(p,p.safe[0],p.safe[1])});
+    S.order.forEach(id=>{const p=P[id];Object.assign(p,o.players[id],{on:null,shield:0,smash:0,slam:0,rush:0,in:{x:0,h:0,j:0,p:0},sj:0,sp:0,sg:0});if(p.st==="on")drop(p,p.safe[0],p.safe[1])});
     S.bots=S.bots.filter(b=>b.k!=="scrap");if(S.boss&&S.boss.mode!=="dead"&&S.boss.mode!=="enter")go("think");
     Object.assign(S.cam,o.cam);const f=front();if(f){cat.x=f.x-1.7;cat.y=f.y}cat.next=S.t+20;
   }

@@ -162,6 +162,19 @@ Every game is played until about three chances are gone, on a trip and in free p
 - Stack and Secret Agenda keep the list in `H.run.ch`, from hand to hand (`HANDS` in `tourney.js`).
 - "How it ends" in a game's settings turns this off. On a trip, after `STAY` minutes on one game the next win ends the stop, and any phone can say "Fly on" after a win.
 
+## Equipment and rewards (gear.js)
+
+Everybody carries one thing for each kind of game: action (Run It Back), puzzles (Locked In), driving (Space Racer, Ride Out) and hoops (Buckets). It's chosen on the phone under "Your gear" in the lobby, or on the screen before a game that uses it.
+
+- **Nobody needs a certain hero.** The 12 shared tools are open to everybody. The 17 signature pieces (Ennis's Mainframe Gauntlet, Esse's AR Glasses...) each do exactly what one of those tools does. Everybody starts with something in each slot, so nobody has to choose before they can play. No level needs a tool, nothing is ever sold, and no tool gives points or an answer.
+- **What a tool does lives in its game**: `games/run-sim.js` (once at every gate, on the third button), `games/locked.js` (`useGear`, once a room), `games/race-sim.js` and `games/ride-ar.js` (a trade: more of one thing, less of another), `games/buckets.js` (it only tells you how far off a shot was). Computer players use the same rules. Card, word and deduction games have none.
+- **Fair races**: on a trip or in a cup, Space Racer puts everybody on factory settings (`GN_GEAR.even()`).
+- **Rewards** come from `GN_GEAR.round()` after every round and `GN_GEAR.trip()` at the end of a trip or an episode, both called in `tourney.js`. Six badges, and six family finds that each come home once. Every reward says what it is, who got it and why.
+- **Research tokens** open somebody else's piece or a new shell for one you have. That changes the look, never the strength. A new player starts with one.
+- **Three places**: your quarters (what you carry), the Legacy Vault (finds, badges, the crew's gear, also on the TV from the home screen and the lobby) and the Simulation Chamber ("Try it").
+- Saved on the TV in the drawer `gear` (`save.js`). Pictures are Dot's: `tools/gear-art.py` makes `gear/*.webp`. Never flip or redraw them.
+- `node tools/run-check.js <stage> 1,2,4 - gear` plays Run It Back with tools in every hand. Leave off `gear` to compare.
+
 ## Season mode: a tournament is an episode
 
 `saga.js` (`GN_SAGA`) puts a story over a trip: cold open, decisions, time trips, side quests, reality splits, an ending and credits. Free play never uses it. `tourney.js` calls `begin`, `between` and `finale` and waits for their promises.

@@ -85,7 +85,7 @@ function rider(o){
   box.addEventListener("contextmenu",e=>e.preventDefault());box.addEventListener("touchmove",e=>e.preventDefault(),{passive:false});
   const COL=["#ff3ea5","#35f0ff","#ffffff"],GOLD=["#ffd23a","#fff8d8"];
   function shoot(t,L){
-    const R=view.room(),q=RD.aim(ride,t,L.dir,R,Object.assign({},dead,ghost),S.sensor?6.5:8);if(window.GN_FX)GN_FX.vibrate(8);
+    const R=view.room(),q=RD.aim(ride,t,L.dir,R,Object.assign({},dead,ghost),(S.sensor?6.5:8)+kit[1]);if(window.GN_FX)GN_FX.vibrate(8);
     if(!q){view.beam(L.dir.map(v=>v*7),"#8ff4ff");cross.classList.remove("hot");return}
     const p=RD.where(q,t,R);view.beam(p,q.k==="spark"?"#ffe27a":"#8ff4ff");hits[q.id]=(hits[q.id]||0)+1;
     if(q.k==="node"){view.hit(q.id);view.burst(p,COL,6,1.6);pop(p,"+4")}else{ghost[q.id]=t;view.burst(p,q.k==="spark"||q.k==="cat"?GOLD:COL,q.k==="cat"?30:18,2.6);pop(p,q.k==="cat"?"Got Sahab!":"+"+({bug:10,fly:15,spark:5}[q.k]))}
@@ -104,7 +104,9 @@ function rider(o){
     if(moves>>m.i&1){mvB.firstChild.style.width="100%";return}const on=m.k==="left"?L.roll>.24:m.k==="right"?L.roll<-.24:m.k==="up"?L.pitch>.6:L.pitch<-.5;mvAt=Math.max(0,mvAt+(on?dt:-dt*.6));mvB.firstChild.style.width=clamp(mvAt/.55,0,1)*100+"%";
     if(mvAt>.55){moves|=1<<m.i;mv.classList.add("ok");mvT.textContent="Nice! +10";if(window.GN_FX){GN_FX.play("accept");GN_FX.vibrate(40)}send(true)}
   }
-  return {say,el:hud,
+  /* what a kit from gear.js trades: [time between zaps, how much wider the circle catches] */
+  const KIT={boost:[215,-1.4],handling:[330,2]};let kit=[260,0];
+  return {say,el:hud,kit(k){kit=KIT[k]||[260,0];cross.dataset.kit=k||""},
     set(r,keep){ride=r;hits={};moves=0;dead={};ghost={};lineI=0;mvN=-1;lastPts=0;pts.textContent="0";line.textContent="";line.classList.remove("in");if(keep){hits=Object.assign({},keep.hits);moves=keep.moves||0;lineI=ride.lines.filter(l=>l[0]<keep.t).length}},
     /* what the TV says: who got what, the shield, the hearts */
     news(s,me,names){
@@ -118,8 +120,8 @@ function rider(o){
     frame(t,dt,paused){
       if(!ride)return;T=t;const q=update(dt),L=look(q);view.cam.quaternion.set(...q);const broke=view.draw(t,{dt,quat:view.cam.quaternion.clone(),fov:fov(box.clientWidth,box.clientHeight),dead:Object.assign({},ghost,dead),calm,live:true,boss:this.state||0});
       if(broke>2&&window.GN_FX&&!paused){GN_FX.vibrate(30)}
-      if(!paused){if((quick||fire&&!S.dragged)&&performance.now()-fireAt>260){quick=false;fireAt=performance.now();shoot(t,L)}lean4(t,L,dt);send(false)}
-      const over=RD.aim(ride,t,L.dir,view.room(),Object.assign({},dead,ghost),6.5);cross.classList.toggle("hot",!!over);guide(t,L);
+      if(!paused){if((quick||fire&&!S.dragged)&&performance.now()-fireAt>kit[0]){quick=false;fireAt=performance.now();shoot(t,L)}lean4(t,L,dt);send(false)}
+      const over=RD.aim(ride,t,L.dir,view.room(),Object.assign({},dead,ghost),6.5+kit[1]);cross.classList.toggle("hot",!!over);guide(t,L);
       if(o.lines&&lineI<ride.lines.length&&t>=ride.lines[lineI][0]){line.textContent=ride.lines[lineI++][1];line.classList.add("in");clearTimeout(this.lt);this.lt=setTimeout(()=>line.classList.remove("in"),4200)}
       hurtT=Math.max(0,hurtT-dt*1.8);red.style.opacity=hurtT*.55;
     },

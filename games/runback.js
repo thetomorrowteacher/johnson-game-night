@@ -17,6 +17,8 @@ const UPS=[
   {id:"runback-pop",icon:"◌",name:"Pop Out",say:"Run It Back: your bubble pops sooner",max:2},
   {id:"runback-cat",icon:"★",name:"Good Cat",say:"Run It Back: Sahab brings stars more often",max:2}],up=id=>window.GN_UP&&GN_UP.ready()?id:null;
 const upsOf=ids=>{const o={};if(up(1))ids.forEach(p=>{const w=K.H.roster.find(q=>q.pid===p);if(!w||w.cpu)return;UPS.forEach(u=>{const n=GN_UP.has(p,u.id);if(n)(o[p]=o[p]||{})[u.id.slice(8)]=n})});return o};
+/* the thing everybody carries (gear.js). Settled when the run starts */
+const GEAR=()=>window.GN_GEAR&&GN_GEAR.ready()?GN_GEAR:null,toolsOf=ids=>GEAR()?Object.fromEntries(ids.map(p=>[p,GEAR().tool(p,"act")])):{};
 const clock=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
 
 /* ---------- on the TV ---------- */
@@ -40,15 +42,15 @@ function onAct(p){
   if(p.type==="gear"&&K.H.phase==="gear"&&POWERS[p.power]){x.power[p.pid]=p.power;if(!x.ready[p.pid])K.FX.play("pop");x.ready[p.pid]=1;tell();K.renderHost()}
 }
 function input(pid,t){
-  if(!S||!S.players[pid]||typeof t!=="string")return;const [a,h,j,p]=t.split("|").map(Number);if(![a,h,j,p].every(Number.isFinite))return;
-  if(!heard[pid]){const m=S.players[pid];m.sj=j;m.sp=p}
-  heard[pid]=performance.now();S.input(pid,{x:Math.max(-1,Math.min(1,a)),h:h?1:0,j,p});
+  if(!S||!S.players[pid]||typeof t!=="string")return;const [a,h,j,p,g=0]=t.split("|").map(Number);if(![a,h,j,p,g].every(Number.isFinite))return;
+  if(!heard[pid]){const m=S.players[pid];m.sj=j;m.sp=p;m.sg=g}
+  heard[pid]=performance.now();S.input(pid,{x:Math.max(-1,Math.min(1,a)),h:h?1:0,j,p,g});
 }
 function begin(){if(X()&&K.H.phase==="gear")K.setPhase("run")}
 /* a run starts when its phase does: a new world, then 3, 2, 1 once the cut scene is over */
 function setup(){
   const x=X(),k=K.H.round+"."+K.H.code;if(simKey===k&&S)return;simKey=k;heard={};vents=[];steps={};hush();
-  S=SIM.make({order:x.order,power:x.power,stage:x.stage,chill:x.chill,magnet:x.magnet,lives:x.max,ups:x.ups});S.lives=x.lives;S.cpus={};K.H.roster.forEach(p=>{if(p.cpu)S.cpus[p.pid]=1});tip={t:0,s:""};if(back){S.load(back);back=null}goAt=0;acc=0;
+  S=SIM.make({order:x.order,power:x.power,tool:toolsOf(x.order),stage:x.stage,chill:x.chill,magnet:x.magnet,lives:x.max,ups:x.ups});S.lives=x.lives;S.cpus={};K.H.roster.forEach(p=>{if(p.cpu)S.cpus[p.pid]=1});tip={t:0,s:""};if(back){S.load(back);back=null}goAt=0;acc=0;
   if(view)view.start(S,infos());cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(loop);
 }
 const infos=()=>Object.fromEntries(X().order.map(p=>{const av=window.GN_AV.norm(K.avOf(p).av,K.nameOf(p));return [p,{av,name:K.nameOf(p),color:window.GN_AV.color(av),fam:window.GN_AV.isFamily(av)}]}));
@@ -61,7 +63,7 @@ function loop(now){
   if(!goAt&&!busy&&view&&view.el.isConnected){goAt=now+2400;[3,2,1].forEach((n,i)=>setTimeout(()=>{if(S){big(String(n),650);K.FX.play("tick")}},i*800))}
   if(goAt&&goAt!==1&&now>=goAt){goAt=1;big("GO!",900);K.FX.play("whistle")}
   if(goAt===1&&!busy){
-    for(const p in heard){const quiet=now-heard[p],i=S.players[p].in;if((i.x||i.h)&&quiet>(wire&&wire.up(p)?700:2600))S.input(p,{x:0,h:0,j:i.j,p:i.p})}
+    for(const p in heard){const quiet=now-heard[p],i=S.players[p].in;if((i.x||i.h)&&quiet>(wire&&wire.up(p)?700:2600))S.input(p,{x:0,h:0,j:i.j,p:i.p,g:i.g})}
     acc+=dt;while(acc>=1/60){acc-=1/60;for(const p in S.cpus)S.input(p,CPU.think(S,p));S.step(1/60)}
     events(now);feet(now);if(S.over&&!S.overAt)S.overAt=now;
   }
@@ -73,7 +75,7 @@ function loop(now){
 }
 /* what each phone needs to know, several times a second when the straight line is open */
 function push(){
-  const x=X();let news=0;S.order.forEach(p=>{const m=S.players[p];if(wire)wire.post(p,JSON.stringify([m.st,+m.cd.toFixed(1),m.cd0||1,m.rec,S.boost>0?1:0]));if(x.st[p]!==m.st){x.st[p]=m.st;news=1}x.rec[p]=m.rec;x.bops[p]=m.bops;x.saves[p]=m.saves});
+  const x=X();let news=0;S.order.forEach(p=>{const m=S.players[p];if(wire)wire.post(p,JSON.stringify([m.st,+m.cd.toFixed(1),m.cd0||1,m.rec,S.boost>0?1:0,m.g]));if(x.st[p]!==m.st){x.st[p]=m.st;news=1}x.rec[p]=m.rec;x.bops[p]=m.bops;x.saves[p]=m.saves});
   x.time=S.t;x.wipes=S.wipes;if(x.lives!==S.lives){x.lives=S.lives;news=1}if(news)tell();
 }
 /* ---------- what it sounds like. Recordings from sfx/run.mp3 (see sfx.js), and the small built-in sounds until those have loaded ---------- */
@@ -92,6 +94,7 @@ const HEAR={
   jump:()=>rec("jump",.13,wob()),double:()=>rec("jump",.2,1.35),land:()=>rec("land",.2,wob()),
   drum:()=>rec(feel()[4]||"bounce",.5,wob(.08)),spring:()=>rec("bounce",.5,1),crumble:()=>rec("crumble",.4,wob()),tough:()=>rec("shield",.4,1.4),boost:()=>rec("chime",.5),star:()=>rec("chime",.3,1.25),
   power:pid=>pid&&S.players[pid]&&S.players[pid].power==="shield"&&rec("shield",.45),blink:()=>rec("glitch-warble",.3),wave:()=>rec("shock",.3,wob()),spit:()=>rec("thud",.35,1.4),
+  gear:pid=>rec(S.players[pid]&&S.players[pid].tool==="shield"?"shield":"chime",.4,1.2),
   slam:pid=>pid?0:rec("thud",.75,wob(.08)),aim:()=>rec("warn",.35),hot:()=>rec("chime",.4,.8),
   bosshit:()=>{voice(.4,1.3,{len:.5});return 0}
 };
@@ -114,6 +117,7 @@ function events(now){
     if(k==="gate"){big("Gate "+S.gate,1100);K.cue("reward","accept")}
     else if(k==="tag")big("Tag! "+K.nameOf(pid)+"'s in",1000);
     else if(k==="tough"){if(view)view.burst(x,y,["#ffd23a","#fff"],10,5)}
+    else if(k==="gear"){if(view)view.burst(x,y,["#7df0ff","#c08bff","#fff"],14,6);const c=ui&&ui.chips&&ui.chips[pid];if(c&&c.g){c.g.classList.remove("go");void c.g.offsetWidth;c.g.classList.add("go")}}
     else if(k==="double"){if(view)view.burst(x,y,["#9fe6ff","#fff"],6,3)}
     else if(k==="wipe")big(S.lives===1?"Last chance!":S.lives+" chances left",1400);
     else if(k==="heart"){big("One chance back",1100);K.FX.play("accept")}
@@ -151,14 +155,14 @@ function hud(){
   ui.bar.hidden=!!b;ui.boss.hidden=!b;
   if(b)ui.hp.style.width=Math.max(0,b.hp/b.max*100)+"%";else{if(f)ui.fill.style.width=Math.min(100,Math.max(0,f.x/end*100))+"%"}
   const tot=S.order.reduce((a,p)=>a+S.players[p].rec,0);ui.tot.textContent=tot+(tot===1?" record":" records")+" · "+clock(S.t);
-  S.order.forEach(p=>{const c=ui.chips[p],m=S.players[p];if(!c)return;c.n.textContent=m.rec;if(c.st!==m.st){c.st=m.st;c.d.className="rb-chip "+m.st;c.s.textContent=m.st==="bub"?"In a bubble":m.st==="bench"?"Up next":""}});
+  S.order.forEach(p=>{const c=ui.chips[p],m=S.players[p];if(!c)return;c.n.textContent=m.rec;if(c.g)c.g.classList.toggle("used",!m.g);if(c.st!==m.st){c.st=m.st;c.d.className="rb-chip "+m.st;c.s.textContent=m.st==="bub"?"In a bubble":m.st==="bench"?"Up next":""}});
 }
 function renderHost(main,side){
   const x=X(),ph=K.H.phase;if(!x)return;
   if(ph==="gear"){
     const n=x.order.filter(p=>x.ready[p]).length;
     main.append(el("p",{class:"eyebrow",text:"Stage "+(stageNo(x.stage)+1)+" of "+ST.LIST.length+" · "+stageOf(x).name}),el("p",{class:"big-msg",text:"Pick your power"}),el("p",{class:"sub",text:"Everybody gets one. Choose it on your phone."}),
-      el("div",{class:"rb-gear"},...x.order.map(p=>{const q=POWERS[x.power[p]],d=el("div",{class:x.ready[p]?"on":""},K.pic(p,x.ready[p]?"power":"idle"),el("b",{text:K.nameOf(p)}),el("span",{text:x.ready[p]?q.name:"Choosing…"}));d.style.setProperty("--p",q.c);return d})),
+      el("div",{class:"rb-gear"},...x.order.map(p=>{const q=POWERS[x.power[p]],d=el("div",{class:x.ready[p]?"on":""},K.pic(p,x.ready[p]?"power":"idle"),el("b",{text:K.nameOf(p)}),el("span",{text:x.ready[p]?q.name:"Choosing…"}),GEAR()?GEAR().chip(p,"act"):null);d.style.setProperty("--p",q.c);return d})),
       el("button",{class:"btn-big",text:n<x.order.length?"Start anyway":"Let's run",onclick:begin}));
     if(window.GN_RUN3D&&!view&&!noView)GN_RUN3D.load().then(v=>{view=v;noView=!v;if(K.H&&K.H.game===ID)K.renderHost()});
     side.append(el("div",{class:"panel"},el("h3",{text:"How it goes"}),el("ul",{class:"turn-log"},...["Everybody runs together. Fall behind and you ride in a bubble.","Touch a teammate's bubble to pop them out.",x.max+" chances. You lose one when everybody's in a bubble at once.",x.order.length>SIM.CAP?"Eight run at a time. The rest tag in when somebody gets bubbled, and at every gate.":"Sahab runs with you. That cat is a springboard and a hoverboard.",x.magnet?"You won Magnet Pull last time: records fly to you.":"Beat "+stageOf(x).boss.name+" to win Magnet Pull for the next run."].map(t=>el("li",{text:t})))));return;
@@ -168,7 +172,7 @@ function renderHost(main,side){
     if(!view){main.append(el("p",{class:"big-msg",text:"Building "+stageOf(x).name+"…"}));GN_RUN3D.load().then(v=>{view=v;noView=!v;if(K.H&&K.H.game===ID)K.renderHost()});return}
     ui={chips:{}};ui.zone=el("b");ui.tip=el("span");ui.fill=el("u");ui.hp=el("u");ui.tot=el("b");ui.lives=el("b",{class:"rb-lives",role:"img"});ui.big=el("div",{class:"rb-big","aria-live":"polite"});
     const L=stageOf(x).L;ui.bar=el("i",{class:"ck-bar rb-bar"},ui.fill,...L.gates.slice(1).map(g=>{const d=el("em");d.style.left=g/L.arena.a*100+"%";return d}));ui.boss=el("i",{class:"ck-bar rb-hp"},ui.hp);
-    const chips=el("div",{class:"rb-chips"},...x.order.map(p=>{const n=el("b",{text:"0"}),s=el("small"),d=el("span",{class:"rb-chip"},K.pic(p,"idle","sm"),el("span",{text:K.nameOf(p)}),n,s);ui.chips[p]={d,n,s,st:""};return d}));
+    const chips=el("div",{class:"rb-chips"},...x.order.map(p=>{const n=el("b",{text:"0"}),s=el("small"),g=GEAR()?GEAR().chip(p,"act"):null,d=el("span",{class:"rb-chip"},K.pic(p,"idle","sm"),el("span",{text:K.nameOf(p)}),n,g,s);ui.chips[p]={d,n,s,g,st:""};return d}));
     main.append(el("div",{class:"rpg-stage bk"},el("div",{class:"bk-hud"},el("div",{class:"bk-title"},ui.zone,ui.tip),el("div",{class:"bk-title rb-mid"},ui.bar,ui.boss,el("div",{class:"rb-line"},ui.lives,ui.tot))),view.el,el("div",{class:"rpg-foot"},chips,el("button",{class:"btn-chalk btn-small",text:"End the run",onclick:()=>finish(false)}))));
     view.el.querySelectorAll(".rb-big").forEach(n=>n.remove());view.el.append(ui.big);setup();hud();return;
   }
@@ -184,12 +188,12 @@ function renderHost(main,side){
 }
 
 /* ---------- on the phone ---------- */
-let pad=null,line=null,lineRound=0,me={x:0,h:0,j:0,p:0},stat=null,sentAt=0,sentT="",late=0;
+let pad=null,line=null,lineRound=0,me={x:0,h:0,j:0,p:0,g:0},stat=null,sentAt=0,sentT="",late=0;
 function connect(s){
   if(!window.GN_LINK||!GN_LINK.can||(line&&lineRound===s.round))return;if(line)line.stop();lineRound=s.round;
   line=GN_LINK.phone(sig=>K.act("rtc",{s:sig}),m=>{try{const a=JSON.parse(m);const was=stat&&stat[0];stat=a;if(was==="on"&&a[0]==="bub")K.FX.vibrate([40,40,80]);if(was&&was!=="on"&&a[0]==="on")K.FX.vibrate(60);paint()}catch(e){}},()=>paint());line.start();
 }
-const say=()=>[me.x.toFixed(2),me.h,me.j,me.p].join("|");
+const say=()=>[me.x.toFixed(2),me.h,me.j,me.p,me.g].join("|");
 /* straight to the TV when we can; otherwise through the room, which takes about ten messages a second */
 function send(force){
   const t=say(),now=performance.now();if(line&&line.post(t)){sentT=t;return}
@@ -198,27 +202,28 @@ function send(force){
 setInterval(()=>{if(!pad||!pad.box.isConnected)return;if(line&&line.up)send();else if((me.x||me.h)&&performance.now()-sentAt>1000)send(true)},70);
 function makePad(){
   const knob=el("i"),zone=el("div",{class:"rb-zone",role:"application","aria-label":"Slide your thumb left or right to run"},el("span",{text:"◀"}),el("div",{class:"rb-ring"},knob),el("span",{text:"▶"}));
-  const jump=el("button",{type:"button",class:"rb-jump",text:"Jump"}),name=el("span"),fill=el("u"),pow=el("button",{type:"button",class:"rb-pow"},fill,name),head=el("b"),note=el("span"),rec=el("em"),face=el("div",{class:"rb-face"});
-  const box=el("div",{class:"rb-pad"},el("div",{class:"rb-top"},face,el("div",null,head,note),rec),zone,el("div",{class:"rb-btns"},pow,jump));
+  const jump=el("button",{type:"button",class:"rb-jump",text:"Jump"}),name=el("span"),fill=el("u"),pow=el("button",{type:"button",class:"rb-pow"},fill,name),gi=el("img",{alt:"",width:"224",height:"224"}),gn=el("span"),gear=el("button",{type:"button",class:"rb-tool"},gi,gn),head=el("b"),note=el("span"),rec=el("em"),face=el("div",{class:"rb-face"});
+  const box=el("div",{class:"rb-pad"},el("div",{class:"rb-top"},face,el("div",null,head,note),rec),zone,el("div",{class:"rb-btns"},gear,pow,jump));
   let id=null,ox=0;const ring=zone.children[1];
   const move=e=>{const d=(e.clientX-ox)/46;me.x=Math.abs(d)<.16?0:Math.max(-1,Math.min(1,d*1.150));knob.style.transform=`translateX(${Math.max(-46,Math.min(46,e.clientX-ox))}px)`;send()};
   zone.addEventListener("pointerdown",e=>{e.preventDefault();if(id!=null)return;id=e.pointerId;try{zone.setPointerCapture(id)}catch(_){}const r=ring.getBoundingClientRect();const mid=r.left+r.width/2;ox=Math.abs(e.clientX-mid)<90?mid:e.clientX;zone.classList.add("on");move(e)});
   zone.addEventListener("pointermove",e=>{if(e.pointerId===id)move(e)});
   const off=e=>{if(e.pointerId!==id)return;id=null;me.x=0;knob.style.transform="";zone.classList.remove("on");send()};["pointerup","pointercancel","lostpointercapture"].forEach(k=>zone.addEventListener(k,off));
   const press=(b,down,up)=>{b.addEventListener("pointerdown",e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add("on");down();send()});["pointerup","pointercancel"].forEach(k=>b.addEventListener(k,()=>{b.classList.remove("on");if(up)up();send()}))};
-  press(jump,()=>{me.h=1;me.j++;K.FX.vibrate(12)},()=>{me.h=0});press(pow,()=>{me.p++;K.FX.vibrate(20)});
+  press(jump,()=>{me.h=1;me.j++;K.FX.vibrate(12)},()=>{me.h=0});press(pow,()=>{me.p++;K.FX.vibrate(20)});press(gear,()=>{me.g++;K.FX.vibrate(30)});
   box.addEventListener("touchstart",e=>e.preventDefault(),{passive:false});box.addEventListener("contextmenu",e=>e.preventDefault());
-  return {box,head,note,rec,face,pow,name,fill,jump};
+  return {box,head,note,rec,face,pow,name,fill,jump,gear,gi,gn};
 }
 /* a keyboard works too, for anybody on a laptop */
-const keys={};function key(e,down){if(!pad||!pad.box.isConnected||e.metaKey||e.ctrlKey)return;const k=e.key.toLowerCase(),j=k===" "||k==="arrowup"||k==="w",p=k==="x"||k==="shift"||k==="k";if(!j&&!p&&!["arrowleft","arrowright","a","d"].includes(k))return;e.preventDefault();if(e.repeat)return;keys[k]=down;
-  if(j){me.h=down?1:0;if(down)me.j++}if(p&&down)me.p++;me.x=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0);send()}
+const keys={};function key(e,down){if(!pad||!pad.box.isConnected||e.metaKey||e.ctrlKey)return;const k=e.key.toLowerCase(),j=k===" "||k==="arrowup"||k==="w",p=k==="x"||k==="shift"||k==="k",g=k==="c"||k==="l";if(!j&&!p&&!g&&!["arrowleft","arrowright","a","d"].includes(k))return;e.preventDefault();if(e.repeat)return;keys[k]=down;
+  if(j){me.h=down?1:0;if(down)me.j++}if(p&&down)me.p++;if(g&&down)me.g++;me.x=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0);send()}
 addEventListener("keydown",e=>key(e,true));addEventListener("keyup",e=>key(e,false));addEventListener("blur",()=>{if(me.x||me.h){me.x=me.h=0;send()}});
 function paint(){
   const s=K.P&&K.P.state,x=s&&s.ext;if(!pad||!x||!pad.box.isConnected)return;const id=K.P.pid,q=POWERS[x.power[id]],fresh=line&&line.up&&stat,st=fresh?stat[0]:x.st[id];
   pad.box.dataset.st=st;pad.head.textContent=st==="bub"?"You're in a bubble":st==="bench"?"You're up next":"You're in!";
-  pad.note.textContent=st==="bub"?"A teammate can pop you out. Hold tight.":st==="bench"?"You tag in at the next gate, or when somebody gets bubbled.":(x.ups&&x.ups[id]||{}).double?"Tap Jump again in the air.":"Hold Jump to go higher.";
+  pad.note.textContent=st==="bub"?((s.gearNow||{})[id]||[])[2]==="recover"&&!(fresh&&stat[5]===0)?"Tap your "+s.gearNow[id][0]+" to pop yourself out.":"A teammate can pop you out. Hold tight.":st==="bench"?"You tag in at the next gate, or when somebody gets bubbled.":(x.ups&&x.ups[id]||{}).double?"Tap Jump again in the air.":"Hold Jump to go higher.";
   pad.rec.textContent=fresh?stat[3]+" ♪":"";pad.name.textContent=q.name;pad.pow.style.setProperty("--p",q.c);const k=fresh&&stat[1]>0?stat[1]/stat[2]:0;pad.fill.style.height=k*100+"%";pad.pow.classList.toggle("wait",k>0);
+  const t=(s.gearNow||{})[id];pad.box.classList.toggle("has-tool",!!t);pad.gear.hidden=!t;if(t){if(pad.gi.getAttribute("src")!==t[1])pad.gi.src=t[1];const used=fresh&&stat[5]===0;pad.gn.textContent=used?"At the next gate":t[0];pad.gear.classList.toggle("used",!!used);pad.gear.classList.toggle("help",st==="bub"&&t[2]==="recover"&&!used)}
 }
 function live(v,s){if(s.phase!=="run"||!pad||!pad.box.isConnected||pad.round!==s.round||!s.ext||!s.ext.order.includes(K.P.pid))return false;paint();return true}
 function renderPlayer(v,s){
@@ -227,7 +232,7 @@ function renderPlayer(v,s){
     connect(s);v.append(el("p",{class:"big-msg",text:x.ready[id]?"Locked in":"Pick your power"}),el("p",{class:"sub",text:x.ready[id]?"You can still switch until the run starts.":"You run, you jump, and you get one of these."}));
     v.append(el("div",{class:"rpg-picks rb-picks"},...Object.keys(POWERS).map(k=>{const q=POWERS[k],b=el("button",{type:"button","aria-pressed":String(x.power[id]===k),onclick:()=>{K.act("gear",{power:k});K.FX.play("pop")}},el("b",{text:q.name}),el("small",{text:q.say}));b.style.setProperty("--p",q.c);return b})));return;
   }
-  if(s.phase==="run"&&x.order.includes(id)){connect(s);if(!pad)pad=makePad();if(pad.round!==s.round){pad.round=s.round;stat=null;me={x:0,h:0,j:0,p:0};sentT="";pad.face.textContent="";pad.face.append(K.pic(id,"idle"))}v.append(pad.box);paint();send(true);return}
+  if(s.phase==="run"&&x.order.includes(id)){connect(s);if(!pad)pad=makePad();if(pad.round!==s.round){pad.round=s.round;stat=null;me={x:0,h:0,j:0,p:0,g:0};sentT="";pad.face.textContent="";pad.face.append(K.pic(id,"idle"))}v.append(pad.box);paint();send(true);return}
   if(s.phase==="result"){if(line){line.stop();line=null;lineRound=0}const got=((s.reveal||{}).rp||{})[id]||0;
     v.append(el("p",{class:"verdict "+(x.clear?"win":""),text:x.clear?"You ran it back!":"Good run!"}),el("p",{class:"sub",text:(x.rec&&x.order.includes(id)?x.rec[id]+" records, "+x.bops[id]+" bots, "+x.saves[id]+" rescues. ":"")+(got?"+"+got+" points tonight.":"")}),K.myScore(s));return}
   v.append(el("p",{class:"big-msg",text:"Watch the TV"}),el("p",{class:"sub",text:"You're in on the next run."}));
@@ -237,7 +242,7 @@ window.GN_PLUGINS=window.GN_PLUGINS||{};
 window.GN_PLUGINS[ID]={
   config:{name:"Run It Back",min:1,local:false,seg:null,timer:0,timerLabel:"",
     sub:{host:"Open a room. Everybody's on the TV, and your phone is the controller."},
-    rules:["Everybody runs the same world on the TV. Slide your left thumb to run, and tap Jump. Hold it to go higher.","Pick one power: Drop a Step, I Got You, Heavy Drop or Bounce Pass.","Get hit or fall and you float in a bubble. A teammate can touch it to pop you out.","Sahab runs with you. Stand on that cat to bounce, and ride when the cat turns into a hoverboard.","Eight run at once. Bigger crews tag in at the gates.","You get three chances. Everybody in a bubble at once costs one.","Fifteen worlds, and every one has a Side B. Every world has its own boss, and "+ST.VILLAIN+" is the big one."]},
+    rules:["Everybody runs the same world on the TV. Slide your left thumb to run, and tap Jump. Hold it to go higher.","Pick one power: Drop a Step, I Got You, Heavy Drop or Bounce Pass.","Your gear button works once in every part of the stage. Change what you carry in Your gear, on your phone.","Get hit or fall and you float in a bubble. A teammate can touch it to pop you out.","Sahab runs with you. Stand on that cat to bounce, and ride when the cat turns into a hoverboard.","Eight run at once. Bigger crews tag in at the gates.","You get three chances. Everybody in a bubble at once costs one.","Fifteen worlds, and every one has a Side B. Every world has its own boss, and "+ST.VILLAIN+" is the big one."]},
   defaults:{tough:"chill",stage:""},upgrades:UPS,
   /* for tournaments: thirty stages to pick from, our own chances, and what counts as a win */
   levels:ST.LIST.map(q=>({id:q.id,name:q.name,say:q.say,place:q.place,set:{stage:q.id}})),tour:{set:{},own:true},won(){const x=X();return !!(x&&x.clear)},

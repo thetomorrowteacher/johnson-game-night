@@ -18,15 +18,15 @@ function ahead(S){
 /* moves to try: [run -1 to 1, jump after so many seconds (-1: already up), hold Jump for, stop after] */
 const GROUND=[[1],[1,null,0,.12],[1,null,0,.3],[1,null,0,.55],[1,null,0,.85],[-1,null,0,.15],[0],[-1],[1,0,.8],[1,0,.12],[0,0,.8],[-1,0,.8],[.5,0,.8],[1,.12,.8],[1,.24,.8],[1,.38,.8],[1,.52,.8],[.3,0,.8]],AIR=[[1,null,0,.12],[1,-1,.4,.3],[-1,-1,.4,.15],[1,-1,.4],[0,-1,.4],[-1,-1,.4],[.5,-1,.4],[-.5,-1,.4],[1],[0],[-1],[.5],[-.5]];
 function think(S,pid,m){
-  const p=S.players[pid],me=m||(S.cpu=S.cpu||{},S.cpu[pid]=S.cpu[pid]||{x:0,h:0,j:0,p:0,next:0,shy:0});
-  if(p.st!=="on"){me.x=0;me.h=0;me.plan=null;return out(me)}
+  const p=S.players[pid],me=m||(S.cpu=S.cpu||{},S.cpu[pid]=S.cpu[pid]||{x:0,h:0,j:0,p:0,g:0,next:0,shy:0});
+  if(p.st!=="on"){me.x=0;me.h=0;me.plan=null;if(p.st==="bub"&&p.tool==="recover"&&p.g&&p.bt>1.2&&S.t>(me.gt||0)){me.gt=S.t+1;me.g=(me.g||0)+1}return out(me)}
   /* once a run-up has started, finish it */
   const busy=me.plan&&me.plan[1]>0&&!me.did&&p.on&&S.t-me.at<me.plan[1]+.02;
   if(S.t>=me.next&&!busy){me.next=S.t+.085+(pid.length%3)*.01;plan(S,p,me)}
   if(me.plan){const [x,at,hold,stop]=me.plan,u=S.t-me.at;me.x=stop&&u>stop?0:x;if(at==null){me.h=0}else if(at<0){me.h=1}else{if(u>=at&&!me.did){me.did=1;me.j++}me.h=u>=at&&u<at+hold?1:0}}
   return out(me);
 }
-const out=me=>({x:me.x,h:me.h,j:me.j,p:me.p});
+const out=me=>({x:me.x,h:me.h,j:me.j,p:me.p,g:me.g||0});
 function plan(S,p,me){
   const dyn=ahead(S),A=S.A,b=S.boss,cat=S.cat,crew=S.on(),people=crew.filter(q=>!(S.cpus&&S.cpus[q.pid])),lead=people.length?Math.max(...people.map(q=>q.x)):null;
   /* where to be */
@@ -79,6 +79,9 @@ function plan(S,p,me){
   /* powers: to get out of trouble, on bots that can't be stomped, and on an open boss */
   if(p.cd<=0){const spike=bots.find(o=>o.k!=="fly"&&near(o.y,p.y,1.2)&&(o.x-p.x)*p.face>0&&near(o.x,p.x,p.power==="ball"?7:3.2)),at=weak&&(weak.x-p.x)*p.face>0&&near(weak.x,p.x,p.power==="ball"?7:3.4)&&near(weak.y,p.y,1.5);
     if(bs<-60&&(p.power==="shield"||p.power==="build"&&!p.on&&p.vy<0)||spike&&(p.power==="smash"&&p.on||p.power==="ball"||p.power==="shield"&&near(spike.x,p.x,2))||at&&S.t>me.shy&&(p.power==="smash"&&p.on||p.power==="ball"))me.p++}
+  /* the thing they carry, once a gate: to get out of trouble, to pop a friend, or on something in the way */
+  else if(p.g&&S.t>(me.gt||0)){const q=p.tool,hit=bots.some(o=>o.k!=="fly"&&near(o.y,p.y,1.2)&&(o.x-p.x)*p.face>0&&near(o.x,p.x,6))||weak&&S.t>me.shy&&(weak.x-p.x)*p.face>0&&near(weak.x,p.x,7)&&near(weak.y,p.y,1.5);
+    if(bs<-60&&(q==="shield"||q==="step"&&!p.on&&p.vy<0)||q==="ball"&&hit||q==="recover"&&S.up().some(o=>o.st==="bub"&&o.bt>.8&&Math.hypot(o.x-p.x,o.y-p.y)<7)){me.g=(me.g||0)+1;me.gt=S.t+.5}}
   if(p.bossCd>.4&&people.length)me.shy=S.t+3;
 }
 const pid0=p=>{let n=0;for(const c of p.pid)n+=c.charCodeAt(0);return n};

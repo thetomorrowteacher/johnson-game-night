@@ -207,7 +207,7 @@ async function board(withCam){
 }
 /* pass the latest from the TV to the seat */
 function feed(s){
-  const x=s.ext;if(!me||!x)return;me.who(x.order.indexOf(K.P.pid),x.order.map(p=>K.rosterName(s,p)));me.load(x.ride,s.round+"."+x.n);if(me.mapping)return;
+  const x=s.ext;if(!me||!x)return;me.who(x.order.indexOf(K.P.pid),x.order.map(p=>K.rosterName(s,p)));me.load(x.ride,s.round+"."+x.n);if(me.rider)me.rider.kit(((s.gearNow||{})[K.P.pid]||[])[2]);if(me.mapping)return;
   if(s.phase==="ride"){me.ride();if(x.snap&&!(line&&line.up))me.snap(x.snap)}
   else if(s.phase==="between")me.waiting(RD.level(x.ride.l).name+" is next","You have "+(x.pts[K.P.pid]||0)+" points. Stay in your seat.");
   else me.waiting("You're strapped in",me.cam?"The yellow lines should sit on the edges of your walls. If they don't, measure again.":"Waiting for the others.");

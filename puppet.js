@@ -27,6 +27,7 @@ const RIG={
  "essence-narrative-portraits-05":[22,60,16.3,36,0,0,5,10,52,62],"essence-narrative-portraits-06":[57,62,51.7,30,69.4,29.7,5.5,64.8,43.3,54],
  "sahab-cockpit-02":[50,140],"sahab-expressions-03":[51,64,41,36,65.5,36.5,9,56,50.5,60],"sahab-gaze-05":[50,140,37.5,45,85,36,14],"sahab-gaze-06":[60,80,75.5,39,0,0,8,94,53,72],
  "sahab-narrative-portraits-01":[35,45,25,26,43,33,6.5,31,39,44],"sahab-narrative-portraits-05":[42,70,28,39,0,0,8,16.5,53,64],"sahab-narrative-portraits-06":[52,66,38.5,29.5,63,32.2,7.5,47,43.5,58],
+ "pair-coral-eden":[50,140],"pair-coral-sahab":[50,140],"pair-eden-sahab":[50,140],"pair-ennis-coral":[50,140],"pair-ennis-sahab":[50,140],"pair-essence-eden":[50,140],"pair-essence-sahab":[50,140],   /* two heads: they breathe and lean together */
  /* the close-ups: one place for everything in all nine drawings of a person */
  "ennis-close":[54,62,46,35,62,33.7,5.5,54,50,59],"coral-close":[55,58,43.5,35,59,33,5.5,52.5,47,54],"essence-close":[54,62,45,39,62.5,39,5,54,51.5,59],"eden-close":[54,64,44,38,62,37,5.5,54,52.5,60],"sahab-close":[57,72,45.5,42.5,74,42,10.5],
  "ennis-worried-big":[47,26,37,15.7,47.5,15,5.5,39,23,27],"coral-worried-big":[57,40,46,24.7,59,25,5,49.6,34.5,39],"essence-worried-big":[58,34,60,22,73,22,4,68,30.5,34],"eden-worried-big":[59.5,36,54,21,70,20,4.5,65,29,33],"sahab-worried-big":[34,43,17.5,24,39,25,7],

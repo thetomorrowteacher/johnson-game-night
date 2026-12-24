@@ -196,7 +196,7 @@ new MutationObserver(()=>{if(screen)run(playing||!document.body.classList.contai
 function sync(){if(!box||!wide())return;if(HOME())$(".way.story span",box).textContent=HOME().line();const m=[...document.querySelectorAll("#vHome .resume")];ui.msgs.querySelectorAll(".resume").forEach(e=>{if(m.length)e.remove()});m.forEach(e=>ui.msgs.append(e));
   const n=document.getElementById("homeNote"),o=$(".cpit-note",ui.msgs);if(o)o.remove();if(n&&n.textContent)ui.msgs.append(mk("p","resume cpit-note",n.textContent))}
 /* ---------- the title film: intro/adventures.mp4, drawn by tools/intro ---------- */
-const FILM="intro/adventures.mp4?v=1",SAID=[[.9,6.2,"In a universe right next door to ours… one family never, ever, misses game night."],[36.1,39.2,"Strap in, y'all. And somebody hold the cat."]];
+const FILM="intro/adventures.mp4?v=2",SAID=[[.9,6.2,"In a universe right next door to ours… one family never, ever, misses game night."],[36.1,39.2,"Strap in, y'all. And somebody hold the cat."]];
 let reelV=null,filming=false;
 function getFilm(){if(reelV&&reelV.getAttribute("src")!==GN_EDITION.film(FILM))reelV=null;if(!reelV){reelV=mk("video","");reelV.playsInline=true;reelV.preload="auto";reelV.src=GN_EDITION.film(FILM);reelV.setAttribute("aria-label","The title film for Adventures with the Johnsons")}return reelV}
 /* done(true) when it ran or was skipped, done(false) when it couldn't start in time */

@@ -134,6 +134,14 @@ The opening plays once per visit, can be skipped, and is short on phones. People
 
 The story's rules: the Static is a very old, polite organization that wants every world to be quiet. Its head sits in a chair and is never seen from the front. Blip is the small signal that got away from it. Nothing in the story says when the family was somewhere or where they live.
 
+## Birthday adventures (party.js)
+A small story of its own around somebody's birthday: three parts for the days before, and the party on the day. It shows up on the first screen and in the lobby while the edition is that person's birthday, and it needs at least one phone.
+- **A part** is a scene, a choice on the phones, a mini game (`side.js`), a scene, a second choice and a second mini game. Losing a mini game changes the story, never stops it. At the party the birthday person makes one choice alone, if they are on a phone.
+- **The party remembers** the second choice of every part. That is kept on the TV in the `party` drawer of `GN_SAVE`, by year.
+- **It never touches the season:** no episode number, no scenes, nobody from its story.
+- **Written so far:** Coral. Anybody else is one more entry in `STORIES`. This file is public, so no dates, ages or places.
+- **Trying it:** `?edition=birthday-coral-soon` for the days before, `?edition=birthday-coral` for the day.
+
 ## Special editions (editions.js)
 On a holiday the game dresses up by itself, and when the days are over it goes back to normal by itself. **Christmas** runs December 1 to 25, **New Year's** December 26 to January 1, and each of the four has a **birthday** edition that starts to go up days ahead.
 - **What changes:** the opening film (`intro/adventures-christmas.mp4`: hats, lights on the ship, a ribbon on the title, snow, sleigh bells), the cockpit, the four rooms of the ship, and everybody's hat, guests and the cat included. The first time an edition comes up on a screen, a greeting says so.

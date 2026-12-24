@@ -30,7 +30,7 @@ const EDS=[
   /* birthdays have no date here, on purpose: this page is public. The server only says whose day it is, on the day (see birthday() below). */
   ...[["coral","Coral","Everybody else got a party hat. Coral got the crown, and Sahab got the best seat at the cake."],["eden","Eden","The crown is regulation size, the cake has three layers, and nobody is allowed to block Eden's shot today."],["ennis","Ennis","The crew hid the cake for a whole week. Please act surprised, and mind the crown."],["essence","Esse","The candles are lit, the balloons are up, and the crown matches the headphones. That was the hard part."]].map(([w,n,say])=>({
     id:"birthday-"+w,look:"birthday",who:w,name:n+"'s birthday",hi:"Happy birthday, "+n+"!",say,go:"Light the candles",
-    soon:()=>bday.soon.includes(w)&&!bday.who.includes(w)&&{name:n+"'s birthday is coming",hi:n+"'s birthday is on the way!",say:"The crew is putting up the decorations. The crown stays in its box until the day, and Sahab is guarding the cake.",go:"Help out"},
+    soon:()=>(/-soon$/.test(asked)||!asked&&bday.soon.includes(w)&&!bday.who.includes(w))&&{name:n+"'s birthday is coming",hi:n+"'s birthday is on the way!",say:"The crew is putting up the decorations. The crown stays in its box until the day, and Sahab is guarding the cake.",go:"Help out"},
     sets:[["birthday",Object.assign({},SHIP,ROOMS)],["crown",{["avatars/"+w]:POSES["avatars/"+w],cockpit:w}],["party",Object.assign({},POSES,SEATS)]]}))
 ];
 EDS.forEach(e=>{e.look=e.look||e.id;e.has=new Map();e.crown=new Set();e.sets.forEach(([dir,l])=>Object.entries(l).forEach(([d,fs])=>fs.split(" ").forEach(f=>{const k=d+"/"+f;if(dir==="crown")return e.crown.add(k);if(!e.has.has(k))e.has.set(k,"editions/"+dir+"/"+d.replace("worlds/","")+"/"+f)})))});
@@ -43,8 +43,8 @@ const inDays=(e,d)=>{if(!e.days)return false;const n=day(d),[a,b]=e.days;return 
 /* the birthday itself comes first, then the holidays, then a birthday that is on its way */
 const due=d=>{const b=bday.on===stamp(d)?bday:{who:[],soon:[]},f=l=>EDS.find(e=>e.who&&e.who===l[0]);return f(b.who)||EDS.find(e=>inDays(e,d))||f(b.soon)||null};
 /* the crown is for the day itself; phones hear it from the TV as "birthday-coral-soon" */
-const words=e=>Object.assign({},e,!asked&&e.soon&&e.soon(new Date())||{});
-const early=e=>!!(e&&e.who&&!asked&&(led!==undefined?/-soon$/.test(led):!bday.who.includes(e.who)));
+const words=e=>Object.assign({},e,e.soon&&(e.who||!asked)&&e.soon(new Date())||{});
+const early=e=>!!(e&&e.who&&(led!==undefined?/-soon$/.test(led):asked?/-soon$/.test(asked):!bday.who.includes(e.who)));
 /* an edition is seen once and switched off once: by the year it started in */
 const season=e=>{if(!e)return "";const d=new Date();return e.id+(early(e)?"-soon":"")+"-"+(d.getFullYear()-(e.days&&e.days[0]>e.days[1]&&day(d)<=e.days[1]?1:0))};
 /* ---------- whose birthday is it? ---------- */
@@ -56,7 +56,7 @@ async function birthday(){
     if(r.ok){const j=await r.json();const ok=l=>(l||[]).filter(w=>EDS.some(e=>e.who===w));bday={on,who:ok(j.who),soon:ok(j.soon)};write({bday});if(!playing()){dress();home();greet()}}}catch(e){}
   asking=false;
 }
-function pick(){if(led!==undefined)return find(led.replace(/-soon$/,""));if(asked)return find(asked);const e=due(new Date());return e&&read().off===season(e)?null:e}
+function pick(){if(led!==undefined)return find(led.replace(/-soon$/,""));if(asked)return find(asked.replace(/-soon$/,""));const e=due(new Date());return e&&read().off===season(e)?null:e}
 /* in a scene of the story everybody wears what they always wear */
 const telling=()=>!!document.querySelector(".saga-scene");
 function art(p){

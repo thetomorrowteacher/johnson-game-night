@@ -41,7 +41,14 @@ function board(ch){
   l.slice(0,12).forEach(u=>{const li=mk("li",(u.h<1?"out":"")+(ch.last.includes(u.id)?" lost":""));li.append(mk("span","",u.name),pips(u.h,ch.max));ul.append(li)});
   b.append(ul);if(l.length>12)b.append(mk("p","sub","and "+(l.length-12)+" more"));return b;
 }
+/* the same in one line at the top of the TV, for the screens where the players' own stage fills everything */
+function strip(ch){
+  const b=mk("div","gl-strip"),chip=(t,h,c)=>{const s=mk("span",c);s.append(mk("b","",t),pips(h,ch.max));b.append(s)};
+  if(ch.u.length<=6)ch.u.forEach(u=>chip(u.name,u.h,(u.h<1?"out":"")+(ch.last.includes(u.id)?" lost":"")));
+  else for(let h=ch.max;h>=0;h--){const n=ch.u.filter(u=>u.h===h).length;if(n)chip(n+(n>1?" players":" player"),h,h?"":"out")}
+  return b;
+}
 /* p is what pub() made; pid is the phone's own player */
 function mine(p,pid){const u=p&&p.u.find(x=>x[2].includes(pid));if(!u)return null;const r=mk("div","gl-mine"+(u[3]?" lost":""));r.append(mk("b","",u[2].length>1?u[0]:"Your chances"),pips(u[1],p.m));return r}
-return {MAX,on,make,of,left,lose,out,half,best,said,row,pub,board,mine};
+return {MAX,on,make,of,left,lose,out,half,best,said,row,pub,board,strip,mine};
 })();

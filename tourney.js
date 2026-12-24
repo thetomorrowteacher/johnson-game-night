@@ -343,7 +343,9 @@ function tag(){const H=A.H;if(!H)return "";const t=T();return (on()?"Stop "+(t.i
 /* a game that shows its own hearts and level name (hud:"own") gets only the stop number here */
 const ownHud=()=>(A.PLUG[A.H.game]||{}).hud==="own";
 function paintHud(){
-  {const ch=A.mode==="host"&&chOf(),side=document.getElementById("hostSide");if(ch&&side&&!side.querySelector(".gl-board"))side.prepend(LV().board(ch))}
+  {const ch=A.mode==="host"&&chOf(),side=document.getElementById("hostSide");if(ch&&side&&!side.querySelector(".gl-board"))side.prepend(LV().board(ch));
+   const was=document.getElementById("chStrip"),key=ch?JSON.stringify([ch.u.map(u=>[u.name,u.h]),ch.last]):"";
+   if(!ch||A.H.phase==="lobby"){if(was)was.remove()}else if(!was||was.dataset.k!==key){const s=LV().strip(ch);s.id="chStrip";s.dataset.k=key;if(was)was.replaceWith(s);else{const logo=document.getElementById("homeLink");logo.parentNode.insertBefore(s,logo.nextSibling)}}}
   let h=document.getElementById("tourHud");const H=A.H,show=H&&A.mode==="host"&&H.phase!=="lobby"&&H.run&&(on()||H.level);
   if(!show||!on()&&ownHud()){if(h)h.remove();return}
   const s=tag(),n=H.run.own&&H.phase!=="result"&&H.ext&&H.ext.lives>=0?H.ext.lives:H.run.hearts,key=s+"|"+n+"|"+H.game;

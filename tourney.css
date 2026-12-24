@@ -222,3 +222,11 @@ header.top .fs-btn{white-space:nowrap;flex:none}header.top .fs-label{white-space
 @keyframes gl-lost{0%,100%{transform:none}30%{transform:translateX(-5px)}65%{transform:translateX(5px)}}
 @media (prefers-reduced-motion:reduce){.gl-board li.lost .hearts{animation:none}}
 .gl-board .hearts i.gone{background:currentColor;opacity:.22}
+/* On a stage the board would cover somebody, so the chances move up between the logo and the buttons. */
+.staged .gl-board,html:not(.staged) body:not(.staged) .gl-strip{display:none!important}
+.gl-strip{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;flex:1;min-width:0;margin:0 16px;font-size:.95rem;color:#fff}
+.gl-strip span{display:inline-flex;align-items:center;gap:6px}
+.gl-strip .hearts{zoom:.72}
+.gl-strip .out b{text-decoration:line-through;opacity:.6}
+.gl-strip .lost .hearts{animation:gl-lost .5s ease-out 2}
+@media (prefers-reduced-motion:reduce){.gl-strip .lost .hearts{animation:none}}

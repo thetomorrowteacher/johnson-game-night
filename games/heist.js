@@ -110,7 +110,7 @@ function board(x,show,tv){
   const el=K.el,m=x.m,P=PL[x.room],b=el("div",{class:"hs-board"+(tv?" tv":""),style:"--w:"+m.w+";--h:"+m.h,role:"img","aria-label":"The map of this room"});
   const cell=(c,cls,t)=>el("i",{class:cls,style:"--x:"+c%m.w+";--y:"+Math.floor(c/m.w),text:t||""});
   const seen=Array.isArray(x.seen)?x.seen:Object.keys(x.seen).map(Number),t=now();
-  for(let c=0;c<m.w*m.h;c++){const s=tv?tw(x,"fade")?t-(x.seen[c]||0)<4000:seen.includes(c):true;b.append(cell(c,"hs-c"+(s?" lit":"")+((c+Math.floor(c/m.w))%2?" odd":"")))}
+  for(let c=0;c<m.w*m.h;c++){const s=tv?tw(x,"fade")?t-(x.seen[c]||0)<4000:seen.includes(c):true;b.append(cell(c,"hs-c"+(s?" lit":"")+((c%m.w+Math.floor(c/m.w))%2?" odd":"")))}
   x.bumps.forEach(c=>{if(!show.walls&&c!==m.door)b.append(cell(c,"hs-wall"))});
   if(show.walls)m.walls.forEach(c=>b.append(cell(c,"hs-wall")));
   if(show.keys){m.keys.forEach(c=>{if(!x.keys.includes(c))b.append(cell(c,"hs-item key","🔑"))});b.append(cell(m.door,"hs-door"+(x.open?" open":""),x.open?"":"🔒"),cell(m.exit,"hs-exit","EXIT"))}

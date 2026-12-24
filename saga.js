@@ -1,8 +1,9 @@
 /* Season mode: every trip is an episode. The story lies over the whole night, whatever games are in it.
    Take-off:       cold open, title, what the crew says, the first decision, and which world to land on first (tourney.js calls begin)
    In a game:      small decisions while people play, and a scene with a decision between its rounds (phase). Play is never stopped in the middle.
-   Between stops:  what the crew thinks of the last one, a decision, something extra (a trip through time, a side quest, an offer from the Chair, or an
-                   earlier night that can be changed), then the family picks the next game (between)
+   Between stops:  what the crew thinks of the last one, a decision, a piece of the long story, what the way they went in leads to (a side quest, the Chair, or time),
+                   on some nights a new mini game or a boss, then the family picks the next game and the way in (between)
+   Choices and games drive each other: what they chose last opens the doors to the next games, and the way they go in (a level) picks the next branch of the story.
    Home:           the last decision and the stops that were won pick one of four endings. Every other night reality splits and the family picks which one
                    to live in. Then credits, a last joke, the Chair, and next time (finale)
    How decisions work: two answers of their own and a wild one, all worth wanting. The vote closes when everybody is in. When nobody answers the Static picks,
@@ -10,12 +11,14 @@
    Every reality (channel) has a rule that changes how votes are counted: see ask, and saga-branches.js.
    Tonight's state is H.tour.saga (saved with the trip). The season is the "saga" drawer of GN_SAVE:
      n: episode, year, trust: Blip's, log: {episode: how it ended}, seen: what was used, ch: the reality we're in, path: the splits taken,
+     road: the way to the end picked at episode 53, boss: {boss: 1 when it was beaten},
      eyes: how closely the Static is watching (0 to 12), favors: owed to the Chair, items: side quests won (their number), short: less story
-   Text: saga-episodes, saga-scenes, saga-talk, saga-branches (realities, the Static), saga-more (time, quests, wild answers), saga-places.
+   The 60 episodes hang together through saga-road.js: crossroads, three roads through the last season, twelve endings, and when each new game shows up.
+   Text: saga-road, saga-ways, saga-episodes, saga-scenes, saga-talk, saga-branches (realities, the Static), saga-more (time, quests, wild answers), saga-places.
    Sound and motion: saga-stage.js. Recording and phone voices: saga-rec.js. */
 window.GN_SAGA=(function(){
 "use strict";
-const EP=window.GN_SAGA_EPISODES,SC=window.GN_SAGA_SCENES,TK=window.GN_SAGA_TALK,REC=()=>window.GN_SAGA_REC||null,BR=window.GN_SAGA_BRANCHES,MO=window.GN_SAGA_MORE,ST=window.GN_SAGA_STAGE||{hum(){},play(){},amb(){},paint(){},place(){return null}};
+const EP=window.GN_SAGA_EPISODES,SC=window.GN_SAGA_SCENES,TK=window.GN_SAGA_TALK,REC=()=>window.GN_SAGA_REC||null,BR=window.GN_SAGA_BRANCHES,MO=window.GN_SAGA_MORE,RD=window.GN_SAGA_ROAD,WY=window.GN_SAGA_WAYS,SH=window.GN_SAGA_SHOTS,ST=window.GN_SAGA_STAGE||{hum(){},play(){},amb(){},paint(){},place(){return null}};
 const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 let A=null;
 const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -42,9 +45,17 @@ const keep=s=>DB().set("saga",s);
 const change=f=>{const s=season();f(s);s.eyes=Math.max(0,Math.min(12,s.eyes));s.favors=Math.max(0,s.favors);keep(s);return s};
 /* the reality this night happens in */
 const chan=()=>{const id=season().ch;return Object.assign({id:BR.CH[id]?id:"home"},BR.CH[id]||BR.CH.home)};
-const epOf=n=>EP.L[(n-1)%EP.L.length];
-const part=n=>Math.floor((n-1)/13);
-const where=n=>"Season "+(part(n)+1)+", episode "+((n-1)%13+1);
+/* Episodes 54 to 57 are different on each of the three roads (saga-road.js); the road is picked at the end of 53. */
+const road=()=>RD.PATH[season().road]?season().road:"pull";
+const epOf=n=>{n=(n-1)%EP.L.length+1;return n>53&&n<58?RD.PATH[road()][n-54]:EP.L[n-1]};
+const part=n=>Math.min(4,Math.floor((n-1)/13));
+const where=n=>"Season "+(part(n)+1)+", episode "+(n-part(n)*13);
+/* What the story has shown for the first time: new games, mini games and bosses. It has a drawer of its own, so starting the season over doesn't lock them again.
+   Anything with story:true stays hidden everywhere until found(its id). */
+const found=id=>{const f=DB().get("found",{});return !!(f["*"]||f[id])};
+const find=id=>{const f=DB().get("found",{});if(!f[id]){f[id]=season().n;DB().set("found",f);if(A&&A.found)A.found(id)}};
+const opened=id=>!!(A&&A.GAMES[id])&&(!A.GAMES[id].story||found(id));
+const NEW=(n,kind)=>RD.NEW.filter(x=>x[0]===n&&(!kind||x[1]===kind)&&(!x[10]||x[10]===road()));
 /* takes turns through a list, over the whole season */
 function turn(key,list){
   const s=season(),was=s.seen[key]||[];let free=list.map((_,i)=>i).filter(i=>!was.includes(i));if(!free.length)free=list.map((_,i)=>i).filter(i=>list.length<2||i!==was[was.length-1]);
@@ -105,14 +116,20 @@ function face(who,right,i){
   if(who==="morpheus"){const o=mk("div","leg-orb saga-orb");o.append(mk("i"),mk("i"),mk("b"));f.append(o)}
   else if(who==="blip"){const s=mk("div","saga-static");s.append(mk("i"),mk("i"),mk("b"),mk("b"),mk("u"));f.append(s)}
   else if(who==="chair"){const s=mk("div","saga-tv");s.innerHTML=CHAIR;s.append(mk("i"));f.append(s)}
-  else{const im=mk("img");im.alt="";im.src="worlds/story/cast/"+FACE[who][i%FACE[who].length]+".webp";f.append(im)}
+  else{const im=mk("img");im.alt="";im.src="worlds/story/cast/"+FACE[who][i%FACE[who].length]+".webp";f.append(im);if(i%3===2)f.classList.add("tight")}
   return f;
 }
 /* the words come in one after the other, a little ahead of reading speed */
 function wordsIn(text){const p=mk("p");if(reduce){p.textContent=text;return p}String(text).split(" ").forEach((w,i)=>{const q=mk("span","saga-w",w);q.style.setProperty("--w",i);if(i)p.append(" ");p.append(q)});return p}
 /* what the crew does about it: heart huddles up, nerve runs, brains works it out, hustle poses with the prize */
 const ACT={h:["win","win","power","win"],n:["run","leap","run","surge"],b:["think","sleuth","point","think"],k:["point","power","hero","win"]};
-let faceN=0;
+let faceN=0,capN=0,starN=0;
+/* somebody from the crew for the next shot; they take turns. {id, p}: the drawing, and the player when it isn't one of the family */
+const castOf=p=>({id:A.AV.norm(p.av,p.name),p});
+function star(){const l=crew().map(castOf);if(!l.length)["ennis","coral","essence","eden"].forEach(id=>l.push({id}));return l[starN++%l.length]}
+function closeUp(who,mood,o){who=typeof who==="string"?{id:who}:who;o=Object.assign({tight:Math.random()<.4},o);
+  if(SH.has(who.id))return SH.el(SH.pick(who.id,mood),o);
+  const d=mk("div","saga-shot guest"+(o.right?" r":"")+(o.back?" behind":""));d.append(A.AV.el(who.id,{think:"think",look:"idle",worry:"think",shock:"shock",sure:"point",smile:"win"}[mood]||"idle","xl full",who.p?who.p.name:""));return d}
 function scene(shots,o){
   o=o||{};shots=shots.filter(Boolean);if(!shots.length||!A.H)return Promise.resolve();
   if(REC())REC().keep();
@@ -126,14 +143,17 @@ function scene(shots,o){
       words.textContent="";words.className="saga-box "+s.k;ST.paint(box,s.fx||s.act||fx0);const src=s.clip||spoken(lineId(s.k==="say"?s.who:"narrator",s.text||s.title));
       if(s.k==="say"){
         const sk=s.who+(s.alt?"2":"");if(sides[sk]==null)sides[sk]=nextSide++%2;const right=!!sides[sk],cat=s.text==="…",name=s.who==="chair"&&part(season().n)<1?"???":WHO[s.who]+(s.alt?", later":"");
-        if(!(o.room&&s.who==="chair")){set.querySelectorAll(".saga-face").forEach(f=>{f.classList.remove("talk");if(f._k===sk||f.classList.contains("r")===right)f.remove();else f.classList.add("back")});
+        if(!(o.room&&s.who==="chair")){set.textContent="";
           const f=face(s.who,right,faceN++);f._k=sk;f.style.setProperty("--n",Math.max(2,Math.min(12,s.text.split(" ").length)));if(!cat)f.classList.add("talk");if(s.alt)f.classList.add("later");set.append(f)}
         words.style.setProperty("--c",COLOR[s.who]);words.append(mk("b","",name),wordsIn(cat?"(stares)":s.text));if(right)words.classList.add("r");
         if(!ms)ms=(cat?1700:readMs(s.text))+(s.who==="chair"?900:0);if(!src)ST.hum(s.who,s.text,right);
       }else{
         if(s.k==="title"){set.textContent="";const h2=mk("h2");String(s.title).split(" ").forEach((w,k)=>{if(k)h2.append(" ");const q=mk("span","saga-tw",w);q.style.setProperty("--w",k);h2.append(q)});words.append(mk("p","eyebrow",s.eyebrow||""),h2);if(s.sub)words.append(mk("p","saga-sub",s.sub));if(!ms)ms=s.sub?4600:3600;if(s.cue)cue(s.cue,ms/1000);else ST.play("cap")}
-        else{if(s.clear!==false||s.who2)set.textContent="";if(s.eyebrow)words.append(mk("p","eyebrow",s.eyebrow));words.append(wordsIn(s.text));if(!ms)ms=readMs(s.text)+500;if(s.cue)cue(s.cue,ms/1000);else if(s.act)ST.play(s.act);else ST.play("cap")}
-        const cast=s.who2||s.act&&crew().slice(0,4);
+        else{if(s.clear!==false||s.who2)set.textContent="";
+          /* the camera goes to somebody's face: always when the shot asks for one, else on every other line that has nothing else to show */
+          if(!s.who2&&!o.room&&!set.firstChild){const m=s.mood||s.act&&!(s.full||capN%3===0)&&{h:"smile",n:"sure",b:"think",k:"smile"}[s.act];if(m||!s.act&&i&&capN%2)set.append(closeUp(s.face||star(),m||"look",{right:capN%4>1}));capN++}
+          if(s.eyebrow)words.append(mk("p","eyebrow",s.eyebrow));words.append(wordsIn(s.text));if(!ms)ms=readMs(s.text)+500;if(s.cue)cue(s.cue,ms/1000);else if(s.act)ST.play(s.act);else ST.play("cap")}
+        const cast=s.who2||s.act&&!set.querySelector(".saga-shot")&&crew().slice(0,4);
         if(cast)cast.slice(0,6).forEach((p,k)=>{const w=mk("div","saga-stand"+(s.act?" act-"+s.act:""));w.style.setProperty("--i",k);w.append(A.AV.el(A.AV.norm(p.av,p.name),s.act?ACT[s.act][k%4]:s.mood||["point","win","talk","think"][k%4],"xl full",p.name));set.append(w)});
       }
       if(src&&A.FX.isOn()){voice=new Audio(src);const v=voice;v.onended=()=>{if(v===voice){clearTimeout(t);t=setTimeout(next,350)}};v.onerror=()=>{};v.play().then(()=>{if(v===voice){clearTimeout(t);t=setTimeout(next,20000)}}).catch(()=>{})}
@@ -152,21 +172,28 @@ const talk=key=>say(one("t:"+key,TK[key]));
 /* ---------- a decision ----------
    o: {id,q,opts:[{label,sub}],secs,size:"big"|"strip",say:true lets phones add a voice, fair:true ignores the rule of the reality we're in}.
    Resolves to {pick,votes,by}. by: "" the votes, "wheel" a tie, "static" nobody picked or (Channel One) not everybody agreed, "tv", "rule" the reality's own way. */
-let sheet=null;
+let sheet=null,askN=0;
 function ask(o){
   const g=G();if(!g||sheet)return Promise.resolve(null);if(REC())REC().keep();
   return new Promise(done=>{
     const c=chan(),strip=o.size==="strip",rule=strip||o.fair||crew().length<2&&c.id!=="loud"?"":c.id,secs=Math.round(o.secs*(rule==="loud"?.5:1)),say1=rule&&c.rule&&!["paper","rerun","other"].includes(rule)?c.name+": "+c.rule:"";
     const id=g.n+"."+o.id,h=A.H,ppl=crew(),end=Date.now()+secs*1000;
+    /* the picture is somebody making up their mind: whoever has the wheel first, then the others in turn, now and then two of them, now and then the cat */
+    const film=!strip&&!o.opts.some(x=>x.game);
     const wheel=ppl.length?ppl[g.wheel%ppl.length]:null,sole=rule==="hours"&&wheel;
-    const box=mk("div","saga-ask "+(strip?"strip":"big")+" n"+o.opts.length+(o.opts.some(x=>x.game)?" worlds":"")+(o.c?" "+o.c:""));box.setAttribute("role","group");box.setAttribute("aria-label",o.q);if(c.id!=="home"&&!strip)box.dataset.chan=c.id;
+    const box=mk("div","saga-ask "+(strip?"strip":"big"+(film?" film":""))+" n"+o.opts.length+(o.opts.some(x=>x.game)?" worlds":"")+(o.c?" "+o.c:""));box.setAttribute("role","group");box.setAttribute("aria-label",o.q);if(c.id!=="home"&&!strip)box.dataset.chan=c.id;
     if(!strip){const im=o.place&&ST.place(o.place)||mk("img","saga-bg");if(im.tagName==="IMG"){im.alt="";im.src=one("bg",BG.ship)}box.append(im,mk("div","saga-shade"));ST.amb(o.amb||(c.id==="home"?null:c.id));setHush(.7)}
+    let shot=null,who=null;const pic=film?mk("div","saga-pic"):null,mood=o.mood||(o.c==="chair"||o.c==="split"||rule==="hours"?"worry":"think");
+    if(film){who=Math.random()<.14?{id:"sahab"}:wheel&&askN%2===0?castOf(wheel):star();const right=askN++%2>0;
+      if(ppl.length>1&&who.id!=="sahab"&&Math.random()<.3){const b=ppl.map(castOf).find(x=>x.id!==who.id);if(b)pic.append(closeUp(b,"look",{right:!right,back:true,tight:false}))}
+      shot=closeUp(who,mood,{right});pic.append(shot,mk("div","saga-light"));box.append(pic)}
     const words=mk("div","saga-qa");if(o.eyebrow)words.append(mk("p","eyebrow",o.eyebrow));words.append(mk("h2","",o.q));if(say1)words.append(mk("p","saga-rule",sole?c.name+": "+wheel.name+" decides. Everybody else can only shout.":say1));
     const row=mk("div","saga-opts"),bar=mk("i","saga-bar"),foot=mk("p","saga-foot","");
     const cards=o.opts.map((x,i)=>{const b=mk("button","saga-opt o"+i);b.type="button";b.style.setProperty("--i",i);
       if(x.game){const im=mk("img");im.alt="";im.src="tiles/"+x.game+".jpg";b.append(im)}
       const w=mk("span","saga-ol");w.append(mk("b","",x.label));if(x.sub)w.append(mk("small","",x.sub));b.append(w,mk("span","saga-votes"));b.onclick=()=>finish(i,"tv");row.append(b);return b});
-    words.append(row,mk("div","saga-time"),foot);words.querySelector(".saga-time").append(bar);box.append(words);document.body.append(box);if(!strip)ST.paint(box,o.fx||(c.id==="home"||o.place?"dust":c.id));
+    if(film){const band=mk("div","saga-band");band.append(mk("div","saga-time"),row,foot);box.append(words,band)}else{words.append(row,mk("div","saga-time"),foot);box.append(words)}
+    box.querySelector(".saga-time").append(bar);document.body.append(box);if(!strip)ST.paint(box,o.fx||(c.id==="home"||o.place?"dust":c.id));
     let over=false,allAt=0,t=0,beat=0;const votes={},talking={};
     const off=window.GN_GO?GN_GO.add({opts:[]}):null;   // the phones show the question itself, so no other button
     const paint=()=>{
@@ -186,6 +213,7 @@ function ask(o){
           if(best.length>1){if(rule==="flip")pick=rand(best);else{by="wheel";pick=wheel&&best.includes(votes[wheel.pid])?votes[wheel.pid]:rand(best)}}else pick=best[0]}}
       if((by==="wheel"||sole)&&G())G().wheel++;
       cards.forEach((b,i)=>{b.disabled=true;b.classList.add(i===pick?"won":"lost")});foot.textContent=why||(by==="static"?"Nobody picked. The Static did.":by==="wheel"&&wheel?"It's a tie. "+wheel.name+" has the wheel.":"");
+      if(film&&SH.has(who.id)){const s2=closeUp(who,by==="static"?"shock":"sure",{right:shot.classList.contains("r"),tight:true});s2.classList.add("cut");shot.replaceWith(s2)}
       ST.play(by==="static"?"nobody":by==="wheel"?"tie":"lock");sheet.closed=pick;save();
       setTimeout(()=>{sheet=null;if(off)off();box.classList.add("out");if(!strip){ST.amb(null);setHush(1)}setTimeout(()=>box.remove(),reduce?0:280);save();
         const losers=crew().filter(p=>votes[p.pid]!=null&&votes[p.pid]!==pick);if(G())losers.forEach(p=>{G().out[p.name]=(G().out[p.name]||0)+1});
@@ -194,7 +222,7 @@ function ask(o){
     };
     const key=e=>{const i="1234".indexOf(e.key);if(i>=0&&i<o.opts.length&&!e.metaKey&&!e.ctrlKey){e.preventDefault();e.stopPropagation();finish(i,"tv")}};
     if(!strip)document.addEventListener("keydown",key,true);
-    sheet={id,o,secs,strip,votes,talking,closed:null,rule:sole?wheel.name+" decides this one.":say1,
+    sheet={id,o,secs,strip,votes,pic:film&&shot&&!shot.classList.contains("guest")?shot.firstChild.getAttribute("src"):undefined,talking,closed:null,rule:sole?wheel.name+" decides this one.":say1,
       vote(pid,i){if(over||!(i>=0&&i<o.opts.length)||!crew().some(p=>p.pid===pid))return;const had=votes[pid];votes[pid]=i;if(had!==i){if(had==null)A.FX.play("vote");paint();save()}},
       paint};
     t=setInterval(()=>{
@@ -245,40 +273,106 @@ async function wrongTurn(o){
 }
 
 /* ---------- which game comes next ----------
-   Three worlds: one that fits what the family has been choosing tonight, and two that don't. */
-const FITS={h:["taboo","wave","spades","copycat","dnd","sort"],n:["runback","racer","buckets","floor","mafia","dnd"],b:["glitch","rules","ladder","chess","escape","sort"],k:["agenda","flaugin","spades","uno","mafia","racer"]};
+   The last thing the family chose opens the doors: two worlds that follow from it, and one other way out. On the night a new game first shows up, it's one of them.
+   Then they pick one of three ways in. Each is a level of that game, and each sends the story down its own branch when they come back (saga-ways.js). */
+const FITS={h:["taboo","wave","spades","copycat","dnd","sort","rush","chairs"],n:["runback","racer","buckets","floor","mafia","dnd","rush","heist"],b:["glitch","rules","ladder","chess","escape","sort","chairs","court"],k:["agenda","flaugin","spades","uno","mafia","racer","court","heist"]};
+/* what the family chose last decides which doors there are */
+const cause=()=>{const l=G().picks.filter(p=>p.tr&&FITS[p.tr]);return l[l.length-1]||null};
 const LONG=["dnd","escape","spades","mafia"],SIDE={h:"the ones with heart",n:"the ones with nerve",b:"the thinkers",k:"the hustlers"};
 let gl;const has3d=()=>{if(gl==null)try{gl=!!document.createElement("canvas").getContext("webgl2")}catch(e){gl=false}return gl};
 function doors(i){
   const t=T(),n=Math.max(2,A.phones().length),used=t.plan.slice(0,i);
-  const ok=x=>A.GAMES[x]&&TK.PLACE[x]&&A.GAMES[x].min<=n&&!used.includes(x)&&!(["buckets","runback","racer"].includes(x)&&!has3d())&&!(LONG.includes(x)&&used.some(u=>LONG.includes(u))&&t.n<7)&&!(i===0&&LONG.includes(x));
+  const ok=x=>opened(x)&&TK.PLACE[x]&&A.GAMES[x].min<=n&&!used.includes(x)&&!(["buckets","runback","racer"].includes(x)&&!has3d())&&!(LONG.includes(x)&&used.some(u=>LONG.includes(u))&&t.n<7)&&!(i===0&&LONG.includes(x));
   const all=A.shuffle(Object.keys(A.GAMES).filter(ok)),was=A.store.get("tour:seen",[]).slice(-8),fresh=x=>(was.includes(x)&&x!==t.plan[i]?1:0);
-  const by=(a,b)=>fresh(a)-fresh(b),k=lead(),a=all.filter(x=>FITS[k].includes(x)).sort(by)[0]||all.sort(by)[0];
-  const b=[t.plan[i],...all.sort(by)].find(x=>x&&x!==a&&ok(x)&&!FITS[k].includes(x))||all.find(x=>x!==a);
-  const c=all.find(x=>x!==a&&x!==b);return a&&b?A.shuffle(c?[a,b,c]:[a,b]):[];
+  const by=(a,b)=>fresh(a)-fresh(b),k=(cause()||{tr:lead()}).tr;
+  const nw=NEW(G().n,"game").map(x=>x[2]).find(x=>A.GAMES[x]&&TK.PLACE[x]&&A.GAMES[x].min<=n&&!used.includes(x));if(nw)find(nw);
+  const mine=all.filter(x=>x!==nw&&FITS[k].includes(x)).sort(by),rest=all.filter(x=>x!==nw&&!FITS[k].includes(x)).sort(by);
+  return A.shuffle([nw,...mine.slice(0,2),rest[0],...mine.slice(2),...rest.slice(1)].filter(Boolean).slice(0,3));
 }
 async function chooseWorld(i){
-  const t=T(),g=G(),d=doors(i);if(d.length<2)return;const k=lead();
+  const t=T(),g=G(),d=doors(i);if(d.length<2)return;const why=cause(),news=NEW(g.n,"game").find(x=>d.includes(x[2]));
   const drive=(who,text,by,cost)=>{g.did.grab=1;g.go=g.go||{};g.go[i]=d[0];if(cost)change(s=>{s.favors-=2});const p=TK.PLACE[d[0]],t=[{k:"title",eyebrow:by,title:p[0],sub:A.GAMES[d[0]].name+". "+p[2],cue:"danger"}];
     return cost?scene(text.map(x=>({k:"say",who,text:x})),{room:"chair"}).then(()=>scene(t,{game:d[0]})):scene([{k:"say",who,text}].concat(t),{game:d[0]})};
   /* a favor is a favor: whoever takes two of the Chair's offers gets a night where the Chair picks the way */
   if(season().favors>=2&&!g.did.grab&&i>0)return drive("chair",["Good evening. You owe me two favors. I'll take them both now.","I'm choosing where you go. It's all right. It's what I do."],"The Chair picked this one",true);
   /* Blip has its own ideas when nobody has been kind to it */
   if(fav()<=-4&&!g.did.grab&&i>0)return drive("blip","YOU TURNED ME AWAY. SO I AM DRIVING.","Blip took the wheel");
-  await scene(talk("pick"));
-  const r=await ask({id:"go"+i,q:i?"Where do we go next?":"Where do we land first?",eyebrow:"Tonight we're "+SIDE[k],secs:20,size:"big",opts:d.map(x=>({game:x,label:TK.PLACE[x][0],sub:A.GAMES[x].name+". "+TK.PLACE[x][1]+" "+TK.PLACE[x][2]}))});
+  await scene(news?[{k:"title",eyebrow:"Something new",title:news[3],sub:news[5],cue:"reveal"},{k:"say",who:news[4][0],text:news[4][1]}]:talk("pick"));
+  const r=await ask({id:"go"+i,q:i?"Where do we go next?":"Where do we land first?",eyebrow:why?"“"+why.a+"” leads here":"Tonight we're "+SIDE[lead()],secs:20,size:"big",opts:d.map(x=>({game:x,label:TK.PLACE[x][0],sub:(news&&news[2]===x?"New! ":"")+A.GAMES[x].name+". "+TK.PLACE[x][1]+" "+TK.PLACE[x][2]}))});
   if(!r||!T())return;g.go=g.go||{};g.go[i]=d[r.pick];const p=TK.PLACE[d[r.pick]];
   g.picks.push({q:i?"Stop "+(i+1):"First stop",a:p[0],tr:"",by:r.by,no:r.losers.map(x=>x.name),go:1});
   save();
   await scene([{k:"title",eyebrow:"Setting course",title:p[0],sub:A.GAMES[d[r.pick]].name+". "+p[2],ms:3200,cue:"transition"}],{game:d[r.pick]});
+  await wayIn(i,d[r.pick]);
 }
+/* the level each new game opens with on its own night */
+const FIRST={court:"morpheus",rush:"sunrise",chairs:"other"};
+async function wayIn(i,game){
+  const g=G(),n=Math.max(2,A.phones().length);if(!g)return;
+  const all=(A.levelsOf?A.levelsOf(game):[]).filter(l=>!(l.min>n)),seen=A.store.get("lv:"+game,[]),l=A.shuffle(all).sort((a,b)=>seen.lastIndexOf(a.id)-seen.lastIndexOf(b.id)),f=NEW(g.n).some(x=>x[2]===game)&&all.find(x=>x.id===FIRST[game]);if(f)l.splice(0,0,...l.splice(l.indexOf(f),1));
+  const ways=["quiet","loud","odd"],lv=l.length>2?l.slice(0,3):[];
+  const r=await ask({id:"in"+i,q:one("inq",["How do we go in?","What's the plan?","Which way in?","How do we want to do this?"]),eyebrow:A.GAMES[game].name+". Each way is a different level, and a different story after",secs:20,size:"big",say:true,opts:ways.map((w,k)=>({label:one("in:"+w,WY.SAY[w]),sub:(lv[k]?lv[k].name+". ":"")+WY.WAY[w].say}))});if(!r||!G())return;
+  const w=ways[r.pick];g.way=g.way||{};g.way[i]={game,w,lv:lv[r.pick]?lv[r.pick].id:null};if(w==="loud")change(s=>{s.eyes++});
+  g.tr[WY.WAY[w].tr]++;g.picks.push({q:"The way in",a:WY.WAY[w].n,tr:"",by:r.by,no:r.losers.map(x=>x.name),go:1});save();
+}
+/* tourney.js asks this before it deals the first level of a stop */
+function mode(i,game){const g=on()&&G(),x=g&&g.way&&g.way[i];return x&&x.game===game?{level:x.lv,odd:x.w==="odd"}:null}
 
-/* ---------- something extra at every stop ----------
-   A trip through time, a side quest, an offer from the Chair, or an earlier night that can be changed. They take turns, so neither the season nor one night gets the same mix. */
-const TURNS=["time","quest","deal","time","quest","redo"];
-async function extra(i){
-  const g=G(),s=season();if(!g||s.short)return;let k=TURNS[(g.n-1+i)%TURNS.length];if(k==="redo"&&Object.keys(s.log).length<3)k="later";g.noMini=true;
+/* ---------- what the way in leads to ----------
+   Quiet: a side quest. Loud: the Chair calls. Odd: a jump through time, somebody from later, or an earlier night that can be changed.
+   When they got out with no chances left, somebody is missing, and that comes first. */
+const TURNS=["time","quest","deal","time","quest","redo"],LEADS={quiet:["quest"],loud:["deal"],odd:["time","redo","later","time"]};
+async function extra(i,won,out){
+  const g=G(),s=season();if(!g)return;const w=g.way&&g.way[i]&&g.way[i].w;
+  if(out){g.noMini=true;return caught(i)}if(s.short)return;
+  let k=w?LEADS[w][LEADS[w].length>1?turn("odd",LEADS[w]):0]:TURNS[(g.n-1+i)%TURNS.length];if(k==="redo"&&Object.keys(s.log).length<3)k="later";g.noMini=true;
+  if(w)await scene([{k:"cap",eyebrow:"Because of "+WY.WAY[w].n.replace(/^T/,"t"),text:one("way:"+w+won,WY.WAY[w][won?"won":"lost"]),mood:won?"look":"worry"}]);if(!G())return;
   if(k==="quest")return quest(i);if(k==="deal")return deal(i);if(k==="redo")return redo(i);if(k==="later"){await later();if(!G())return}return timeTrip(i);
+}
+/* out of chances: tourney.js asks which way out. do: "more" three new chances, "play" a mini game for one, "on" leave */
+async function out(o){
+  const g=open();if(!g)return {do:"on"};await scene([{k:"cap",text:one("outo",WY.OUT.open),cue:"danger",mood:"worry"}],{game:o.game});
+  const r=await ask({id:"out"+o.i+"."+Date.now()%1e5,q:one("outq",WY.OUT.q),eyebrow:"Out of chances",mood:"worry",secs:22,size:"big",fair:true,say:true,opts:WY.OUT.opts.map(x=>({label:x[0],sub:x[1]}))});
+  if(!r||!G())return {do:"on"};g.picks.push({q:"Out of chances",a:WY.OUT.opts[r.pick][0],tr:"nkh"[r.pick],by:r.by,no:r.losers.map(p=>p.name)});
+  if(r.pick===0)return {do:"play"};
+  if(r.pick===1){change(s=>{s.favors++;s.eyes++});await scene([{k:"cap",text:one("outm",WY.OUT.more),cue:"stamp"}],{room:"chair"});return {do:"more"}}
+  g.caught=o.i;await scene([{k:"cap",text:one("outl",WY.OUT.on),act:"n",full:1}],{game:o.game});return {do:"on"};
+}
+async function caught(i){
+  const g=G(),x=one("caught",WY.CAUGHT),l=crew(),p=l.length?l[Math.random()*l.length|0]:null,n=p?p.name:"Eden",f=t=>t.replaceAll("{n}",n),who=p?castOf(p):{id:"eden"};g.caught=null;
+  await scene([{k:"title",eyebrow:"Somebody's missing",title:"Where's "+n+"?",cue:"danger",ms:3000},{k:"cap",text:f(x[0]),mood:"worry",face:who}]);
+  const r=await ask({id:"c"+i,q:f(x[1]),eyebrow:"The Static has "+n,mood:"worry",secs:24,size:"big",say:true,opts:x.slice(2).map(a=>({label:f(a[0])}))});if(!r||!G())return;
+  const a=x[2+r.pick];count(f(x[1]),f(a[0]),a[2],r,true);await scene([{k:"cap",text:f(a[1]),mood:"smile",face:who,cue:"reward"},...after("",a[2],r).filter(z=>z.k==="say")]);
+}
+/* ---------- something shows up for the first time ----------
+   Mini games and bosses from RD.NEW, at the last break of their night. Until one is built, mini games we already have stand in: one, or three in a row for a boss. */
+async function emerge(){
+  const g=G(),l=NEW(g.n).filter(x=>x[1]!=="game");if(!l.length)return false;
+  for(const x of l){const [,kind,id,name,said,how,tag,won,lost]=x,boss=kind==="boss",o=boss?{fx:"tear"}:{};g.noMini=true;
+    await scene([{k:"title",eyebrow:boss?"Boss battle":"Something new",title:name,cue:boss?"danger":"reveal",ms:3600},{k:"say",who:said[0],text:said[1]},{k:"cap",text:how,mood:"sure"}],o);if(!G())return true;
+    find(id);let r=null;const M=window.GN_MINI,B=window.GN_BOSS;
+    try{
+      if(boss&&B&&B.has(id))r=await B.play({id,title:name,sub:how,road:{road:season().road,log:season().log}});
+      else if(!boss&&M&&M.has&&M.has(id))r=await M.play({id,title:name,sub:how,from:"story"});
+      else if(M&&M.play){let w=0,k=0;const N=boss?3:1;for(let q=0;q<N&&G()===g;q++){const y=await M.play({tag,title:name,sub:N>1?"Round "+(q+1)+" of 3. "+how:how,from:"story"});if(!y||y.skipped)break;k++;if(y.won)w++}r=k?{won:w*2>k}:null}
+    }catch(e){console.error("emerge",id,e)}
+    if(!G())return true;if(!r||r.won==null)continue;
+    if(boss)change(s=>{s.boss=Object.assign({},s.boss,{[id]:r.won?1:0});s.eyes+=r.won?-1:1});g.trust+=r.won?1:0;
+    await scene([{k:"cap",text:r.won?won:lost,cue:r.won?"win":"lose",mood:r.won?"smile":"worry"}],o)}
+  return true;
+}
+/* ---------- the long story (saga-road.js) ---------- */
+async function thread(){
+  const g=G(),s=season();let x=RD.THREAD[g.n];if(!x)return;
+  if(x.of)x=(s.log[x.of]||{fin:0}).fin?x.b:x.a;else if(x.by)x=x[road()];
+  await scene(x.map((y,i)=>typeof y==="string"?{k:"cap",eyebrow:"Meanwhile",text:y,mood:"look",cue:i?null:"watch"}:y.card?{k:"title",eyebrow:"Place card "+y.card+" of 9",title:y.name,sub:"In the same handwriting as all the others.",ms:3400,cue:"item"}:{k:"say",who:y[0],text:y[1]}));
+}
+/* what's worth remembering before tonight starts */
+function previously(){
+  const g=G(),s=season();if(g.n<2||s.short)return [];const p=s.log[g.n-1],x=[13,26,39].filter(n=>s.log[n]&&n<g.n-1).pop(),l=[];
+  if(p&&g.n-1!==53)l.push({k:"cap",eyebrow:"Last time, on Game Night with the Johnsons",text:epOf(g.n-1).ends[p.end||0],mood:"look"});
+  if(x&&(g.n%4===1||g.n>52))l.push({k:"cap",eyebrow:"Because of “"+epOf(x).t+"”",text:RD.CROSS[x][s.log[x].fin?1:0],mood:"think"});
+  if(g.n>53&&g.n<60)l.push({k:"cap",eyebrow:"The road we picked: "+RD.ROADS[road()],text:RD.FORK.opts.find(o=>o[0]===road())[3],mood:"sure"});return l;
 }
 async function two(x,id,o){for(const [k,q] of [["a",x.a],["b",x.b]]){if(!G())return;await decide(q,Object.assign({id:id+k,eyebrow:x.t},o))}}
 async function timeTrip(i){
@@ -291,7 +385,7 @@ async function timeTrip(i){
 async function later(){await scene([{k:"cap",eyebrow:"Hold on",text:"The air folds, and four people step out of it. They're wearing our clothes.",cue:"tear",fx:"tunnel"},...say(one("later",MO.LATER)),{k:"cap",text:"They leave a note on the table. All it says is “"+epOf(G().n+1).t+".”",cue:"watch"}])}
 /* An earlier night, seen from the back of the room. Its ending can be changed, and every episode that remembers it remembers the new one. */
 async function redo(i){
-  const s=season(),n=+A.shuffle(Object.keys(s.log).filter(k=>+k<G().n))[0];if(!n)return timeTrip(i);const e=epOf(n),was=s.log[n],l=one("redo",MO.REDO),o={amb:"time"},end=a=>e.ends[a*2+(was.won>was.of/2?0:1)];
+  const s=season(),n=+A.shuffle(Object.keys(s.log).filter(k=>+k<G().n&&+k<53))[0];if(!n)return timeTrip(i);const e=epOf(n),was=s.log[n],l=one("redo",MO.REDO),o={amb:"time"},end=a=>e.ends[a*2+(was.won>was.of/2?0:1)];
   await scene([{k:"title",eyebrow:"We've been here before",title:e.t,sub:where(n),cue:"jump",fx:"tunnel",ms:4200},{k:"cap",text:l[0]},{k:"cap",text:l[1]},{k:"cap",eyebrow:"How it went",text:end(was.fin||0)}],o);
   const f=e.fin,r=await ask({id:"redo"+i,q:f[0],eyebrow:"The last decision of “"+e.t+"”",fair:true,secs:24,size:"big",amb:"time",opts:[0,1].map(a=>({label:f[a?3:1],sub:a===(was.fin||0)?"What we did":"What we didn't"}))});if(!r||!G())return;
   if(r.pick===(was.fin||0))return scene([{k:"cap",eyebrow:"Leave it",text:"We let it happen just the way it did. It's ours.",act:"h"},{k:"title",eyebrow:"Back to tonight",title:"The Banneker",cue:"back",fx:"tunnel",ms:2400}],o);
@@ -330,7 +424,11 @@ const chanIn=()=>{const c=chan();return c.id==="home"?[]:[{k:"title",eyebrow:"Yo
 async function begin(){
   const g=open(),e=ep(),s=SC[e.t]||{talk:[]};g.step=g.step||0;if(REC())REC().start(e);save();
   await once("chan",()=>scene(chanIn()));
-  await once("open",()=>scene([{k:"cap",eyebrow:e.at,text:e.open[0],cue:"intro"},{k:"cap",clear:false,text:e.open[1]},{k:"title",eyebrow:"Game Night with the Johnsons · "+where(g.n),title:e.t,sub:seasonName(g.n),cue:"win"},...say(s.talk||[])]));
+  await once("prev",()=>scene(previously()));
+  /* some nights set off from the ship, some start in the middle of it and tell how it got to that */
+  const mid=WY.MIDDLE[g.n],name={k:"title",eyebrow:"Game Night with the Johnsons · "+where(g.n),title:e.t,sub:seasonName(g.n),cue:"win"};
+  await once("open",()=>scene(mid?[{k:"cap",eyebrow:"Right in the middle of it",text:mid[0],cue:"danger",mood:"shock"},{k:"say",who:mid[1],text:mid[2]},name,{k:"cap",eyebrow:"How it got to that. "+e.at,text:e.open[0]},{k:"cap",text:e.open[1]},...say(s.talk||[])]
+    :[{k:"cap",eyebrow:e.at,text:e.open[0],cue:"intro"},{k:"cap",clear:false,text:e.open[1]},name,...say(s.talk||[])]));
   await once("q0",async()=>{const r=await decide(e.q[0],{id:"q0",eyebrow:e.t});if(r&&G())G().q0=r.pick});
   await once("cost",()=>scene([s.cost&&{k:"cap",eyebrow:"What it could cost",text:s.cost},s.cost&&say([one("react:n",TK.react.n)])[0]]));
   await once("go0",()=>chooseWorld(0));
@@ -341,20 +439,23 @@ const seasonName=n=>EP.SEASONS[part(n)];
 const elsewhere=()=>{const c=chan();return c.id!=="home"&&c.q.length&&G().step++%2===0?[one("cq:"+c.id,c.q),"Only in "+c.name]:[one("ship",EP.SHIP),"Meanwhile, on the ship"]};
 async function between(o){
   const g=open(),e=ep(),s=SC[e.t]||{},i=o.i,last=i===o.n-2,won=o.prev&&o.prev.won!==false,k="b"+i,short=season().short;g.did.open=1;g.noMini=false;
-  await once(k+"talk",()=>{if(!won)change(q=>{q.eyes++});return scene([won?{k:"title",eyebrow:"Stop "+(i+1)+" of "+o.n+" is ours",title:"One more "+e.piece,ms:2400,cue:"reward"}:{k:"title",eyebrow:"Stop "+(i+1)+" of "+o.n,title:"That one got away",ms:2400,cue:"lose"},...talk(won?"won":"lost")],{game:o.prev&&o.prev.game})});
+  await once(k+"talk",()=>{if(!won)change(q=>{q.eyes++});return scene([won?{k:"title",eyebrow:"Stop "+(i+1)+" of "+o.n+" is ours",title:"One more "+e.piece,sub:o.prev&&o.prev.cleared>1?o.prev.cleared+" levels, with "+(o.prev.hearts===1?"1 chance":(o.prev.hearts||0)+" chances")+" left":"",ms:2400,cue:"reward"}:{k:"title",eyebrow:"Stop "+(i+1)+" of "+o.n,title:"That one got away",ms:2400,cue:"lose"},...talk(won?"won":"lost")],{game:o.prev&&o.prev.game})});
   /* The episode's own decisions go on the first and last breaks; the ones in between are somewhere else. */
   const q=i===0?e.q[1]:last?e.q[2]:null;
   await once(k+"q",async()=>{if(q)return decide(q,{id:k,eyebrow:e.t});const [x,by]=elsewhere();if(!short)await scene(talk(aboard()&&i%2?"friend":"ship"));return decide(x,{id:k,eyebrow:by})});
   if(chan().id!=="home"&&q&&!short)await once(k+"cq",async()=>{const c=chan();return decide(one("cq:"+c.id,c.q),{id:k+"c",eyebrow:"Only in "+c.name})});
-  await once(k+"x",()=>extra(i));
+  if(i===0)await once("thread",thread);
+  const lost1=g.caught===i||!!(o.prev&&o.prev.out&&!o.prev.cleared),nw=last&&NEW(g.n).some(x=>x[1]!=="game");
+  if(!nw||lost1)await once(k+"x",()=>extra(i,won,lost1));
   if(last&&s.turn)await once("turn",()=>scene([{k:"cap",eyebrow:"Wait a minute",text:s.turn,cue:"reveal"}]));
-  if(!short&&i===Math.min(1,o.n-2)&&(o.n>3||g.n%2===0))await once("wrong",()=>wrongTurn());
+  if(nw)await once("new",emerge);
+  if(!nw&&!short&&i===Math.min(1,o.n-2)&&(o.n>3||g.n%2===0))await once("wrong",()=>wrongTurn());
   await once(k+"go",()=>chooseWorld(i+1));
   return {next:G()&&G().go&&G().go[i+1]};
 }
 /* Reality splits at the end of every other night. From home there are two ways out, from anywhere else one of them is home. The last night of the year is always at home. */
 async function split(){
-  const g=G(),s=season(),here=chan().id;if(g.n>=EP.L.length-1){change(q=>{q.ch="home"});return}if(g.n%2===0)return;
+  const g=G(),s=season(),here=chan().id;if(g.n>=51){change(q=>{q.ch="home"});return}if(g.n%2===0)return;
   const ids=Object.keys(BR.CH).filter(x=>x!=="home"&&x!==here),seen=s.path.map(p=>p[1]),fresh1=A.shuffle(ids).sort((a,b)=>seen.lastIndexOf(a)-seen.lastIndexOf(b)),two=A.shuffle(here==="home"?fresh1.slice(0,2):[fresh1[0],"home"]);
   await scene([{k:"cap",eyebrow:"Something's wrong with tonight",text:one("split",BR.SPLIT),cue:"tear",fx:"tear"},...say(one("splitT",BR.splitTalk))],{fx:"tear"});
   const r=await ask({id:"split",q:"Which one do we live in?",eyebrow:"Reality is splitting",fair:true,fx:"tear",c:"split",secs:26,size:"big",say:true,opts:two.map(x=>({label:BR.CH[x].name,sub:BR.CH[x].say+(BR.CH[x].rule?" "+BR.CH[x].rule:"")}))});if(!r||!G())return;
@@ -364,22 +465,48 @@ async function split(){
 async function finale(o){
   const g=open(),e=ep(),n=o.stops.length,w=Math.min(n,o.stops.filter(x=>x.won!==false).length+(g.gold||0)),good=w>n/2,s=season(),c=chan();
   await once("endtalk",()=>scene([{k:"title",eyebrow:w+" of "+n+" stops"+(g.gold?", with a little help":"")+" · "+(w===1?"1 "+e.piece:"Pieces of "+e.t),title:"Last call",sub:"Everything we did tonight comes down to this one.",cue:"danger"},...talk(aboard()?"friend":"ship")]));
+  if(g.n===EP.L.length)return lastNight(o,w,good);
   await once("fin",async()=>{const f=e.fin,r=await ask({id:"fin",q:f[0],opts:[{label:f[1]},{label:f[3]}],secs:28,size:"big",say:true,eyebrow:"The last decision"});if(!r)return;g.fin=r.pick;count(f[0],f[r.pick?3:1],f[r.pick?4:2],r,true);await scene(clips(r.key))});
   if(!T())return;const a=g.fin||0,first=g.picks.find(p=>!p.go&&p.q===e.q[0][0]),old=e.m&&s.log[e.m[0]],mem=old&&(c.id==="other"?1-(old.fin||0):old.fin||0);
   await once("ending",()=>scene([
     {k:"cap",text:e.ends[a*2+(good?0:1)],cue:good?"win":"reveal",ms:readMs(e.ends[a*2+(good?0:1)])+1800,who2:crew().length?crew():null,mood:good?"win":"think"},
     first&&{k:"cap",eyebrow:"Because of what you did first",text:g.q0===0||g.q0===1?e.late[g.q0]:"Nobody planned on “"+first.a+"” tonight. They're going to be telling that part for years."},
-    old&&{k:"cap",eyebrow:(c.id==="other"?"In this world it went the other way. ":"")+"Remember “"+epOf(e.m[0]).t+"”?",text:e.m[1+mem]},
+    old&&{k:"cap",eyebrow:(c.id==="other"?"In this world it went the other way. ":"")+"Remember “"+epOf(e.m[0]).t+"”?",text:e.m[1+Math.min(1,mem)]},
+    RD.CROSS[g.n]&&{k:"cap",eyebrow:"This changes things",text:RD.CROSS[g.n][a],mood:"think"},
     g.scar&&{k:"cap",eyebrow:"And we lived with it",text:g.scar},
     c.id!=="home"&&{k:"cap",eyebrow:c.name,text:one("ce:"+c.id,c.end)},
     e.season&&{k:"title",eyebrow:"The end of "+seasonName(g.n),title:"You led with "+TRAIT[lead()][0],sub:fav()>0?"Blip would like it known that it loves you.":"Blip is still deciding about you.",cue:"end"},
     e.f&&{k:"cap",eyebrow:"Brought back to Earth. This one's true.",text:e.f}],{bg:one("bgh",BG.home)}));
   if(!g.did.saved){change(x=>{x.log[g.n]={fin:a,won:w,of:n,at:Date.now(),tr:lead(),end:a*2+(good?0:1),ch:c.id};x.trust=Math.max(-12,Math.min(20,x.trust+g.trust));x.eyes+=good?-1:1});g.did.saved=1;A.saveHost()}
-  await once("split",split);
-  if(!g.did.next){change(x=>{x.n=g.n+1;if(x.n>EP.L.length){x.n=1;x.year++;x.log={};x.ch="home"}});g.did.next=1;A.saveHost()}
+  await once("split",split);if(g.n===53)await once("fork",fork);
+  await wrap(o,e,w);
+}
+/* The biggest crossroad: three roads to the end of the story. */
+async function fork(){
+  const f=RD.FORK,g=G();if(!g)return;const r=await ask({id:"fork",q:f.q,eyebrow:"This decides how the story ends",secs:34,size:"big",say:true,fair:true,opts:f.opts.map(x=>({label:x[1],sub:x[2]}))}),x=f.opts[r?r.pick:0];if(!G())return;
+  change(s=>{s.road=x[0];if(s.log[53])s.log[53].road=x[0]});g.picks.push({q:f.q,a:x[1],tr:"",by:r?r.by:"",no:r?r.losers.map(p=>p.name):[]});
+  await scene([{k:"cap",text:x[3],mood:"sure",cue:"reveal"},{k:"title",eyebrow:"The road we picked",title:RD.ROADS[x[0]],cue:"win"}]);
+}
+/* The last vote of the year. Two answers are always there, one comes from the road, and one had to be earned. Twelve endings; the ones that were found are kept for good. */
+function lastVote(){const s=season(),a=["off","pull",RD.ROADOPT[road()]],asleep=s.log[39]&&!s.log[39].fin;a.push(fav()>=8?"blip":s.eyes>=7?"camera":asleep?"hush":fav()>=0?"blip":"camera");return a}
+async function lastNight(o,w,good){
+  const g=G(),e=ep(),s=season();
+  await once("fin",async()=>{const l=lastVote(),r=await ask({id:"last",q:e.fin[0],eyebrow:"The last vote",secs:40,size:"big",say:true,fair:true,opts:l.map(k=>({label:RD.OPT[k][0],sub:RD.OPT[k][1]}))});if(!r)return;
+    const k=l[r.pick],bad=!good||s.favors>0;g.end=r.by==="static"?"static":k==="off"?(good?"off":"offx"):k==="pull"?(good?"pull":"pullx"):k==="sit"&&bad?"sitx":k;g.picks.push({q:e.fin[0],a:r.by==="static"?"Nobody said":RD.OPT[k][0],tr:"h",by:r.by,no:r.losers.map(p=>p.name)});A.saveHost();await scene(clips(r.key))});
+  if(!T())return;const end=RD.END[g.end]||RD.END.static;
+  await once("ending",()=>scene([...end[1].map((text,i)=>({k:"cap",text,cue:i?null:"reveal",ms:readMs(text)+1800,mood:["look","smile","smile"][i],who2:i===2&&crew().length?crew():null})),{k:"title",eyebrow:"The end",title:end[0],sub:"One of twelve",cue:"win",ms:5200},
+    ...[13,26,39].filter(n=>s.log[n]).map(n=>({k:"cap",eyebrow:"Because of “"+epOf(n).t+"”",text:RD.AFTER[n][s.log[n].fin?1:0]})),{k:"cap",eyebrow:RD.ROADS[road()],text:RD.AFTER[road()],mood:"smile"}],{bg:one("bgh",BG.home)}));
+  if(!g.did.saved){const f=DB().get("endings",[]);if(!f.includes(g.end))DB().set("endings",f.concat(g.end));change(x=>{x.log[g.n]={fin:0,won:w,of:o.stops.length,at:Date.now(),tr:lead(),end:0,ch:"home"}});g.did.saved=1;A.saveHost()}
+  await wrap(o,e,w,end[2]);
+}
+async function wrap(o,e,w,bye){
+  const g=G();if(!g)return;const s0=e.sting||BR.STING[g.n-1]||BR.STING[0];
+  if(!g.did.next){change(x=>{x.n=g.n+1;if(x.n>EP.L.length){x.n=1;x.year++;x.log={};x.ch="home";delete x.road}});g.did.next=1;A.saveHost()}
   await once("credits",()=>credits(o,e,w));
+  if(bye){await once("sting",()=>scene([{k:"cap",eyebrow:"Somewhere else",text:"A dark table, and one lamp.",cue:"chair",ms:3600},...bye.map(text=>({k:"cap",text}))],{room:"chair"}));
+    const n=DB().get("endings",[]).length;await once("next",()=>scene([{k:"title",eyebrow:"Endings found: "+n+" of "+Object.keys(RD.END).length,title:n<12?"There are other ways this goes":"You found them all",sub:"Next time, it starts again. You get to choose differently.",ms:5600,cue:"win"}]));if(REC())REC().stop(e);return}
   await once("tag",()=>scene(talk("tag")));
-  await once("sting",()=>scene([{k:"cap",eyebrow:"Somewhere else",text:"A dark room, and a wall of screens. Every one of them's showing the same family.",cue:"chair",ms:4600},...(BR.STING[g.n-1]||BR.STING[0]).map(text=>({k:"say",who:"chair",text})),g.n%3===0&&{k:"say",who:"chair",text:one("read:"+lead(),BR.READ[lead()])}],{room:"chair"}));
+  await once("sting",()=>scene([{k:"cap",eyebrow:"Somewhere else",text:"A dark room, and a wall of screens. Every one of them's showing the same family.",cue:"chair",ms:4600},...s0.map(text=>({k:"say",who:"chair",text})),g.n%3===0&&{k:"say",who:"chair",text:one("read:"+lead(),BR.READ[lead()])}],{room:"chair"}));
   await once("next",()=>{const x=epOf(season().n),c2=chan();return scene([{k:"title",eyebrow:"Next time"+(c2.id!=="home"?", on "+c2.n:""),title:x.t,sub:x.open[0],ms:5200,cue:"transition"}])});
   if(REC())REC().stop(e);
 }
@@ -459,7 +586,7 @@ async function mid(x){
 function secrets(){const g=G();if(!g||!g.did.cost)return {};const out={};crew().forEach(p=>{if(g.sec[p.name]==null)g.sec[p.name]=turn("secret",TK.SECRET);if(g.ans[p.name]==null)out[p.pid]=g.sec[p.name]});return out}
 function pub(){
   const g=G();if(!g)return null;const s=sheet,rest=["lobby","result"].includes(A.H.phase)&&!s&&!mini();
-  return {e:where(g.n),t:ep().t,ask:s?{id:s.id,q:s.o.q,o:s.o.opts.map(x=>[x.label,x.sub||""]),secs:s.secs,strip:s.strip,say:!!s.o.say,done:s.closed,v:s.votes,r:s.rule||undefined}:null,
+  return {e:where(g.n),t:ep().t,ask:s?{id:s.id,q:s.o.q,o:s.o.opts.map(x=>[x.label,x.sub||""]),secs:s.secs,strip:s.strip,p:s.pic,say:!!s.o.say,done:s.closed,v:s.votes,r:s.rule||undefined}:null,
     sec:rest?secrets():null};
 }
 function act(p){
@@ -478,6 +605,7 @@ function phone(s,send,pid){
   pb=mk("div","saga-phone"+(a?a.strip?" strip":" big":" secret"));pb.setAttribute("role","dialog");pb.setAttribute("aria-label","Story decision");
   const row=mk("div","saga-po");
   if(a){
+    if(a.p&&/^worlds\/story\/cast\/[\w-]+\.webp$/.test(a.p)){const f=mk("div","saga-pp"),im=mk("img");im.alt="";im.src=a.p;f.append(im);pb.append(f);pb.classList.add("film")}
     pb.append(mk("p","eyebrow",a.strip?"Quick one":s.t),mk("h2","",a.q));if(a.r)pb.append(mk("p","saga-rule",a.r));
     const bar=mk("div","saga-time"),i=mk("i","saga-bar");bar.append(i);const t0=Date.now();
     a.o.forEach(([l,sub],k)=>{const b=mk("button","saga-opt o"+k);b.type="button";b.append(mk("b","",l));if(sub)b.append(mk("small","",sub));b.setAttribute("aria-pressed",String(mine[a.id]===k));
@@ -497,17 +625,22 @@ function phone(s,send,pid){
 function card(){
   const c=mk("div","saga-card"),s=season(),e=epOf(s.n),prev=s.log[s.n-1],pe=prev&&epOf(s.n-1),w=mk("div","saga-ct");
   const c1=chan();w.append(mk("p","eyebrow",where(s.n)+" · "+seasonName(s.n)+(s.year>1?" · Year "+s.year:"")),mk("b","",e.t),mk("p","",pe?"Last time: "+pe.ends[prev.end||0]:e.open[0]));if(c1.id!=="home")w.append(mk("p","saga-rule",c1.n+", "+c1.name+". "+c1.rule));if(s.items.length)w.append(mk("p","","In your pockets: "+list(s.items.slice(-4).map(k=>(MO.QUEST[k]||{item:["something"]}).item[0].replace(/^(A|An|The) /,x=>x.toLowerCase())))+"."));
+  const ends=DB().get("endings",[]).length;if(ends)w.append(mk("p","","Endings found: "+ends+" of "+Object.keys(RD.END).length));if(s.n>53&&s.road)w.append(mk("p","saga-rule","The road you picked: "+RD.ROADS[s.road]));
   const row=mk("div","saga-cr");if(REC()){const r=REC().button();if(r)row.append(r)}
   const sh=mk("button","saga-reset",s.short?"Story: short":"Story: full");sh.type="button";sh.setAttribute("aria-pressed",String(!!s.short));sh.title="Short leaves out the time jumps, side quests and wrong turns";sh.onclick=()=>{change(q=>{q.short=!q.short});A.FX.play("pop");c.replaceWith(card())};row.append(sh);
   if(s.n>1||s.year>1){const b=mk("button","saga-reset","Start the season over");b.type="button";let sure=0;
     b.onclick=()=>{if(!sure){sure=setTimeout(()=>{sure=0;b.textContent="Start the season over"},5000);b.textContent="Erase the story so far? Tap again";return}clearTimeout(sure);reset();A.FX.play("swoosh");c.replaceWith(card())};row.append(b)}
+  if(!found("*")&&RD.NEW.some(x=>!found(x[2]))){const u=mk("button","saga-reset","Unlock every game");u.type="button";let sure=0;u.title="New games, mini games and bosses show up as the story reaches them. This opens them all now.";
+    u.onclick=()=>{if(!sure){sure=setTimeout(()=>{sure=0;u.textContent="Unlock every game"},5000);u.textContent="No surprises left? Tap again";return}clearTimeout(sure);openAll();A.FX.play("swoosh");c.replaceWith(card())};row.append(u)}
   c.append(w,row);return c;
 }
 /* the lobby before the first stop: tonight's title instead of a game nobody has picked yet */
 function reset(){DB().del("saga")}
+/* for a host who doesn't want to wait for the story: every new game, mini game and boss at once */
+const openAll=()=>{DB().set("found",Object.assign(DB().get("found",{}),{"*":1}));if(A&&A.found)A.found("*")};
 /* something the family decided outside the story (beats.js): it goes in the credits too */
 function note(kind,x){const g=on()&&G();if(g&&x&&x.q&&g.picks.length<24){g.picks.push({q:String(x.q),a:String(x.a),tr:"",by:"",no:[]});A.saveHost()}}
 function lobby(){const t=T();return t&&t.season&&!t.done&&!t.opened?{eyebrow:where(season().n),title:epOf(season().n).t,say:epOf(season().n).open[0]}:null}
-return {init(a){A=a;clearInterval(ticker);ticker=setInterval(tick,250);if(REC())REC().init(a)},begin,between,finale,phase,pub,act,phone,card,lobby,lineId,reset,hush,chan,note,
-  _:{get A(){return A},season,epOf,ask,scene,doors,G,busy,deal,split,later,quest,timeTrip,skip:()=>stage&&stage.end()}};
+return {init(a){A=a;clearInterval(ticker);ticker=setInterval(tick,250);if(REC())REC().init(a)},begin,between,finale,phase,pub,act,phone,card,lobby,lineId,reset,hush,chan,note,found,opened,openAll,out,mode,
+  _:{get A(){return A},season,epOf,ask,scene,doors,G,busy,deal,split,later,quest,timeTrip,emerge,caught,thread,wayIn,lastVote,fork,lastNight,road,change,skip:()=>stage&&stage.end()}};
 })();

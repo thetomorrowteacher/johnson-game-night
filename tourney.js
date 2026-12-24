@@ -215,7 +215,8 @@ function onward(){const t=T();if(!t||moving)return;
 function retry(){const H=A.H;if(A.phones().length<G(H.game).min){A.renderHost();return}const go=()=>pickLevel(()=>then("retry",()=>A.hostDeal()));if(H.run.bonus)go();else side("retry",go)}
 /* Out of chances: one mini game, once per stop, can win one back. */
 const canPlay=()=>!!(window.GN_SIDE&&GN_SIDE.chance&&A.H.run&&!A.H.run.bonus&&A.people().length);
-function playFor(){const H=A.H,t=T();H.run.bonus=true;wait(()=>GN_SIDE.chance("One more way back in","Win this and we get one chance."),()=>{if(H.run&&H.run.hearts>0){if(t)t.stop="retry";retry()}else{A.broadcast();A.renderHost()}})}
+function playFor(){const H=A.H,t=T();H.run.bonus=true;wait(()=>GN_SIDE.chance("One more way back in","Win this and we get one chance."),()=>{if(H.run&&H.run.hearts>0){if(t)t.stop="retry";retry()}else if(storyOut())moveOn();   /* the story asked already, and that was the answer */
+  else{A.broadcast();A.renderHost()}})}
 /* In a season the story answers for the family when the chances are gone (saga.js, GN_SAGA.out). */
 const storyOut=()=>{const t=T();return !!(t&&t.season&&window.GN_SAGA&&GN_SAGA.out)};
 let outAt="";

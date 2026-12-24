@@ -94,29 +94,29 @@ function setHush(v){quietTo=v;const S=window.GN_SCORE;if(S&&S.volume)S.volume(v)
 /* ---------- a scene ----------
    shots: {k:"say",who,text} somebody talks · {k:"cap",text,eyebrow} the story is told · {k:"title",eyebrow,title,sub} a card.
    Skip and next work from the TV and from every phone. */
-let stage=null;
+let stage=null;const FILM=window.GN_FILM;
 const mini=()=>!!(window.GN_MINI&&GN_MINI.playing&&GN_MINI.playing());
 const busy=()=>!!stage||!!sheet||mini();
 /* a chair, from behind. It's all anybody ever sees. */
 const CHAIR='<svg viewBox="0 0 300 360" aria-hidden="true"><path d="M58 360V150Q50 20 150 14Q250 20 242 150V360Z" fill="#23131f"/><path d="M74 360V152Q70 36 150 30Q230 36 226 152V360Z" fill="#3a1d33"/><g fill="#23131f">'+[[110,90],[150,80],[190,90],[96,140],[132,134],[168,134],[204,140],[110,190],[150,186],[190,190],[132,240],[168,240]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="5"/>').join("")+'</g><path d="M22 226h52v134H22zM226 226h52v134h-52z" fill="#2b1626"/><path d="M16 214q0-14 14-14h38q12 0 12 14v18H16z" fill="#4a2541"/><path d="M220 232v-18q0-14 12-14h38q14 0 14 14v18z" fill="#4a2541"/><g class="hand"><path d="M222 206q-2-18 14-20l34 2q14 2 14 14l-2 8h-14l-2 8h-12l-2 6h-12l-4-6h-12z" fill="#f6f1e6"/><circle cx="262" cy="200" r="5.5" fill="#ffc62e"/></g><g class="bird"><path d="M30 202l-10 40 14-10 6 14 8-16 12 8-6-38z" fill="#8a6428"/><path d="M24 204q-12-46 14-76q30-6 34 26q2 32-16 52z" fill="#c4964a"/><path d="M30 196q-8-34 8-54q18 6 18 26q0 18-12 32z" fill="#8a6428"/><path d="M36 160l16 6M34 172l19 5M34 184l15 4" stroke="#e8c987" stroke-width="3"/><g class="head"><path d="M34 132q-4-32 22-34q22 0 22 20l-4 14q-20 10-40 0z" fill="#e8dcc0"/><path d="M74 108q20 0 18 20q-8-8-20-6z" fill="#f0b93a"/><circle cx="64" cy="112" r="4.5" fill="#ff5a4d"/><path d="M54 104l18 3" stroke="#6b4a1c" stroke-width="4"/></g><path d="M36 204v8M48 204v8" stroke="#f0b93a" stroke-width="5"/></g></svg>';
 function draw(o){
-  const c=chan(),b=mk("div","saga-scene cam"+(Math.random()*4|0)+(o.c?" "+o.c:""));b.setAttribute("role","region");b.setAttribute("aria-label","The story");if(c.id!=="home"&&!o.room)b.dataset.chan=c.id;
+  const c=chan(),b=mk("div","saga-scene"+(o.c?" "+o.c:"")),far=mk("div","film-cam");b.setAttribute("role","region");b.setAttribute("aria-label","The story");if(c.id!=="home"&&!o.room)b.dataset.chan=c.id;
   let spot=null;
-  if(o.room==="chair"){const r=mk("div","saga-room"),w=mk("div","saga-wall");for(let i=0;i<24;i++)w.append(mk("i"));const ch=mk("div","saga-chairback");ch.innerHTML=CHAIR;r.append(w,ch);b.append(r);b.classList.add("dark")}
-  else if(o.place&&(spot=ST.place(o.place)))b.append(spot);
-  else if(o.game&&window.GN_WORLD&&GN_WORLD.has(o.game)){const w=mk("div","saga-world");w.innerHTML=GN_WORLD.art(o.game);b.append(w)}
-  else{const im=mk("img","saga-bg");im.alt="";im.src=o.bg||one("bg",BG.ship);b.append(im)}
-  b.append(mk("div","saga-shade"),mk("div","saga-set"),mk("div","saga-box"),mk("p","cine-skip","Next: Enter. Skip: Esc, or use your phone"));
+  if(o.room==="chair"){const r=mk("div","saga-room"),w=mk("div","saga-wall");for(let i=0;i<24;i++)w.append(mk("i"));const ch=mk("div","saga-chairback");ch.innerHTML=CHAIR;r.append(w,ch);far.append(r);b.classList.add("dark")}
+  else if(o.place&&(spot=ST.place(o.place)))far.append(spot);
+  else if(o.game&&window.GN_WORLD&&GN_WORLD.has(o.game)){const w=mk("div","saga-world");w.innerHTML=GN_WORLD.art(o.game);far.append(w)}
+  else{const im=mk("img","saga-bg");im.alt="";im.src=o.bg||one("bg",BG.ship);far.append(im)}
+  b.append(far,mk("div","saga-shade"),mk("div","saga-set"));FILM.dress(b);b.append(mk("div","film-black"),mk("div","saga-box"),mk("p","cine-skip","Next: Enter. Skip: Esc, or use your phone"));
   if(c.id!=="home"&&!o.room&&!o.place)b.append(mk("p","saga-chan",c.n+" · "+c.name));
   b.querySelector(".saga-box").setAttribute("aria-live","polite");
-  document.body.append(b);ST.paint(b,o.fx||(o.room?"":c.id==="home"||o.place?"dust":c.id));ST.amb(o.room?"chair":o.amb||(c.id==="home"?null:c.id));setHush(o.room?.04:.5);return b;
+  document.body.append(b);ST.paint(b,o.fx||(o.room?"":c.id==="home"||o.place?"dust":c.id));ST.amb(o.room?"chair":o.amb||(c.id==="home"?null:c.id));setHush(o.room?.04:.45);return b;
 }
-function face(who,right,i){
+function face(who,right,i,mood){
   const f=mk("div","saga-face"+(right?" r":"")+" "+who);
   if(who==="morpheus"){const o=mk("div","leg-orb saga-orb");o.append(mk("i"),mk("i"),mk("b"));f.append(o)}
   else if(who==="blip"){const s=mk("div","saga-static");s.append(mk("i"),mk("i"),mk("b"),mk("b"),mk("u"));f.append(s)}
   else if(who==="chair"){const s=mk("div","saga-tv");s.innerHTML=CHAIR;s.append(mk("i"));f.append(s)}
-  else{const im=mk("img");im.alt="";im.src="worlds/story/cast/"+FACE[who][i%FACE[who].length]+".webp";f.append(im);if(i%3===2)f.classList.add("tight")}
+  else{const im=mk("img");im.alt="";im.src=mood&&SH.has(who)?SH.src(SH.pick(who,mood)):"worlds/story/cast/"+FACE[who][i%FACE[who].length]+".webp";f.append(im);if(i%3===2)f.classList.add("tight")}
   return f;
 }
 /* the words come in one after the other, a little ahead of reading speed */
@@ -135,16 +135,30 @@ function scene(shots,o){
   if(REC())REC().keep();
   return new Promise(done=>{
     const box=draw(Object.assign({bg:one("bg",BG.ship)},o)),set=box.querySelector(".saga-set"),words=box.querySelector(".saga-box"),fx0=o.fx||(o.room?"":chan().id==="home"||o.place?"dust":chan().id);
-    let i=-1,t=0,off=null,voice=null,over=false;const sides={};let nextSide=0;const h=A.H;
-    const quiet=()=>{clearTimeout(t);if(voice){voice.pause();voice=null}};
-    const end=()=>{if(over)return;over=true;quiet();clearInterval(watch);document.removeEventListener("keydown",key,true);if(off)off();stage=null;box.classList.add("out");ST.amb(null);setHush(1);setTimeout(()=>box.remove(),reduce?0:280);if(REC())REC().keep(1);done()};
+    let i=-1,t=0,up=0,off=null,voice=null,over=false;const sides={};let nextSide=0;const h=A.H;
+    /* the camera, and the music under it. One time in a scene the picture goes black and quiet right before the big moment. */
+    const L={far:box.querySelector(".film-cam"),near:set,words},big=shots.findIndex(FILM.beat);let held=false,waiting=false,lastWho="",lastTone=big>0&&["danger","dread"].includes(FILM.toneOf(shots[big],o))?"cold":"night",takes=0,loudN=0;   // something bad is coming, and it shows
+    const quiet=()=>{clearTimeout(t);clearTimeout(up);if(voice){voice.pause();voice=null}};
+    const end=()=>{if(over)return;over=true;quiet();clearInterval(watch);document.removeEventListener("keydown",key,true);if(off)off();stage=null;box.classList.add("out");ST.amb(null);ST.under(null);setHush(1);setTimeout(()=>box.remove(),reduce?0:280);if(REC())REC().keep(1);done()};
     const next=()=>{
-      if(over)return;quiet();if(++i>=shots.length)return end();const s=shots[i];let ms=s.ms||0;
+      if(over)return;quiet();
+      if(waiting){waiting=false;held=true}
+      else{if(++i>=shots.length)return end();
+        if(i===big&&!held&&!reduce){waiting=true;box.classList.add("hold");ST.cutoff();setHush(0);t=setTimeout(next,i?760:520);return}}
+      const s=shots[i];let ms=s.ms||0;const tone=lastTone=FILM.toneOf(s,o)||lastTone,landed=held&&i===big,at=shots.length<2?.6:i/(shots.length-1);
+      box.classList.remove("hold");
+      /* the strings climb with the scene; the ship's song steps back to let them */
+      if(!o.room){ST.under(tone);ST.level(landed?1:.15+.7*at);setHush(landed||["win","reveal","intro"].includes(s.cue)?.7:.42-.2*at)}
+      if(landed){ST.hit(tone);FILM.shake(L,1.3)}
       words.textContent="";words.className="saga-box "+s.k;ST.paint(box,s.fx||s.act||fx0);const src=s.clip||spoken(lineId(s.k==="say"?s.who:"narrator",s.text||s.title));
       if(s.k==="say"){
         const sk=s.who+(s.alt?"2":"");if(sides[sk]==null)sides[sk]=nextSide++%2;const right=!!sides[sk],cat=s.text==="…",name=s.who==="chair"&&part(season().n)<1?"???":WHO[s.who]+(s.alt?", later":"");
         if(!(o.room&&s.who==="chair")){set.textContent="";
-          const f=face(s.who,right,faceN++);f._k=sk;f.style.setProperty("--n",Math.max(2,Math.min(12,s.text.split(" ").length)));if(!cat)f.classList.add("talk");if(s.alt)f.classList.add("later");set.append(f)}
+          /* nobody grins while something's wrong */
+          const tense=["danger","dread","cold"].includes(tone),f=face(s.who,right,faceN++,tense?(/!/.test(s.text)?"shock":"worry"):null);f._k=sk;f.style.setProperty("--n",Math.max(2,Math.min(12,s.text.split(" ").length)));if(!cat)f.classList.add("talk");
+          /* the longer somebody holds the floor, the closer it gets; and the last line of a scene is always close */
+          takes=lastWho===sk?takes+1:0;f.classList.toggle("tight",takes%2===1||i===shots.length-1&&i>0&&!cat);if(s.alt)f.classList.add("later");set.append(f);
+          if(lastWho&&lastWho!==sk&&/!/.test(s.text)&&loudN++%2===0)FILM.whip(L,right?1:-1);lastWho=sk}
         words.style.setProperty("--c",COLOR[s.who]);words.append(mk("b","",name),wordsIn(cat?"(stares)":s.text));if(right)words.classList.add("r");
         if(!ms)ms=(cat?1700:readMs(s.text))+(s.who==="chair"?900:0);if(!src)ST.hum(s.who,s.text,right);
       }else{
@@ -156,6 +170,10 @@ function scene(shots,o){
         const cast=s.who2||s.act&&!set.querySelector(".saga-shot")&&crew().slice(0,4);
         if(cast)cast.slice(0,6).forEach((p,k)=>{const w=mk("div","saga-stand"+(s.act?" act-"+s.act:""));w.style.setProperty("--i",k);w.append(A.AV.el(A.AV.norm(p.av,p.name),s.act?ACT[s.act][k%4]:s.mood||["point","win","talk","think"][k%4],"xl full",p.name));set.append(w)});
       }
+      words.classList.toggle("long",String(s.text||"").length>210);if(landed||s.k==="title"&&["danger","tear"].includes(s.cue))words.classList.add("slam");
+      if(landed&&s.k==="title")ms+=500;
+      FILM.light(box,tone,!!set.querySelector(".r"));FILM.move(L,FILM.moveOf(s,{room:o.room,first:!i,last:i===shots.length-1}),ms);
+      if(i+1===big&&!o.room&&ms>1500)up=setTimeout(()=>ST.riser(1.3),ms-1350);
       if(src&&A.FX.isOn()){voice=new Audio(src);const v=voice;v.onended=()=>{if(v===voice){clearTimeout(t);t=setTimeout(next,350)}};v.onerror=()=>{};v.play().then(()=>{if(v===voice){clearTimeout(t);t=setTimeout(next,20000)}}).catch(()=>{})}
       t=setTimeout(next,ms);
     };
@@ -193,7 +211,9 @@ function ask(o){
       if(x.game){const im=mk("img");im.alt="";im.src="tiles/"+x.game+".jpg";b.append(im)}
       const w=mk("span","saga-ol");w.append(mk("b","",x.label));if(x.sub)w.append(mk("small","",x.sub));b.append(w,mk("span","saga-votes"));b.onclick=()=>finish(i,"tv");row.append(b);return b});
     if(film){const band=mk("div","saga-band");band.append(mk("div","saga-time"),row,foot);box.append(words,band)}else{words.append(row,mk("div","saga-time"),foot);box.append(words)}
-    box.querySelector(".saga-time").append(bar);document.body.append(box);if(!strip)ST.paint(box,o.fx||(c.id==="home"||o.place?"dust":c.id));
+    box.querySelector(".saga-time").append(bar);const tone=FILM.toneOf({mood},{room:o.c==="chair"})||"wonder";
+    if(film){FILM.dress(box,pic);FILM.light(box,tone,shot.classList.contains("r"))}
+    document.body.append(box);if(!strip){ST.paint(box,o.fx||(c.id==="home"||o.place?"dust":c.id));if(film&&o.c!=="chair"){ST.under(tone);ST.level(.1)}}
     let over=false,allAt=0,t=0,beat=0;const votes={},talking={};
     const off=window.GN_GO?GN_GO.add({opts:[]}):null;   // the phones show the question itself, so no other button
     const paint=()=>{
@@ -213,9 +233,10 @@ function ask(o){
           if(best.length>1){if(rule==="flip")pick=rand(best);else{by="wheel";pick=wheel&&best.includes(votes[wheel.pid])?votes[wheel.pid]:rand(best)}}else pick=best[0]}}
       if((by==="wheel"||sole)&&G())G().wheel++;
       cards.forEach((b,i)=>{b.disabled=true;b.classList.add(i===pick?"won":"lost")});foot.textContent=why||(by==="static"?"Nobody picked. The Static did.":by==="wheel"&&wheel?"It's a tie. "+wheel.name+" has the wheel.":"");
+      if(film){ST.cutoff();FILM.light(box,by==="static"?"dread":"gold",shot.classList.contains("r"));FILM.shake({far:null,near:pic},.7)}
       if(film&&SH.has(who.id)){const s2=closeUp(who,by==="static"?"shock":"sure",{right:shot.classList.contains("r"),tight:true});s2.classList.add("cut");shot.replaceWith(s2)}
       ST.play(by==="static"?"nobody":by==="wheel"?"tie":"lock");sheet.closed=pick;save();
-      setTimeout(()=>{sheet=null;if(off)off();box.classList.add("out");if(!strip){ST.amb(null);setHush(1)}setTimeout(()=>box.remove(),reduce?0:280);save();
+      setTimeout(()=>{sheet=null;if(off)off();box.classList.add("out");if(!strip){ST.amb(null);ST.under(null);setHush(1)}setTimeout(()=>box.remove(),reduce?0:280);save();
         const losers=crew().filter(p=>votes[p.pid]!=null&&votes[p.pid]!==pick);if(G())losers.forEach(p=>{G().out[p.name]=(G().out[p.name]||0)+1});
         if(by==="static"&&!strip)change(s=>{s.eyes++});
         done({pick,votes,by:by||"",split:rule==="one"&&by==="static"&&losers.length>0,losers,key:id})},strip?900:why?2300:1500);
@@ -226,9 +247,10 @@ function ask(o){
       vote(pid,i){if(over||!(i>=0&&i<o.opts.length)||!crew().some(p=>p.pid===pid))return;const had=votes[pid];votes[pid]=i;if(had!==i){if(had==null)A.FX.play("vote");paint();save()}},
       paint};
     t=setInterval(()=>{
-      if(A.H!==h||!T()){over=true;clearInterval(t);document.removeEventListener("keydown",key,true);sheet=null;if(off)off();ST.amb(null);setHush(1);box.remove();return done(null)}
+      if(A.H!==h||!T()){over=true;clearInterval(t);document.removeEventListener("keydown",key,true);sheet=null;if(off)off();ST.amb(null);ST.under(null);setHush(1);box.remove();return done(null)}
       const now=Date.now(),ppl=crew(),all=ppl.length&&ppl.every(p=>votes[p.pid]!=null)&&(rule!=="one"||ppl.every(p=>votes[p.pid]===votes[ppl[0].pid])),speak=Object.values(talking).some(x=>now-x<8000);
       bar.style.transform="scaleX("+Math.max(0,(end-now)/(secs*1000))+")";
+      if(film&&!over){const left=(end-now)/1000;ST.level(left<6?1:left<12?.6:.25);if(left<6)ST.under("danger")}
       if(!strip&&!all&&end-now<5200&&end-now>0&&now-beat>980){beat=now;ST.play("beat");box.classList.add("last")}
       if(all&&!allAt){allAt=now;paint()}else if(!all)allAt=0;
       if(speak&&now<end+8000)return;

@@ -179,7 +179,7 @@ body.saga-on{overflow:hidden}
  .saga-ask.last .saga-time{animation:sgBeat 1s ease-in-out infinite}.saga-votes .av{animation:sgSlam .35s cubic-bezier(.2,1.5,.4,1) both}
  .saga-ask.split .saga-opt:first-child{animation-name:sgSL}.saga-ask.split .saga-opt:last-child{animation-name:sgSR}
  .saga-wall i{animation:sgFlick 3.2s steps(4) infinite}.saga-wall i:nth-child(2n){animation-duration:4.7s}.saga-wall i:nth-child(3n){animation-duration:2.3s;animation-delay:-1s}
- .saga-chairback{animation:sgLoom 9s ease-out both}.saga-chairback .hand,.saga-tv .hand{animation:sgTap 4.6s ease-in-out infinite;transform-origin:270px 214px}.saga-chairback .bird .head,.saga-tv .bird .head{animation:sgBird 5.2s steps(1) infinite;transform-origin:54px 130px}
+ .saga-chairback{animation:sgLoom 9s ease-out both}.saga-chairback .hand,.saga-tv .hand{animation:sgTap 4.6s ease-in-out infinite;transform-origin:270px 214px}.saga-chairback .bird .head,.saga-tv .bird .head{animation:sgEagle 5.2s steps(1) infinite;transform-origin:54px 130px}
  .saga-place .far{animation:sgFar 16s ease-out both}.saga-place .mark{animation:sgMark 16s ease-out both}.saga-place .near{animation:sgNear 16s ease-out both}.saga-place .sun{animation:sgSun 16s ease-out both}
  .saga-place .fly{animation:sgFly var(--s) linear var(--d) infinite backwards}.saga-place .float{animation:sgFloat 5s ease-in-out var(--d) infinite alternate}.saga-place .bird{animation:sgBird 14s linear var(--d) infinite}.saga-place .glow{animation:sgGlow 2.8s ease-in-out infinite alternate}
 }
@@ -198,7 +198,7 @@ body.saga-on{overflow:hidden}
 @keyframes sgCard{from{opacity:0;transform:translateY(12vh) rotate(3deg)}}@keyframes sgWon{40%{transform:scale(1.09) rotate(-1.4deg)}to{transform:scale(1.03)}}@keyframes sgLost{to{opacity:.35;transform:translateY(3vh) scale(.94)}}@keyframes sgBeat{50%{transform:scaleY(1.7)}}
 @keyframes sgSL{from{opacity:0;transform:translateX(24vw)}}@keyframes sgSR{from{opacity:0;transform:translateX(-24vw)}}
 @keyframes sgFlick{0%{filter:none}25%{filter:brightness(1.16)}50%{filter:brightness(.86)}75%{filter:brightness(1.08)}}@keyframes sgLoom{from{transform:translateX(-50%) scale(.86)}to{transform:translateX(-50%)}}
-@keyframes sgTap{0%,86%,92%,100%{transform:none}89%,95%{transform:translateY(-6px) rotate(-3deg)}}@keyframes sgBird{0%,100%{transform:none}38%{transform:rotate(-9deg)}52%{transform:rotate(7deg)}80%{transform:rotate(-4deg)}}
+@keyframes sgTap{0%,86%,92%,100%{transform:none}89%,95%{transform:translateY(-6px) rotate(-3deg)}}@keyframes sgEagle{0%,100%{transform:none}38%{transform:rotate(-9deg)}52%{transform:rotate(7deg)}80%{transform:rotate(-4deg)}}
 @keyframes sgFar{from{transform:translateX(-14px)}to{transform:translateX(14px)}}@keyframes sgMark{from{transform:translateX(-30px)}to{transform:translateX(26px)}}@keyframes sgNear{from{transform:translateX(-80px) scale(1.1)}to{transform:translateX(60px) scale(1.1)}}@keyframes sgSun{from{transform:translateY(60px)}to{transform:translateY(-30px)}}
 @keyframes sgFly{to{transform:translateX(1760px)}}@keyframes sgFloat{to{transform:translateY(-26px)}}@keyframes sgBird{from{transform:translateX(-500px)}to{transform:translate(1300px,-90px)}}@keyframes sgGlow{from{opacity:.65}}
 @keyframes sgL{from{opacity:0;transform:translateX(-8vw)}}@keyframes sgR{from{opacity:0;transform:translateX(8vw)}}@keyframes sgT{from{opacity:0;transform:scale(1.4)}}@keyframes sgUp{from{opacity:0;transform:translateY(40px)}}

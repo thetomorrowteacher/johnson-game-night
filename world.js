@@ -94,9 +94,11 @@ function show(kind,o){
   mid.append(words);box.append(mid);if(o.build)o.build(box,mid);
   if(o.sahab&&AV){const c=mk("div","cine-cat");c.append(AV.el("sahab",o.sahab,"xl full"));box.append(c)}
   box.append(skip);document.body.append(box);
+  const film=kind!=="act"&&window.GN_FILM;
   if(GO())off=GO().add({label:"Skip scene",run:()=>stop()});
   let ms=o.ms||(o.tone?5600:LEN[kind])||3000;if(reduce)ms=Math.min(ms,2600);
   const cue=o.cue===undefined?CUE[kind]:o.cue;if(cue&&o.sound!==false&&S&&S.has(o.game))S.cue(o.game,cue,ms/1000);
+  if(film){const b=box,cut=film.cine(b,kind,ms);if(cut&&o.sound!==false&&window.GN_SAGA_STAGE)setTimeout(()=>{if(box===b)GN_SAGA_STAGE.play("cut")},cut)}
   after=o.done||null;box.addEventListener("click",()=>stop());
   t=setTimeout(stop,ms);return ms;
 }

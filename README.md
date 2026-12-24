@@ -151,6 +151,8 @@ Every game is played until about three chances are gone, on a trip and in free p
 - `saga-episodes.js`: 52 episodes, plus quick questions per game (`QUICK`). `saga-scenes.js`: the middle of each episode. `saga-talk.js`: dialogue, places of the games, wrong turns, secret questions.
 - `saga-branches.js`: eight realities ("channels"). Each has a look and its own voting rule.
 - `saga-more.js` and `saga-places.js`: time trips, side quests, wild answers. **To add more, write a new file that calls `GN_SAGA_ADD({time,quest,wild,ship,wrong,deal,secret,quick,talk,place,channel})`** and load it before `saga.js`.
+- `film.js` and `film.css`: the film camera for every cutscene. Each shot gets a camera move, a light that fits its feeling, and black bars. `toneOf`, `moveOf` and `beat` choose from a shot's `cue`, `mood`, `act` and words; set `tone`, `move` or `beat` on a shot to choose yourself. Once in a scene the picture and the sound go away right before the big moment (`beat`), then `GN_SAGA_STAGE.hit()` lands it. Trip scenes go wide, then cut to a face. Reduced motion keeps the light and drops the movement and the black.
+- The music under a scene (`under`, `level`, `riser`, `cutoff`, `hit` in `saga-stage.js`) climbs from the first shot to the last, and turns up in the last seconds of a decision.
 - `saga-stage.js`: the story's sounds (made in code, plus `sfx.js`), effects on canvas, and the painted places.
 - `saga-rec.js`: records the TV tab to a file on that computer, and short voice clips from phones. Clips go to the TV only and are gone when it closes.
 - `saga-voices.js`: which lines have a recorded voice. Put clips in `voice/cast/<id>.mp3` and run `node tools/saga-lines.js --write`. `node tools/saga-lines.js coral` prints one person's lines.

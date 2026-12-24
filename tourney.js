@@ -24,7 +24,7 @@ const STAY={3:15,5:12,7:9};
 const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 const FAMILY=["ennis","coral","essence","eden"];
 /* What kind of night each game is, so two alike never sit next to each other. */
-const KIND={flaugin:"talk",copycat:"talk",glitch:"talk",agenda:"talk",mafia:"talk",taboo:"word",wave:"word",rules:"word",ladder:"word",floor:"word",sort:"word",spades:"table",uno:"table",chess:"table",escape:"big",dnd:"big",buckets:"big",runback:"big",racer:"big",ride:"big"};
+const KIND={flaugin:"talk",copycat:"talk",glitch:"talk",agenda:"talk",mafia:"talk",taboo:"word",wave:"word",rules:"word",ladder:"word",floor:"word",sort:"word",court:"talk",heist:"big",rush:"big",chairs:"word",spades:"table",uno:"table",chess:"table",escape:"big",dnd:"big",buckets:"big",runback:"big",racer:"big",ride:"big"};
 /* the long ones: one per trip, two on the longest */
 const LONG=["dnd","escape","spades","mafia"];
 /* A stop is one sitting, so games that can run all night get a shorter setting. */

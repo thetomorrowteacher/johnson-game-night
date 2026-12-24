@@ -184,7 +184,7 @@ gl_FragColor=vec4(c,1.);}`);
   /* the family at the wheel, as Dot drew them: seen from behind and from the right, each steering left, straight and right, and cheering (8 frames side by side).
      From in front and from the left there is no drawing, so the face card shows there and nobody is mirrored. */
   const wheels={},wheelT=av=>wheels[av]||(wheels[av]=new T.TextureLoader().load("avatars/"+av+"/drive.webp",t=>{t.ok=1})),SEAT=2.35;
-  function wheel(b,av,y){const t=wheelT(av);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;const g=new T.PlaneGeometry(1,1);g.translate(0,.5-22/512,0);const q=put(b,g,new T.MeshBasicMaterial({map:t,transparent:true,alphaTest:.3,color:lin("#fff",1.1),side:T.DoubleSide}),0,y,.75);q.scale.setScalar(SEAT);q.visible=false;q.tex=t;q.f=-1;return q}
+  function wheel(b,av,y){const t=wheelT(av);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;const g=new T.PlaneGeometry(1,1);g.translate(0,.5-22/512,0);const q=put(b,g,new T.MeshBasicMaterial({map:t,transparent:true,alphaTest:.3,color:lin("#fff",1.35),side:T.DoubleSide}),0,y,.75);q.scale.setScalar(SEAT);q.visible=false;q.tex=t;q.f=-1;return q}
   /* which side of the driver this camera sees */
   function seats(S){Object.keys(ships).forEach(id=>{const m=ships[id],q=S.ships[id],w=m.drv;if(!w||!q)return;m.b.updateWorldMatrix(true,false);A.copy(cam.position);m.b.worldToLocal(A);const a=Math.atan2(A.x,A.z-.75),view=a>-1.25&&a<.95?0:a>=.95&&a<2.2?4:-1,on=view>=0&&!!w.tex.ok;
     w.visible=on;m.card.forEach(c=>{c.visible=!on});if(!on)return;w.rotation.y=a;const f=view+(q.end&&q.place<=3||q.gold>0?3:q.st>.22?2:q.st<-.22?0:1);if(w.f!==f){w.f=f;const u=w.geometry.attributes.uv;[0,1,0,1].forEach((k,i)=>u.setX(i,(f+k)/8));u.needsUpdate=true}})}

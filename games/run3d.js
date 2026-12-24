@@ -129,7 +129,7 @@ function make(){
   const CELL=2.3,FEET=.05,FRAMES={run:6,jump:5,stop:3,dash:5,hit:4,use:4,walk:6},USE={build:0,shield:1,smash:2,ball:3};
   /* what a member of the family looks like right now: [picture, frame]. q keeps the small clocks: how long since the last turn, stop, dash, knock and power */
   function act(q,p,S,dt,run,air,fly){
-    const way=p.face<0?"-l":"-r",st=p.st,go=p.in?p.in.h*(p.on?1:0):0,sp=Math.abs(p.vx),dash=p.smash>0&&!p.slam,c=q.c||(q.c={face:p.face,turn:9,stop:9,slide:9,hit:9,up:9,st,skin:p.skin,top:0});
+    const way=p.face<0?"-l":"-r",st=p.st,go=!!p.in&&!!p.on&&Math.abs(p.in.x)>.15,sp=Math.abs(p.vx),dash=p.smash>0&&!p.slam,c=q.c||(q.c={face:p.face,turn:9,stop:9,slide:9,hit:9,up:9,st,skin:p.skin,top:0});
     ["turn","stop","slide","hit","up"].forEach(k=>{c[k]+=dt});
     if(p.face!==c.face){c.face=p.face;if(run&&!air)c.turn=0}
     if(c.dash&&!dash&&!air)c.slide=0;c.dash=dash;

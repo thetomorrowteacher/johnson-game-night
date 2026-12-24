@@ -117,6 +117,12 @@ The opening plays once per visit, can be skipped, and is short on phones. People
 
 `tools/title-cards.js` paints the title cards in `tiles/` from Dot's character packs (kept in Drive). Give each card its own scene and poses nobody else is using. `tools/new-poses.py` cuts the action poses, the walk and the rooms from the same packs, and `tools/story-cast.py` cuts the figures that `episodes.js`, `tutorials.js` and `cast.js` name.
 
+`tools/dot-art.py <packs>` makes the pictures from Dot's December 24 packs. Everybody in the family has their own drawing for each direction, so never mirror them:
+- `avatars/<who>/`: `walk-l` (6 frames), and `stop`, `dash`, `hit`, `use` with `-r` and `-l`. `act()` in `games/run3d.js` picks the picture and the frame. `drive.webp` is the person at the wheel in Space Racer (4 from behind, 4 from the right; from in front the face card shows).
+- `games/art/`: the ten Run It Back bosses and four bots (drawn facing left only, so those are flipped when they face right), and six D&D dragons (waiting, breathing, giving up).
+- `worlds/story/`: the choice plates, The Chair's room and the close-ups. `saga-shots.js` lists them in `SHOT`, `FACES` (one person, nine states on one canvas) and `GROUP`.
+- New strips need hats too: `STRIPS="walk-l stop-r" python3 tools/editions/hats.py <hats> - - christmas` makes only those, and `MOVES` in `editions.js` lists them.
+
 ## Trips, levels, saving and upgrades
 
 - `tourney.js`: the family trip. Chances, votes on the way, scenes between stops. `H.tour` and `H.run` are explained at the top.

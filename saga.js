@@ -143,15 +143,20 @@ function closeUp(who,mood,o){who=typeof who==="string"?{id:who}:who;o=Object.ass
 /* how a body moves for a drawing's mood, and for something that is said */
 const BODY={think:"calm",look:"suspense",worry:"stress",shock:"surprise",sure:"calm",smile:"joy"};
 const bodyOf=(text,tone)=>{const loud=/!/.test(text);return ["danger","dread"].includes(tone)?loud?"surprise":"suspense":tone==="cold"?loud?"frustration":"sadness":loud?tone==="gold"?"joy":"surprise":"calm"};
+/* the family in a row, each of them feeling it: Dot's poses for the five, the usual drawing for guests */
+const FEELING={h:"joy",n:"surprise",b:"awe",k:"comedy",win:"joy",lose:"sadness",think:"awe",worry:"stress",smile:"joy",look:"awe",shock:"surprise",sure:"joy"};
+function rowOf(set,ppl,feel,pose){ppl.slice(0,6).forEach((p,k)=>{const id=A.AV.norm(p.av,p.name),fits=feel&&SH.act&&SH.has(id),w=mk("div","saga-stand"+(fits?" feels":""));w.style.setProperty("--i",k);
+  w.append(fits?SH.act(id,feel,{i:k,still:FE.still,loop:true}):A.AV.el(id,pose(k),"xl full",p.name));set.append(w)});set.style.setProperty("--n",Math.min(6,ppl.length))}
 function scene(shots,o){
   o=o||{};shots=shots.filter(Boolean);if(!shots.length||!A.H)return Promise.resolve();
   if(!o.room&&G()&&!G().did.scare){const l=FE.scare(shots);if(l){shots=l;G().did.scare=1}}
+  if(SH.ready)shots.forEach(s=>{if(s.who2||s.row||s.k==="scare")SH.ready(crew().map(p=>A.AV.norm(p.av,p.name)),s.k==="scare"?"surprise":s.feel||FEELING[s.mood])});
   if(REC())REC().keep();o=Object.assign({bg:one("bg",BG.ship)},o);KP("scene",G(),shots,o);
   return new Promise(done=>{
     const box=draw(o),set=box.querySelector(".saga-set"),words=box.querySelector(".saga-box"),fx0=o.fx||(o.room?"":chan().id==="home"||o.place?"dust":chan().id);
     let i=-1,t=0,up=0,off=null,voice=null,over=false;const sides={};let nextSide=0;const h=A.H;
     /* the camera, and the music under it. One time in a scene the picture goes black and quiet right before the big moment. */
-    const L={far:box.querySelector(".film-cam"),near:set,words},big=shots.findIndex(FILM.beat);let held=false,waiting=false,lastWho="",lastTone=big>0&&["danger","dread"].includes(FILM.toneOf(shots[big],o))?"cold":"night",takes=0,loudN=0;   // something bad is coming, and it shows
+    const L={far:box.querySelector(".film-cam"),near:set,words},big=shots.findIndex(FILM.beat);let held=false,waiting=false,lastWho="",lastTone=big>0&&["danger","dread"].includes(FILM.toneOf(shots[big],o))?"cold":"night",takes=0,loudN=0,twos=0;   // something bad is coming, and it shows
     const quiet=()=>{clearTimeout(t);clearTimeout(up);if(voice){voice.pause();voice=null}};
     const end=()=>{if(over)return;over=true;quiet();clearInterval(watch);document.removeEventListener("keydown",key,true);if(off)off();stage=null;box.classList.add("out");ST.amb(null);ST.under(null);setHush(1);setTimeout(()=>box.remove(),reduce?0:280);if(REC())REC().keep(1);done()};
     const next=()=>{
@@ -171,9 +176,15 @@ function scene(shots,o){
       if(boo){
         set.textContent="";const f=face(s.who,false,0,"shock");f.classList.add("tight","pop");set.append(f);pup=FE.alive(f,{act:"surprise"});
         words.style.setProperty("--c",COLOR[s.who]);words.append(mk("p","",s.text==="…"?"(stares)":s.text));ST.play("sting");ms=1700;
+        /* and then everybody else, half a second later, out of their skin */
+        const jump=crew().filter(p=>A.AV.norm(p.av,p.name)!==s.who).slice(0,4);
+        if(jump.length&&SH.act){ms=2700;up=setTimeout(()=>{if(over||stage===null)return;set.textContent="";rowOf(set,jump,"surprise",()=>"shock")},950)}
       }else if(s.k==="say"){
         const sk=s.who+(s.alt?"2":"");if(sides[sk]==null)sides[sk]=nextSide++%2;const right=!!sides[sk],cat=s.text==="…",name=s.who==="chair"&&part(season().n)<1?"???":WHO[s.who]+(s.alt?", later":"");
-        if(!(o.room&&s.who==="chair")){set.textContent="";
+        /* two people who have a picture together start their talk in it; after that the camera goes to one of them at a time */
+        const nx=shots[i+1],duo=!o.room&&!twos&&!cat&&!s.mood&&!s.alt&&!["danger","dread","cold"].includes(tone)&&nx&&nx.k==="say"&&nx.who!==s.who&&SH.pair&&SH.pair(s.who,nx.who);
+        if(duo){twos=1;set.textContent="";const e=SH.el(duo,{});e.classList.add("pair");set.append(e);pup=FE.alive(e,{act:bodyOf(s.text,tone)});lastWho=sk}
+        else if(!(o.room&&s.who==="chair")){set.textContent="";
           /* nobody grins while something's wrong */
           const tense=["danger","dread","cold"].includes(tone);takes=lastWho===sk?takes+1:0;
           const near=takes%2===1||i===shots.length-1&&i>0&&!cat,f=face(s.who,right,faceN++,s.mood||(tense?(/!/.test(s.text)?"shock":"worry"):null),near);f._k=sk;f.style.setProperty("--n",Math.max(2,Math.min(12,s.text.split(" ").length)));if(!cat)f.classList.add("talk");
@@ -187,10 +198,11 @@ function scene(shots,o){
         if(s.k==="title"){set.textContent="";const h2=mk("h2");String(s.title).split(" ").forEach((w,k)=>{if(k)h2.append(" ");const q=mk("span","saga-tw",w);q.style.setProperty("--w",k);h2.append(q)});words.append(mk("p","eyebrow",s.eyebrow||""),h2);if(s.sub)words.append(mk("p","saga-sub",s.sub));if(!ms)ms=s.sub?4600:3600;if(s.cue)cue(s.cue,ms/1000);else ST.play("cap")}
         else{if(s.clear!==false||s.who2)set.textContent="";
           /* the camera goes to somebody's face: always when the shot asks for one, else on every other line that has nothing else to show */
-          if(!s.who2&&!o.room&&!set.firstChild){const m=s.feel&&!s.mood&&FE.EMO[s.feel].mood||s.mood||s.act&&!(s.full||capN%3===0)&&{h:"smile",n:"sure",b:"think",k:"smile"}[s.act];if(m||!s.act&&i&&capN%2){const e=closeUp(s.face||star(),m||"look",{right:capN%4>1});set.append(e);pup=FE.alive(e,{act:s.feel?FE.EMO[s.feel].act:BODY[m]||"calm"})}capN++}
+          if(s.photo){const f=mk("div","saga-photo"),im=mk("img");im.alt="";im.src="worlds/story/photo.webp";f.append(im);set.append(f)}
+          if(!s.who2&&!s.row&&!o.room&&!set.firstChild){const m=s.feel&&!s.mood&&FE.EMO[s.feel].mood||s.mood||s.act&&!(s.full||capN%3===0)&&{h:"smile",n:"sure",b:"think",k:"smile"}[s.act];if(m||!s.act&&i&&capN%2){const e=closeUp(s.face||star(),m||"look",{right:capN%4>1});set.append(e);pup=FE.alive(e,{act:s.feel?FE.EMO[s.feel].act:BODY[m]||"calm"})}capN++}
           if(s.eyebrow)words.append(mk("p","eyebrow",s.eyebrow));words.append(wordsIn(s.text));if(!ms)ms=readMs(s.text)+500;if(s.cue)cue(s.cue,ms/1000);else if(s.act)ST.play(s.act);else if(s.feel&&FE.EMO[s.feel].cue)ST.play(FE.EMO[s.feel].cue);else ST.play("cap")}
-        const cast=s.who2||s.act&&!set.querySelector(".saga-shot")&&crew().slice(0,4);
-        if(cast)cast.slice(0,6).forEach((p,k)=>{const w=mk("div","saga-stand"+(s.act?" act-"+s.act:""));w.style.setProperty("--i",k);w.append(A.AV.el(A.AV.norm(p.av,p.name),s.act?ACT[s.act][k%4]:s.mood||["point","win","talk","think"][k%4],"xl full",p.name));set.append(w)});
+        const cast=!s.photo&&(s.who2||(s.act||s.row)&&!set.querySelector(".saga-shot")&&crew().slice(0,4)),feel=s.feel||FEELING[s.mood]||FEELING[s.act];
+        if(cast)rowOf(set,cast,feel,k=>s.act?ACT[s.act][k%4]:s.mood||["point","win","talk","think"][k%4]);
       }
       words.classList.toggle("long",String(s.text||"").length>210);if(landed||s.k==="title"&&["danger","tear"].includes(s.cue))words.classList.add("slam");
       if(landed&&s.k==="title")ms+=500;
@@ -226,7 +238,9 @@ function ask(o){
     let shot=null,who=null;const pic=film?mk("div","saga-pic"):null,feel=strip?"calm":rule==="hours"?"stress":FE.of(o),emo=FE.EMO[feel],mood=o.mood||(o.c==="split"?"worry":emo.mood);let pup=null;
     if(film){who=Math.random()<.14?{id:"sahab"}:wheel&&askN%2===0?castOf(wheel):star();const right=askN++%2>0;
       if(ppl.length>1&&who.id!=="sahab"&&Math.random()<.3){const b=ppl.map(castOf).find(x=>x.id!==who.id);if(b)pic.append(closeUp(b,"look",{right:!right,back:true,tight:false}))}
-      shot=closeUp(who,mood,{right});pic.append(shot,mk("div","saga-light"));box.append(pic);pup=FE.alive(shot,{act:emo.act})}
+      /* not in a hard one, where one face says more: two of them who have a picture together make up their minds side by side */
+      const near=!FE.tense(feel)&&!o.mood&&o.c!=="split"&&SH.pair&&Math.random()<(who.id==="sahab"?.7:.45)&&A.shuffle(ppl.map(castOf)).map(x=>SH.pair(who.id,x.id)).find(Boolean);
+      if(near){pic.textContent="";shot=SH.el(near,{right});shot.classList.add("pair")}else shot=closeUp(who,mood,{right});pic.append(shot,mk("div","saga-light"));box.append(pic);pup=FE.alive(shot,{act:emo.act})}
     const words=mk("div","saga-qa");if(o.eyebrow)words.append(mk("p","eyebrow",o.eyebrow));words.append(mk("h2","",o.q));if(say1)words.append(mk("p","saga-rule",sole?c.name+": "+wheel.name+" decides. Everybody else can only shout.":say1));
     const row=mk("div","saga-opts"),bar=mk("i","saga-bar"),foot=mk("p","saga-foot","");
     const cards=o.opts.map((x,i)=>{const b=mk("button","saga-opt o"+i);b.type="button";b.style.setProperty("--i",i);
@@ -261,7 +275,7 @@ function ask(o){
       const all4=film&&SH.GROUP&&!ppl.map(castOf).some(x=>!SH.has(x.id))&&(heart.tense||by==="wheel"||askN%4===0);
       if(all4){const s2=SH.el(SH.GROUP[by==="static"?"gasp":by==="wheel"?"argue":heart.tense?(feel==="stress"?"hug":"laugh"):"laugh"]);s2.classList.add("cut","all");pic.querySelectorAll(".saga-shot").forEach(e=>e.remove());pic.prepend(s2);FE.alive(s2,{act:by==="static"?"surprise":heart.tense?"relief":"joy"})}
       else if(film&&SH.has(who.id)){const f2=SH.pick(who.id,by==="static"?"shock":heart.tense?"smile":"sure");
-        if(pup&&!f2.endsWith("!")&&!shot.classList.contains("fill"))pup.swap(SH.src(f2),f2).act(by==="static"?"surprise":heart.tense?"relief":"joy");
+        if(pup&&!f2.endsWith("!")&&!shot.classList.contains("fill")&&!shot.classList.contains("pair"))pup.swap(SH.src(f2),f2).act(by==="static"?"surprise":heart.tense?"relief":"joy");
         else{const s2=closeUp(who,by==="static"?"shock":"sure",{right:shot.classList.contains("r"),tight:true});s2.classList.add("cut");shot.replaceWith(s2);FE.alive(s2,{act:by==="static"?"surprise":"calm"})}}
       ST.play(by==="static"?"nobody":by==="wheel"?"tie":"lock");sheet.closed=pick;save();
       setTimeout(()=>{sheet=null;if(off)off();box.classList.add("out");if(!strip){ST.amb(null);ST.under(null);setHush(1)}setTimeout(()=>box.remove(),reduce?0:280);save();
@@ -271,7 +285,7 @@ function ask(o){
     };
     const key=e=>{const i="1234".indexOf(e.key);if(i>=0&&i<o.opts.length&&!e.metaKey&&!e.ctrlKey){e.preventDefault();e.stopPropagation();finish(i,"tv")}};
     if(!strip)document.addEventListener("keydown",key,true);
-    sheet={id,o,secs,strip,votes,feel:heart&&heart.tense&&FE.mode!=="still"?feel:undefined,pic:film&&shot&&!shot.classList.contains("guest")?shot.firstChild.getAttribute("src"):undefined,talking,closed:null,rule:sole?wheel.name+" decides this one.":say1,
+    sheet={id,o,secs,strip,votes,feel:heart&&heart.tense&&FE.mode!=="still"?feel:undefined,pic:film&&shot&&!shot.classList.contains("guest")?shot.firstChild.getAttribute("src"):undefined,who:film&&SH.act?Object.fromEntries(ppl.map(p=>[p.pid,A.AV.norm(p.av,p.name)]).filter(x=>SH.has(x[1]))):undefined,mood:feel,talking,closed:null,rule:sole?wheel.name+" decides this one.":say1,
       vote(pid,i){if(over||!(i>=0&&i<o.opts.length)||!crew().some(p=>p.pid===pid))return;const had=votes[pid];votes[pid]=i;if(had!==i){if(had==null)A.FX.play("vote");paint();save()}},
       paint};
     t=setInterval(()=>{
@@ -291,9 +305,10 @@ function ask(o){
 function count(q,a,tr,r,big){const g=G();if(!g||!r)return;const k=(tr||"")[0];if(g.tr[k]!=null)g.tr[k]+=big?2:1;if(tr&&tr[1]==="+")g.trust++;if(tr&&tr[1]==="-")g.trust--;
   if(big)g.picks.push({q,a,tr:k,by:r.by||"",no:r.losers.map(p=>p.name)});A.saveHost()}
 /* The room hears what it did, somebody has an opinion, and now and then the people who lost the vote get a word in. */
+let rowN=0;
 function after(text,tr,r){
   /* the feeling of it: somebody pays for it, or a weight comes off, or it's what their heart, nerve, brains or hustle does */
-  const k=(tr||"h")[0],feel=(tr||"")[1]==="-"?"sadness":FE.tense(r.feel)?"relief":{h:"joy",n:"surprise",b:"awe",k:"comedy"}[k],s=[{k:"cap",text,act:k,feel}];
+  const k=(tr||"h")[0],feel=(tr||"")[1]==="-"?"sadness":FE.tense(r.feel)?"relief":{h:"joy",n:"surprise",b:"awe",k:"comedy"}[k],s=[{k:"cap",text,act:k,feel,row:rowN++%2===0}];
   if(r.by==="static")s.unshift({k:"say",...pickNobody(r)});
   s.push(...say([one("react:"+k,TK.react[k])]));
   if(r.losers.length&&G().step++%2===0)s.push({k:"cap",clear:false,text:one("outv",TK.outvoted).replaceAll("{n}",r.losers[0].name)});
@@ -524,7 +539,7 @@ async function finale(o){
   await once("fin",async()=>{const f=e.fin,r=await ask({id:"fin",feel:"stress",q:f[0],opts:[{label:f[1]},{label:f[3]}],secs:28,size:"big",say:true,eyebrow:"The last decision"});if(!r)return;g.fin=r.pick;count(f[0],f[r.pick?3:1],f[r.pick?4:2],r,true);await scene(clips(r.key))});
   if(!T())return;const a=g.fin||0,first=g.picks.find(p=>!p.go&&p.q===e.q[0][0]),old=e.m&&s.log[e.m[0]],mem=old&&(c.id==="other"?1-(old.fin||0):old.fin||0);
   await once("ending",()=>scene([
-    {k:"cap",text:e.ends[a*2+(good?0:1)],cue:good?"win":"reveal",ms:readMs(e.ends[a*2+(good?0:1)])+1800,who2:crew().length?crew():null,mood:good?"win":"think"},
+    {k:"cap",photo:e.photo&&!a&&good,text:e.ends[a*2+(good?0:1)],cue:good?"win":"reveal",ms:readMs(e.ends[a*2+(good?0:1)])+1800,who2:crew().length?crew():null,mood:good?"win":"think"},
     first&&{k:"cap",eyebrow:"Because of what you did first",text:g.q0===0||g.q0===1?e.late[g.q0]:"Nobody planned on “"+first.a+"” tonight. They're going to be telling that part for years."},
     old&&{k:"cap",eyebrow:(c.id==="other"?"In this world it went the other way. ":"")+"Remember “"+epOf(e.m[0]).t+"”?",text:e.m[1+Math.min(1,mem)]},
     RD.CROSS[g.n]&&{k:"cap",eyebrow:"This changes things",text:RD.CROSS[g.n][a],mood:"think"},
@@ -561,7 +576,7 @@ async function wrap(o,e,w,bye){
   if(bye){await once("sting",()=>scene([{k:"cap",eyebrow:"Somewhere else",text:"A dark table, and one lamp.",cue:"chair",ms:3600},...bye.map(text=>({k:"cap",text}))],{room:"chair"}));
     const n=DB().get("endings",[]).length;await once("nextup",()=>scene([{k:"title",eyebrow:"Endings found: "+n+" of "+Object.keys(RD.END).length,title:n<12?"There are other ways this goes":"You found them all",sub:"Next time, it starts again. You get to choose differently.",ms:5600,cue:"win"}]));if(REC())REC().stop(e);KP("ready",g);return}
   await once("tag",()=>scene(talk("tag")));
-  await once("sting",()=>scene([{k:"cap",eyebrow:"Somewhere else",text:"A dark room, and a wall of screens. Every one of them's showing the same family.",cue:"chair",ms:4600},...s0.map(text=>({k:"say",who:"chair",text})),g.n%3===0&&{k:"say",who:"chair",text:one("read:"+lead(),BR.READ[lead()])}],{room:"chair"}));
+  await once("sting",()=>scene([{k:"cap",eyebrow:"Somewhere else",photo:e.photo,text:e.photo?"A dark room, and a wall of screens. Nobody's watching them tonight.":"A dark room, and a wall of screens. Every one of them's showing the same family.",cue:"chair",ms:e.photo?6000:4600},...s0.map(text=>({k:"say",who:"chair",text})),g.n%3===0&&{k:"say",who:"chair",text:one("read:"+lead(),BR.READ[lead()])}],{room:"chair"}));
   await once("nextup",()=>{const x=epOf(season().n),c2=chan();return scene([{k:"title",eyebrow:"Next time"+(c2.id!=="home"?", on "+c2.n:""),title:x.t,sub:x.open[0],ms:5200,cue:"transition"}])});
   if(REC())REC().stop(e);KP("ready",g);
 }
@@ -641,7 +656,7 @@ async function mid(x){
 function secrets(){const g=G();if(!g||!g.did.cost)return {};const out={};crew().forEach(p=>{if(g.sec[p.name]==null)g.sec[p.name]=turn("secret",TK.SECRET);if(g.ans[p.name]==null)out[p.pid]=g.sec[p.name]});return out}
 function pub(){
   const g=G(),s=sheet,rest=["lobby","result"].includes(A.H.phase)&&!s&&!mini(),mic=REC()&&REC().micPub?REC().micPub(rest):null;if(!g)return mic?{mic}:null;
-  return {e:where(g.n),t:ep().t,ask:s?{id:s.id,q:s.o.q,o:s.o.opts.map(x=>[x.label,x.sub||""]),secs:s.secs,strip:s.strip,p:s.pic,say:!!s.o.say,done:s.closed,v:s.votes,r:s.rule||undefined,f:s.feel}:null,
+  return {e:where(g.n),t:ep().t,ask:s?{id:s.id,q:s.o.q,o:s.o.opts.map(x=>[x.label,x.sub||""]),secs:s.secs,strip:s.strip,p:s.pic,say:!!s.o.say,done:s.closed,v:s.votes,r:s.rule||undefined,f:s.feel,w:s.who,m:s.who?s.mood:undefined}:null,
     sec:rest?secrets():null,mic:mic||undefined};
 }
 function act(p){
@@ -662,13 +677,16 @@ function phone(s,send,pid){
   const key=a?a.id:"sec"+sec;if(key===pkey&&pb&&pb.isConnected){if(a&&!a.f&&pb.querySelector){clearTimeout(ph);pb.querySelectorAll(".feel-phone,.feel-calm:not(:disabled)").forEach(e=>e.remove())}return}   /* somebody else asked for calm */
   clearPhone();pkey=key;
   pb=mk("div","saga-phone"+(a?a.strip?" strip":" big":" secret"));pb.setAttribute("role","dialog");pb.setAttribute("aria-label","Story decision");
-  const row=mk("div","saga-po");
+  const row=mk("div","saga-po");let me=null;
   if(a){
-    if(a.p&&/^worlds\/story\/cast\/[\w-]+\.webp$/.test(a.p)){const f=mk("div","saga-pp"),im=mk("img");im.alt="";im.src=a.p;f.append(im);pb.append(f);pb.classList.add("film")}
+    /* you, on your own phone, feeling what the room feels. When you've picked, you calm down */
+    const own=a.w&&pid!=null&&SH.act&&SH.has(a.w[pid])?a.w[pid]:null;
+    if(own){const f=mk("div","saga-pp me");me=SH.act(own,a.m||"calm",{still:FE.still,loop:true});f.append(me);pb.append(f);pb.classList.add("film")}
+    else if(a.p&&/^worlds\/story\/cast\/[\w-]+\.webp$/.test(a.p)){const f=mk("div","saga-pp"),im=mk("img");im.alt="";im.src=a.p;f.append(im);pb.append(f);pb.classList.add("film")}
     pb.append(mk("p","eyebrow",a.strip?"Quick one":s.t),mk("h2","",a.q));if(a.r)pb.append(mk("p","saga-rule",a.r));
     const bar=mk("div","saga-time"),i=mk("i","saga-bar");bar.append(i);const t0=Date.now();
     a.o.forEach(([l,sub],k)=>{const b=mk("button","saga-opt o"+k);b.type="button";b.append(mk("b","",l));if(sub)b.append(mk("small","",sub));b.setAttribute("aria-pressed",String(mine[a.id]===k));
-      b.onclick=()=>{mine[a.id]=k;[...row.children].forEach((c,j)=>c.setAttribute("aria-pressed",String(j===k)));send({k:"v",id:a.id,i:k});if(navigator.vibrate)navigator.vibrate(20);
+      b.onclick=()=>{mine[a.id]=k;[...row.children].forEach((c,j)=>c.setAttribute("aria-pressed",String(j===k)));send({k:"v",id:a.id,i:k});if(me&&!me.done){me.done=1;me.play(FE.tense(a.m)?"relief":a.m==="sadness"?"sadness":"joy")}if(navigator.vibrate)navigator.vibrate(20);
         if(a.strip)return setTimeout(clearPhone,500);if(a.say&&REC()&&!pb.querySelector(".saga-mic")){const m=REC().mic(a.id,send);if(m)pb.append(m)}};row.append(b)});
     pb.append(row,bar);if(a.strip){const x=mk("button","saga-x","Not now");x.type="button";x.onclick=()=>{const k=pkey;clearPhone();pkey=k;pb={isConnected:true,remove(){}}};pb.append(x)}
     /* a hard decision: the edge of the phone breathes with the TV. No buzzing. One tap makes it all softer, here and on the TV. */

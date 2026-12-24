@@ -136,7 +136,7 @@ async function deal(ids){
   const r=await K.api({action:"dealCards",code:K.H.code,hostToken:K.H.hostToken,game:ID,cards});
   K.H.round=r.round;stopPlay();
   K.H.ext=newGame(story,ids.map(id=>({pid:id,name:K.nameOf(id)})),c.diff||1);
-  K.H.ext.quests=Object.fromEntries(ids.map(id=>[id,cards[id].quest]));
+  K.H.ext.lives=GN_TOUR.left(ID);K.H.ext.quests=Object.fromEntries(ids.map(id=>[id,cards[id].quest]));
 }
 const here=x=>{const on=K.phones().map(p=>p.pid).filter(id=>x.order.includes(id));return on.length?on:x.order};
 const allDone=x=>here(x).every(id=>x.in[id]);
@@ -169,7 +169,12 @@ function fightRound(){
 function afterRound(){
   const x=X();if(K.H.phase!=="resolve")return;const N=node(x);
   if(!alive(x).length){if(N.go==="end")return end(true,D.STORIES[x.story].winText);rest(x);x.at=N.go;x.step++;x.picks={};return go("level")}
-  if(!up(x).length)return end(false,D.STORIES[x.story].loseText);
+  if(!up(x).length){
+    x.lives--;if(x.lives<1)return end(false,D.STORIES[x.story].loseText);
+    /* everybody down costs a chance; then the whole party stands up in the same fight */
+    list(x).forEach(h=>{h.hp=Math.ceil(h.max*.6);h.sp=h.spMax});
+    K.playCine("act",{eyebrow:x.lives===1?"Last chance":x.lives+" chances left",title:"Get up, family!",sub:"Everybody was down. Nobody stays down.",who:K.cineCast(list(x).map(h=>h.pid)),mood:"power",cue:"danger",ms:2800});return nextRound();
+  }
   const b=x.foes.find(f=>f.boss&&f.hp>0);
   if(b&&b.k!=="guardian"&&!x.mercy&&b.hp<=b.max*.35){x.votes={};return go("mercy")}
   nextRound();
@@ -458,7 +463,7 @@ window.GN_PLUGINS[ID]={
   config:{name:"Dungeons & Johnsons",min:2,local:false,seg:null,timer:0,timerLabel:"",
     sub:{host:"One story, one team. Pick a hero, vote on the plan, roll the d20 and fight the boss."},
     rules:["The whole family is one team on one adventure. The TV tells the story.","Pick a hero on your phone. Vote on what the family does, then everybody rolls a 20-sided die. Half of you have to make it.","In a fight, pick one move each round: attack, your special, defend, drink a potion or lift somebody up.","Look for clues. Every boss has a reason, and there may be a better way to end it than fighting.","Win: +3 each. MVP: +2. Your secret quest: +2."]},
-  levels:D.LEVELS,defaults:{story:"next",diff:1,time:30},
+  levels:D.LEVELS,tour:{set:{},own:true},won(){const x=X();return !!(x&&x.won)},defaults:{story:"next",diff:1,time:30},
   startPhase:"heroes",cardPhases:["heroes","story","check","outcome","battle","resolve","level","mercy","result"],
   init(core){K=core;setInterval(tick,250)},
   /* a round that was still being shown has already happened, so go on to what comes after it */

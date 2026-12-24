@@ -1,20 +1,26 @@
 /* The family trip: a tournament of 3, 5 or 7 stops, with the whole family in it from the start.
    One stop is one game at a level nobody has seen lately. After a stop the next one starts by itself; "Hold on" stops the countdown.
-   A game gives the crew 3 chances. Losing costs one and deals a new level. Out of chances, nothing moves until the family decides.
+   A game gives the crew 3 chances. The family stays on the game, one level after another, until the chances are used up:
+   losing costs one, winning costs nothing. A phone can say "Fly on" after a win, and after STAY minutes the next win is the last.
+   Out of chances without a single level beaten, nothing moves until the family decides; with one beaten, the stop is done.
+   Games where people play against each other give every player or team 3 chances of their own (lives.js).
    The same countdown and chances run outside a trip too, so an ordinary round leads into the next.
 
    State lives in the room (H, see app.js):
-     H.run   {g, hearts, own}: chances left in the game being played
-     H.tour  {n, i, plan, pts, log, base, stop, done, season, saga}: the trip; stop is "play", "won", "retry" or "out"; season: with the story
+     H.run   {g, hearts, own, cleared, ch}: chances left in the game being played, levels beaten with them, or a list per player
+     H.tour  {n, i, plan, pts, log, base, stop, done, season, saga}: the trip; stop is "play", "won", "more", "retry" or "out"; season: with the story
    A game can bring: won() -> true, false or null (null: people play against each other, so there's no losing as a crew),
-   tour {set, own}: settings for a stop, and whether the game counts its own chances in H.ext.lives. */
+   tour {set, own}: settings for a stop, and whether the game counts its own chances in H.ext.lives. Such a game starts with
+   GN_TOUR.left(id), so chances lost on one level stay lost on the next. */
 window.GN_TOUR=(function(){
 "use strict";
 let A=null;
 /* three chances, plus the crew's Extra Heart upgrade */
 const UP=()=>window.GN_UP&&GN_UP.ready()?window.GN_UP:null,SV=()=>window.GN_SAVE||null;
 const full=()=>3+(UP()?Math.min(2,UP().crew("heart")):0);
-const TW=()=>window.GN_TWISTS||null;
+const TW=()=>window.GN_TWISTS||null,LV=()=>window.GN_LIVES||null;
+/* minutes on one game before the next win ends the stop, by the length of the trip */
+const STAY={3:15,5:12,7:9};
 const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 const FAMILY=["ennis","coral","essence","eden"];
 /* What kind of night each game is, so two alike never sit next to each other. */
@@ -23,9 +29,9 @@ const KIND={flaugin:"talk",copycat:"talk",glitch:"talk",agenda:"talk",mafia:"tal
 const LONG=["dnd","escape","spades","mafia"];
 /* A stop is one sitting, so games that can run all night get a shorter setting. */
 const SET={flaugin:{study:12,turn:0,timer:45},copycat:{study:12,turn:20,timer:45},glitch:{study:20,ask:15,timer:45},agenda:{study:20,turn:20,timer:60},rules:{timer:240},
-  taboo:{laps:1},wave:{laps:1},floor:{duels:4},ladder:{count:3},spades:{to:200},mafia:{day:75},escape:{time:600},chess:{mode:"live",mins:5},buckets:{worlds:2}};
+  taboo:{laps:1},wave:{laps:1},floor:{duels:8},ladder:{count:3},spades:{to:200},mafia:{day:75},escape:{time:600},chess:{mode:"live",mins:6},buckets:{worlds:2,word:"CAT"}};
 /* and a level can't make a stop longer than this */
-const CAP={escape:{time:600},spades:{to:200},chess:{mins:5},buckets:{worlds:3},taboo:{laps:1,turn:60},wave:{laps:1},rules:{timer:240},ladder:{count:4,time:240},uno:{start:7},agenda:{timer:75}};
+const CAP={escape:{time:600},spades:{to:200},chess:{mins:6},buckets:{worlds:3},taboo:{laps:1,turn:60},wave:{laps:1},rules:{timer:240},ladder:{count:4,time:240},uno:{start:7},agenda:{timer:75}};
 const el=(...a)=>A.el(...a);
 const T=()=>A.H&&A.H.tour||null;
 const on=()=>!!T()&&!T().done;
@@ -57,11 +63,11 @@ const fresh=(n,season)=>({season:!!season,n,i:0,plan:plan(n),pts:{},log:[],base:
 /* If somebody left and the next game needs more people, a game that fits takes its place. */
 function fitStop(){const t=T(),n=Math.max(1,A.phones().length);if(fits(t.plan[t.i],Math.max(n,2)))return;
   const g=A.shuffle(Object.keys(A.GAMES).filter(x=>fits(x,n)&&!t.plan.includes(x)))[0];if(g)t.plan[t.i]=g}
-function begin(){const t=T();if(!t)return;t.stop="play";t.base=null;A.H.run=null;A.goLobby(t.plan[t.i])}
+function begin(){const t=T();if(!t)return;t.stop="play";t.base=null;t.since=0;A.H.run=null;A.goLobby(t.plan[t.i])}
 function start(n,season){hidePick();A.launch(fresh(n,season))}
 /* ---------- a trip that isn't finished ----------
    Every step of the trip is saved (save.js, drawer "trip"), so it can go on another night, in another room. */
-function keep(){const s=SV(),t=T();if(!s||!t)return;if(t.done){s.del("trip");return}if(t.i||t.log.length||t.routed)s.set("trip",{at:Date.now(),t:Object.assign({},t,{base:null}),run:A.H.run?{g:A.H.run.g,hearts:A.H.run.hearts,max:A.H.run.max,own:A.H.run.own}:null})}
+function keep(){const s=SV(),t=T();if(!s||!t)return;if(t.done){s.del("trip");return}if(t.i||t.log.length||t.routed)s.set("trip",{at:Date.now(),t:Object.assign({},t,{base:null}),run:A.H.run?{g:A.H.run.g,hearts:A.H.run.hearts,max:A.H.run.max,own:A.H.run.own,cleared:A.H.run.cleared||0}:null})}
 function waiting(){const x=SV()&&SV().get("trip",null);return x&&x.t&&!x.t.done&&Array.isArray(x.t.plan)&&x.t.plan.every(G)&&Date.now()-x.at<120*864e5?x:null}
 function goOn(){const x=waiting();if(!x)return;hidePick();A.launch(x.t,x.run)}
 function end(){const H=A.H;if(!H||!H.tour)return;H.tour=null;H.run=null;if(SV())SV().del("trip");A.saveHost();A.broadcast();A.renderHost()}
@@ -83,10 +89,23 @@ const ownLives=g=>{const p=A.PLUG[g];return !!(p&&p.tour&&p.tour.own)};
 /* A fresh deal: three chances unless this is a retry. */
 function dealt(){
   const H=A.H,g=H.game,own=ownLives(g);
-  if(!H.run||H.run.g!==g||H.run.hearts<1||own)H.run={g,hearts:full(),max:full(),own};
+  if(!H.run||H.run.g!==g||H.run.hearts<1)H.run={g,hearts:full(),max:full(),own,cleared:0};
+  H.run.ch=hands(g)?table(H.run.ch):null;
   H.run.at=Object.assign({},H.scores);H.run.from=null;
-  const t=T();if(t&&!t.done&&g===t.plan[t.i]){t.stop="play";if(!t.base)t.base=Object.assign({},H.scores)}
+  const t=T();if(t&&!t.done&&g===t.plan[t.i]){t.stop="play";if(!t.since)t.since=Date.now();if(!t.base)t.base=Object.assign({},H.scores)}
 }
+/* what a game that counts its own chances starts a level with */
+const left=g=>{const r=A&&A.H&&A.H.run;return r&&r.g===g&&r.hearts>0?r.hearts:full()};
+/* Stack and Secret Agenda: one hand is one round, so everybody's chances carry over from hand to hand.
+   HANDS says who loses one. Somebody new gets as many as whoever has the fewest. */
+const HANDS={uno:()=>{const g=A.PLUG.uno;if(g&&g.handLosers)return g.handLosers();const x=A.H.ext,s={};x.order.forEach(p=>s[p]=-x.hands[p].length);return LV().half(s)},agenda:()=>(A.H.reveal&&A.H.reveal.rows||[]).filter(r=>!r.done).map(r=>r.pid)};
+const hands=g=>!!(LV()&&HANDS[g]&&(on()||LV().on(A.cfg(g))));
+function table(old){
+  const was=old&&!LV().out(old).length?old:null,ch=LV().make(A.H.roster.map(p=>({id:p.pid,name:p.name})),full());if(!was)return ch;
+  const low=Math.min(...was.u.map(u=>u.h));ch.max=was.max;ch.u.forEach(u=>{const o=LV().of(was,u.id);u.h=o?o.h:low});return ch;
+}
+const chOf=()=>{const H=A.H;return H&&H.phase!=="lobby"?H.ext&&H.ext.ch||H.run&&H.run.ch||null:null};
+const stayed=t=>!!t.since&&Date.now()-t.since>(STAY[t.n]||12)*60e3;
 /* For side quests: add or take a chance of the game coming up, or give somebody trip points. */
 function heart(d){const r=A.H&&A.H.run;if(!r||r.own||!crewGame(A.H.game)||d>0&&r.hearts>=5)return false;r.hearts=Math.max(0,Math.min(5,r.hearts+d));r.max=Math.max(r.max||3,r.hearts);A.saveHost();paintHud();return true}
 function give(pid,n){const t=T(),p=A.H&&(A.H.roster.concat(A.phones())).find(x=>x.pid===pid);if(!t||!p)return;const k=A.whoKey(p.av,p.name),b=t.pts[k]=t.pts[k]||{name:p.name,av:p.av,pts:0,wins:0};b.pts=Math.max(0,b.pts+n);A.saveHost()}
@@ -101,10 +120,13 @@ function settle(){
   else if(won===false&&TW()&&TW().get()){const l=TW().loss(r);r.cat=l.free;r.hearts=Math.max(0,r.hearts-l.cost)}
   else if(won===false){const box=on()?T():r;if(UP()&&(box.cats||0)<UP().crew("cat")){box.cats=(box.cats||0)+1;r.cat=true}else r.hearts=Math.max(0,r.hearts-1)}
   else if(won===true&&TW()&&TW().gain()&&r.hearts<5){r.hearts++;r.max=Math.max(max,r.hearts)}
+  if(won===true)r.cleared=(r.cleared||0)+1;
+  if(r.ch)LV().lose(r.ch,HANDS[H.game]());
   if(SV()&&H.level)SV().played(H.game,H.level.id,won);
   if(UP())UP().earn(won,top>0?H.roster.filter(p=>gain(p.pid)===top).map(p=>p.pid):[],TW()?TW().xp():1);r.from=Object.assign({},H.scores);
   const t=T();if(!t||t.done||H.game!==t.plan[t.i]||t.stop!=="play")return;
-  if(won===false){t.stop=r.hearts>0?"retry":"out";return}
+  if(won===false){t.stop=r.hearts>0?"retry":"out";if(t.stop==="out"&&r.cleared)finishStop(true);return}
+  if(!stayed(t)&&(won===true?r.hearts>0:r.ch&&!LV().out(r.ch).length)){t.stop="more";return}
   finishStop(won);
 }
 /* Points for a stop go by place, so a game with big scores doesn't decide the whole trip. A crew win gives everybody 2 more. */
@@ -114,7 +136,7 @@ function finishStop(won){
   const bd=board(t),ld=bd[0]&&bd[0].pts>0?bd[0].name:"",la=bd.length>1?bd[bd.length-1].name:"",ldRow=rows.find(r=>r.name===ld);
   const raw=(r,pl)=>(won===false?0:r.n>0?[5,3,2][pl]||1:1)+(won===true?2:0),most=rows.length?raw(rows[0],0):0;
   rows.forEach((r,i)=>{if(i&&r.n!==rows[i-1].n)place=i;const got=TW()?TW().pts(raw(r,place),{won,first:place===0&&r.n>0,last:r.name===la,beat:!!ldRow&&r.name!==ld&&r.n>ldRow.n,all:most}):raw(r,place);const p=t.pts[r.k]=t.pts[r.k]||{name:r.name,av:r.av,pts:0,wins:0};const plus=!UP()||r.cpu||won===false?0:UP().has(r.pid,"finish")+(place===rows.length-1&&place>0?2*UP().has(r.pid,"back"):0);p.name=r.name;p.av=r.av;p.pts+=got+plus;p.got=got+plus;if(top>0&&r.n===top&&won!==false)p.wins++});
-  t.log.push({g:H.game,lv:H.level?H.level.name:"",won,tw:TW()&&TW().get()?TW().get().name:""});t.stop="won";
+  const run=H.run||{};t.log.push({g:H.game,lv:H.level?H.level.name:"",won,cleared:run.cleared||0,hearts:run.won==null?null:run.hearts,out:run.won===false&&run.hearts<1,tw:TW()&&TW().get()?TW().get().name:""});t.stop="won";
 }
 const board=t=>Object.values((t||T()).pts).sort((a,b)=>b.pts-a.pts||b.wins-a.wins);
 
@@ -123,12 +145,13 @@ function step(){
   const H=A.H,ph=H.phase,t=T();if(H.err)return null;
   if(ph==="result"){
     if(t&&!t.done&&H.game===t.plan[t.i]){
-      if(t.stop==="out")return null;
+      if(t.stop==="out"){if(storyOut())askStory();return null}
+      if(t.stop==="more")return {secs:14,label:H.run.ch?"Next hand":"Level "+((H.run.cleared||0)+1),next:H.run.ch?"Next hand":"Next level",go:more};
       if(t.stop==="retry")return {secs:12,label:"Trying a new level",next:"Try a new level",go:retry};
       return {secs:14,label:t.i+1>=t.n?"The finish line":"Stop "+(t.i+2)+" of "+t.n,next:t.i+1>=t.n?"See who won":"Next stop",go:onward};
     }
-    if(H.run&&H.run.hearts<1||A.phones().length<G(H.game).min)return null;
-    return {secs:20,label:H.run&&H.run.won===false?"Trying a new level":"Next round",next:H.run&&H.run.won===false?"Try a new level":"Next round",go:nextRound};
+    if(H.run&&(H.run.hearts<1||H.run.ch&&LV().out(H.run.ch).length)||A.phones().length<G(H.game).min)return null;
+    return {secs:20,label:H.run&&H.run.won===false?"Trying a new level":H.run&&H.run.won===true?"Next level":"Next round",next:H.run&&H.run.won===false?"Try a new level":H.run&&H.run.won===true?"Next level":"Next round",go:nextRound};
   }
   if(ph==="lobby"&&on()){
     if(t.stop==="won"&&A.people().length)return {secs:12,label:t.i+1>=t.n?"The finish line":"Stop "+(t.i+2)+" of "+t.n,next:t.i+1>=t.n?"See who won":"Next stop",go:onward};
@@ -193,6 +216,16 @@ function retry(){const H=A.H;if(A.phones().length<G(H.game).min){A.renderHost();
 /* Out of chances: one mini game, once per stop, can win one back. */
 const canPlay=()=>!!(window.GN_SIDE&&GN_SIDE.chance&&A.H.run&&!A.H.run.bonus&&A.people().length);
 function playFor(){const H=A.H,t=T();H.run.bonus=true;wait(()=>GN_SIDE.chance("One more way back in","Win this and we get one chance."),()=>{if(H.run&&H.run.hearts>0){if(t)t.stop="retry";retry()}else{A.broadcast();A.renderHost()}})}
+/* In a season the story answers for the family when the chances are gone (saga.js, GN_SAGA.out). */
+const storyOut=()=>{const t=T();return !!(t&&t.season&&window.GN_SAGA&&GN_SAGA.out)};
+let outAt="";
+function askStory(){
+  const H=A.H,t=T(),key=H.round+"|"+H.game+"|"+t.i;if(outAt===key||moving)return;outAt=key;
+  wait(()=>GN_SAGA.out({i:t.i,n:t.n,game:H.game,cleared:H.run.cleared||0}),a=>{const d=a&&a.do;if(t.stop!=="out")return;if(d==="more")moreChances();else if(d==="play"&&canPlay())playFor();else moveOn()});
+}
+/* a win keeps the family on the same game, on another level */
+function more(){if(A.phones().length<G(A.H.game).min){A.renderHost();return}nextRound()}
+function flyOn(){finishStop(A.H.run.ch?null:true);onward()}
 function moreChances(){const H=A.H,t=T();H.run.hearts=H.run.max=full();if(t)t.stop="retry";retry()}
 function moveOn(){finishStop(false);onward()}
 function nextRound(){side("round",()=>pickLevel(()=>then("round",()=>A.hostDeal())))}
@@ -264,10 +297,10 @@ function scene(kind,done){
   const list=SCENES.filter(s=>s.k.includes(kind)&&(!s.close||close)&&(!s.win||last&&last.won!==false));
   const id=turnOf("legs",list.map(x=>x.id)),s=SCENES.find(x=>x.id===id),said=s.say[Number(turnOf("legsay:"+s.id,s.say.map((_,i)=>i)))];
   legAt=s.world?where():null;const pn=legAt?GN_PLACES.name(legAt):["the next moon","Nobody knows"],line=said.map(x=>x.replace("@@",pn[1]).replace("@",pn[0]));
-  const nx=t&&kind!=="retry"&&kind!=="last"?t.plan[t.i+1]:null,n=H.run?H.run.hearts:3,cat=!!(H.run&&H.run.cat);
+  const nx=t&&!["retry","last","round"].includes(kind)?t.plan[t.i+1]:null,n=H.run?H.run.hearts:3,cat=!!(H.run&&H.run.cat);
   const eyebrow=kind==="retry"?n+(n===1?" chance left":" chances left"):nx?"Stop "+(t.i+2)+" of "+t.n+": "+G(nx).name:kind==="last"?"All "+t.n+" stops done":G(H.game).name+", one more round";
   return A.CINE.play("leg",{game:"home",eyebrow,title:cat&&kind==="retry"?"Sahab took the hit":line[0],sub:cat&&kind==="retry"?"That one didn't cost you anything. The cat will remember this.":line[1],cue:"transition",sound:A.FX.isOn(),ms:reduce?2600:t?5600:3800,done,
-    build(box,mid){const st=mk("div","leg-stage");box.insertBefore(st,mid);s.draw(st,crew,t);if(A.FX.moment)setTimeout(()=>A.FX.moment(s.id),350);if(kind==="retry"){const h=hearts(n,true);mid.append(h)}if(!t)box.classList.add("low");if(t)box.append(road(t,kind==="retry"?t.i:kind==="last"?t.n:t.i+1))}});
+    build(box,mid){const st=mk("div","leg-stage");box.insertBefore(st,mid);s.draw(st,crew,t);if(A.FX.moment)setTimeout(()=>A.FX.moment(s.id),350);if(kind==="retry"){const h=hearts(n,true);mid.append(h)}if(!t)box.classList.add("low");if(t)box.append(road(t,kind==="retry"||kind==="round"?t.i:kind==="last"?t.n:t.i+1))}});
 }
 
 /* ---------- on the TV ---------- */
@@ -285,17 +318,22 @@ function choices(){
   const H=A.H,t=T();
   if(t&&t.done&&H.phase==="lobby")return {key:"again|"+t.at,opts:[3,5,7].map(n=>({label:n+" more stops",run:()=>start(n,t.season)}))};
   if(H.phase!=="result")return null;
-  if(t&&!t.done&&t.stop==="out"&&H.game===t.plan[t.i])return {key:"out|"+H.epoch,opts:[{label:"Three more chances",run:moreChances}].concat(canPlay()?{label:"Play for a chance",run:playFor}:[],{label:t.i+1>=t.n?"Finish the trip":"Leave it and fly on",run:moveOn})};
-  if(!on()&&H.run&&H.run.hearts<1&&A.phones().length>=G(H.game).min)return {key:"more|"+H.epoch,label:"Go again",run:()=>{H.run.hearts=H.run.max=full();nextRound()}};
+  if(t&&!t.done&&t.stop==="more"&&H.game===t.plan[t.i])return {key:"on|"+H.epoch,opts:[{label:H.run.ch?"Next hand":"Next level",run:more},{label:t.i+1>=t.n?"Finish the trip":"Fly on",run:flyOn}]};
+  if(t&&!t.done&&t.stop==="out"&&H.game===t.plan[t.i])return storyOut()?null:{key:"out|"+H.epoch,opts:[{label:"Three more chances",run:moreChances}].concat(canPlay()?{label:"Play for a chance",run:playFor}:[],{label:t.i+1>=t.n?"Finish the trip":"Leave it and fly on",run:moveOn})};
+  if(!on()&&H.run&&(H.run.hearts<1||H.run.ch&&LV().out(H.run.ch).length)&&A.phones().length>=G(H.game).min)return {key:"more|"+H.epoch,label:"Go again",run:()=>{H.run.hearts=H.run.max=full();H.run.cleared=0;nextRound()}};
   return null;
 }
 /* the end of a round: what happens next, and a way to stop it */
 function footer(main){
   const H=A.H,t=T(),r=H.run;if(!r)return false;const tour=on()&&H.game===t.plan[t.i];
-  const chances=r.won===false||r.own?el("div",{class:"chance-row"},hearts(r.hearts,r.won===false),el("b",{text:r.hearts?r.hearts+(r.hearts===1?" chance left":" chances left"):"Out of chances"})):null;
+  const ch=chOf();if(ch)main.append(el("p",{class:"sub",text:LV().said(ch)}));const beat=r.cleared||0;
+  if(beat&&(r.won===true||r.hearts<1))main.append(el("p",{class:"sub",text:(beat===1?"One level":beat+" levels")+" beaten"+(r.hearts<1?" before the chances ran out.":" and still going.")}));
+  const chances=r.won===false||r.won===true||r.own?el("div",{class:"chance-row"},hearts(r.hearts,r.won===false),el("b",{text:r.hearts?r.hearts+(r.hearts===1?" chance left":" chances left"):"Out of chances"})):null;
   if(chances)main.append(chances);
-  if(!tour){if(r.hearts<1)main.append(el("p",{class:"sub",text:"The countdown stopped. Take a break, or go again with three new chances."}));return false}
-  if(t.stop==="out")main.append(el("p",{class:"big-msg",text:"What do we do, family?"}),el("div",{class:"row trip-again"},el("button",{class:"btn-big",type:"button",text:"Three more chances",onclick:moreChances}),canPlay()?el("button",{class:"btn-felt",type:"button",text:"Play for a chance",onclick:playFor}):null,el("button",{class:"btn-felt",type:"button",text:t.i+1>=t.n?"Finish the trip":"Leave it and fly on",onclick:moveOn})));
+  if(!tour){if(r.hearts<1||r.ch&&LV().out(r.ch).length)main.append(el("p",{class:"sub",text:"The countdown stopped. Take a break, or go again with three new chances."}));return false}
+  if(t.stop==="out"&&storyOut())main.append(el("p",{class:"big-msg",text:"Hold on, family…"}));
+  else if(t.stop==="out")main.append(el("p",{class:"big-msg",text:"What do we do, family?"}),el("div",{class:"row trip-again"},el("button",{class:"btn-big",type:"button",text:"Three more chances",onclick:moreChances}),canPlay()?el("button",{class:"btn-felt",type:"button",text:"Play for a chance",onclick:playFor}):null,el("button",{class:"btn-felt",type:"button",text:t.i+1>=t.n?"Finish the trip":"Leave it and fly on",onclick:moveOn})));
+  else if(t.stop==="more")main.append(el("div",{class:"row trip-again"},el("button",{class:"btn-big",type:"button",text:r.ch?"Next hand now":"Next level now",onclick:more}),el("button",{class:"btn-felt",type:"button",text:t.i+1>=t.n?"Finish the trip":"Fly on",onclick:flyOn})));
   else main.append(el("button",{class:"btn-big",type:"button",text:t.stop==="retry"?"Try a new level now":t.i+1>=t.n?"See who won the trip":"Fly to stop "+(t.i+2)+" now",onclick:t.stop==="retry"?retry:onward}));
   main.append(tripPanel(),el("div",{class:"row"},el("button",{class:"btn-chalk btn-small",type:"button",text:"End the trip here",onclick:e=>{const b=e.currentTarget;if(b.dataset.sure)end();else{b.dataset.sure=1;b.textContent="Tap again to end it"}}})));
   return true;
@@ -305,22 +343,25 @@ function tag(){const H=A.H;if(!H)return "";const t=T();return (on()?"Stop "+(t.i
 /* a game that shows its own hearts and level name (hud:"own") gets only the stop number here */
 const ownHud=()=>(A.PLUG[A.H.game]||{}).hud==="own";
 function paintHud(){
+  {const ch=A.mode==="host"&&chOf(),side=document.getElementById("hostSide");if(ch&&side&&!side.querySelector(".gl-board"))side.prepend(LV().board(ch))}
   let h=document.getElementById("tourHud");const H=A.H,show=H&&A.mode==="host"&&H.phase!=="lobby"&&H.run&&(on()||H.level);
   if(!show||!on()&&ownHud()){if(h)h.remove();return}
   const s=tag(),n=H.run.own&&H.phase!=="result"&&H.ext&&H.ext.lives>=0?H.ext.lives:H.run.hearts,key=s+"|"+n+"|"+H.game;
   if(!h){h=mk("div","");h.id="tourHud";const at=document.getElementById("roundTag");at.parentNode.insertBefore(h,at)}
-  if(h.dataset.k===key)return;h.dataset.k=key;h.textContent="";h.append(mk("span","",s));if(!ownHud()&&H.run.won!==null&&(crewGame(H.game)||H.run.own))h.append(hearts(n));
+  if(h.dataset.k===key)return;h.dataset.k=key;h.textContent="";h.append(mk("span","",s));if(!ownHud()&&!chOf()&&H.run.won!==null&&(crewGame(H.game)||H.run.own))h.append(hearts(n));
 }
 /* games the whole crew wins or loses together */
 const crewGame=g=>{const p=A.PLUG[g];return p&&p.won?p.crew!==false:["flaugin","copycat","glitch","rules","mafia","escape","dnd","runback"].includes(g)};
 
 /* ---------- on the phones ---------- */
-function pub(){const H=A.H,t=T(),r=H.run;return {h:r&&(crewGame(H.game)||r.own)?r.hearts:null,m:r&&r.max||3,won:r?r.won:null,lv:H.level?{name:H.level.name,say:H.level.say,place:H.level.place||null}:null,tw:TW()&&H.phase!=="lobby"?TW().pub():null,t:t?{n:t.n,i:t.i,stop:t.stop,done:t.done,open:open()&&H.phase==="lobby"||undefined,next:t.plan[t.i+1]&&t.stop==="won"?G(t.plan[t.i+1]).name:"",rows:board(t).slice(0,12).map(p=>[p.name,p.av,p.pts,p.wins,t.log.length])}:null}}
+function pub(){const H=A.H,t=T(),r=H.run;return {h:r&&(crewGame(H.game)||r.own)?r.hearts:null,m:r&&r.max||3,won:r?r.won:null,ch:LV()?LV().pub(chOf()):null,lv:H.level?{name:H.level.name,say:H.level.say,place:H.level.place||null}:null,tw:TW()&&H.phase!=="lobby"?TW().pub():null,t:t?{n:t.n,i:t.i,stop:t.stop,story:storyOut()||undefined,done:t.done,open:open()&&H.phase==="lobby"||undefined,next:t.plan[t.i+1]&&t.stop==="won"?G(t.plan[t.i+1]).name:"",rows:board(t).slice(0,12).map(p=>[p.name,p.av,p.pts,p.wins,t.log.length])}:null}}
 function phone(v,s,me){
   const o=s.tour;if(!o)return;const t=o.t,res=s.phase==="result";
   if(s.phase==="lobby"&&t&&!t.done)v.prepend(el("p",{class:"eyebrow",text:"The family trip · Stop "+(t.i+1)+" of "+t.n}));
-  if(res&&o.h!=null&&o.won===false)v.append(el("div",{class:"chance-row"},hearts(o.h,true,o.m),el("b",{text:o.h?o.h+(o.h===1?" chance left":" chances left"):"Out of chances"})));
-  if(res&&t&&t.stop==="out")v.append(el("p",{class:"sub",text:"Talk it over. Three more chances, or fly on? Any phone can answer."}));
+  if(o.ch&&LV()){const m=(s.roster||[]).find(p=>p.name===me),q=m&&LV().mine(o.ch,m.pid);if(q)v.prepend(q)}
+  if(res&&o.h!=null&&o.won!=null)v.append(el("div",{class:"chance-row"},hearts(o.h,o.won===false,o.m),el("b",{text:o.h?o.h+(o.h===1?" chance left":" chances left"):"Out of chances"})));
+  if(res&&t&&t.stop==="more")v.append(el("p",{class:"sub",text:"Keep going while you've got chances, or fly on. It starts by itself."}));
+  if(res&&t&&t.stop==="out"&&!t.story)v.append(el("p",{class:"sub",text:"Talk it over. Three more chances, or fly on? Any phone can answer."}));
   if(!res&&s.phase!=="lobby"&&o.tw)v.append(el("p",{class:"tw-line"},el("b",{text:o.tw[0]+". "}),document.createTextNode(o.tw[1])));
   if(res&&t&&t.next)v.append(el("p",{class:"sub",text:"Next stop: "+t.next+". It starts by itself, so keep your phone handy."}));
   if((res||s.phase==="lobby")&&t&&t.rows.length)v.append(el("div",{class:"panel lb-panel"},el("h3",{text:t.done?"The family trip · final standings":"The family trip"}),A.leaderList(t.rows,{me,max:8})));
@@ -357,5 +398,5 @@ function showPick(){
 }
 /* who is ahead: trip points first, then this game's score */
 function standing(){const H=A.H,t=T();return H.roster.map(p=>({pid:p.pid,name:p.name,n:(t&&t.pts[A.whoKey(p.av,p.name)]||{pts:0}).pts*1000+(H.scores[p.pid]||0)})).sort((a,b)=>b.n-a.n)}
-return {standing,crewGame,ownLives,busy:v=>{moving=!!v},heart,give,keep,waiting,goOn,open,takeOff,init(a){A=a;if(S()&&S().init)S().init(A)},on,choices,step,dealt,settle,footer,lobbyTop,tripPanel,pub,phone,showPick,hidePick,picking:()=>!!pick,paintHud,hearts,end,begin,crewWon,moving:()=>moving,cap(g,c){if(on()&&T().plan[T().i]===g)Object.entries(CAP[g]||{}).forEach(([k,v])=>{if(c[k]>v)c[k]=v});return c},set:g=>{const p=A.PLUG[g];return on()&&T().plan[T().i]===g?Object.assign({},SET[g],p&&p.tour&&p.tour.set):null},_:{plan,scene,SCENES,onward,retry}};
+return {left,full,standing,crewGame,ownLives,busy:v=>{moving=!!v},heart,give,keep,waiting,goOn,open,takeOff,init(a){A=a;if(S()&&S().init)S().init(A)},on,choices,step,dealt,settle,footer,lobbyTop,tripPanel,pub,phone,showPick,hidePick,picking:()=>!!pick,paintHud,hearts,end,begin,crewWon,moving:()=>moving,cap(g,c){if(on()&&T().plan[T().i]===g)Object.entries(CAP[g]||{}).forEach(([k,v])=>{if(c[k]>v)c[k]=v});return c},set:g=>{const p=A.PLUG[g];return on()&&T().plan[T().i]===g?Object.assign({},SET[g],p&&p.tour&&p.tour.set):null},_:{plan,scene,SCENES,onward,retry}};
 })();

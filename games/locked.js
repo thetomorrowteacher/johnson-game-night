@@ -80,7 +80,7 @@ async function deal(ids){
   const said={};order.forEach(p=>{if(K.cpu.is(p))said[p]=cards[p].clues});
   const r=await K.api({action:"dealCards",code:K.H.code,hostToken:K.H.hostToken,game:ID,cards});
   K.H.round=r.round;
-  K.H.ext={room,idx:0,endsAt:0,total:c.time||720,hintCost:c.hint==null?60:c.hint,hints:0,tries:[],solved:[],started:0,lastSec:null,won:null,flash:null,at:0,freeze:0,frozen:0,last:false,hold:{},full:0,said};
+  K.H.ext={room,idx:0,endsAt:0,total:c.time||720,hintCost:c.hint==null?60:c.hint,hints:0,tries:[],solved:[],started:0,lastSec:null,won:null,flash:null,at:0,freeze:0,frozen:0,last:false,hold:{},full:0,said,lives:GN_TOUR.left(ID)};
 }
 /* Time left. While the clock is frozen it holds still. */
 const leftOf=x=>(x.endsAt-Math.max(Date.now(),x.frozen||0))/1000;
@@ -115,6 +115,12 @@ function escape(won){
   const x=X();if(x.won!==null)return;x.won=won;const rp={};const left=Math.max(0,leftOf(x));
   if(won){K.H.roster.forEach(r=>rp[r.pid]=3+(left>=x.total/2?1:0));x.left=left}
   K.addScores(rp);K.H.reveal={rp,won};K.setPhase("result");
+}
+/* The clock ran out: that costs a chance, and buys a quarter of the time again. */
+function timeUp(){
+  const x=X();x.lives--;if(x.lives<1)return escape(false);
+  const more=Math.max(75,Math.round(x.total*.25));x.endsAt=Date.now()+more*1000;x.frozen=0;x.lastSec=null;
+  scene("act",{eyebrow:x.lives===1?"Last chance":x.lives+" chances left",title:"The room gave us "+K.fmt(more)+" more",sub:"That one cost a chance. Talk to each other.",mood:"shock",cue:"danger",ms:3200});K.broadcast();K.renderHost();
 }
 function onAct(p){
   const x=X();if(!x)return;
@@ -157,7 +163,7 @@ function tick(){
   }
   const sec=Math.ceil(left);
   if(sec!==x.lastSec){x.lastSec=sec;if(sec===60||sec===Math.floor(x.total/2)-1)K.Music.sync();if(K.mode==="host"){if(sec===60)K.ANN.line("hurry");else if(sec>0&&sec<=3)K.ANN.count(sec);else if(sec>0&&sec<=10)K.FX.play("tick")}}
-  if(left<=0){if(K.mode==="host"){K.FX.play("buzzer");K.ANN.line("timeout")}escape(false)}
+  if(left<=0){if(K.mode==="host"){K.FX.play("buzzer");K.ANN.line("timeout")}timeUp()}
 }
 function pub(){
   const x=X();if(!x)return null;const R=ROOMS[x.room];const pz=R.puzzles[x.idx];
@@ -287,7 +293,7 @@ window.GN_PLUGINS[ID]={
   config:{name:"Locked In",min:2,local:false,seg:null,timer:0,timerLabel:"",
     sub:{host:"Open a room. Everyone's phone gets different secret clues."},
     rules:["Locked In: brain rot for focused. You'll need to be.","The whole family is on one team, racing the clock to crack 5 locks.","Every phone gets DIFFERENT secret clues for each lock. Read yours out loud and put the pieces together.","Type the code on any phone. Wrong tries are free; hints and skips cost time.","Crack a lock in under 90 seconds with no hint to earn a time freeze.","The last door takes everybody: hold your button at the same time.","Escape: +3 each. Escape with half the time left: +1 more."]},
-  levels:LEVELS,defaults:{room:"next",time:720,hint:60},
+  levels:LEVELS,tour:{set:{},own:true},won(){const x=X();return !!(x&&x.won)},defaults:{room:"next",time:720,hint:60},
   startPhase:"intro",cardPhases:["intro","solve","result"],
   init(core){K=core;setInterval(tick,250)},
   cpu,

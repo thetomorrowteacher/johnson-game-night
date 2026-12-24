@@ -145,7 +145,7 @@ function make(o){
     if(on().length&&p.bt>4.5-1.3*U(p,"pop")){const s=spot(p);ev("pop",s[0],s[1],p.pid);drop(p,s[0],s[1])}
   }
   function gateSpot(){const x=S.boss?A.a+1:L.gates[S.gate],s=L.solids.find(q=>x>=q.x&&x<=q.x+q.w);return [x,s?s.y:0]}
-  /* Everybody in a bubble at once costs one of the crew's three chances. Easy runs, and runs alone, carry on from where they fell and get their chances back at every gate, and one more when the boss is half beaten. */
+  /* Everybody in a bubble at once costs one of the crew's three chances. Easy runs, and runs alone, carry on from where they fell and get one chance back at every gate, and one more when the boss is half beaten. */
   const easy=()=>S.chill||up().length<2;
   function wipe(){
     const u=up();if(S.won||S.over||!u.length||!u.every(p=>p.st==="bub")){S.down=0;return}
@@ -257,7 +257,7 @@ function make(o){
     const ps=on(),f=front();
     if(f){
       while(S.gate<L.gates.length-1&&f.x>L.gates[S.gate+1]){
-        S.gate++;all().forEach(refresh);if(easy())S.lives=MAX;ev("gate",L.gates[S.gate],f.y,f.pid);const s=gateSpot();
+        S.gate++;all().forEach(refresh);if(easy())S.lives=Math.min(MAX,S.lives+1);ev("gate",L.gates[S.gate],f.y,f.pid);const s=gateSpot();
         all().filter(p=>p.st==="bub").forEach(p=>drop(p,s[0],s[1]));
         const b=bench();if(b.length)on().sort((a,c)=>c.time-a.time).slice(0,Math.min(b.length,CAP-1)).forEach((p,i)=>{swap(p,b[i])});
       }

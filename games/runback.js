@@ -26,8 +26,8 @@ function cfgRows(box,c,set,segRow){
 const stageNo=id=>ST.LIST.findIndex(s=>s.id===id),stageOf=x=>ST.get(x&&x.stage);
 async function deal(ids){
   const order=K.shuffle(ids),r=await K.api({action:"dealCards",code:K.H.code,hostToken:K.H.hostToken,game:ID,cards:Object.fromEntries(K.H.roster.map(p=>[p.pid,{ok:1}]))});
-  const c=K.cfg(ID),q=K.H.level&&K.H.level.set&&K.H.level.set.stage||c.stage,stage=stageNo(q)>=0?q:ST.LIST[0].id,lives=SIM.LIVES+(up(1)?GN_UP.crew("heart"):0);
-  K.H.round=r.round;stop();const keys=Object.keys(POWERS),x=K.H.ext={stage,lives,max:lives,ups:upsOf(order),order,power:{},ready:{},st:{},rec:{},bops:{},saves:{},chill:c.tough!=="regular",magnet:hasMagnet(),clear:false,time:0,wipes:0};
+  const c=K.cfg(ID),q=K.H.level&&K.H.level.set&&K.H.level.set.stage||c.stage,stage=stageNo(q)>=0?q:ST.LIST[0].id,lives=GN_TOUR.left(ID);
+  K.H.round=r.round;stop();const keys=Object.keys(POWERS),x=K.H.ext={stage,lives,max:Math.max(lives,GN_TOUR.full()),ups:upsOf(order),order,power:{},ready:{},st:{},rec:{},bops:{},saves:{},chill:c.tough!=="regular",magnet:hasMagnet(),clear:false,time:0,wipes:0};
   order.forEach((p,i)=>{x.power[p]=OWN[K.avOf(p).av]||keys[i%4];x.st[p]=i<SIM.CAP?"on":"bench";x.rec[p]=x.bops[p]=x.saves[p]=0});
   if(!wire&&window.GN_LINK)wire=GN_LINK.host((pid,s)=>K.tell(pid,s),(pid,t)=>input(pid,t));
 }
@@ -48,7 +48,7 @@ function begin(){if(X()&&K.H.phase==="gear")K.setPhase("run")}
 /* a run starts when its phase does: a new world, then 3, 2, 1 once the cut scene is over */
 function setup(){
   const x=X(),k=K.H.round+"."+K.H.code;if(simKey===k&&S)return;simKey=k;heard={};vents=[];steps={};hush();
-  S=SIM.make({order:x.order,power:x.power,stage:x.stage,chill:x.chill,magnet:x.magnet,lives:x.max,ups:x.ups});S.cpus={};K.H.roster.forEach(p=>{if(p.cpu)S.cpus[p.pid]=1});tip={t:0,s:""};if(back){S.load(back);back=null}goAt=0;acc=0;
+  S=SIM.make({order:x.order,power:x.power,stage:x.stage,chill:x.chill,magnet:x.magnet,lives:x.max,ups:x.ups});S.lives=x.lives;S.cpus={};K.H.roster.forEach(p=>{if(p.cpu)S.cpus[p.pid]=1});tip={t:0,s:""};if(back){S.load(back);back=null}goAt=0;acc=0;
   if(view)view.start(S,infos());cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(loop);
 }
 const infos=()=>Object.fromEntries(X().order.map(p=>{const av=window.GN_AV.norm(K.avOf(p).av,K.nameOf(p));return [p,{av,name:K.nameOf(p),color:window.GN_AV.color(av),fam:window.GN_AV.isFamily(av)}]}));

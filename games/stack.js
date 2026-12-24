@@ -39,6 +39,7 @@ function canPlay(c,top,color,pending){
 function sortHand(h){const o={R:0,Y:1,G:2,B:3,W:4};const vo=v=>v==="S"?10:v==="V"?11:v==="D2"?12:v==="W"?13:v==="W4"?14:Number(v);return h.slice().sort((a,b)=>o[col(a)]-o[col(b)]||vo(val(a))-vo(val(b)))}
 
 function cfgRows(box,c,set,segRow){
+  GN_LIVES.row(box,c,set,segRow,"Three each. When a hand ends, the half of the table with the most cards left loses one.");
   box.append(segRow("Cards to start",[[5,"5"],[7,"7"],[10,"10"]],c.start,set("start")));
   box.append(segRow("Stacking",[[true,"On"],[false,"Off"]],c.stack,set("stack"),"Stack +2s and +4s on each other. The next player stacks or takes them all."));
   box.append(segRow("Doubles, triples…",[[true,"On"],[false,"Off"]],c.multi,set("multi"),"Play every card with the same number or symbol at once."));

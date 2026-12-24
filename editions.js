@@ -5,7 +5,10 @@
      GN_EDITION.film(path)  the opening film to play
      GN_EDITION.follow(id)  phones in a room wear what the TV is wearing
      GN_EDITION.off(true)   somebody asked for the normal look; it holds until the next edition
-   Try one on any day with ?edition=christmas, or ?edition=none. The pictures in editions/ are made by tools/editions. */
+     GN_EDITION.played()    the TV says so when a round ends: the family has played this edition
+   An edition whose days went by without a single round on the TV isn't lost. It waits on the home screen as a "backstory", and one tap takes the ship
+   back to it, until it has been played. That is kept in the family's save (GN_SAVE, drawer "editions"), so every TV and phone knows.
+   Try one on any day with ?edition=christmas, ?edition=kwanzaa&day=3, or ?edition=none. The pictures in editions/ are made by tools/editions. */
 window.GN_EDITION=(function(){
 "use strict";
 const reduce=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches),KEY="flaudjer:edition";
@@ -23,10 +26,12 @@ const EDS=[
   {id:"christmas",name:"Christmas edition",days:[1201,1225],film:"intro/adventures-christmas.mp4?v=1",
     hi:"Merry Christmas, Johnsons!",say:"The Banneker is decorated, the crew got new hats, and the cat has agreed to wear one. Do not mention it to him.",go:"Come see",
     sets:[["christmas",Object.assign({},POSES,SHIP,SEATS,ROOMS)]]},
-  {id:"newyear",name:"New Year's edition",days:[1226,101],
+  {id:"newyear",name:"New Year's edition",days:[1231,101],
     hi:"Happy New Year, Johnsons!",say:"Party hats on, mirror ball up, fireworks in the window. The cat's resolution is to change nothing.",
-    soon:d=>day(d)>=1226&&day(d)<=1230&&{hi:"A new year is on the way!",say:"The mirror ball is up and the fireworks are being tested. The cat has asked for quieter fireworks."},go:"Let's party",
+    soon:d=>day(d)===1231&&{hi:"It's New Year's Eve, Johnsons!",say:"Party hats on, mirror ball up, fireworks in the window. The cat has asked for quieter fireworks."},go:"Let's party",
     sets:[["newyear",Object.assign({},SHIP,ROOMS)],["party",Object.assign({},POSES,SEATS)]]},
+  /* every day has its own principle and candle, on a screen of its own (kwanzaa.js). It stays there on the two days New Year's has the ship. */
+  {id:"kwanzaa",name:"Kwanzaa",days:[1226,101],sets:[["kwanzaa",ROOMS]]},
   /* birthdays have no date here, on purpose: this page is public. The server only says whose day it is, on the day (see birthday() below). */
   ...[["coral","Coral","Everybody else got a party hat. Coral got the crown, and Sahab got the best seat at the cake."],["eden","Eden","The crown is regulation size, the cake has three layers, and nobody is allowed to block Eden's shot today."],["ennis","Ennis","The crew hid the cake for a whole week. Please act surprised, and mind the crown."],["essence","Esse","The candles are lit, the balloons are up, and the crown matches the headphones. That was the hard part."]].map(([w,n,say])=>({
     id:"birthday-"+w,look:"birthday",who:w,name:n+"'s birthday",hi:"Happy birthday, "+n+"!",say,go:"Light the candles",
@@ -37,26 +42,53 @@ EDS.forEach(e=>{e.look=e.look||e.id;e.has=new Map();e.crown=new Set();e.sets.for
 const find=id=>EDS.find(e=>e.id===id)||null;
 const read=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}},write=o=>{try{localStorage.setItem(KEY,JSON.stringify(Object.assign(read(),o)))}catch(e){}};
 let asked=(/[?&]edition=([a-z-]+)/.exec(location.search)||[])[1]||"";
-let now=null,led;
+let now=null,led,back=null;
 /* an edition that starts in December and ends in January is fine too */
 const inDays=(e,d)=>{if(!e.days)return false;const n=day(d),[a,b]=e.days;return a<=b?n>=a&&n<=b:n>=a||n<=b};
 /* the birthday itself comes first, then the holidays, then a birthday that is on its way */
 const due=d=>{const b=bday.on===stamp(d)?bday:{who:[],soon:[]},f=l=>EDS.find(e=>e.who&&e.who===l[0]);return f(b.who)||EDS.find(e=>inDays(e,d))||f(b.soon)||null};
 /* the crown is for the day itself; phones hear it from the TV as "birthday-coral-soon" */
-const words=e=>Object.assign({},e,!asked&&e.soon&&e.soon(new Date())||{});
-const early=e=>!!(e&&e.who&&!asked&&(led!==undefined?/-soon$/.test(led):!bday.who.includes(e.who)));
+const words=e=>Object.assign({},e,back?{name:"Backstory: "+e.name,say:"We missed this one, so the Banneker is flying back to it. Everything is up again, just the way it was.",go:"Go back"}:!asked&&e.soon&&e.soon(new Date())||{});
+const early=e=>!!(e&&e.who&&!asked&&!back&&(led!==undefined?/-soon$/.test(led):!bday.who.includes(e.who)));
 /* an edition is seen once and switched off once: by the year it started in */
-const season=e=>{if(!e)return "";const d=new Date();return e.id+(early(e)?"-soon":"")+"-"+(d.getFullYear()-(e.days&&e.days[0]>e.days[1]&&day(d)<=e.days[1]?1:0))};
+const season=e=>{if(!e)return "";if(back)return back.key;const d=new Date();return e.id+(early(e)?"-soon":"")+"-"+(d.getFullYear()-(e.days&&e.days[0]>e.days[1]&&day(d)<=e.days[1]?1:0))};
 /* ---------- whose birthday is it? ---------- */
 const stamp=d=>d.getFullYear()+"-"+day(d);
-let bday=(b=>b&&typeof b.on==="string"&&Array.isArray(b.who)&&Array.isArray(b.soon)?b:{on:"",who:[],soon:[]})(read().bday),asking=false;
+let bday=(b=>b&&typeof b.on==="string"&&Array.isArray(b.who)&&Array.isArray(b.soon)?Object.assign({past:[]},b):{on:"",who:[],soon:[],past:[]})(read().bday),asking=false;
 async function birthday(){
   const d=new Date(),on=stamp(d);if(!window.GN_FN||asking||bday.on===on)return;asking=true;
   try{const r=await fetch(GN_FN+"gamenight-today",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({offset:-d.getTimezoneOffset()})});
-    if(r.ok){const j=await r.json();const ok=l=>(l||[]).filter(w=>EDS.some(e=>e.who===w));bday={on,who:ok(j.who),soon:ok(j.soon)};write({bday});if(!playing()){dress();home();greet()}}}catch(e){}
+    if(r.ok){const j=await r.json();const ok=l=>(l||[]).filter(w=>EDS.some(e=>e.who===w));bday={on,who:ok(j.who),soon:ok(j.soon),past:(j.past||[]).filter(k=>EDS.some(e=>e.who===String(k).split("-")[0]))};write({bday});if(!playing()){dress();home();greet()}}}catch(e){}
   asking=false;
 }
-function pick(){if(led!==undefined)return find(led.replace(/-soon$/,""));if(asked)return find(asked);const e=due(new Date());return e&&read().off===season(e)?null:e}
+/* ---------- backstories: the ones that went by without being played ---------- */
+const START=20261224,done=()=>window.GN_SAVE&&GN_SAVE.get("editions",{})||{};
+/* the latest first. A birthday comes from the server as "coral-2027": a name and a year, never a date. */
+function missed(){
+  if(led!==undefined||asked)return [];const d=new Date(),y=d.getFullYear(),t=y*1e4+day(d),D=done(),l=[];
+  EDS.forEach(e=>{if(!e.days||inDays(e,d))return;const [a,b]=e.days,end=(b<day(d)?y:y-1)*1e4+b,key=e.id+"-"+(Math.floor(end/1e4)-(a>b?1:0));if(end>=START&&end<t&&!D[key])l.push({id:e.id,key,end})});
+  if(bday.on===stamp(d))bday.past.forEach(k=>{const [w,yr]=k.split("-"),key="birthday-"+w+"-"+yr;if(!D[key])l.push({id:"birthday-"+w,key,end:0})});
+  return l.sort((a,b)=>b.end-a.end);
+}
+function played(){
+  if(led!==undefined||asked)return;const l=[];if(now&&!early(now))l.push(season(now));
+  if(!back&&kwanzaa())l.push("kwanzaa-"+(new Date().getFullYear()-(kwanzaa()===7?1:0)));
+  if(l.length&&window.GN_SAVE)GN_SAVE.patch("editions",o=>l.forEach(k=>o[k]=1));
+  if(back)back.over=true;
+}
+function goBack(m){back=m;dress();home();if(m)greet(true)}
+/* the buttons for the home screen: the look itself, today's candle, and one backstory at a time */
+function buttons(){
+  if(led!==undefined)return [];const l=[],e=now||due(new Date()),kz=moment(),m=missed()[0];
+  if(back)l.push(["Back to today",()=>goBack(null)]);else if(e)l.push([now?"Normal look":words(e).name,()=>off(!!now)]);
+  if(kz)l.push([back?"The seven candles":"Day "+kz+": "+GN_KWANZAA.DAYS[kz-1].name,()=>GN_KWANZAA.open(kz,{all:!!back,closed:()=>{if(!back)seenDay(kz)}})]);
+  if(m&&!back)l.push(["Backstory: "+find(m.id).name.replace(" edition",""),()=>goBack(m)]);
+  return l;
+}
+/* which day of Kwanzaa it is, when the screen is dressed for it or for New Year's */
+const moment=()=>!window.GN_KWANZAA||!now||!["kwanzaa","newyear"].includes(now.id)?0:back?+(now.id==="kwanzaa"):asked?now.id==="kwanzaa"?+(/[?&]day=([1-7])\b/.exec(location.search)||[0,1])[1]:0:GN_KWANZAA.day(new Date());
+const dayKey=n=>new Date().getFullYear()-(n===7?1:0)+"-"+n,seenDay=n=>write({kz:dayKey(n)});
+function pick(){if(led!==undefined)return find(led.replace(/-soon$/,""));if(asked)return find(asked);if(back)return find(back.id);const e=due(new Date());return e&&read().off===season(e)?null:e}
 /* in a scene of the story everybody wears what they always wear */
 const telling=()=>!!document.querySelector(".saga-scene");
 function art(p){
@@ -71,58 +103,64 @@ HATS.newyear=HATS.birthday='<g stroke="#15130e" stroke-width="3" stroke-linejoin
 const guest=()=>now&&HATS[now.look]||"";
 /* ---------- the cockpit ---------- */
 function trim(box){
-  box.querySelectorAll(".ed").forEach(e=>e.remove());const sw=box.querySelector(".ed-switch");
-  const e=now||due(new Date());if(sw)sw.remove();
-  if(e&&led===undefined){const b=mk("button","ed-switch");b.type="button";b.textContent=now?"Normal look":words(e).name;b.onclick=()=>off(!!now);box.querySelector(".cpit-desk").before(b)}
+  box.querySelectorAll(".ed").forEach(e=>e.remove());const old=box.querySelector(".ed-bar"),l=buttons(),kz=moment();if(old)old.remove();
+  if(l.length){const bar=mk("div","ed-bar");l.forEach(([t,f])=>{const b=mk("button","ed-switch");b.type="button";b.textContent=t;b.onclick=f;bar.append(b)});box.querySelector(".cpit-desk").before(bar)}
   if(!now)return;const L=now.look;
   const pic=(f,c)=>{const i=mk("img","ed "+c);i.src="editions/"+L+"/cockpit/"+f+".webp";i.alt="";i.setAttribute("aria-hidden","true");return i};
+  const orb=box.querySelector(".cpit-orb");
+  if(L==="kwanzaa"){const k=mk("div","ed ed-tree ed-kinara",GN_KWANZAA.kinara(back?7:kz||7));k.setAttribute("aria-hidden","true");orb.before(pic("frame","ed-frame"),k);return}
   const sky=mk("div","ed ed-sky ed-"+{christmas:"snow",newyear:"works",birthday:"confetti"}[L]);sky.setAttribute("aria-hidden","true");
   if(L==="newyear")[["a",13,16,0],["b",46,30,-1.9],["c",74,9,-3.4],["b",30,6,-4.6],["a",88,32,-5.5],["c",58,44,-6.6]].forEach(([k,x,y,t])=>{const i=pic("burst-"+k,"");i.style.cssText=`left:${x}%;top:${y}%;animation-delay:${t}s`;sky.append(i)});
   else for(let i=0;i<26;i++){const f=mk("i"),z=(i*.618)%1;f.style.cssText=`left:${(i*37.3)%100}%;--z:${(.35+z*.95).toFixed(2)};--d:${(13-z*7).toFixed(1)}s;--s:${((i%5)-2)*2.4}vw;--c:${["#ff4d8d","#ffd23f","#33e0ff","#3df08a","#b04bff"][i%5]};animation-delay:-${(i*1.7%13).toFixed(1)}s`;sky.append(f)}
-  const orb=box.querySelector(".cpit-orb");box.prepend(sky);
+  box.prepend(sky);
   if(L==="christmas")box.prepend(sky,pic("drone","ed-drone"));
   if(L==="birthday")["balloon","balloon-b","balloon-c"].forEach((f,i)=>{const b=pic(f,"ed-balloon");b.style.cssText=`left:${[14,49,83][i]}%;animation-delay:${[-3,-11,-19][i]}s`;box.prepend(b)});
   orb.before(pic("frame","ed-frame"),pic("bulbs-a","ed-frame ed-a"),pic("bulbs-b","ed-frame ed-b"),pic(early(now)?"balloon":"tree",L==="newyear"?"ed-ball":early(now)?"ed-tree ed-tied":"ed-tree"));
 }
 /* ---------- putting it on and taking it off ---------- */
-function wear(){const c=document.documentElement.classList;c.toggle("ed-on",!!now);["christmas","newyear","birthday"].forEach(l=>c.toggle("ed-"+l,!!now&&now.look===l));EDS.forEach(e=>{if(e.who)c.toggle("ed-for-"+e.who,e===now&&!early(e))})}
+function wear(){const c=document.documentElement.classList;c.toggle("ed-on",!!now);["christmas","newyear","kwanzaa","birthday"].forEach(l=>c.toggle("ed-"+l,!!now&&now.look===l));EDS.forEach(e=>{if(e.who)c.toggle("ed-for-"+e.who,e===now&&!early(e))})}
 let worn="";
+const kwanzaa=()=>window.GN_KWANZAA&&!asked?GN_KWANZAA.day(new Date()):0;
 function dress(){
-  const e=pick(),w=e?e.id+early(e):"";if(w===worn&&e===now)return;now=e;worn=w;
+  if(back&&back.over&&!playing())back=null;
+  const e=pick(),w=e?e.id+early(e)+(kwanzaa()?new Date().getDate():"")+(back?"b":""):"";if(w===worn&&e===now)return;now=e;worn=w;
   wear();
   document.querySelectorAll("img").forEach(i=>{const s=i.getAttribute("src")||"";if(!/^(editions|avatars|cockpit|worlds\/rooms)\//.test(s)||i.classList.contains("ed"))return;const t=art(plain(s));if(t!==s)i.src=t});
   const box=document.getElementById("cpit");if(box)trim(box);home();
   document.dispatchEvent(new CustomEvent("gn:edition",{detail:id()}));
 }
-function off(v){asked="";const e=due(new Date());write({off:v&&e?season(e):""});dress()}
+function off(v){asked="";if(back)return goBack(null);const e=due(new Date());write({off:v&&e?season(e):""});dress()}
 function follow(x){x=typeof x==="string"&&/^[a-z-]{0,24}$/.test(x)?x:"";if(led===x)return;led=x;dress()}
 const id=()=>now?now.id+(early(now)?"-soon":""):"";
 /* phones and small windows: one line at the top of the list of games */
 function home(){
   const v=document.getElementById("vHome");if(!v)return;const o=v.querySelector(".ed-line");if(o)o.remove();
-  const e=now||due(new Date());if(!e||led!==undefined)return;
-  const p=mk("p","ed-line"),b=mk("button","btn-chalk btn-small");b.type="button";b.textContent=now?"Normal look":"Turn on";b.onclick=()=>off(!!now);p.append(mk("b","",words(e).name),b);v.querySelector(".hero").append(p);
+  const l=buttons();if(!l.length)return;
+  const p=mk("p","ed-line");if(now)p.append(mk("b","",words(now).name));l.forEach(([t,f])=>{const b=mk("button","btn-chalk btn-small");b.type="button";b.textContent=t;b.onclick=f;p.append(b)});v.querySelector(".hero").append(p);
 }
 /* ---------- the first time it comes up: once per edition, on the home screen ---------- */
 function chime(){const F=window.GN_FX;if(!F||!F.isOn||!F.isOn())return;const T=F.tone;if(!T||!now||now.look!=="christmas")return F.play(now&&now.look!=="christmas"?"win":"solve");[[880,0],[880,.2],[880,.4],[880,.8],[880,1],[880,1.2],[880,1.6],[1047,1.8],[698,2],[784,2.3],[880,2.4]].forEach(([f,t])=>{T(f*2,.7,{type:"sine",vol:.12,delay:t});T(f*5.4,.18,{type:"sine",vol:.03,delay:t})})}
 let card=null;
-function greet(){
+function greet(again){
   const v=document.getElementById("vHome");
-  if(card||!now||!now.hi||read().seen===season(now)||led!==undefined||!v||v.hidden||document.documentElement.classList.contains("intro-on")||window.GN_SHIP&&(GN_SHIP.playing()||GN_SHIP.filming()))return;
-  write({seen:season(now)});
-  const e=words(now),back=document.activeElement;card=mk("div","ed-card");card.setAttribute("role","dialog");card.setAttribute("aria-modal","true");card.setAttribute("aria-label",e.name);
+  const free=()=>!card&&!(window.GN_KWANZAA&&GN_KWANZAA.busy())&&now&&led===undefined&&v&&!v.hidden;
+  const kz=moment();if(free()&&kz&&!back&&(!now.hi||read().seen===season(now))&&read().kz!==dayKey(kz)&&!(document.documentElement.classList.contains("intro-on")||window.GN_SHIP&&(GN_SHIP.playing()||GN_SHIP.filming()))){seenDay(kz);GN_KWANZAA.open(kz);return}
+  if(free()&&back&&again&&!now.hi){GN_KWANZAA.open(1,{all:true});return}
+  if(!free()||!now.hi||(back?!again:read().seen===season(now))||document.documentElement.classList.contains("intro-on")||window.GN_SHIP&&(GN_SHIP.playing()||GN_SHIP.filming()))return;
+  if(!back)write({seen:season(now)});
+  const e=words(now),was=document.activeElement;card=mk("div","ed-card");card.setAttribute("role","dialog");card.setAttribute("aria-modal","true");card.setAttribute("aria-label",e.name);
   const crew=mk("div","ed-crew");if(window.GN_AV)(e.who&&!early(now)?(o=>[o[0],["sahab","idle"],[e.who,"champ"],o[1],o[2]])(["coral","ennis","essence","eden"].filter(k=>k!==e.who).map(k=>[k,k==="ennis"?"talk":"win"])):[["coral","win"],["ennis","hero"],["sahab","idle"],["essence","surge"],["eden","win"]]).forEach(([k,m],i)=>{const f=mk("figure");f.style.setProperty("--i",i);f.append(GN_AV.el(k,m,"xl full"));crew.append(f)});
   const bg=mk("img","ed-bg");bg.alt="";bg.src=art("worlds/rooms/quarters.jpg");
   const b=mk("div","ed-box"),go=mk("button","btn-big"),no=mk("button","ed-no");b.append(mk("p","eyebrow",e.name),mk("h2"),mk("p","ed-say"));b.children[1].textContent=e.hi;b.children[2].textContent=e.say;
-  go.type=no.type="button";go.textContent=e.go;no.textContent="Keep the normal look";b.append(go,no);card.append(bg,crew,b);
-  const close=()=>{if(!card)return;const c=card;card=null;document.removeEventListener("keydown",key,true);c.classList.add("out");setTimeout(()=>c.remove(),reduce?0:350);if(back&&back.isConnected&&back!==document.body)back.focus({preventScroll:true})};
+  go.type=no.type="button";go.textContent=e.go;no.textContent=back?"Not now":"Keep the normal look";b.append(go,no);card.append(bg,crew,b);
+  const close=()=>{if(!card)return;const c=card;card=null;document.removeEventListener("keydown",key,true);c.classList.add("out");setTimeout(()=>c.remove(),reduce?0:350);if(was&&was.isConnected&&was!==document.body)was.focus({preventScroll:true});if(moment()&&!back)setTimeout(()=>greet(),600)};
   const key=x=>{if(x.metaKey||x.ctrlKey||x.altKey||x.key==="f"||x.key==="F")return;x.stopPropagation();if(x.key==="Escape"){x.preventDefault();close()}else if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Tab"].includes(x.key)){x.preventDefault();(document.activeElement===go?no:go).focus()}};
   go.onclick=close;no.onclick=()=>{off(true);close()};document.addEventListener("keydown",key,true);document.body.append(card);setTimeout(()=>{if(card)go.focus({preventScroll:true})},80);chime();
 }
 /* the clock is looked at once a minute, so a screen that stays on changes at midnight, but never in the middle of a game */
 const playing=()=>{const v=document.getElementById("vHome");return !v||v.hidden};
-function start(){dress();home();setTimeout(greet,1400);document.addEventListener("gn:aboard",()=>setTimeout(greet,1100));birthday();setInterval(()=>{birthday();if(!playing()){dress();greet()}},60000)}
-now=pick();worn=now?now.id+early(now):"";wear();
+function start(){dress();home();setTimeout(()=>greet(),1400);document.addEventListener("gn:aboard",()=>setTimeout(()=>greet(),1100));birthday();setInterval(()=>{birthday();if(!playing()){dress();greet()}},60000)}
+now=pick();worn=now?now.id+early(now)+(kwanzaa()?new Date().getDate():"")+(back?"b":""):"";wear();
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
-return {id,art,guest,trim,off,follow,film:p=>now&&now.film||p,_:{due,greet,EDS,birthday}};
+return {id,art,guest,trim,off,follow,played,film:p=>now&&now.film||p,_:{due,greet,EDS,birthday,missed}};
 })();

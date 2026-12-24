@@ -8,9 +8,9 @@
    GN_FEEL.of(o)          the feeling of a decision: o.feel, or read from its words, or o.or when the words say nothing
    GN_FEEL.start(box, name, sound)  -> {at(0 to 1), release()}   the heartbeat and the pulse, for one decision
    GN_FEEL.alive(el, o)   the drawing in a picture starts to move. o: {act, talk}. Gives back the puppet, or null
-   GN_FEEL.scare(shots)   puts tonight's one small fright in a tense scene, when the host has turned them on
+   GN_FEEL.scare(shots)   puts tonight's one small fright in a tense scene, unless the host has turned them off
 
-   Comfort, kept on this device: mode "full", "gentle" (softer heart and pulse, no shaking) or "still" (no heartbeat, nothing moves), and scare true or false (it starts false).
+   Comfort, kept on this device: mode "full", "gentle" (softer heart and pulse, no shaking) or "still" (no heartbeat, nothing moves), and scare true or false (it starts true).
    Anybody can press "Calm the screen" on a phone: gentle, and no frights, until the page is opened again. None of it changes the clock or the score. */
 window.GN_FEEL=(function(){
 "use strict";
@@ -27,7 +27,7 @@ const EMO={
   relief:{tone:"gold",act:"relief",mood:"smile",cue:"relief"},
   comedy:{tone:"gold",act:"comedy",mood:"smile",cue:"comedy"}
 };
-let set={mode:"full",scare:false};try{set=Object.assign(set,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+let set={mode:"full",scare:true};try{set=Object.assign(set,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
 let eased=false;
 const mode=()=>reduce?"still":eased&&set.mode==="full"?"gentle":set.mode;
 const mark=()=>{if(document.body)document.body.classList.toggle("feel-still",mode()==="still")};

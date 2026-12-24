@@ -4,11 +4,16 @@
         everything is optional. tag: move, brain, talk, nerve or team (kind: quick, aim, memory, word, guess). won is null and skipped true
         when somebody skipped it or nobody is on a phone. It always resolves.
      GN_MINI.playing()   true from the opening card to the end of the result        GN_MINI.list()   [{id,name,tag,min,say}]
+     GN_MINI.has(id)     is there a game with this id? Also true for one the story hasn't reached yet
      GN_SIDE.between(o)  what a break brings (called by tourney.js)                 GN_SIDE.mix(n)   n mini games in a row, from the lobby
 
    The games themselves are in side-games.js, their words in side-text.js. A mini game is an entry in GN_MINI_GAMES:
      {id, name, tag, kinds, secs, say, bed:[suite, scene] or null for silence, bg, people: fewest phones it needs,
       start(S), tap(S,p,m): p sent m from a phone, tick(S): ten times a second, cpu(S,p): four times a second, returns a tap or null, end(S): time is up}
+   Everybody shares three chances per game (chances: another number, 0 for none; hidden games have none unless they ask). A game spends one with
+   S.miss(), true when that was the last. When a game with secs runs out of time that costs one too, and the clock gets more time, until
+   the last one is gone and end(S) is called. late:"end" calls end(S) at the first time up, for games where lasting that long is the win.
+   story:true keeps a game out of every random pick until the season reaches it (GN_SAGA.found(id)); play({id}) always starts it. Those are in side-story.js.
    and it ends itself with S.finish({won, line, rows}). S is described at `stage` below.
    A win raises that game's level (1 to 10) for next time, a loss lowers it by one, so it stays hard enough. Kept in GN_SAVE, drawer "side".
    The TV decides everything. Phones only draw a pad and send taps: event "mini" both ways (see app.js). */
@@ -18,6 +23,7 @@ let A=null,M=null,last="";
 const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const DEFS=()=>window.GN_MINI_GAMES||[];
+const found=d=>!d.story||!!(window.GN_SAGA&&GN_SAGA.found&&GN_SAGA.found(d.id));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const SV=()=>window.GN_SAVE;
 const FX=()=>A.FX;
@@ -38,7 +44,7 @@ const alias=t=>t==="any"?"":t||"";
 function choose(o){
   const hum=A.humans().length,all=A.phones().length,ok=DEFS().filter(d=>!d.hidden&&hum>=(d.people||1)&&all>=(d.min||1));
   if(o.id){const d=DEFS().find(x=>x.id===o.id);if(d&&(d.hidden||ok.includes(d)))return d}
-  const want=alias(o.tag||o.kind);let l=want?ok.filter(d=>d.tag===want||(d.kinds||[]).includes(want)):ok;if(!l.length)l=ok;if(!l.length)return null;
+  const free=ok.filter(found),want=alias(o.tag||o.kind);let l=want?free.filter(d=>d.tag===want||(d.kinds||[]).includes(want)):free;if(!l.length)l=free;if(!l.length)return null;
   const seen=SV().get("side",{}).last||[];l=l.slice().sort((a,b)=>seen.lastIndexOf(a.id)-seen.lastIndexOf(b.id));
   const never=l.filter(d=>!seen.includes(d.id));return pick(never.length?never:l.slice(0,Math.max(1,Math.ceil(l.length/3))));
 }
@@ -64,13 +70,13 @@ function open(){
   const bg=mk("div","mini-bg");paintBg(bg,d.bg);const card=mk("div","mini-card");
   const met=stat(d.id).n>0,crew=mk("div","mini-crew");M.pl=players();
   M.pl.slice(0,8).forEach((p,i)=>{const f=mk("span");f.style.setProperty("--i",i);f.append(A.AV.el(p.av,pick(["point","guard","think","surge","power"]),"xl full",p.name));crew.append(f)});
-  card.append(mk("p","eyebrow",d.hidden?d.eyebrow:d.name+" · Level "+M.L),mk("h2","mini-title",title),mk("p","mini-sub",sub));
-  if(!d.hidden)card.append(mk("p","mini-how",d.say));
+  card.append(mk("p","eyebrow",d.hidden?d.eyebrow:d.story&&!met?"New mini game · "+d.name:d.name+" · Level "+M.L),mk("h2","mini-title",title),mk("p","mini-sub",sub));
+  if(!d.hidden&&!(M.o.from==="story"&&M.o.id&&M.o.sub))card.append(mk("p","mini-how",d.say));   /* the story has just said how it works */
   box.append(bg,card,crew);document.body.append(box);document.body.classList.add("mini-on");
   M.how={t:"word",big:d.hidden?title:d.name,sub:d.hidden?sub:d.say};M.pad=M.how;
   M.off=window.GN_GO?GN_GO.add({label:"Skip",run:()=>close(null)}):null;
   A.music();snd(d.open||"transition-fast",{vol:.4},"whoosh");cue("transition");sync();
-  after(d.hidden?d.card||1800:reduce?3400:met?3600:5600,()=>d.hidden?go():count());
+  after(d.hidden?d.card||1800:M.o.from==="story"&&M.o.id?2600:reduce?3400:met?3600:5600,()=>d.hidden?go():count());
 }
 function count(){
   M.ph="count";const n=mk("div","mini-count","3");M.box.append(n);let i=3;
@@ -88,12 +94,15 @@ function go(){
      S.t seconds since the start, S.secs its length, S.left what remains, S.box where it draws
      S.pad(p) the same pad for every phone, S.pad(p, map) different ones by pid. Pads: see `phone` below.
      S.mark(pid, "ok"|"bad"|"in"|"", text) the row of faces, S.meter(0..1, text) the bar at the top, S.big(text, small)
-     S.after(ms, f), S.soon(p, key, a, b) for computer players, S.snd, S.tone, S.turn(key, list), S.give(pid, trip points), S.finish */
+     S.after(ms, f), S.soon(p, key, a, b) for computer players, S.chances what's left, S.miss(text) spend one, S.snd, S.tone, S.turn(key, list), S.give(pid, trip points), S.finish */
 function stage(){
-  const d=M.d,my=M,box=mk("div","mini-stage"),top=mk("div","mini-top"),lab=mk("b"),bar=mk("div","mini-meter"),fill=mk("i"),clock=mk("span","mini-clock"),row=mk("div","mini-row"),chips={};
-  bar.append(fill);top.append(lab,bar,clock);M.box.append(top,box,row);const pl=M.pl=players();
+  const d=M.d,my=M,box=mk("div","mini-stage"),top=mk("div","mini-top"),lab=mk("b"),bar=mk("div","mini-meter"),fill=mk("i"),clock=mk("span","mini-clock"),lives=mk("span","hearts"),row=mk("div","mini-row"),chips={};
+  bar.append(fill);top.append(lab,bar,lives,clock);M.box.append(top,box,row);const pl=M.pl=players();
   pl.forEach(p=>{const c=mk("div","mini-chip"+(p.cpu?" cpu":""));c.append(A.AV.el(p.av,"idle","",p.name),mk("span","",p.name),mk("em"));chips[p.pid]=c;row.append(c)});row.classList.toggle("many",pl.length>8);
   if(d.noRow)row.hidden=true;const soonT={};
+  const full=d.chances!=null?d.chances:d.hidden?0:3;let left=full;
+  const paint=lost=>{lives.textContent="";lives.setAttribute("role","img");lives.setAttribute("aria-label",left+" of "+full+" chances left");for(let i=0;i<full;i++)lives.append(mk("i",i<left?"":"gone"+(lost&&i===left?" pop":"")))};
+  if(full)paint();else lives.hidden=true;
   const S={pl,hum:pl.filter(p=>!p.cpu),L:M.L,secs:M.o.secs&&!d.fixed?Math.max(15,Math.min(60,M.o.secs)):d.secs,box,mk,AV:A.AV,reduce,pick,shuffle:A.shuffle,snd,tone,turn,T:window.GN_SIDE_TEXT,o:M.o,x:{},
     lv:(a,b)=>a+(b-a)*(my.L-1)/9,
     get t(){return (Date.now()-my.t0)/1000},get left(){return S.secs-S.t},
@@ -102,6 +111,8 @@ function stage(){
     clear(){pl.forEach(p=>S.mark(p.pid,""))},
     meter(v,x){fill.style.transform="scaleX("+Math.max(0,Math.min(1,v))+")";if(x!=null&&lab.textContent!==x)lab.textContent=x},
     big(x,s){let b=box.querySelector(".mini-big");if(!x){if(b)b.remove();return null}if(!b){b=mk("div","mini-big");box.append(b)}b.className="mini-big";b.textContent="";b.append(mk("b","",x));if(s)b.append(mk("span","",s));b.classList.remove("hit");void b.offsetWidth;b.classList.add("hit");return b},
+    get chances(){return left},
+    miss(x){if(!full||left<1)return false;left--;paint(true);box.classList.remove("lost");void box.offsetWidth;box.classList.add("lost");if(x&&left){const n=mk("p","mini-note",x+" "+left+(left===1?" chance left":" chances left"));M.box.append(n);after(2400,()=>n.remove())}return !left},
     after,now:()=>Date.now(),
     soon(p,k,a,b){const q=p.pid+"|"+k;if(soonT[q]==null)soonT[q]=Date.now()+1000*(a+Math.random()*(b-a));return Date.now()>=soonT[q]},
     give(pid,n){if(window.GN_TOUR&&GN_TOUR.on())GN_TOUR.give(pid,n);if(window.GN_UP)GN_UP.give(pid,n*4)},
@@ -116,7 +127,10 @@ function run(S){
   try{
     if(d.cpu&&M.beat%3===0)S.pl.filter(p=>p.cpu).forEach(p=>{const m=M&&M.ph==="play"&&d.cpu(S,p);if(m)d.tap(S,p,m)});
     if(M&&M.ph==="play"&&d.tick)d.tick(S);
-    if(M&&M.ph==="play"&&(d.secs&&left<=0||S.t>(d.max||110))){if(d.end)d.end(S);if(M&&M.ph==="play")finish({won:false})}
+    left=S.left;
+    if(M&&M.ph==="play"&&d.secs&&left<=0&&d.late!=="end"&&S.chances){
+      if(!S.miss("Time!")){S.secs=Math.ceil(S.t)+Math.max(8,Math.round(d.secs*.45));S.clock.classList.remove("low");snd("buzzer-wrong",{vol:.3},"reject");left=S.left}}
+    if(M&&M.ph==="play"&&(d.secs&&left<=0||S.t>Math.max(d.max||180,d.secs?S.secs+5:0))){if(d.end)d.end(S);if(M&&M.ph==="play")finish({won:false})}
   }catch(e){console.error("mini",d.id,e);close(null)}
   sync();
 }
@@ -167,6 +181,8 @@ function act(p){if(!M||M.ph!=="play"||!p||p.k!==M.k)return;const w=M.S.who(p.pid
    Pads: {t:"word",big,sub}                          nothing to press
          {t:"btns",q,b:[{l,i,s,p,av}],cols,big,once} buttons; i a picture sign, p the person it stands for, once: one answer and it stays
          {t:"mash",l:[a,b]}  {t:"hold",l}  {t:"stop",l,key}  {t:"beat",l,key}  {t:"shapes",q2:[[sign,word]],b:[[sign,name]]}  {t:"say",o,b}  {t:"dare",x}  {t:"end",won,line,pts}
+         {t:"aim",key}                              drag, let go: sends {a: angle in degrees, 0 is up, -80 to 80}
+         {t:"dig",it:[emoji...],f:index,key}        a pile; tap to toss a thing out, sends {f:1} for the right one and {n} for how many were tossed
    A pad with the same content is left alone, so a thumb in the middle of something is never interrupted. */
 let P={k:null,j:"",el:null,stop:null};
 function phone(s,send,me){
@@ -203,6 +219,18 @@ function phone(s,send,me){
     let i=0,right=0;const sign=mk("div","mp-sign"),g=mk("div","mp-grid c2"),show=()=>{if(i>=p.q2.length){sign.textContent="Done!";g.remove();return}sign.textContent="";sign.append(mk("i","",p.q2[i][0]),mk("b","",p.q2[i][1]))};
     p.b.forEach(q=>{const b=mk("button","",q[1]);b.type="button";press(b,()=>{const ok=p.q2[i]&&p.q2[i][0]===q[0];if(ok)right++;i++;buzz(ok?12:120);F.play(ok?"tap":"reject");out({n:right,d:i});show();if(!ok){[...g.children].forEach(c=>c.disabled=true);setTimeout(()=>[...g.children].forEach(c=>c.disabled=false),900)}});g.append(b)});e.append(sign,g);show()}
   else if(p.t==="boss"&&window.GN_BOSS)P.stop=GN_BOSS.pad(p,{e,out,press,buzz,mk});   /* a boss battle draws its own (boss.js) */
+  else if(p.t==="aim"){
+    let a=0,on=false;const z=mk("div","mp-aim"),ar=mk("i"),ball=mk("b");z.tabIndex=0;z.setAttribute("role","slider");z.setAttribute("aria-label","Aim");z.setAttribute("aria-valuemin","-80");z.setAttribute("aria-valuemax","80");z.append(ar,ball,mk("p","","Drag to aim, let go to shoot"));e.append(z);
+    const set=v=>{a=Math.max(-80,Math.min(80,Math.round(v)));z.style.setProperty("--a",a+"deg");z.setAttribute("aria-valuenow",a)},shoot=()=>{z.classList.remove("go");void z.offsetWidth;z.classList.add("go");buzz(25);F.play("swoosh");out({a})};set(0);
+    const at=ev=>{const r=z.getBoundingClientRect(),q=ball.getBoundingClientRect(),y=q.top+q.height/2-ev.clientY,x=ev.clientX-r.left-r.width/2;set(y<6?Math.sign(x)*80:Math.atan2(x,y)*180/Math.PI)};
+    z.addEventListener("pointerdown",ev=>{ev.preventDefault();try{z.setPointerCapture(ev.pointerId)}catch(x){}on=true;z.classList.add("on");at(ev)});z.addEventListener("pointermove",ev=>{if(on)at(ev)});
+    z.addEventListener("pointerup",()=>{if(on){on=false;z.classList.remove("on");shoot()}});z.addEventListener("pointercancel",()=>{on=false;z.classList.remove("on")});
+    z.addEventListener("keydown",ev=>{if(ev.key==="ArrowLeft"||ev.key==="ArrowRight"){ev.preventDefault();set(a+(ev.key==="ArrowLeft"?-5:5))}else if((ev.key==="Enter"||ev.key===" ")&&!ev.repeat){ev.preventDefault();shoot()}})}
+  else if(p.t==="dig"){
+    let n=0,busy=false;const z=mk("div","mp-dig");e.append(z);
+    p.it.forEach((x,i)=>{const b=mk("button","",x[0]);b.type="button";b.setAttribute("aria-label",x[1]);const c=(i*61.8+17)%100,d=(i*37.7+i*i*7)%100;b.style.cssText=`left:${8+c*.68}%;top:${4+d*.74}%;--r:${(i*47)%50-25}deg;z-index:${i+1}`;
+      press(b,()=>{if(busy||b.classList.contains("out"))return;if(i===p.f){busy=true;b.classList.add("got");buzz([30,30,60]);F.play("accept");[...z.children].forEach(q=>q!==b&&q.classList.add("out"));out({f:1,n})}
+        else{busy=true;setTimeout(()=>busy=false,170);b.classList.add("out");b.style.setProperty("--x",(i%2?1:-1)*(60+i%5*20)+"vw");n++;buzz(10);F.play("tap");out({n});setTimeout(()=>b.remove(),380)}});z.append(b)})}
   else if(p.t==="dare"){e.append(mk("p","mp-sub","Your secret dare"),mk("p","mp-order",p.x),mk("p","mp-sub","Do it before the next break. Don't show anybody."));const b=big("Got it","small");press(b,()=>{b.disabled=true;b.textContent="Shh…";out({ok:1})})}
 }
 /* the dare stays on the phone, folded up, until it's settled */
@@ -211,7 +239,7 @@ function chip(x){let c=document.getElementById("dareChip");if(!x){if(c)c.remove(
 return {init(a){A=a;if(window.GN_SIDE)GN_SIDE.init(a)},play,playing:()=>!!M,stop:()=>close(null),pub,act,phone,sync,turn,
   /* the music while one is on: [suite, scene], or null for silence */
   bed:()=>M&&!M.quiet&&M.d.bed||null,
-  list:()=>DEFS().filter(d=>!d.hidden).map(d=>({id:d.id,name:d.name,tag:d.tag,min:d.people||1,say:d.say})),stat,get _(){return M}};
+  has:id=>DEFS().some(d=>d.id===id),list:()=>DEFS().filter(d=>!d.hidden&&found(d)).map(d=>({id:d.id,name:d.name,tag:d.tag,min:d.people||1,say:d.say})),stat,get _(){return M}};
 })();
 
 /* ---------- what a break brings ----------

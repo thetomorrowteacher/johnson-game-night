@@ -1,5 +1,5 @@
-"""Puts the Christmas hat on the crew's pictures: avatars/<who>/*.webp -> editions/christmas/avatars/<who>/*.webp
-   node tools/editions/hat.js /tmp/hats && python3 tools/editions/hats.py /tmp/hats [folder for check sheets] [one name]
+"""Puts a hat on the crew's pictures: avatars/<who>/*.webp -> editions/<edition>/avatars/<who>/*.webp
+   node tools/editions/hat.js /tmp/hats && python3 tools/editions/hats.py /tmp/hats [folder for check sheets] [one name or -] [christmas, party or crown]
 Needs Pillow and numpy. The character art itself is never changed or mirrored: the hat is laid on top, and the picture gets
 taller when the hat needs the room. HATS says where the brim sits: middle x, middle y, brim width, tilt, all in the
 picture's own pixels. A negative width lets the tip fall to the left. Moods that are not listed keep their own headgear."""
@@ -36,7 +36,7 @@ def brow(fr,right):
     f=skin[y+int(H*.03):y+int(H*.15),l:mid+z];c=np.nonzero(f.sum(0)>=2)[0]
     if not len(c):c=np.nonzero((al>200)[y:y+int(H*.12),l:mid+z].any(0))[0]
     return y,l+(c.max() if right else c.min())
-def strip(im,hat,n,way,who):
+def strip(im,hat,n,way,who,small=1):
     W=im.width//n;right=way<0;pad=0
     if im.height>300:pad=round(im.height*.1)
     fw=W if not pad else round(W*1.1);out=Image.new("RGBA",(fw*n,im.height+pad));K={"ennis":.155,"coral":.185,"essence":.185,"eden":.18}[who]
@@ -44,14 +44,14 @@ def strip(im,hat,n,way,who):
         f=im.crop((i*W,0,i*W+W,im.height));f2=Image.new("RGBA",(fw,im.height+pad));f2.paste(f,((fw-W)//2,pad))
         b=brow(f2,right)
         if b:
-            top,front=b;w=K*im.height*.92*(1 if pad else .82);cx=front-w*.46 if right else front+w*.46;f2=put(f2,hat,cx,top+w*.3,w*way,-7 if right else 7,grow=False)
+            top,front=b;w=K*im.height*.92*(1 if pad else .82);cx=front-w*.46 if right else front+w*.46;f2=put(f2,hat,cx,top+w*(.3 if small==1 else .1),w*small*way,-7 if right else 7,grow=False)
         out.paste(f2,(i*fw,0))
     return out
 if __name__=="__main__":
-    src,check,only=(sys.argv+[None]*3)[1:4];made={}
+    src,check,only,ed=(sys.argv+[None]*4)[1:5];made={};only=None if only=="-" else only;ed=ed or "christmas"
     for who,rows in HATS.items():
-        if only and who!=only:continue
-        hat=Image.open(os.path.join(src,"hat-%s.png"%who)).convert("RGBA");d=os.path.join(ROOT,"editions","christmas","avatars",who);os.makedirs(d,exist_ok=True)
+        if only and who!=only or ed=="crown" and who=="sahab":continue
+        hat=Image.open(os.path.join(src,"hat-%s.png"%who)).convert("RGBA");d=os.path.join(ROOT,"editions",ed,"avatars",who);os.makedirs(d,exist_ok=True)
         for f in os.listdir(d):os.remove(os.path.join(d,f))
         done=[]
         for m,(x,y,w,a) in rows.items():
@@ -59,7 +59,7 @@ if __name__=="__main__":
             im=put(im,hat,x,y-w*.1,w,a,"square" if m.startswith("face") else True);im.save(os.path.join(d,m+".webp"),quality=84,method=4);done.append((m,im))
         if who!="sahab":
             for m,(n,way) in STRIPS.items():
-                im=strip(Image.open(os.path.join(ROOT,"avatars",who,m+".webp")).convert("RGBA"),hat,n,way,who);im.save(os.path.join(d,m+".webp"),quality=80,method=4);done.append((m,im))
+                im=strip(Image.open(os.path.join(ROOT,"avatars",who,m+".webp")).convert("RGBA"),hat,n,way,who,.68 if ed=="party" else 1);im.save(os.path.join(d,m+".webp"),quality=80,method=4);done.append((m,im))
         made[who]=[m for m,_ in done]
         if check:
             S=236;C=8;L=[q for q in done if q[0] not in STRIPS];T=[q for q in done if q[0] in STRIPS];rr=(len(L)+C-1)//C
@@ -70,7 +70,9 @@ if __name__=="__main__":
             o.save(os.path.join(check,"hat-"+who+"-check.png"))
     if not only:
         # the crew from behind and Sahab on the dash, for the cockpit
-        d=os.path.join(ROOT,"editions","christmas","cockpit");os.makedirs(d,exist_ok=True)
+        d=os.path.join(ROOT,"editions",ed,"cockpit");os.makedirs(d,exist_ok=True)
         for f,(x,y,w,a) in COCKPIT.items():
-            who=f.split("-")[0];put(Image.open(os.path.join(ROOT,"cockpit",f+".webp")).convert("RGBA"),Image.open(os.path.join(src,"hat-%s.png"%who)).convert("RGBA"),x,y,w,a).save(os.path.join(d,f+".webp"),quality=86,method=4)
+            who=f.split("-")[0]
+            if ed=="crown" and who=="sahab":continue
+            put(Image.open(os.path.join(ROOT,"cockpit",f+".webp")).convert("RGBA"),Image.open(os.path.join(src,"hat-%s.png"%who)).convert("RGBA"),x,y,w,a).save(os.path.join(d,f+".webp"),quality=86,method=4)
     print(json.dumps(made))

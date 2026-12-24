@@ -122,11 +122,11 @@ const LINES={ // Morpheus, by place
   flaugin:"Red alert in the lounge. One of you is lying to me.",agenda:"Crew meeting. Everybody says it's about dinner. It isn't.",chess:"I can build a battlefield. You bring the nerve.",spades:"The grill's already lit on the Moon.",uno:"I found an old arcade cabinet. It bites.",copycat:"Planet Polly. Watch who repeats you.",taboo:"Say less down there. They fine you by the word.",wave:"This one's my own dream. Wipe your feet.",floor:"Forty floors up, and every roof is taken.",ladder:"Straight into the motherboard. One letter at a time.",buckets:"Four worlds, four gravities, one ball."};
 function build(){
   if(box)return;box=mk("div","cpit");box.id="cpit";box.hidden=true;
-  const seat=(who,c)=>`<div class="cpit-seat ${c}"><img src="cockpit/${who}.webp" alt="">${SEAT}</div>`;
+  const seat=(who,c)=>`<div class="cpit-seat ${c}"><img src="${GN_EDITION.art("cockpit/"+who+".webp")}" alt="">${SEAT}</div>`;
   box.innerHTML=`${SHELL}<div class="cpit-badge">${TT}</div><div class="cpit-year" aria-hidden="true"><small>Year</small><b></b></div><img class="cpit-logo" src="logo.png" alt="Adventures with the Johnsons">
 <div class="cpit-msgs"></div>
 <div class="cpit-hud" aria-live="polite"><p class="cpit-eye"></p><h1 class="cpit-name"></h1><p class="cpit-place"></p><p class="cpit-desc"></p><p class="cpit-seats"></p></div>
-<div class="cpit-sahab" aria-hidden="true"><img src="cockpit/sahab-loaf.webp" alt=""></div>
+<div class="cpit-sahab" aria-hidden="true"><img src="${GN_EDITION.art("cockpit/sahab-loaf.webp")}" alt=""></div>
 <div class="cpit-orb" aria-hidden="true"><i></i><i></i><i></i><b></b></div><p class="cpit-say" aria-live="off"></p>
 ${seat("ennis","l in")}${seat("coral","r in")}${seat("essence","l out")}${seat("eden","r out")}
 <div class="cpit-desk"><div class="cpit-reel"><button class="cpit-arrow" type="button" aria-label="Previous game">‹</button><div class="cpit-strip" role="listbox" aria-label="Games"></div><button class="cpit-arrow" type="button" aria-label="Next game">›</button></div>
@@ -141,6 +141,7 @@ ${seat("ennis","l in")}${seat("coral","r in")}${seat("essence","l out")}${seat("
   ui.go.onclick=()=>launch();ui.one.onclick=()=>launch(true);
   [["tripBtn","Start the family trip"],["goJoin","Join with a PIN"],["boardBtn","Leaderboard"],["cupBtn","Long tournament"],["leagueBtn","How it started"]].forEach(([id,s])=>{const o=document.getElementById(id);if(!o)return;const b=mk("button",id==="tripBtn"?"trip-link":"");b.type="button";b.textContent=s;b.onclick=()=>o.click();$(".cpit-links",box).append(b)});
   {const b=mk("button","");b.type="button";b.textContent="Watch the intro";b.onclick=()=>film(()=>b.focus({preventScroll:true}));$(".cpit-links",box).append(b)}
+  GN_EDITION.trim(box);
   document.addEventListener("keydown",e=>{if(!shell()||covered()||busy||e.metaKey||e.ctrlKey||e.altKey)return;
     if(e.key==="ArrowRight")choose(at+1,true);else if(e.key==="ArrowLeft")choose(at-1,true);else if(e.key==="Enter"&&(document.activeElement===document.body||!document.activeElement))launch();else return;e.preventDefault()});
 }
@@ -164,7 +165,7 @@ let slT=0;function slide(to){cancelAnimationFrame(slT);const s=ui.reel,a=s.scrol
 /* a short burst of speed between places */
 let nudT=0;function nudge(){if(busy)return;want=1.1;clearTimeout(nudT);nudT=setTimeout(()=>{if(!busy)want=.05},420);box.classList.remove("lean");void box.offsetWidth;box.classList.add("lean")}
 const CAT=["loaf","sit","over","nap","loaf"];let catI=0;
-const cat=k=>{ui.cat.src="cockpit/sahab-"+k+".webp";ui.cat.parentNode.dataset.pose=k};
+const cat=k=>{ui.cat.src=GN_EDITION.art("cockpit/sahab-"+k+".webp");ui.cat.parentNode.dataset.pose=k};
 setInterval(()=>{if(!shell()||busy||document.hidden||covered())return;const n=performance.now();if(n>passing){if(passing&&FX.rec)FX.rec(at%2?"ship-flyover":"meteor-pass",{vol:.22});passing=n+35000+Math.random()*40000}if(n>idle&&!reduce){choose(at+1,false);nudge();if(at%3===0)cat(CAT[++catI%CAT.length])}},700);
 /* now and then something flies past the window */
 let passing=0;
@@ -190,7 +191,7 @@ function sync(){if(!box||!wide())return;const m=[...document.querySelectorAll("#
 /* ---------- the title film: intro/adventures.mp4, drawn by tools/intro ---------- */
 const FILM="intro/adventures.mp4?v=1",SAID=[[.9,6.2,"In a universe right next door to ours… one family never, ever, misses game night."],[36.1,39.2,"Strap in, y'all. And somebody hold the cat."]];
 let reelV=null,filming=false;
-function getFilm(){if(!reelV){reelV=mk("video","");reelV.playsInline=true;reelV.preload="auto";reelV.src=FILM;reelV.setAttribute("aria-label","The title film for Adventures with the Johnsons")}return reelV}
+function getFilm(){if(!reelV){reelV=mk("video","");reelV.playsInline=true;reelV.preload="auto";reelV.src=GN_EDITION.film(FILM);reelV.setAttribute("aria-label","The title film for Adventures with the Johnsons")}return reelV}
 /* done(true) when it ran or was skipped, done(false) when it couldn't start in time */
 function film(done){
   if(filming)return;filming=true;const v=getFilm(),o=mk("div","cpit-film"),c=mk("p","cpit-cap"),s=mk("button","cpit-skip","Skip");s.type="button";c.setAttribute("aria-live","polite");

@@ -16,14 +16,17 @@ const val=c=>c.slice(1,c.indexOf("#"));
 const isWild=c=>col(c)==="W";
 const isDraw=c=>val(c)==="D2"||val(c)==="W4";
 const nice=c=>(isWild(c)?(val(c)==="W4"?"Wild +4":"Wild"):COLORS[col(c)].name+" "+(val(c)==="S"?"Skip":val(c)==="V"?"Reverse":val(c)==="D2"?"+2":val(c)));
-function deck(){
-  const d=[];let k=0;
+function deck(o){
+  o=o||{};const d=[];let k=0;
   Object.keys(COLORS).forEach(c=>{
     d.push(c+"0#"+(k++));
     ["1","2","3","4","5","6","7","8","9","S","V","D2"].forEach(v=>{d.push(c+v+"#"+(k++));d.push(c+v+"#"+(k++))});
   });
   for(let i=0;i<4;i++){d.push("WW#"+(k++));d.push("WW4#"+(k++))}
-  return d;
+  /* wilds: more wild cards. acts: more skips, reverses and +2s. plain: numbers and wilds only. */
+  for(let i=0;i<(o.wilds||0);i++){d.push("WW#"+(k++));if(i%2)d.push("WW4#"+(k++))}
+  if(o.acts)Object.keys(COLORS).forEach(c=>["S","V","D2"].forEach(v=>{for(let i=0;i<o.acts;i++)d.push(c+v+"#"+(k++))}));
+  return o.plain?d.filter(c=>!["S","V","D2","W4"].includes(val(c))):d;
 }
 function canPlay(c,top,color,pending){
   if(pending>0){
@@ -54,14 +57,14 @@ function push(pids){
 }
 async function deal(ids){
   const c=K.cfg(ID);const order=K.shuffle(ids).slice(0,10);
-  const d=K.shuffle(deck());const hands={};const n=c.start||7;
+  const d=K.shuffle(deck(c));const hands={};const n=c.start||7;
   order.forEach((pid,i)=>hands[pid]=d.splice(0,n));
   let first;do{first=d.shift();if(isWild(first)||isNaN(Number(val(first)))){d.push(first);first=null}}while(!first);
   const cards={};K.H.roster.forEach(r=>{cards[r.pid]=hands[r.pid]?{hand:hands[r.pid],v:0}:{watch:true}});
   const r=await K.api({action:"dealCards",code:K.H.code,hostToken:K.H.hostToken,game:ID,cards});
   K.H.round=r.round;queue=Promise.resolve();
   K.H.ext={order,dir:1,turn:0,hands,draw:d,discard:[first],color:col(first),pending:0,hv:{},drew:null,called:{},catchable:null,last:"",lastAt:0,winner:null,
-    rules:{stack:c.stack!==false,multi:c.multi!==false,drawMode:c.drawMode||"one"}};
+    rules:{stack:c.stack!==false,multi:c.multi!==false,drawMode:c.drawMode||"one",zero:!!c.zero,seven:!!c.seven}};
 }
 const cur=x=>x.order[x.turn];
 function step(x,n){const L=x.order.length;x.turn=((x.turn+x.dir*n)%L+L)%L}
@@ -107,16 +110,34 @@ function onAct(p){
     if(v==="S"){skip=1+n;msg+=" (skip!)";K.FX.play("reject")}
     else if(v==="V"){if(n%2){x.dir*=-1}if(x.order.length===2&&n%2)skip=2;msg+=" (reverse!)";K.FX.play("swoosh")}
     else if(v==="D2"||v==="W4"){x.pending+=(v==="D2"?2:4)*n;msg+=x.pending>(v==="D2"?2:4)*n?" · STACK +"+x.pending+"!":"";K.FX.play("vote");K.ANN.say(x.pending>=8?"power_up":"wrong")}
+    else if(v==="0"&&x.rules.zero&&hand.length){ /* a zero passes every hand along, the way the game is moving */
+      const L=x.order,old=L.map(p=>x.hands[p]);L.forEach((p,i)=>{x.hands[L[((i+x.dir)%L.length+L.length)%L.length]]=old[i]});x.called={};x.catchable=null;msg+=". Everybody pass your hand!";K.cue("danger","swoosh");push(L.filter(p=>p!==pid));
+    }
+    else if(v==="7"&&x.rules.seven&&hand.length){x.order.filter(p=>p!==pid).forEach(p=>{for(let i=0;i<n;i++)x.hands[p].push(drawOne(x))});msg+=". Lucky seven! Everybody else draws "+n;K.FX.play("vote");push(x.order.filter(p=>p!==pid))}
     else K.FX.play(n>1?"solve":"flip");
     if(!x.rules.stack&&x.pending>0){ /* classic: the next player just takes them and loses the turn */
       step(x,1);const vic=cur(x);const k=x.pending;for(let i=0;i<k;i++)x.hands[vic].push(drawOne(x));x.pending=0;msg+=". "+K.nameOf(vic)+" takes +"+k;push([vic]);
     }
     say(x,msg);
     if(!hand.length){return finish(pid)}
-    if(hand.length===1&&!x.called[pid])x.catchable={pid,until:Date.now()+5000};
+    if(x.hands[pid]===hand&&hand.length===1&&!x.called[pid])x.catchable={pid,until:Date.now()+5000};
     if(hand.length>2)x.called[pid]=false;
     push([pid]);step(x,skip);K.broadcast();K.renderHost();
   }
+}
+/* A computer player: plays all it can, saves wilds, sometimes forgets to call its last card, and will catch you. */
+function cpu(pid){
+  const x=X();if(!x||K.H.phase!=="play"||x.busy||!x.hands[pid])return null;const c=x.catchable,h=x.hands[pid];
+  if(c&&c.pid!==pid&&K.cpu.soon(pid,"catch"+c.until,2.4,7))return {type:"catch"};
+  if(c&&c.pid===pid&&K.cpu.soon(pid,"call"+c.until,.5,6))return {type:"call"};
+  if(pid!==cur(x)||!K.cpu.soon(pid,"t"+x.lastAt+x.last,1.3,3))return null;
+  const top=x.discard[x.discard.length-1],can=h.filter(q=>canPlay(q,top,x.color,x.pending)&&(!x.drew||x.rules.drawMode!=="one"||q===x.drew)&&(x.rules.stack||!x.pending));
+  if(!can.length)return {type:x.drew?"pass":"draw"};
+  const card=can.sort((a,b)=>isWild(a)-isWild(b)||h.filter(q=>val(q)===val(b)).length-h.filter(q=>val(q)===val(a)).length)[0];
+  const n={};h.forEach(q=>{if(!isWild(q))n[col(q)]=(n[col(q)]||0)+1});const color=Object.keys(n).sort((a,b)=>n[b]-n[a])[0]||Object.keys(COLORS)[K.rnd(4)];
+  const cards=[card].concat(x.rules.multi&&!isWild(card)&&!(x.drew&&x.rules.drawMode==="one")?h.filter(q=>q!==card&&val(q)===val(card)):[]);
+  if(h.length-cards.length===1&&Math.random()<.6)x.called[pid]=true;
+  return {type:"play",cards,color};
 }
 function finish(pid){
   const x=X();x.winner=pid;const rp={[pid]:3};
@@ -241,11 +262,11 @@ window.GN_PLUGINS[ID]={
   config:{name:"Stack",min:2,local:false,seg:null,timer:0,timerLabel:"",
     sub:{host:"Open a room. The TV shows the piles; your hand stays on your phone. 2 to 10 players."},
     rules:["Match the top card by color or by number/symbol. Wilds go on anything and you pick the color.","Stack it: play a +2 or +4 on a +2 or +4, and the next player has to stack again or take them all.","Doubles, triples and more: play every card with the same number or symbol at once.","Skip skips the next player, Reverse flips the direction.","Down to one card? Hit Call LAST CARD! on your phone, or anyone can catch you for +2. First to empty their hand wins."]},
-  defaults:{start:7,stack:true,multi:true,drawMode:"one"},
+  defaults:{start:7,stack:true,multi:true,drawMode:"one",zero:false,seven:false,wilds:0,acts:0,plain:false},
   thaw(x,cards){ver=Math.max(ver,0,...Object.values(x.hv))+1;x.order.forEach(pid=>{cards[pid]={hand:x.hands[pid].slice(),v:ver};x.hv[pid]=ver});queue=Promise.resolve()},
   startPhase:"play",cardPhases:["play","result"],
   init(core){K=core;setInterval(tick,500)},
-  cfgRows,deal,pub,onAct,renderHost,renderPlayer,
+  cpu,cfgRows,deal,pub,onAct,renderHost,renderPlayer,
   scene(phase){if(phase==="play")return ["Stack","Cards are dealt"];if(phase==="result")return ["Out!","Stack"];return null},
   music(ph){return ph==="result"?["party",0.33]:["lobby",0.18]}
 };

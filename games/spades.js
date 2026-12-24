@@ -34,12 +34,12 @@ function cfgRows(box,c,set,segRow){
 /* ---------- TV ---------- */
 async function deal(ids,roster){
   const c=K.cfg(ID);const seats=(c.seats==="join"?ids.slice():K.shuffle(ids)).slice(0,4);
-  K.H.ext={seats,dealer:K.rnd(4),score:{A:0,B:0},bags:{A:0,B:0},handNo:0,to:c.to||300,hist:[]};
+  K.H.ext={seats,dealer:K.rnd(4),score:{A:0,B:0},bags:{A:0,B:0},handNo:0,to:c.to||300,hist:[],rules:{bag:c.bag||0,ten:!!c.ten,board:c.board||0,quick:c.quick||0}};
   await dealHand();
 }
 async function dealHand(){
-  const x=X();const d=K.shuffle(deck());x.handNo++;x.dealer=(x.dealer+1)%4;
-  const hands={};x.seats.forEach((pid,i)=>hands[pid]=sortHand(d.slice(i*13,i*13+13)));
+  const x=X();const d=K.shuffle(deck()).slice();const q=x.rules.quick;x.handNo++;x.dealer=(x.dealer+1)%4;
+  const hands={};x.seats.forEach((pid,i)=>hands[pid]=sortHand(q?d.slice(i*q,i*q+q):d.slice(i*13,i*13+13)));
   const cards={};K.H.roster.forEach(r=>{cards[r.pid]=hands[r.pid]?{seat:x.seats.indexOf(r.pid),hand:hands[r.pid]}:{watch:true}});
   const r=await K.api({action:"dealCards",code:K.H.code,hostToken:K.H.hostToken,game:ID,cards});
   K.H.round=r.round;
@@ -64,11 +64,27 @@ function onAct(p){
     setTimeout(()=>{if(X()!==x)return;x.pause=false;x.trick=[];if(x.played.length>=52)return endHand();K.broadcast();K.renderHost()},1600);
   }
 }
+/* A computer player: counts its sure books to bid, then plays like an uncle who has done this before. */
+function cpu(pid){
+  const x=X(),seat=x?x.seats.indexOf(pid):-1;if(seat<0||seat!==x.turn||x.pause)return null;const ph=K.H.phase,h=x.hands[pid];
+  if(ph==="bid"){
+    if(!K.cpu.soon(pid,"bid"+x.handNo,1.5,3.5))return null;const sp=h.filter(c=>suit(c)==="S"),high=sp.filter(c=>rank(c)>=12).length;
+    let n=high+Math.max(0,sp.length-high-2)*.6;["H","D","C"].forEach(s=>{const l=h.filter(c=>suit(c)===s);if(l.some(c=>rank(c)===14))n+=.9;if(l.some(c=>rank(c)===13)&&l.length>1)n+=.6;if(l.length<2&&sp.length>high)n+=.4});
+    return {type:"bid",bid:Math.max(1,Math.min(9,Math.round(n)))};
+  }
+  if(ph!=="play"||!K.cpu.soon(pid,"p"+x.handNo+"."+x.played.length,1.1,2.6))return null;
+  const ok=legal(h,x.trick,x.broken).slice().sort((a,b)=>rank(a)-rank(b)),low=ok.filter(c=>suit(c)!=="S")[0]||ok[0];
+  if(!x.trick.length){const ace=ok.find(c=>suit(c)!=="S"&&rank(c)===14);return {type:"play",card:ace||(x.broken&&ok.find(c=>rank(c)>16))||low}}
+  const w=trickWinner(x.trick),mate=TEAM[w]===TEAM[seat],beats=ok.filter(c=>trickWinner(x.trick.concat({seat,card:c}))===seat);
+  if(mate&&(x.trick.length===3||rank(x.trick.find(t=>t.seat===w).card)>=13)||!beats.length)return {type:"play",card:low};
+  return {type:"play",card:x.trick.length===3?beats[0]:beats.filter(c=>suit(c)!=="S").pop()||beats[0]};
+}
 function endHand(){
   const x=X();const pts={A:0,B:0};const res={};
   ["A","B"].forEach(t=>{
     const seats=[0,1,2,3].filter(s=>TEAM[s]===t);const bid=seats.reduce((a,s)=>a+x.bids[s],0);const got=seats.reduce((a,s)=>a+x.tricks[s],0);
-    if(got>=bid){pts[t]=bid*10+(got-bid);x.bags[t]+=got-bid}else pts[t]=-bid*10;
+    const R=x.rules||{},big=R.ten&&bid>=10?20:10;
+    if(got>=bid){pts[t]=bid*big+(got-bid);x.bags[t]+=got-bid;if(R.bag&&x.bags[t]>=R.bag){x.bags[t]-=R.bag;pts[t]-=50}}else pts[t]=-bid*big;
     res[t]={bid,got,pts:pts[t]};x.score[t]+=pts[t];
   });
   x.handPts=res;x.hist.push(res);
@@ -194,7 +210,7 @@ window.GN_PLUGINS[ID]={
   thaw(x){if(x.pause){x.pause=false;x.trick=[]}},thawed(ph){if(ph==="play"&&X().played.length>=52)endHand()},
   startPhase:"bid",cardPhases:["bid","play","handEnd","result"],
   init(core){K=core},
-  auto(ph){return ph==="handEnd"?{secs:10,label:"Next hand",go:nextHand}:null},
+  cpu,auto(ph){return ph==="handEnd"?{secs:10,label:"Next hand",next:"Next hand",go:nextHand}:null},
   cfgRows,deal,pub,onAct,renderHost,renderPlayer,
   scene(phase,round){
     const x=K&&K.H?pub():(K&&K.P&&K.P.state&&K.P.state.ext);if(!x)return null;

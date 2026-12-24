@@ -23,6 +23,8 @@ const QUESTS={
   passer:["Pass 3 skill rolls",h=>h.st.pass>=3]
 };
 const QK=Object.keys(QUESTS);
+/* stories without a drawing of their own borrow a painted world (places.js) */
+window.GN_PLANET_PLACES=Object.assign(window.GN_PLANET_PLACES||{},Object.fromEntries(Object.keys(D.STORIES).filter(k=>D.STORIES[k].place).map(k=>[k,D.STORIES[k].place])));
 let K=null;
 const X=()=>K.H&&K.H.ext;
 const d=n=>1+K.rnd(n);
@@ -276,7 +278,7 @@ function dress(x,ph){
   const set=ph==="heroes"?"tavern":ph==="level"?castSet:N.set;const key=[K.H.round,ph==="heroes"?"h":ph==="level"?castKey.split("|")[1]:x.at,fight?x.fight:""].join("|");
   if(key!==castKey&&!(ph==="resolve"&&castKey)){castKey=key;if(ph!=="level"){castSet=set;S.set(set)}
     if(ph!=="heroes"&&ph!=="level"||ph==="level"&&!S.has(x.order[0])){list(x).forEach((h,i)=>addHero(x,h,i));S.add("sahab",{kind:"sahab",x:.35,z:1.9,rot:Math.PI*.9,name:"Sahab",cls:"cat"});S.view([0,fight?3.5:2.75,7.4],[0,1.15,-1.6],fight?.11:.2)}
-    if(fight)x.foes.forEach((f,i)=>{if(f.hp<=0)return;const [a,b]=f.boss?[0,-2]:spot(i,x.foes.length,1);S.add(f.id,{kind:f.k,x:a,z:b,rot:0,name:f.name,cls:"foe"+(f.boss?" boss":"")})});
+    if(fight)x.foes.forEach((f,i)=>{if(f.hp<=0)return;const [a,b]=f.boss?[0,-2]:spot(i,x.foes.length,1);S.add(f.id,{kind:D.FOES[f.k].model||f.k,x:a,z:b,rot:0,name:f.name,cls:"foe"+(f.boss?" boss":"")})});
   }
   if(ph==="heroes")x.order.forEach((id,i)=>{const h=x.heroes[id];if(h&&(!S.has(id)||x.shown&&x.shown[id]!==h.cls)){(x.shown=x.shown||{})[id]=h.cls;addHero(x,h,i,true)}});
   if(ph==="heroes"&&!S.has("sahab"))S.add("sahab",{kind:"sahab",x:.7,z:1.1,rot:.1,name:"Sahab",cls:"cat"});
@@ -357,12 +359,32 @@ function onAct(p){
   else return;
   K.broadcast();K.renderHost();
 }
+/* A computer player: takes the class the party is missing, votes with its best skill, heals before it swings. */
+function cpu(pid){
+  const x=X(),ph=K.H.phase;if(!x||!x.order.includes(pid))return null;const h=x.heroes[pid],S=(k,a,b)=>K.cpu.soon(pid,k+"."+x.step+"."+x.round+"."+x.fight,a,b),R=l=>l[K.rnd(l.length)];
+  if(ph==="heroes"){if(h||!S("cls",5,12))return null;const n={};CK.forEach(k=>n[k]=0);Object.values(x.heroes).forEach(q=>n[q.cls]++);return {type:"cls",cls:["cleric","warrior","wizard","rogue","bard","ranger"].sort((a,b)=>n[a]-n[b])[0]}}
+  if(!h)return null;
+  if(ph==="mercy")return x.votes[pid]==null&&S("mercy",3,9)?{type:"vote",v:x.clues||Math.random()<.6?1:0}:null;
+  if(ph==="story"){if(x.votes[pid]!=null||!S("vote",5,14))return null;const N=node(x),seen=Object.entries(x.votes).filter(([v])=>!K.cpu.is(v)).map(e=>e[1]);
+    if(N.t==="riddle")return {type:"vote",v:Math.random()<.45?N.ans:seen.length?R(seen):K.rnd(N.opts.length)};
+    const best=N.opts.map((o,i)=>[(CLASSES[h.cls].sk[o.skill]||0)-(o.dc||10)/4+Math.random()*2+seen.filter(v=>v===i).length,i]).sort((a,b)=>b[0]-a[0])[0];return {type:"vote",v:best[1]}}
+  if(ph==="check")return !x.rolls[pid]&&S("roll",1.5,6)?{type:"roll"}:null;
+  if(ph==="outcome")return !x.in[pid]&&S("next",5,8)?{type:"next"}:null;
+  if(ph==="level")return !x.in[pid]&&S("lv",2,7)?{type:"lv",v:R(["hp","dmg","sp"])}:null;
+  if(ph!=="battle"||x.acts[pid]||!S("do",2.5,8))return null;
+  if(h.hp<=0)return {type:"do",a:"up"};const down=list(x).find(q=>q.hp<=0),weak=h.hp<h.max*.35;
+  if(winding(x)&&Math.random()<.6)return {type:"do",a:"def"};
+  if(h.cls==="cleric"&&h.sp>0&&(down||up(x).filter(q=>q.hp<q.max*.55).length>1))return {type:"do",a:"sp"};
+  if(down)return {type:"do",a:"help",t:down.pid};if(weak&&h.pot>0)return {type:"do",a:"pot"};
+  const f=alive(x).slice().sort((a,b)=>a.hp-b.hp)[0];
+  return {type:"do",a:h.sp>0&&h.cls!=="cleric"&&(alive(x).length>1||alive(x).some(q=>q.boss))&&Math.random()<.65?"sp":"atk",t:f?f.id:""};
+}
 function auto(ph){
   const x=X();if(!x)return null;const all=allDone(x),c=K.cfg(ID);
   if(ph==="heroes")return {secs:45,all,wait:1600,label:"The story starts",go:begin};
   if(ph==="story"||ph==="mercy")return {secs:60,all,wait:1200,label:"The votes close",go:closeVote};
   if(ph==="check")return {secs:14,all:x.order.every(id=>x.rolls[id])||all,wait:2200,label:"Rolling for everybody",go:closeCheck};
-  if(ph==="outcome")return {secs:Math.min(16,6+x.out.text.length/16),all,wait:300,label:"The story goes on",go:leaveOutcome};
+  if(ph==="outcome")return {secs:Math.min(16,6+x.out.text.length/16),all,wait:300,label:"The story goes on",next:"Go on",go:leaveOutcome};
   if(ph==="battle")return {secs:c.time||0,all,wait:600,go:fightRound};
   if(ph==="level")return {secs:20,all,wait:900,label:"Back on the road",go:closeLevel};
   return null;
@@ -436,7 +458,7 @@ window.GN_PLUGINS[ID]={
   config:{name:"Dungeons & Johnsons",min:2,local:false,seg:null,timer:0,timerLabel:"",
     sub:{host:"One story, one team. Pick a hero, vote on the plan, roll the d20 and fight the boss."},
     rules:["The whole family is one team on one adventure. The TV tells the story.","Pick a hero on your phone. Vote on what the family does, then everybody rolls a 20-sided die. Half of you have to make it.","In a fight, pick one move each round: attack, your special, defend, drink a potion or lift somebody up.","Look for clues. Every boss has a reason, and there may be a better way to end it than fighting.","Win: +3 each. MVP: +2. Your secret quest: +2."]},
-  defaults:{story:"next",diff:1,time:30},
+  levels:D.LEVELS,defaults:{story:"next",diff:1,time:30},
   startPhase:"heroes",cardPhases:["heroes","story","check","outcome","battle","resolve","level","mercy","result"],
   init(core){K=core;setInterval(tick,250)},
   /* a round that was still being shown has already happened, so go on to what comes after it */
@@ -446,7 +468,7 @@ window.GN_PLUGINS[ID]={
     box.append(segRow("How tough",[[.8,"Chill"],[1,"Real"],[1.25,"No mercy"]],c.diff,set("diff")));
     box.append(segRow("Time to pick a move",[[20,"20 sec"],[30,"30 sec"],[45,"45 sec"],[0,"No timer"]],c.time,set("time")));
   },
-  deal,pub,onAct,auto,renderHost,renderPlayer,update,
+  cpu,deal,pub,onAct,auto,renderHost,renderPlayer,update,
   cine(ph,prev){
     const x=X();if(!x)return null;const ST=D.STORIES[x.story],N=node(x),all=()=>K.cineCast(x.order);
     if(ph==="heroes")return ["intro",{eyebrow:"Tonight's adventure",title:ST.name,sub:ST.blurb,who:all(),sahab:"think",where:ST.where}];

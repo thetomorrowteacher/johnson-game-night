@@ -14,6 +14,19 @@ const T={
   P:{hp:14,atk:6,cd:3,name:"Pawn",e:"♟",pow:"Second Wind",line:"Heal, and hit harder next time",goal:"Fast feet. Reach the far side and become a Queen."}
 };
 const LINE=[["K",4],["Q",3],["R",0],["B",2],["N",6],["P",4],["P",3],["P",5],["R",7],["N",1],["B",5],["P",2],["P",6],["P",1],["P",0]];
+/* Other armies for other levels: who stands where, in the order pieces are handed out. */
+const ARMIES={
+  ponies:LINE.map(([k,c])=>[k==="B"?"N":k,c]),
+  priests:LINE.map(([k,c])=>[k==="N"?"B":k,c]),
+  towers:LINE.map(([k,c])=>[k==="N"||k==="B"?"R":k,c]),
+  queens:LINE.map(([k,c])=>[k==="B"||k==="R"?"Q":k,c]),
+  crowd:LINE.map(([k,c])=>[k==="K"?"K":"P",c]),
+  nocrown:LINE.map(([k,c])=>[k==="Q"?"N":k,c])
+};
+const army=(name,n)=>{
+  if(name!=="mixed")return ARMIES[name]||LINE;
+  const back=LINE.filter(q=>q[0]!=="P"),cols=back.map(q=>q[1]).sort(()=>Math.random()-.5);let i=0;return LINE.map(([k,c])=>k==="P"?[k,c]:[k,cols[i++]]);
+};
 const POW=20,BACK=10,KING=n=>24+Math.min(24,n)*10;
 let K=null;
 const X=()=>K&&K.H&&K.H.ext;
@@ -36,12 +49,12 @@ function moves(x,u){
 }
 function newGame(ids,o){
   const order=ids.slice(),teams=[[],[]];order.forEach((id,i)=>teams[i%2].push(id));
-  const n=Math.max(8,teams[0].length,teams[1].length),units=[];
+  const n=Math.max(8,teams[0].length,teams[1].length),units=[],L=army(o.army),tough=o.tough||1;
   /* One piece each, then the rest are shared out, so a small family still fields two full armies. */
-  [0,1].forEach(t=>{for(let i=0;i<Math.min(15,n);i++){const [k,c]=LINE[i],pid=teams[t][i%teams[t].length],u=unit("u"+t+"_"+i,pid,t,k,t?(k==="P"?6:7):(k==="P"?1:0),c);
+  [0,1].forEach(t=>{for(let i=0;i<Math.min(15,n);i++){const [k,c]=L[i],pid=teams[t][i%teams[t].length],u=unit("u"+t+"_"+i,pid,t,k,t?(k==="P"?6:7):(k==="P"?1:0),c);
     /* More phones means more hits a minute, so the King gets tougher as the family grows. */
-    if(k==="K")u.max=u.hp=KING(ids.length);units.push(u)}});
-  return {units,teams,mode:o.mode||"live",speed:o.speed||1,mins:o.mins==null?8:o.mins,chests:[],feed:[],in:{},st:Object.fromEntries(ids.map(id=>[id,{dmg:0,ko:0,heal:0,slay:0}])),
+    if(k==="K")u.max=u.hp=Math.round(KING(ids.length)*tough);units.push(u)}});
+  return {units,teams,mode:o.mode||"live",speed:o.speed||1,mins:o.mins==null?8:o.mins,rain:o.rain||0,chests:[],feed:[],in:{},st:Object.fromEntries(ids.map(id=>[id,{dmg:0,ko:0,heal:0,slay:0}])),
     seq:0,start:0,endsAt:0,nextChest:0,turn:0,tn:0,turnEnds:0,used:{},won:null,check:[0,0],gone:{}};
 }
 const unit=(id,pid,t,k,r,c)=>({id,pid,own:pid,t,k,r,c,hp:T[k].hp,max:T[k].hp,atk:T[k].atk,lv:1,ready:0,pow:0,shield:0,charge:0,wind:0,dead:0});
@@ -98,7 +111,7 @@ function comeBack(x,now){
   return ev;
 }
 function dropChest(x){
-  if(x.chests.length>=3)return null;const free=[];for(let r=2;r<6;r++)for(let c=0;c<8;c++)if(!at(x,r,c)&&!x.chests.some(q=>q.r===r&&q.c===c))free.push([r,c]);
+  if(x.chests.length>=(x.rain?6:3))return null;const free=[];for(let r=2;r<6;r++)for(let c=0;c<8;c++)if(!at(x,r,c)&&!x.chests.some(q=>q.r===r&&q.c===c))free.push([r,c]);
   if(!free.length)return null;const [r,c]=free[Math.floor(Math.random()*free.length)],q={id:"c"+(++x.seq),r,c};x.chests.push(q);return q;
 }
 const threat=(x,t)=>{const k=king(x,t);return !k.dead&&live(x).some(u=>u.t!==t&&moves(x,u).some(m=>m[2]===k.id))};
@@ -106,7 +119,7 @@ const strength=(x,t)=>king(x,t).hp/king(x,t).max+live(x).filter(u=>u.t===t).redu
 
 /* ---------- the TV runs the fight ---------- */
 async function deal(ids){
-  const c=K.cfg(ID),x=newGame(K.shuffle(ids),{mode:c.mode,speed:c.speed,mins:c.mins}),cards={};
+  const c=K.cfg(ID),x=newGame(K.shuffle(ids),{mode:c.mode,speed:c.speed,mins:c.mins,army:c.army,tough:c.tough,rain:c.rain}),cards={};
   ids.forEach(id=>{cards[id]={t:x.teams[0].includes(id)?0:1}});
   const r=await K.api({action:"dealCards",code:K.H.code,hostToken:K.H.hostToken,game:ID,cards});
   K.H.round=r.round;K.H.ext=x;built="";
@@ -170,11 +183,26 @@ function onAct(p){
   if(x.mode==="turns")x.used[p.pid]=(x.used[p.pid]||0)+1;
   play(ev);
 }
+/* A computer player: hits what it can hurt most, helps its own King, and otherwise pushes up the board. */
+function cpu(pid){
+  const x=X(),now=Date.now();if(!x)return null;if(K.H.phase==="muster")return !x.in[pid]&&K.cpu.soon(pid,"go",2,6)?{type:"go"}:null;
+  if(K.H.phase!=="battle"||x.won!=null||now<x.start)return null;const t=x.teams[0].includes(pid)?0:1;
+  if(x.mode==="turns"){if(x.turn!==t||(x.used[pid]||0)>=quota(x.teams,pid)||!K.cpu.soon(pid,"tn"+x.tn+"."+(x.used[pid]||0),2,5))return null}
+  else{const s=x.think||(x.think={});if(now<(s[pid]||0))return null;s[pid]=now+1800+K.rnd(2600)}
+  const own=live(x).filter(u=>u.pid===pid&&u.ready<=now),foe=king(x,1-t),best=[];
+  own.forEach(u=>{
+    if((x.mode==="turns"?u.pow<=x.tn:u.pow<=now)&&(u.k==="P"?u.hp<u.max*.6:u.k==="Q"?live(x).filter(o=>o.t!==t&&near(u,o,1)).length>1:u.k==="B"?live(x).some(o=>o.t===t&&near(u,o,3)&&o.hp<o.max*.55):u.k==="K"?live(x).filter(o=>o.t===t&&near(u,o,2)&&o.hp<o.max*.7).length>1:u.hp<u.max*.5))best.push([7+Math.random()*3,{type:"pw",u:u.id}]);
+    moves(x,u).forEach(([r,c,id])=>{let s=Math.random()*3;
+      if(id){const f=x.units.find(q=>q.id===id);s+=5+(u.atk+3>=f.hp?5:0)+(f.k==="K"?4:0)+({Q:3,R:2,B:2,N:1.5}[f.k]||0)-(u.k==="K"?4:0)}
+      else{s+=(Math.abs(u.r-foe.r)+Math.abs(u.c-foe.c)-Math.abs(r-foe.r)-Math.abs(c-foe.c))*(u.k==="K"?-1:.7)+(x.chests.some(q=>q.r===r&&q.c===c)?5:0)-(u.k==="K"?3:0)}
+      best.push([s,{type:"mv",u:u.id,r,c}])})});
+  best.sort((a,b)=>b[0]-a[0]);return best.length&&best[0][0]>0?best[0][1]:null;
+}
 let catAt=0;
 function tick(){
   const h=K&&K.H,x=h&&h.game===ID&&h.phase==="battle"&&K.mode==="host"?h.ext:null;if(!x||x.won!=null)return;const now=Date.now();if(now<x.start){hud();return}
   const back=comeBack(x,now);if(back.length)play(back);
-  if(now>x.nextChest){x.nextChest=now+18000+d(6000);const q=dropChest(x);if(q){const [a,b]=xz(q.r,q.c);if(S&&!noStage){S.chest(q.id,a,b);S.move("sahab",a>0?1.5:-1.5,5.1,{max:1400});S.float("sahab","oops","miss")}else flatBoard();
+  if(now>x.nextChest){x.nextChest=now+(x.rain>1?6000:x.rain?10000:18000)+d(x.rain?3000:6000);const q=dropChest(x);if(q){const [a,b]=xz(q.r,q.c);if(S&&!noStage){S.chest(q.id,a,b);S.move("sahab",a>0?1.5:-1.5,5.1,{max:1400});S.float("sahab","oops","miss")}else flatBoard();
     say(["Sahab knocked something off the wall. It's a chest!","Sahab slipped, and a chest fell on the board!","Sahab pushed a chest over the edge. On purpose."][x.seq%3],null,"cat");K.FX.play("deal");push()}}
   if(x.endsAt&&!x.late&&x.mins>1&&now>x.endsAt-60000){x.late=1;say("LAST MINUTE! Hits land harder, and guards can't cover the King!",null,"cat");K.cue("danger","reject");push()}
   if(x.endsAt&&now>x.endsAt)return finish();
@@ -330,6 +358,7 @@ window.GN_PLUGINS[ID]={
     box.append(segRow("Longest battle",[[5,"5 min"],[8,"8 min"],[12,"12 min"],[0,"No limit"]],c.mins,set("mins")));
   },
   deal,pub,onAct,renderHost,renderPlayer,update,
+  cpu,
   auto(ph){const x=X();if(!x||ph!=="muster")return null;return {secs:30,all:K.allIn(K.H.roster.map(r=>r.pid),id=>x.in[id]),wait:900,label:"The battle starts",go:begin}},
   cine(ph){
     const x=X();if(!x)return null;

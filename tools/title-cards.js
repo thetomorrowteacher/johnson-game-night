@@ -1,11 +1,11 @@
 /* Paints tiles/<game>.jpg, the title cards on the home screen: each game's own place (worlds.js or worlds/rooms) with the family acting in it.
    No pose is used on two cards, and nobody just stands and smiles at the camera unless they are in costume.
      node tools/title-cards.js <folder with Dot's unpacked character packs> [game,game]
-   Needs Playwright. The packs are in Drive, not in this repository. */
+   Needs Playwright. The packs are in Drive, not in this repository; without them, the cutouts in worlds/story/cast are used. */
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
 const R=path.join(__dirname,'..')+'/',PACK=process.argv[2]+'/',only=process.argv[3]?process.argv[3].split(','):null;
 const DIR={ennis:'p02/ennis-asset-pack/sprites/',coral:'p03/coral-asset-pack/sprites/',essence:'p01/essence-asset-pack/sprites/',eden:'p04/eden-asset-pack/sprites/',sahab:'p05/sahab-production/sprites/',ship:'p06/AWTJ-Game-Night-Experience/'};
-const find=k=>{const i=k.indexOf('/'),who=k.slice(0,i),q=k.slice(i+1),d=path.dirname(q),b=path.basename(q);const D=PACK+DIR[who]+d+'/';return D+fs.readdirSync(D).find(f=>f.startsWith(b))};
+const find=k=>{const i=k.indexOf('/'),who=k.slice(0,i),q=k.slice(i+1),d=path.dirname(q),b=path.basename(q);const D=PACK+DIR[who]+d+'/';if(!fs.existsSync(D))return R+'worlds/story/cast/'+k.replace(/\//g,'-')+'.webp';return D+fs.readdirSync(D).find(f=>f.startsWith(b))};
 /* p(pose, x of the middle, y of the bottom, height, {flip, rot, css, z}); s(svg) paints props in between */
 const p=(k,x,y,h,o={})=>({k,x,y,h,...o}),s=v=>({svg:v}),INK='#0b0a14';
 const card=(x,y,r,c,t,w=74)=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="${-w/2}" y="${-w*.7}" width="${w}" height="${w*1.4}" rx="${w*.12}" fill="#fff8ea" stroke="${INK}" stroke-width="5"/><rect x="${-w*.38}" y="${-w*.58}" width="${w*.76}" height="${w*1.16}" rx="${w*.08}" fill="${c}"/><text y="${w*.2}" font-family="Bowlby One" font-size="${w*.52}" text-anchor="middle" fill="#fff" stroke="${INK}" stroke-width="3" paint-order="stroke">${t}</text></g>`;
@@ -32,6 +32,8 @@ taboo:{light:'#ff9d8a',a:[p('essence/narrative-portraits/04',830,740,430),p('enn
 wave:{light:'#d3a8ff',a:[p('ennis/off-camera-dialogue/03',900,740,470),p('essence/dialogue-off-camera/03',290,770,460),p('eden/dialogue-off-camera/03',600,760,400),s('<g fill="#efe4ff" opacity=".95"><ellipse cx="620" cy="720" rx="330" ry="70"/><ellipse cx="480" cy="690" rx="120" ry="60"/><ellipse cx="760" cy="694" rx="130" ry="62"/><ellipse cx="1060" cy="720" rx="260" ry="60"/><ellipse cx="120" cy="720" rx="240" ry="58"/></g>'),p('sahab/cockpit/02',770,680,140)]},
 floor:{light:'#ffd84a',a:[s([[290,560,'#ff4f8b'],[600,610,'#25e6d0'],[910,560,'#7d4bff']].map(([x,y,c])=>`<g stroke="${INK}" stroke-width="7" stroke-linejoin="round"><path d="M${x-150} ${y}V${y+200}H${x+150}V${y}Z" fill="#15163a"/><path d="M${x-150} ${y}L${x} ${y+64}L${x+150} ${y}L${x} ${y-64}Z" fill="${c}"/></g>`).join('')),p('coral/costumes/04',290,585,420),p('essence/costumes/04',600,636,440),p('ennis/costumes/04',910,585,430)]},
 ladder:{light:'#ffd35a',a:[p('ennis/actions/07',300,680,500),p('coral/dialogue-extended/01',1040,770,440),p('essence/actions/03',800,690,440,{flip:1}),p('sahab/gaze/03',560,700,200)]},
+sort:{light:'#7fe3ff',a:[p('coral/actions/08',310,600,410,{rot:-12}),p('essence/actions/08',850,670,410,{rot:10}),p('ennis/actions/08',600,560,400,{rot:-7}),p('eden/actions/06',1075,400,320,{rot:12}),p('sahab/actions/07',110,215,180,{rot:-14}),
+  s([['MANGO',455,120,-9],['FRIDAY',765,140,7],['MOON',115,560,-12],['GRITS',480,610,8],['DRUM',640,655,-6],['AUNTIE',1075,560,10],['WAIT',250,650,5,1]].map(([w,x,y,r,o])=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-92" y="-32" width="184" height="64" rx="10" fill="${o?'#ff9a6b':'#f4fbff'}" stroke="${INK}" stroke-width="7"/><text y="14" font-family="Oxanium,DejaVu Sans" font-weight="800" font-size="38" text-anchor="middle" fill="${INK}">${w}</text></g>`).join(''))]},
 buckets:{full:'p04/eden-asset-pack/scenes/eden-the-universal-court.png',light:'#fff',a:[]}
 };
 const ROOM={agenda:'deck',flaugin:'vault'};  /* rooms of the ship */

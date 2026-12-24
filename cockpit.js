@@ -118,7 +118,7 @@ const SEAT=`<svg viewBox="0 0 300 330" preserveAspectRatio="none" aria-hidden="t
 let box=null,ui={},at=0,idle=0,talkT=0;
 const shell=()=>!!box&&!box.hidden;
 const LINES={ // Morpheus, by place
-  glitch:"It's raining in Neo Memphis. Somebody's story won't match.",mafia:"Pretty island. Count heads before you go to sleep.",rules:"That gate has one rule. It won't say which.",dnd:"Three worlds need a hero. I packed the dice.",escape:"Five locks between us and the way out.",runback:"Scrap ahead, right in Saturn's rings. Bend your knees.",racer:"Three worlds, one road. Sahab wants shotgun.",
+  glitch:"It's raining in Neo Memphis. Somebody's story won't match.",mafia:"Pretty island. Count heads before you go to sleep.",rules:"That gate has one rule. It won't say which.",dnd:"Three worlds need a hero. I packed the dice.",escape:"Five locks between us and the way out.",runback:"Stolen records ahead, one boss each. Bend your knees.",racer:"Three worlds, one road. Sahab wants shotgun.",ride:"Stay on the couch. I'm bringing the ride to you.",sort:"A whole library, and nothing's holding it down.",
   flaugin:"Red alert in the lounge. One of you is lying to me.",agenda:"Crew meeting. Everybody says it's about dinner. It isn't.",chess:"I can build a battlefield. You bring the nerve.",spades:"The grill's already lit on the Moon.",uno:"I found an old arcade cabinet. It bites.",copycat:"Planet Polly. Watch who repeats you.",taboo:"Say less down there. They fine you by the word.",wave:"This one's my own dream. Wipe your feet.",floor:"Forty floors up, and every roof is taken.",ladder:"Straight into the motherboard. One letter at a time.",buckets:"Four worlds, four gravities, one ball."};
 function build(){
   if(box)return;box=mk("div","cpit");box.id="cpit";box.hidden=true;
@@ -139,7 +139,7 @@ ${seat("ennis","l in")}${seat("coral","r in")}${seat("essence","l out")}${seat("
   list.forEach((d,i)=>{const b=mk("button","cpit-card"+(d.sim?" sim":""));b.type="button";b.setAttribute("role","option");b.innerHTML=`<img src="tiles/${d.id}.jpg" alt="" decoding="async"><span></span>`;b.lastChild.textContent=d.name;b.onclick=()=>i===at?launch():choose(i,true);ui.reel.append(b)});
   const [p,n]=box.querySelectorAll(".cpit-arrow");p.onclick=()=>choose(at-1,true);n.onclick=()=>choose(at+1,true);
   ui.go.onclick=()=>launch();ui.one.onclick=()=>launch(true);
-  [["goJoin","Join with a PIN"],["boardBtn","Leaderboard"],["cupBtn","Tournament"],["leagueBtn","How it started"]].forEach(([id,s])=>{const o=document.getElementById(id);if(!o)return;const b=mk("button","");b.type="button";b.textContent=s;b.onclick=()=>o.click();$(".cpit-links",box).append(b)});
+  [["tripBtn","Start the family trip"],["goJoin","Join with a PIN"],["boardBtn","Leaderboard"],["cupBtn","Long tournament"],["leagueBtn","How it started"]].forEach(([id,s])=>{const o=document.getElementById(id);if(!o)return;const b=mk("button",id==="tripBtn"?"trip-link":"");b.type="button";b.textContent=s;b.onclick=()=>o.click();$(".cpit-links",box).append(b)});
   {const b=mk("button","");b.type="button";b.textContent="Watch the intro";b.onclick=()=>film(()=>b.focus({preventScroll:true}));$(".cpit-links",box).append(b)}
   document.addEventListener("keydown",e=>{if(!shell()||covered()||busy||e.metaKey||e.ctrlKey||e.altKey)return;
     if(e.key==="ArrowRight")choose(at+1,true);else if(e.key==="ArrowLeft")choose(at-1,true);else if(e.key==="Enter"&&(document.activeElement===document.body||!document.activeElement))launch();else return;e.preventDefault()});
@@ -175,7 +175,7 @@ function launch(one){
   const t0=performance.now(),T=1500;(function f(n){zoom=cl((n-t0)/T,0,1);if(zoom<1)return requestAnimationFrame(f);flash=1;b.click();zoom=0;busy=false;want=.05;box.classList.remove("jump")})(t0);
 }
 /* something is playing over the cockpit: a film, a tutorial, a scene change */
-const covered=()=>!!document.querySelector(".tut,.cine,.trans.go,.cpit-film,dialog[open]");
+const covered=()=>!!document.querySelector(".tut,.cine,.trans.go,.cpit-film,.trip,dialog[open]");
 /* ---------- which screen is showing ---------- */
 let screen="";
 function layout(){

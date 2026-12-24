@@ -1,20 +1,33 @@
-/* Run It Back (id "runback"): the whole crew runs the same side-scrolling world on the TV, and every phone is a controller.
-   games/run-sim.js holds the world and its rules, games/run3d.js draws it, link.js carries button presses straight from phone to TV.
+/* Run It Back (id "runback"): the whole crew runs the same side-scrolling stage on the TV, and every phone is a controller.
+   games/run-stages.js and games/run-more.js hold the thirty stages, games/run-sim.js the rules, games/run-cpu.js the computer players, games/run-worlds.js the looks
+   and games/run3d.js draws it all. link.js carries button presses straight from phone to TV.
    A press says the whole state of the pad: how far left or right, is Jump down, and how many times Jump and the power have been pressed,
    so a lost message never loses a jump. */
 (function(){
 "use strict";
-const ID="runback",SIM=window.GN_RUN,POWERS=SIM.POWERS,OWN={ennis:"build",coral:"shield",essence:"smash",eden:"ball"};
+const ID="runback",SIM=window.GN_RUN,ST=window.GN_STAGES,CPU=window.GN_RUNCPU,POWERS=SIM.POWERS,OWN={ennis:"build",coral:"shield",essence:"smash",eden:"ball"};
 let K=null;const X=()=>K.H&&K.H.ext,el=(...a)=>K.el(...a),here=p=>K.phones().some(q=>q.pid===p),sum=(x,k)=>x.order.reduce((a,p)=>a+(x[k][p]||0),0);
-const mem=(k,v)=>{try{if(v===undefined)return localStorage.getItem("flaudjer:rb:"+k);localStorage.setItem("flaudjer:rb:"+k,v)}catch(e){return null}};
+/* what the family keeps between nights lives in save.js. Magnet Pull used to be kept on its own, so look there too */
+const SV=()=>window.GN_SAVE,hasMagnet=()=>{if(SV()&&SV().get(ID,{}).magnet)return true;try{return localStorage.getItem("flaudjer:rb:magnet")==="1"}catch(e){return false}};
+/* upgrades people earn by playing (upgrades.js): this game's own five */
+const UPS=[
+  {id:"runback-double",icon:"⇈",name:"Second Wind",say:"Run It Back: tap Jump again in the air",max:1},
+  {id:"runback-tough",icon:"⛨",name:"Thick Skin",say:"Run It Back: shrug off a hit in every part of a stage",max:2},
+  {id:"runback-quick",icon:"⚡",name:"Quick Hands",say:"Run It Back: your power comes back faster",max:3},
+  {id:"runback-pop",icon:"◌",name:"Pop Out",say:"Run It Back: your bubble pops sooner",max:2},
+  {id:"runback-cat",icon:"★",name:"Good Cat",say:"Run It Back: Sahab brings stars more often",max:2}],up=id=>window.GN_UP&&GN_UP.ready()?id:null;
+const upsOf=ids=>{const o={};if(up(1))ids.forEach(p=>{const w=K.H.roster.find(q=>q.pid===p);if(!w||w.cpu)return;UPS.forEach(u=>{const n=GN_UP.has(p,u.id);if(n)(o[p]=o[p]||{})[u.id.slice(8)]=n})});return o};
 const clock=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
 
 /* ---------- on the TV ---------- */
 let S=null,view=null,noView=false,raf=0,last=0,acc=0,simKey="",hudAt=0,postAt=0,goAt=0,heard={},wire=null,ui=null,fxAt={};
-function cfgRows(box,c,set,segRow){box.append(segRow("How tough",[["chill","Chill"],["regular","Regular"]],c.tough,set("tough"),{chill:"Slower bots, and you always bounce right back.",regular:"Getting hit costs records. If everybody's down at once, it's back to the last gate."}))}
+function cfgRows(box,c,set,segRow){
+  box.append(segRow("How tough",[["chill","Chill"],["regular","Regular"]],c.tough,set("tough"),c.tough==="regular"?"Getting hit costs records. If everybody's down at once, it's back to the last gate, and you only get three chances for the whole run.":"Slower bots, you bounce right back, and every gate fills your three chances up again."))}
+const stageNo=id=>ST.LIST.findIndex(s=>s.id===id),stageOf=x=>ST.get(x&&x.stage);
 async function deal(ids){
   const order=K.shuffle(ids),r=await K.api({action:"dealCards",code:K.H.code,hostToken:K.H.hostToken,game:ID,cards:Object.fromEntries(K.H.roster.map(p=>[p.pid,{ok:1}]))});
-  K.H.round=r.round;stop();const keys=Object.keys(POWERS),x=K.H.ext={order,power:{},ready:{},st:{},rec:{},bops:{},saves:{},chill:K.cfg(ID).tough!=="regular",magnet:mem("magnet")==="1",clear:false,time:0,wipes:0};
+  const c=K.cfg(ID),q=K.H.level&&K.H.level.set&&K.H.level.set.stage||c.stage,stage=stageNo(q)>=0?q:ST.LIST[0].id,lives=SIM.LIVES+(up(1)?GN_UP.crew("heart"):0);
+  K.H.round=r.round;stop();const keys=Object.keys(POWERS),x=K.H.ext={stage,lives,max:lives,ups:upsOf(order),order,power:{},ready:{},st:{},rec:{},bops:{},saves:{},chill:c.tough!=="regular",magnet:hasMagnet(),clear:false,time:0,wipes:0};
   order.forEach((p,i)=>{x.power[p]=OWN[K.avOf(p).av]||keys[i%4];x.st[p]=i<SIM.CAP?"on":"bench";x.rec[p]=x.bops[p]=x.saves[p]=0});
   if(!wire&&window.GN_LINK)wire=GN_LINK.host((pid,s)=>K.tell(pid,s),(pid,t)=>input(pid,t));
 }
@@ -34,62 +47,107 @@ function input(pid,t){
 function begin(){if(X()&&K.H.phase==="gear")K.setPhase("run")}
 /* a run starts when its phase does: a new world, then 3, 2, 1 once the cut scene is over */
 function setup(){
-  const x=X(),k=K.H.round+"."+K.H.code;if(simKey===k&&S)return;simKey=k;heard={};
-  S=SIM.make({order:x.order,power:x.power,chill:x.chill,magnet:x.magnet});if(back){S.load(back);back=null}goAt=0;acc=0;
+  const x=X(),k=K.H.round+"."+K.H.code;if(simKey===k&&S)return;simKey=k;heard={};vents=[];steps={};hush();
+  S=SIM.make({order:x.order,power:x.power,stage:x.stage,chill:x.chill,magnet:x.magnet,lives:x.max,ups:x.ups});S.cpus={};K.H.roster.forEach(p=>{if(p.cpu)S.cpus[p.pid]=1});tip={t:0,s:""};if(back){S.load(back);back=null}goAt=0;acc=0;
   if(view)view.start(S,infos());cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(loop);
 }
 const infos=()=>Object.fromEntries(X().order.map(p=>{const av=window.GN_AV.norm(K.avOf(p).av,K.nameOf(p));return [p,{av,name:K.nameOf(p),color:window.GN_AV.color(av),fam:window.GN_AV.isFamily(av)}]}));
-function stop(){cancelAnimationFrame(raf);raf=0;S=null;simKey=""}
+function stop(){cancelAnimationFrame(raf);raf=0;S=null;simKey="";hush()}
 function big(t,ms){if(!ui||!ui.big)return;ui.big.textContent=t;ui.big.classList.remove("in");void ui.big.offsetWidth;ui.big.classList.add("in");clearTimeout(ui.bt);ui.bt=setTimeout(()=>ui.big.classList.remove("in"),ms||900)}
 function loop(now){
-  if(!S||!K.H||K.H.game!==ID||K.H.phase!=="run"){raf=0;return}raf=requestAnimationFrame(loop);
+  if(!S||!K.H||K.H.game!==ID||K.H.phase!=="run"){raf=0;hush();return}raf=requestAnimationFrame(loop);
   const dt=Math.min(.1,(now-last)/1000);last=now;if(document.hidden)return;
   const busy=K.CINE.playing();
   if(!goAt&&!busy&&view&&view.el.isConnected){goAt=now+2400;[3,2,1].forEach((n,i)=>setTimeout(()=>{if(S){big(String(n),650);K.FX.play("tick")}},i*800))}
   if(goAt&&goAt!==1&&now>=goAt){goAt=1;big("GO!",900);K.FX.play("whistle")}
   if(goAt===1&&!busy){
     for(const p in heard){const quiet=now-heard[p],i=S.players[p].in;if((i.x||i.h)&&quiet>(wire&&wire.up(p)?700:2600))S.input(p,{x:0,h:0,j:i.j,p:i.p})}
-    acc+=dt;while(acc>=1/60){acc-=1/60;S.step(1/60)}
-    events(now);
+    acc+=dt;while(acc>=1/60){acc-=1/60;for(const p in S.cpus)S.input(p,CPU.think(S,p));S.step(1/60)}
+    events(now);feet(now);if(S.over&&!S.overAt)S.overAt=now;
   }
-  if(view)view.draw(S,dt);
-  if(now-hudAt>200){hudAt=now;hud()}
+  /* draw between the last two steps, so the picture glides at any refresh rate */
+  if(view){const undo=goAt===1&&!S.over?S.blend(Math.min(1,acc*60)):null;view.draw(S,dt);if(undo)undo()}
+  if(now-hudAt>200){hudAt=now;hud();room()}
   if(now-postAt>180){postAt=now;push()}
-  if(S&&S.done)finish(true);
+  if(S&&S.done)finish(true);else if(S&&S.overAt&&now-S.overAt>1900)finish(false);
 }
 /* what each phone needs to know, several times a second when the straight line is open */
 function push(){
   const x=X();let news=0;S.order.forEach(p=>{const m=S.players[p];if(wire)wire.post(p,JSON.stringify([m.st,+m.cd.toFixed(1),m.cd0||1,m.rec,S.boost>0?1:0]));if(x.st[p]!==m.st){x.st[p]=m.st;news=1}x.rec[p]=m.rec;x.bops[p]=m.bops;x.saves[p]=m.saves});
-  x.time=S.t;x.wipes=S.wipes;if(news)tell();
+  x.time=S.t;x.wipes=S.wipes;if(x.lives!==S.lives){x.lives=S.lives;news=1}if(news)tell();
 }
-const LOUD={jump:"hop",stomp:"stomp",break:"crunch",rec:"record",spring:"boing",hurt:"ouch",fall:"ouch",save:"popb",pop:"popb",slam:"slam",power:"zap",boost:"solve",star:"accept",bounce:"dribble",bosshit:"crunch",spit:"thud",gate:"join",wake:"boing",tag:"join",hot:"accept"};
+/* ---------- what it sounds like. Recordings from sfx/run.mp3 (see sfx.js), and the small built-in sounds until those have loaded ---------- */
+const LOUD={jump:"hop",double:"hop",stomp:"stomp",break:"crunch",rec:"record",spring:"boing",hurt:"ouch",fall:"ouch",tough:"popb",save:"popb",pop:"popb",slam:"slam",power:"zap",boost:"solve",star:"accept",bounce:"dribble",bosshit:"crunch",spit:"thud",gate:"join",drum:"boing",crumble:"crunch",tink:"popb",wave:"thud",beam:"zap",blink:"popb",aim:"tick",tag:"join",hot:"accept"};
+/* each world: [the sound of the place, how loud, what it's like underfoot, what comes out of its vents, what its springs sound like] */
+const FEEL={yard:["engine-hum-loop",.1,"metal","steam"],bluff:["run-roof",.34,"wood","steam"],cay:["run-beach",.4,"sand","steam","drum"],europa:["run-ice",.36,"ice","steam"],kesh:["wind-loop",.13,"sand","steam"],polly:["run-jungle",.36,"sand","geyser"],io:["run-kitchen",.3,"metal","fire"],cloud:["wind-loop",.17,"sand","steam"],console:["run-computer",.3,"metal","steam"],vault:["cockpit-loop",.42,"metal","steam"],
+  train:["run-train",.36,"wood","steam"],deep:["run-deep",.42,"sand","geyser","geyser"],sugar:["run-candy",.3,"sand","geyser"],juke:["run-swamp",.38,"wood","steam"],tock:["run-clock",.32,"metal","steam"]};
+const feel=()=>FEEL[S.stage.side||S.stage.id]||FEEL.yard,rec=(n,vol,rate,o)=>!!(window.GN_FX&&GN_FX.rec&&GN_FX.rec(n,Object.assign({vol,rate:rate||1},o))),wob=k=>1+(Math.random()-.5)*(k||.12);
+let bed=null,talkAt=0,vents=[],steps={},stepAt=0;
+function hush(){if(bed){bed.stop();bed=null}}
+/* the world's own background, a little lower while the boss is up */
+function room(){if(!S||!window.GN_FX||!GN_FX.loop)return;const f=feel();if(!bed)bed=GN_FX.loop(f[0]);if(bed)bed.vol(GN_FX.isOn()&&!document.hidden?f[1]*(S.boss?.6:1):0)}
+/* every boss has a voice: when it shows up, now and then before a move, when it's hit, and one last time */
+const voice=(vol,rate,o)=>rec("v-"+S.stage.boss.id,vol,rate,o);
+const HEAR={
+  jump:()=>rec("jump",.13,wob()),double:()=>rec("jump",.2,1.35),land:()=>rec("land",.2,wob()),
+  drum:()=>rec(feel()[4]||"bounce",.5,wob(.08)),spring:()=>rec("bounce",.5,1),crumble:()=>rec("crumble",.4,wob()),tough:()=>rec("shield",.4,1.4),boost:()=>rec("chime",.5),star:()=>rec("chime",.3,1.25),
+  power:pid=>pid&&S.players[pid]&&S.players[pid].power==="shield"&&rec("shield",.45),blink:()=>rec("glitch-warble",.3),wave:()=>rec("shock",.3,wob()),spit:()=>rec("thud",.35,1.4),
+  slam:pid=>pid?0:rec("thud",.75,wob(.08)),aim:()=>rec("warn",.35),hot:()=>rec("chime",.4,.8),
+  bosshit:()=>{voice(.4,1.3,{len:.5});return 0}
+};
+function sound(k,x,y,pid,now){
+  if(k==="move"){if(["aim","hop","slam","dive","dig","digup"].includes(pid))rec("warn",.35);if(now-talkAt>4200){talkAt=now;voice(.4,wob(.16),{delay:.1})}return}
+  if(k==="boss"){talkAt=now+1500;voice(.75,1,{delay:.9})}else if(k==="bossdown"){voice(.6,.7);rec("collapse",.7,1,{delay:.35})}
+  if(!LOUD[k]&&!HEAR[k]||now-(fxAt[k]||0)<55)return;fxAt[k]=now;if(HEAR[k]&&HEAR[k](pid)||!LOUD[k])return;K.FX.play(LOUD[k]);
+}
+/* footsteps for whoever is running, kept low, and the vents that are on screen */
+function feet(now){
+  if(!S)return;const f=feel();
+  S.order.forEach(p=>{const m=S.players[p],n=Math.floor(m.run/1.9);if(steps[p]===n)return;steps[p]=n;if(m.st!=="on"||!m.on||Math.abs(m.vx)<2||now-stepAt<95)return;stepAt=now;const q=m.on;rec("step-"+(q.ice?"ice":q.k==="belt"||q.k==="mover"||q.k==="board"||q.k==="step"?"metal":f[2]),.09,wob(.2))});
+  S.L.jets.forEach((j,i)=>{const on=SIM.jetAt(j,S.t)===2,d=Math.abs(j.x-S.cam.x);if(on&&!vents[i]&&d<S.cam.hw+1)rec(f[3],.26*(1-d/(S.cam.hw+1)*.6),wob());vents[i]=on});
+}
 function events(now){
   const list=S.ev.splice(0);
   for(const [k,x,y,pid] of list){
-    const s=LOUD[k];if(s&&now-(fxAt[k]||0)>55){fxAt[k]=now;K.FX.play(s)}
-    if(view){if(k==="rec")view.burst(x,y,["#ffd23a","#fff"],5,3);else if(k==="break"||k==="stomp")view.burst(x,y,["#e8803a","#c9d0e8","#ffd23a"],14,6);else if(k==="hurt"||k==="save"||k==="pop")view.burst(x,y+.8,["#9fe6ff","#fff"],12,4);else if(k==="slam")view.burst(x,y+.1,["#c9d0e8","#7dff5a"],20,7);else if(k==="bosshit")view.burst(x,y,["#fff","#ffd23a","#ff6a2a"],22,8);else if(k==="land")view.burst(x,y,["#aab6e0"],3,1.500);else if(k==="boost")view.burst(x,y,["#ffd23a","#fff6b0"],30,8)}
+    sound(k,x,y,pid,now);
+    if(view){if(k==="rec")view.burst(x,y,["#ffd23a","#fff"],5,3);else if(k==="break"||k==="stomp")view.burst(x,y,["#e8803a","#c9d0e8","#ffd23a"],9,5);else if(k==="crumble")view.burst(x,y,["#c98a5a","#ffd0a0"],8,3);else if(k==="hurt"||k==="save"||k==="pop")view.burst(x,y+.8,["#9fe6ff","#fff"],8,4);else if(k==="slam")view.burst(x,y+.1,["#ffffff","#ffe9b0"],14,6);else if(k==="bosshit")view.burst(x,y,["#fff","#ffd23a","#ff8a4a"],16,7);else if(k==="land")view.burst(x,y,["#aab6e0"],3,1.500);else if(k==="boost")view.burst(x,y,["#ffd23a","#fff6b0"],18,6)}
     if(k==="gate"){big("Gate "+S.gate,1100);K.cue("reward","accept")}
     else if(k==="tag")big("Tag! "+K.nameOf(pid)+"'s in",1000);
-    else if(k==="wipe")big("Back to the gate",1300);
+    else if(k==="tough"){if(view)view.burst(x,y,["#ffd23a","#fff"],10,5)}
+    else if(k==="double"){if(view)view.burst(x,y,["#9fe6ff","#fff"],6,3)}
+    else if(k==="wipe")big(S.lives===1?"Last chance!":S.lives+" chances left",1400);
+    else if(k==="heart"){big("One chance back",1100);K.FX.play("accept")}
+    else if(k==="over"){big("Out of chances",1900);K.cue("lose","buzzer")}
     else if(k==="boost")big("Sahab came through! Powers on fast",1500);
-    else if(k==="wake")big("Sahab's up",900);
-    else if(k==="boss"){big("Scrap Daddy",2200);K.cue("danger","buzzer");K.Music.sync()}
-    else if(k==="bossdown"){K.cue("win","win");big("Scrap Daddy is scrap!",2600);K.FX.confetti(140)}
+    else if(k==="boss"){big(S.stage.boss.name,2200);K.cue("danger","buzzer");K.Music.sync()}
+    else if(k==="bossdown"){K.cue("win","win");big(S.stage.boss.name+" is done!",2600);K.FX.confetti(140)}
   }
 }
 function finish(clear){
   const x=X();if(!x||K.H.phase!=="run")return;if(S)push();x.clear=!!clear;x.gate=S?S.gate:0;const rp={},best=(k,n)=>{const m=Math.max(...x.order.map(p=>x[k][p]));if(m>0)x.order.filter(p=>x[k][p]===m).forEach(p=>{rp[p]=(rp[p]||0)+n})};
-  if(clear){x.order.forEach(p=>{rp[p]=3});if(!x.magnet){mem("magnet","1");x.won=1}}
+  if(clear){x.order.forEach(p=>{rp[p]=3});if(!x.magnet){if(SV())SV().patch(ID,d=>{d.magnet=true});x.won=1}if(SV()){const b=SV().beat(ID,x.stage),was=b&&b.best;if(SV().best(ID,x.stage,sum(x,"rec"))&&was)x.top=1}}
   best("rec",2);best("saves",1);best("bops",1);
-  cancelAnimationFrame(raf);raf=0;K.addScores(rp);K.H.reveal={rp};K.setPhase("result");if(clear)K.FX.confetti(180);
+  cancelAnimationFrame(raf);raf=0;hush();K.addScores(rp);K.H.reveal={rp};K.setPhase("result");if(clear)K.FX.confetti(180);
 }
+const after=x=>(x.top?"That's the most records we've ever brought home from here. ":"")+(stageOf(x).boss.id==="mane"?"Every record is on its way home.":"");
 const rank=x=>x.order.slice().sort((a,b)=>x.rec[b]-x.rec[a]||x.bops[b]-x.bops[a]);
-function pub(){const x=X();if(!x)return null;return {order:x.order,power:x.power,ready:x.ready,st:x.st,rec:K.H.phase==="result"?x.rec:null,bops:K.H.phase==="result"?x.bops:null,saves:K.H.phase==="result"?x.saves:null,clear:x.clear,won:x.won||0,chill:x.chill}}
+function pub(){const x=X();if(!x)return null;return {order:x.order,power:x.power,ready:x.ready,st:x.st,rec:K.H.phase==="result"?x.rec:null,bops:K.H.phase==="result"?x.bops:null,saves:K.H.phase==="result"?x.saves:null,clear:x.clear,won:x.won||0,chill:x.chill,stage:x.stage,lives:x.lives,ups:x.ups||{}}}
 
+/* one short tip at a time, for a few seconds, then the top of the screen goes quiet again */
+const BOSSTIP={stuck:"Now! Jump on it!",hot:"Now! Go for the head!",aim:"Watch the red ring, then move.",hop:"Watch the red ring, then move.",slam:"Watch the red ring, then move.",roll:"Jump what comes rolling.",waves:"Jump the waves.",pull:"Run left! Don't get pulled in.",heat:"It's wearing out. Get close.",rain:"Stay out of the red rings.",low:"Jump!",high:"Stay low!",charge:"Here it comes. Jump over!",dive:"Duck to a side, or jump it.",tired:"It's coming down. Get ready.",dig:"It's under you. Keep moving.",digup:"It's under you. Keep moving.",blink:"Only one is real. The fakes shimmer.",gust:"Lean into the wind."};
+let tip={t:0,s:""};
+function tipNow(f){
+  const b=S.boss;if(b)return BOSSTIP[b.mode]||"";
+  const h=f&&S.L.hints.filter(q=>f.x>=q[0]&&f.x<q[0]+14).pop(),s=h?h[1]:"gate"+S.gate;
+  if(tip.s!==s){tip={s,t:S.t}}
+  return S.t-tip.t<6.5?h?h[1]:S.stage.tips[S.gate]:"";
+}
 function hud(){
-  const x=X();if(!ui||!ui.bar||!ui.bar.isConnected||!S)return;const f=S.front(),end=S.ARENA.a,b=S.boss;
-  ui.zone.textContent=b?"Scrap Daddy":["The loading dock","The crusher wall","The long gap","The junk train","The last stretch"][S.gate];
-  ui.tip.textContent=b?(b.mode==="stuck"?"The claw is stuck. Jump on it!":b.mode==="hot"?"Scrap Daddy is dizzy. Get that head!":b.mode==="pull"?"Run left! Don't get pulled in.":b.mode==="roll"?"Jump the scrap.":b.mode==="aim"||b.mode==="slam"?"Watch the red circle.":"Stay moving."):["Jump on the orange bots. Red spiky ones need a power.","Stand on Sahab to bounce up the wall.",f&&f.x>146?"Ride the lift, then watch that spinning arm.":"Sahab's a hoverboard now. Everybody on.","Those belts push you. Push back.","Something big is up ahead."][S.gate];
+  const x=X();if(!ui||!ui.bar||!ui.bar.isConnected||!S)return;const f=S.front(),end=S.A.a,b=S.boss;
+  ui.zone.textContent=b?S.stage.boss.name:S.stage.zones[S.gate];ui.tip.textContent=tipNow(f);
+  /* the bar at the top of the page already shows the hearts, unless the game fills the screen */
+  const top=document.getElementById("tourHud");ui.lives.hidden=!!(top&&top.offsetParent);
+  if(ui.lv!==S.lives){ui.lv=S.lives;ui.lives.textContent="♥".repeat(Math.max(0,S.lives))+"♡".repeat(Math.max(0,S.max-Math.max(0,S.lives)));ui.lives.setAttribute("aria-label",S.lives+" chances left")}
   ui.bar.hidden=!!b;ui.boss.hidden=!b;
   if(b)ui.hp.style.width=Math.max(0,b.hp/b.max*100)+"%";else{if(f)ui.fill.style.width=Math.min(100,Math.max(0,f.x/end*100))+"%"}
   const tot=S.order.reduce((a,p)=>a+S.players[p].rec,0);ui.tot.textContent=tot+(tot===1?" record":" records")+" · "+clock(S.t);
@@ -99,24 +157,24 @@ function renderHost(main,side){
   const x=X(),ph=K.H.phase;if(!x)return;
   if(ph==="gear"){
     const n=x.order.filter(p=>x.ready[p]).length;
-    main.append(el("p",{class:"eyebrow",text:"Saturn's rings · 2164"}),el("p",{class:"big-msg",text:"Pick your power"}),el("p",{class:"sub",text:"Everybody gets one. Choose it on your phone."}),
+    main.append(el("p",{class:"eyebrow",text:"Stage "+(stageNo(x.stage)+1)+" of "+ST.LIST.length+" · "+stageOf(x).name}),el("p",{class:"big-msg",text:"Pick your power"}),el("p",{class:"sub",text:"Everybody gets one. Choose it on your phone."}),
       el("div",{class:"rb-gear"},...x.order.map(p=>{const q=POWERS[x.power[p]],d=el("div",{class:x.ready[p]?"on":""},K.pic(p,x.ready[p]?"power":"idle"),el("b",{text:K.nameOf(p)}),el("span",{text:x.ready[p]?q.name:"Choosing…"}));d.style.setProperty("--p",q.c);return d})),
       el("button",{class:"btn-big",text:n<x.order.length?"Start anyway":"Let's run",onclick:begin}));
     if(window.GN_RUN3D&&!view&&!noView)GN_RUN3D.load().then(v=>{view=v;noView=!v;if(K.H&&K.H.game===ID)K.renderHost()});
-    side.append(el("div",{class:"panel"},el("h3",{text:"How it goes"}),el("ul",{class:"turn-log"},...["Everybody runs together. Fall behind and you ride in a bubble.","Touch a teammate's bubble to pop them out.",x.order.length>SIM.CAP?"Eight run at a time. The rest tag in when somebody gets bubbled, and at every gate.":"Sahab runs with you. That cat is a springboard and a hoverboard.",x.magnet?"You won Magnet Pull last time: records fly to you.":"Beat Scrap Daddy to win Magnet Pull for the next run."].map(t=>el("li",{text:t})))));return;
+    side.append(el("div",{class:"panel"},el("h3",{text:"How it goes"}),el("ul",{class:"turn-log"},...["Everybody runs together. Fall behind and you ride in a bubble.","Touch a teammate's bubble to pop them out.",x.max+" chances. You lose one when everybody's in a bubble at once.",x.order.length>SIM.CAP?"Eight run at a time. The rest tag in when somebody gets bubbled, and at every gate.":"Sahab runs with you. That cat is a springboard and a hoverboard.",x.magnet?"You won Magnet Pull last time: records fly to you.":"Beat "+stageOf(x).boss.name+" to win Magnet Pull for the next run."].map(t=>el("li",{text:t})))));return;
   }
   if(ph==="run"){
     if(noView){main.append(el("p",{class:"big-msg",text:"This screen can't draw 3D"}),el("p",{class:"sub",text:"Run It Back needs a newer browser on the TV. Try it in Chrome on a laptop."}),el("button",{class:"btn-big",text:"Go back",onclick:()=>finish(false)}));return}
-    if(!view){main.append(el("p",{class:"big-msg",text:"Building the Ring Yard…"}));GN_RUN3D.load().then(v=>{view=v;noView=!v;if(K.H&&K.H.game===ID)K.renderHost()});return}
-    ui={chips:{}};ui.zone=el("b");ui.tip=el("span");ui.fill=el("u");ui.hp=el("u");ui.tot=el("b");ui.big=el("div",{class:"rb-big","aria-live":"polite"});
-    const G=S?S.L.gates:SIM.YARD.gates;ui.bar=el("i",{class:"ck-bar rb-bar"},ui.fill,...G.slice(1).map(g=>{const d=el("em");d.style.left=g/SIM.ARENA.a*100+"%";return d}));ui.boss=el("i",{class:"ck-bar rb-hp"},ui.hp);
+    if(!view){main.append(el("p",{class:"big-msg",text:"Building "+stageOf(x).name+"…"}));GN_RUN3D.load().then(v=>{view=v;noView=!v;if(K.H&&K.H.game===ID)K.renderHost()});return}
+    ui={chips:{}};ui.zone=el("b");ui.tip=el("span");ui.fill=el("u");ui.hp=el("u");ui.tot=el("b");ui.lives=el("b",{class:"rb-lives",role:"img"});ui.big=el("div",{class:"rb-big","aria-live":"polite"});
+    const L=stageOf(x).L;ui.bar=el("i",{class:"ck-bar rb-bar"},ui.fill,...L.gates.slice(1).map(g=>{const d=el("em");d.style.left=g/L.arena.a*100+"%";return d}));ui.boss=el("i",{class:"ck-bar rb-hp"},ui.hp);
     const chips=el("div",{class:"rb-chips"},...x.order.map(p=>{const n=el("b",{text:"0"}),s=el("small"),d=el("span",{class:"rb-chip"},K.pic(p,"idle","sm"),el("span",{text:K.nameOf(p)}),n,s);ui.chips[p]={d,n,s,st:""};return d}));
-    main.append(el("div",{class:"rpg-stage bk"},el("div",{class:"bk-hud"},el("div",{class:"bk-title"},ui.zone,ui.tip),el("div",{class:"bk-title rb-mid"},ui.bar,ui.boss,ui.tot)),view.el,el("div",{class:"rpg-foot"},chips,el("button",{class:"btn-chalk btn-small",text:"End the run",onclick:()=>finish(false)}))));
+    main.append(el("div",{class:"rpg-stage bk"},el("div",{class:"bk-hud"},el("div",{class:"bk-title"},ui.zone,ui.tip),el("div",{class:"bk-title rb-mid"},ui.bar,ui.boss,el("div",{class:"rb-line"},ui.lives,ui.tot))),view.el,el("div",{class:"rpg-foot"},chips,el("button",{class:"btn-chalk btn-small",text:"End the run",onclick:()=>finish(false)}))));
     view.el.querySelectorAll(".rb-big").forEach(n=>n.remove());view.el.append(ui.big);setup();hud();return;
   }
   if(ph==="result"){
     const r=rank(x);
-    main.append(el("p",{class:"verdict win",text:x.clear?"The crew ran it back!":"Good run, crew"}),el("p",{class:"sub",text:x.clear?"Out of the yard in "+clock(x.time)+" with "+sum(x,"rec")+" records.":"You got "+sum(x,"rec")+" records and made it to gate "+(x.gate||0)+"."}));
+    main.append(el("p",{class:"verdict win",text:x.clear?stageOf(x).boss.name+" is done!":x.lives<=0?"Out of chances":"Good run, crew"}),el("p",{class:"sub",text:x.clear?"You cleared "+stageOf(x).name+" in "+clock(x.time)+" with "+sum(x,"rec")+" records. "+after(x):"You got "+sum(x,"rec")+" records and made it to gate "+(x.gate||0)+" of "+stageOf(x).name+"."}));
     if(x.won)main.append(el("p",{class:"rb-prize"},el("b",{text:"New power: Magnet Pull."}),document.createTextNode(" From now on, records near you fly right to you.")));
     main.append(el("div",{class:"bk-faces"},...r.slice(0,6).map(p=>K.pic(p,"win","xl full"))));
     const sb=K.scoreboard();sb.append(el("p",{class:"sub",style:"font-size:.82rem",text:"Finish the run: +3 for everybody. Most records: +2. Most rescues: +1. Most bots: +1."}));main.append(sb);K.resultFooter(main);
@@ -159,7 +217,7 @@ addEventListener("keydown",e=>key(e,true));addEventListener("keyup",e=>key(e,fal
 function paint(){
   const s=K.P&&K.P.state,x=s&&s.ext;if(!pad||!x||!pad.box.isConnected)return;const id=K.P.pid,q=POWERS[x.power[id]],fresh=line&&line.up&&stat,st=fresh?stat[0]:x.st[id];
   pad.box.dataset.st=st;pad.head.textContent=st==="bub"?"You're in a bubble":st==="bench"?"You're up next":"You're in!";
-  pad.note.textContent=st==="bub"?"A teammate can pop you out. Hold tight.":st==="bench"?"You tag in at the next gate, or when somebody gets bubbled.":"Hold Jump to go higher.";
+  pad.note.textContent=st==="bub"?"A teammate can pop you out. Hold tight.":st==="bench"?"You tag in at the next gate, or when somebody gets bubbled.":(x.ups&&x.ups[id]||{}).double?"Tap Jump again in the air.":"Hold Jump to go higher.";
   pad.rec.textContent=fresh?stat[3]+" ♪":"";pad.name.textContent=q.name;pad.pow.style.setProperty("--p",q.c);const k=fresh&&stat[1]>0?stat[1]/stat[2]:0;pad.fill.style.height=k*100+"%";pad.pow.classList.toggle("wait",k>0);
 }
 function live(v,s){if(s.phase!=="run"||!pad||!pad.box.isConnected||pad.round!==s.round||!s.ext||!s.ext.order.includes(K.P.pid))return false;paint();return true}
@@ -179,19 +237,23 @@ window.GN_PLUGINS=window.GN_PLUGINS||{};
 window.GN_PLUGINS[ID]={
   config:{name:"Run It Back",min:1,local:false,seg:null,timer:0,timerLabel:"",
     sub:{host:"Open a room. Everybody's on the TV, and your phone is the controller."},
-    rules:["Everybody runs the same world on the TV. Slide your left thumb to run, and tap Jump. Hold it to go higher.","Pick one power: Drop a Step, I Got You, Heavy Drop or Bounce Pass.","Get hit or fall and you float in a bubble. A teammate can touch it to pop you out.","Sahab runs with you. Stand on that cat to bounce, and ride when the cat turns into a hoverboard.","Eight run at once. Bigger crews tag in at the gates.","Reach the end and take down Scrap Daddy."]},
-  defaults:{tough:"chill"},
+    rules:["Everybody runs the same world on the TV. Slide your left thumb to run, and tap Jump. Hold it to go higher.","Pick one power: Drop a Step, I Got You, Heavy Drop or Bounce Pass.","Get hit or fall and you float in a bubble. A teammate can touch it to pop you out.","Sahab runs with you. Stand on that cat to bounce, and ride when the cat turns into a hoverboard.","Eight run at once. Bigger crews tag in at the gates.","You get three chances. Everybody in a bubble at once costs one.","Fifteen worlds, and every one has a Side B. Every world has its own boss, and "+ST.VILLAIN+" is the big one."]},
+  defaults:{tough:"chill",stage:""},upgrades:UPS,
+  /* for tournaments: thirty stages to pick from, our own chances, and what counts as a win */
+  levels:ST.LIST.map(q=>({id:q.id,name:q.name,say:q.say,place:q.place,set:{stage:q.id}})),tour:{set:{},own:true},won(){const x=X();return !!(x&&x.clear)},
+  /* a computer player picks its power like anybody else. During the run the loop above drives it */
+  cpu(pid){const x=X();return x&&K.H.phase==="gear"&&!x.ready[pid]?{type:"gear",power:x.power[pid]}:null},
   freeze(){return S&&K.H.phase==="run"&&!S.done?S.keep():null},thaw(x,cards,d){stop();back=d||null},
   startPhase:"gear",cardPhases:[],
   init(core){K=core;window.__rbHost=()=>({H:K.H,S,view,wire})},
-  auto(ph){const x=X();if(!x||ph!=="gear")return null;const on=x.order.filter(here);return {all:on.length>0&&on.every(p=>x.ready[p]),wait:2500,label:"Starting",go:begin}},
+  auto(ph){const x=X();if(!x||ph!=="gear")return null;const on=x.order.filter(here);return {secs:90,all:on.length>0&&on.every(p=>x.ready[p]),wait:2500,label:"Starting",next:"Start the run",go:begin}},
   cfgRows,deal,pub,onAct,renderHost,renderPlayer,live,
   onTell(s){if(line)line.signal(s)},
-  scene(ph){return ph==="gear"?["Pick your power","Run It Back"]:ph==="run"?["The Ring Yard","Run It Back"]:ph==="result"?["Final score","Run It Back"]:null},
+  scene(ph){return ph==="gear"?["Pick your power","Run It Back"]:ph==="run"?[stageOf(X()).name,"Run It Back"]:ph==="result"?["Final score","Run It Back"]:null},
   cine(p){
     const x=X();if(!x)return null;
-    if(p==="gear")return ["intro",{eyebrow:"The ship needs parts",title:"Run It Back",sub:"A scrapyard floating in Saturn's rings. Get in, grab the records, get out.",who:K.cineCast(x.order),sahab:"run",where:["The Ring Yard","Saturn, 2164"],by:"trip",ms:4800}];
-    if(p==="result")return ["win",{eyebrow:x.clear?"Out of the yard in "+clock(x.time):"Back to the ship",title:x.clear?"We ran it back!":"Good run, crew",who:K.cineCast(rank(x).slice(0,6)),sahab:"win"}];
+    if(p==="gear")return ["intro",{eyebrow:"Stage "+(stageNo(x.stage)+1),title:stageOf(x).name,sub:stageOf(x).say,who:K.cineCast(x.order),sahab:"run",where:[stageOf(x).name,stageOf(x).where],by:"trip",ms:4800}];
+    if(p==="result")return ["win",{eyebrow:x.clear?stageOf(x).name+", "+clock(x.time):"Back to the ship",title:x.clear?"We ran it back!":"Good run, crew",sub:x.clear?after(x):stageOf(x).boss.name+" is still in there.",who:K.cineCast(rank(x).slice(0,6)),sahab:"win"}];
     return null;
   },
   music(ph){return ph==="run"?["tense",.13]:["party",.3]},

@@ -35,7 +35,10 @@ const CATS={
  math:{name:"Quick Math",kind:"math"},
  letter:{name:"Missing Letter",kind:"letter",words:"BANANA|PIZZA|SCHOOL|MONKEY|PENCIL|ROCKET|TURTLE|WINDOW|GARDEN|PLANET|DOCTOR|BASKET|COOKIE|DRAGON|TIGER|ZEBRA|PIRATE|CASTLE|SPIDER|JUNGLE|BUTTER|SUMMER|WINTER|ORANGE|PURPLE|YELLOW|SILVER|FAMILY|FRIEND|BREAKFAST|HOLIDAY|BIRTHDAY|MEMPHIS|BAHAMAS|THAILAND|SNACK|CHURCH|COUSIN|GRANDMA|TEACHER"}
 };
+if(window.GN_TRIVIA)Object.assign(CATS,GN_TRIVIA.CATS);
 const CAT_IDS=Object.keys(CATS);
+/* the categories of the level being played, or all of them */
+const catsNow=()=>{const l=K.H.level,c=l&&l.cats?l.cats.filter(k=>CATS[k]):[];return c.length?c:CAT_IDS};
 let K=null;
 const X=()=>K.H&&K.H.ext;
 const shuf=a=>K.shuffle(a);
@@ -95,7 +98,7 @@ const squares=(x,pid)=>x.cells.filter(o=>o===pid).length;
 /* ---------- TV ---------- */
 async function deal(ids){
   const c=K.cfg(ID);const order=shuf(ids);const cats=[];
-  while(cats.length<order.length)cats.push(...shuf(CAT_IDS));
+  while(cats.length<order.length)cats.push(...shuf(catsNow()));
   const cat={};order.forEach((pid,i)=>cat[pid]=cats[i]);
   const cards={};ids.forEach(id=>cards[id]={on:true});
   const r=await K.api({action:"dealCards",code:K.H.code,hostToken:K.H.hostToken,game:ID,cards});
@@ -130,6 +133,17 @@ function onAct(p){
     if(i===d.clue.ans){spend();K.FX.play("accept");d.active=d.active===d.a?d.b:d.a;d.at=Date.now();nextClue();K.broadcast();K.renderHost();return}
     d.wrong.push(i);d.lockUntil=now+x.freeze;K.FX.play("reject");K.broadcast();K.renderHost();
   }
+}
+/* A computer player: knows about four answers in five, and passes when it draws a blank. */
+function cpu(pid){
+  const x=X(),ph=K.H.phase;if(!x)return null;
+  if(ph==="floor"&&pid===x.challenger){const nb=neighbors(x,pid);return nb.length&&K.cpu.soon(pid,"pick"+x.duels,5,8)?{type:"pick",target:nb.slice().sort((a,b)=>squares(x,b)-squares(x,a))[Math.random()<.5?0:K.rnd(nb.length)]}:null}
+  if(ph==="duelEnd"&&x.last&&x.last.winner===pid&&K.cpu.soon(pid,"end"+x.duels,4,6))return {type:"next",keep:Math.random()<.4};
+  const d=x.duel,now=Date.now();if(ph!=="duel"||!d||d.over||!d.clue||d.active!==pid||now<d.startAt||now<d.passUntil||now<d.lockUntil)return null;
+  if(!K.cpu.soon(pid,"q"+x.duels+"."+d.clue.id+"."+d.wrong.length,1.6,5.2))return null;
+  if(!d.wrong.length&&Math.random()<.08)return {type:"pass",id:d.clue.id};
+  const o=d.clue.opts.map((_,i)=>i).filter(i=>i!==d.clue.ans&&!d.wrong.includes(i));
+  return {type:"answer",id:d.clue.id,i:Math.random()<.74||!o.length?d.clue.ans:o[K.rnd(o.length)]};
 }
 /* charge the running clock up to now */
 function spend(){const d=X().duel;const now=Date.now();if(now>d.at&&now>=d.startAt){d.clk[d.active]-=now-Math.max(d.at,d.startAt)}d.at=now}
@@ -303,11 +317,13 @@ window.GN_PLUGINS[ID]={
     sub:{host:"Open a room. Everyone gets a square and a category on the TV."},
     rules:["Everyone owns a square on the TV, and every square has a category.","The randomizer picks a challenger, who battles a neighbor in the NEIGHBOR's category.","Duels use chess clocks: answer right on your phone and your clock stops while theirs runs. Pass and lose 3 seconds.","Run out of time and you're off the block. The winner takes all your squares, then can keep going or go back to the randomizer.","Last one standing runs the block. Each duel win: +1. Running the block: +5."]},
   defaults:{clock:30,duels:0,freeze:1500},
+  get levels(){return window.GN_TRIVIA?GN_TRIVIA.LEVELS:[]},
   startPhase:"floor",cardPhases:["floor","duel","duelEnd","result"],
   init(core){K=core;setInterval(tick,100);window.__floorHost=()=>K.H},
+  cpu,
   auto(ph){
     if(ph==="floor")return {secs:20,label:"Picking for them",go:()=>{const x=X(),nb=neighbors(x,x.challenger);if(nb.length)startDuel(nb[K.rnd(nb.length)])}};
-    return ph==="duelEnd"?{secs:12,label:"Back to the randomizer",go:()=>afterDuel(false)}:null;
+    return ph==="duelEnd"?{secs:12,label:"Back to the randomizer",next:"Next battle",go:()=>afterDuel(false)}:null;
   },
   cfgRows,deal,pub,onAct,renderHost,renderPlayer,
   scene(phase){

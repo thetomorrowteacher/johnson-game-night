@@ -35,11 +35,13 @@ const SCENES=[
   shots(["sahab","sahab"]),
   s=>{const e=el("div","lg-earth home");e.innerHTML=EARTH;const f=el("div","lg-forms");["transport","rover","core"].forEach((k,i)=>{const c=crew(k);c.style.setProperty("--i",i);f.append(c)});s.append(e,f);const h=el("p","lg-name one");["Go far.","Learn it all.","Bring it back to Earth."].forEach((t,i)=>{const w=el("span","",t+" ");w.style.setProperty("--i",i);h.append(w)});s.append(h)}
 ];
+/* On captions alone the film runs slower, so there is time to look and to read. */
+const PACE=.78;
 let cur=null;
 /* The reading that matches SAY. Empty: the film runs on its captions. voice/league.mp3 is still the reading of the first script. */
 const VOICE="";
 function stop(){
-  if(!cur)return;const c=cur;cur=null;cancelAnimationFrame(c.raf);if(c.audio){c.audio.pause();c.audio.removeAttribute("src")}
+  if(!cur)return;const c=cur;cur=null;cancelAnimationFrame(c.raf);if(c.off)c.off();if(c.audio){c.audio.pause();c.audio.removeAttribute("src")}
   document.removeEventListener("keydown",c.key,true);document.body.classList.remove("tut-on");c.box.remove();
   if(c.back&&c.back.isConnected)c.back.focus({preventScroll:true});if(c.o.onEnd)c.o.onEnd();
 }
@@ -51,12 +53,12 @@ function play(o){
   const skip=el("button","btn-big tut-skip","Skip");skip.type="button";skip.onclick=stop;
   foot.append(cap,dots);box.append(sky,stage,foot,skip);
   const c=cur={o,box,back:document.activeElement,raf:0,t0:performance.now(),audio:null,at:-1};
-  document.body.append(box);document.body.classList.add("tut-on");
+  document.body.append(box);document.body.classList.add("tut-on");if(window.GN_GO)c.off=GN_GO.add({label:"Skip the film",run:stop});
   c.key=e=>{if(e.key==="Escape"||e.key===" "||e.key==="Enter"){e.preventDefault();e.stopPropagation();stop()}else if(e.key==="Tab"){e.preventDefault();skip.focus()}};
   document.addEventListener("keydown",c.key,true);skip.focus({preventScroll:true});
   if(VOICE&&o.sound!==false){const a=new Audio(VOICE);c.audio=a;a.play().catch(()=>{if(c.audio===a)c.audio=null})}
   const loop=now=>{
-    if(cur!==c)return;const a=c.audio;let t=(now-c.t0)/1000;
+    if(cur!==c)return;const a=c.audio;let t=(now-c.t0)/1000*(a?1:PACE);
     /* the voice is the clock while it plays; the wall clock covers silence, a slow load or a blocked sound */
     if(a&&a.currentTime>0&&!a.paused&&!a.ended){t=a.currentTime;c.t0=now-t*1000}
     else if(a&&!a.error&&a.currentTime===0){if(t<1.5)t=0;else{a.pause();c.audio=null;c.t0=now;t=0}}
@@ -71,6 +73,11 @@ function play(o){
 /* Real things worth knowing, one for each place the crew visits. */
 const LESSONS={
   racer:["Racing drivers lean and brake because a turn pushes you outward. Bank the road, and the road does some of the pushing back.","There is no air in space, so a real spaceship can't steer with a wheel or wings. It turns by firing small thrusters.","In space nothing slows you down but gravity and your own engines. Voyager 1 has been coasting for most of the time since 1977.","Phones feel which way is down with a chip that has tiny moving parts, smaller than a grain of sand. That's how tilt steering works."],
+  ride:["On a roller coaster you feel light over the top of a hill because you and the seat are falling together. Riders call it airtime.","Your phone knows which way it's pointing from a gyroscope: a tiny piece of silicon that shakes all the time and twists a little when you turn.","Most big coasters have no engine on board. A chain or a launch gives them energy at the start, and gravity spends it the rest of the way.","You can feel dizzy on a ride that isn't moving. Your eyes say go, your inner ear says stop, and your brain gets both messages at once."],
+  sort:["Things don't float up there because gravity is gone. The space station and everything in it are falling around Earth together, so nothing presses on the floor.",
+    "Sorting is how brains and computers find things. Put four ideas in one group, and you only have to remember the group.",
+    "The Library of Alexandria sorted its scrolls by subject over 2,200 years ago, and kept a list so people could find them.",
+    "Old TVs hissed and sparkled when no station was on. A tiny part of that static was light left over from the start of the universe."],
   runback:["Saturn's rings are mostly chunks of water ice, from grains like sand to pieces as big as a house.","Saturn's rings stretch about 280,000 kilometres across, but in most places they are only about 10 metres thick.","Saturn has no solid ground to stand on. It is mostly hydrogen and helium, all the way down until it gets squeezed into liquid.","People really do pick up scrap in space: in 2024 a Japanese satellite flew right up beside an old rocket stage to practise clearing space junk."],
   buckets:["Gravity pulls harder on bigger, heavier worlds. A ball that takes one second to fall on Earth takes about two and a half on the Moon.",
     "On Jupiter you would weigh about two and a half times what you weigh on Earth. The planet is so big that more than a thousand Earths could fit inside.",

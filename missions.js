@@ -5,7 +5,7 @@
 window.GN_MISSION=(function(){
 "use strict";
 const M={
-  buckets:{kind:"night"},runback:{kind:"trip"},racer:{kind:"trip"},dnd:{kind:"trip"},escape:{kind:"trip"},chess:{kind:"night"},
+  buckets:{kind:"night"},runback:{kind:"trip"},racer:{kind:"trip"},ride:{kind:"trip"},sort:{kind:"trip"},dnd:{kind:"trip"},escape:{kind:"trip"},chess:{kind:"night"},
   glitch:{kind:"trip",place:["Neo Memphis","2147. It never stops raining"],eyebrow:h=>"Case "+h.H.round+" · Johnson Detective Agency",title:h=>h.H.meta.title,sub:"Somebody in this room has the wrong story.",sahab:"think"},
   mafia:{kind:"trip",place:["Junkanoo Cay","An ocean world, after dark"],eyebrow:"Lights out on the island",title:"Somebody here is an Opp",sub:"Lock your door. Check your secret role. Trust nobody.",sahab:"shock"},
   rules:{kind:"trip",place:["The Gate of Kesh","A desert world with two suns"],eyebrow:h=>"The gate · Round "+h.H.round,title:"It only opens for the rule",sub:"Send it words. Watch what it lets through.",sahab:"think"},
@@ -53,22 +53,22 @@ function cine(p,prev,h){
   if(g==="ladder"&&p==="climb"){if(H.sceneIdx===H.round+"."+x.idx)return null;H.sceneIdx=H.round+"."+x.idx}
   if(p==="cards"||p===START[g]&&(!prev||prev==="lobby"||prev==="result")){
     const key=g+(m.place?m.place[0]:""),first=(H.beenTo||(H.beenTo={}))[key]===undefined;H.beenTo[key]=1;
-    return ["intro",{eyebrow:val(m.eyebrow,h),title:val(m.title,h),sub:val(m.sub,h),who:all,sahab:m.sahab,where:first&&m.place||null,by:m.kind,ms:first?4600:3000}];
+    return ["intro",{eyebrow:val(m.eyebrow,h),title:val(m.title,h),sub:val(m.sub,h),who:all,sahab:m.sahab,where:first&&m.place||null,by:m.kind,ms:first?6800:5200}];
   }
   if(p==="guess"&&g==="flaugin")return caught(h,[H.voted],true,"The votes are in…",h.nameOf(H.voted),"Caught flaugin’! One guess at the word to steal it back.");
   if(p==="vote"||p==="final")return ["act",{title:prev===p?"Vote again":{glitch:"Who’s tweakin’?",flaugin:"Who's flaugin’?",copycat:"Who's the Parrot?",mafia:"Who's an Opp?",agenda:"Lock in your vote"}[g]||"Vote!",cue:"danger"}];
   if(g==="mafia"){
     if(p==="night")return ["act",{eyebrow:"Night "+x.night,title:"Everybody sleep",sub:"Eyes on your phone.",cue:"danger",ms:2400}];
     if(p==="dawn")return x.lastOut?["reveal",{eyebrow:"Last night…",title:h.nameOf(x.lastOut)+" is gone",sub:"Snatched. Bush crack, man gone.",who:h.cast([x.lastOut]),mood:"shock",cue:"gotaway",tone:"gotaway"}]:["act",{title:"Everybody made it",sub:x.lastSave?"Big Mama wasn't having it.":"A quiet night.",ms:2200}];
-    if(p==="verdict"){if(!x.voted)return ["act",{title:"Nobody goes",ms:1600}];const opp=x.roles[x.voted]==="opp";return caught(h,[x.voted],opp,"The island votes out…",h.nameOf(x.voted),opp?"And that was an Opp!":"And that was NOT an Opp.")}
+    if(p==="verdict"){if(!x.voted)return ["act",{title:"Nobody goes",ms:2600}];const opp=x.roles[x.voted]==="opp";return caught(h,[x.voted],opp,"The island votes out…",h.nameOf(x.voted),opp?"And that was an Opp!":"And that was NOT an Opp.")}
   }
-  if(g==="floor"&&p==="duel"&&x.duel){const s=h.scene(p)||[];return ["act",{eyebrow:s[1],title:h.nameOf(x.duel.a)+" vs "+h.nameOf(x.duel.b),who:h.cast([x.duel.a,x.duel.b]),mood:"point",cue:"danger",ms:2800}]}
+  if(g==="floor"&&p==="duel"&&x.duel){const s=h.scene(p)||[];return ["act",{eyebrow:s[1],title:h.nameOf(x.duel.a)+" vs "+h.nameOf(x.duel.b),who:h.cast([x.duel.a,x.duel.b]),mood:"point",cue:"danger",ms:3800}]}
   if(g==="floor"&&p==="duelEnd"&&x.last)return ["reward",{title:h.nameOf(x.last.winner)+" takes the roof",who:h.cast([x.last.winner]),mood:"win",cue:"reward"}];
-  if(p==="talk")return ["act",{title:{glitch:"Into the hot seat",agenda:"Work the room",flaugin:"Talk it out",copycat:"Debate!"}[g],ms:1500}];
-  if(p==="clues")return ["act",{title:"One word each",ms:1500}];
+  if(p==="talk")return ["act",{title:{glitch:"Into the hot seat",agenda:"Work the room",flaugin:"Talk it out",copycat:"Debate!"}[g],ms:2400}];
+  if(p==="clues")return ["act",{title:"One word each",ms:2400}];
   if(p===prev&&p!=="climb")return null;
   if(["floor","handEnd","turnEnd","day"].includes(p)&&g!=="mafia")return null;
-  const s=h.scene(p);return s?["act",{eyebrow:s[1],title:String(s[0]).replace(/^\p{Extended_Pictographic}\s*/u,""),ms:1500}]:null;
+  const s=h.scene(p);return s?["act",{eyebrow:s[1],title:String(s[0]).replace(/^\p{Extended_Pictographic}\s*/u,""),ms:2400}]:null;
 }
 return {cine,kind:id=>M[id]&&M[id].kind,data:M};
 })();

@@ -151,9 +151,9 @@ function update(H,seg){
     if((fresh||Math.abs(far)>8)&&!reduce&&mode==="line"&&!out&&AV.isFamily(AV.norm(r.av,r.name))){
       const from=fresh?(x<50?x-64:x+64):was,run=!fresh&&Math.abs(far)>34,len=fresh?1500:Math.max(420,Math.abs(far)*(run?13:24)),av=AV.norm(r.av,r.name);
       clearTimeout(p.walk);if(p.strip)p.strip.remove();
-      const w=p.strip=mk("i",run?"av-run":"av-walk");w.style.backgroundImage=`url("${AV.src(av,run?(x>from?"run-r":"run-l"):"walk",true)}")`;
+      const w=p.strip=mk("i",run?"av-run":"av-walk");w.style.backgroundImage=`url("${AV.src(av,(run?"run-r run-l":"walk walk-l").split(" ")[x>from?0:1],true)}")`;
       p.root.classList.remove("enter","walking");p.root.append(w);p.walk=setTimeout(()=>{p.walk=0;w.remove();p.root.classList.remove("walking");st.removeProperty("--t")},len);
-      st.setProperty("--wf",run||x>from?1:-1);  /* Dot drew the run in both directions */
+      st.setProperty("--wf",1);  /* Dot drew the walk and the run in both directions */
       if(fresh){st.setProperty("--t","0ms");st.setProperty("--x",from+"%");st.setProperty("--s",sc.toFixed(3));st.setProperty("--y",y.toFixed(1)+"vh")}
       p.root.classList.add("walking");void p.root.offsetWidth;st.setProperty("--t",len+"ms");
     }

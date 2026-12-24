@@ -117,6 +117,12 @@ The opening plays once per visit, can be skipped, and is short on phones. People
 
 `tools/title-cards.js` paints the title cards in `tiles/` from Dot's character packs (kept in Drive). Give each card its own scene and poses nobody else is using. `tools/new-poses.py` cuts the action poses, the walk and the rooms from the same packs, and `tools/story-cast.py` cuts the figures that `episodes.js`, `tutorials.js` and `cast.js` name.
 
+`tools/dot-art.py <packs>` makes the pictures from Dot's December 24 packs. Everybody in the family has their own drawing for each direction, so never mirror them:
+- `avatars/<who>/`: `walk-l` (6 frames), and `stop`, `dash`, `hit`, `use` with `-r` and `-l`. `act()` in `games/run3d.js` picks the picture and the frame. `drive.webp` is the person at the wheel in Space Racer (4 from behind, 4 from the right; from in front the face card shows).
+- `games/art/`: the ten Run It Back bosses and four bots (drawn facing left only, so those are flipped when they face right), and six D&D dragons (waiting, breathing, giving up).
+- `worlds/story/`: the choice plates, The Chair's room and the close-ups. `saga-shots.js` lists them in `SHOT`, `FACES` (one person, nine states on one canvas) and `GROUP`.
+- New strips need hats too: `STRIPS="walk-l stop-r" python3 tools/editions/hats.py <hats> - - christmas` makes only those, and `MOVES` in `editions.js` lists them.
+
 ## Trips, levels, saving and upgrades
 
 - `tourney.js`: the family trip. Chances, votes on the way, scenes between stops. `H.tour` and `H.run` are explained at the top.
@@ -159,6 +165,9 @@ Every game is played until about three chances are gone, on a trip and in free p
 - `saga-branches.js`: eight realities ("channels"). Each has a look and its own voting rule.
 - `saga-more.js` and `saga-places.js`: time trips, side quests, wild answers. **To add more, write a new file that calls `GN_SAGA_ADD({time,quest,wild,ship,wrong,deal,secret,quick,talk,place,channel})`** and load it before `saga.js`.
 - `film.js` and `film.css`: the film camera for every cutscene. Each shot gets a camera move, a light that fits its feeling, and black bars. `toneOf`, `moveOf` and `beat` choose from a shot's `cue`, `mood`, `act` and words; set `tone`, `move` or `beat` on a shot to choose yourself. Once in a scene the picture and the sound go away right before the big moment (`beat`), then `GN_SAGA_STAGE.hit()` lands it. Trip scenes go wide, then cut to a face. Reduced motion keeps the light and drops the movement and the black.
+- `feel.js` and `feel.css`: what a decision feels like. Each question has a feeling (calm, stress, suspense, surprise, joy, sadness, frustration, awe, relief, comedy), from `feel` on the question or else from its words. Tense ones get a heartbeat with the edge of the screen breathing on the same beat, on the TV and quietly on phones, and it lets go when the choice is made. Ordinary votes have neither. Jump scares (`scare`) are off until the host turns them on, come once a night at most, and never inside a decision. The start card has "Feelings: full, gentle, still" and "Jump scares", and any phone can press "Calm the screen" during a tense question. Reduced motion means still.
+- `puppet.js`: bends one drawing so it breathes, looks around, blinks, talks and reacts. A new drawing needs a line in `RIG` (where the neck, eyes and mouth are) or it only breathes. The `<who>-close-mouth-…` drawings are real mouth shapes and take turns while somebody talks.
+- `saga-beds.js`: recorded story music, one bed for each feeling. The list is empty until Ennis approves a recording; until then the strings are made in code. Rules, so nothing clashes: D minor or F major, 92.3 beats a minute, the chords Dm, B flat, F, C, one a bar. Beds change into each other on the bar line and keep their place in the phrase. A game's own music in another key or tempo is silent while story music plays, and comes back after the last chord has rung out. Short story sounds are moved to the key of whatever is playing.
 - The music under a scene (`under`, `level`, `riser`, `cutoff`, `hit` in `saga-stage.js`) climbs from the first shot to the last, and turns up in the last seconds of a decision.
 - `saga-stage.js`: the story's sounds (made in code, plus `sfx.js`), effects on canvas, and the painted places.
 - `saga-rec.js`: records the TV tab to a file on that computer, and short voice clips from phones. Clips go to the TV only and are gone when it closes.

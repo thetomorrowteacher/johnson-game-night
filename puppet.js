@@ -26,7 +26,14 @@ const RIG={
  "essence-glasses-modes-03":[56,60,0,0,0,0,0,66.6,47.4,55],"essence-narrative-portraits-02":[43,44,43.5,24.6,54.5,22.5,4.5,51.6,32.6,40],"essence-narrative-portraits-04":[56,66,55,39.5,74,35,6,66,51,60],
  "essence-narrative-portraits-05":[22,60,16.3,36,0,0,5,10,52,62],"essence-narrative-portraits-06":[57,62,51.7,30,69.4,29.7,5.5,64.8,43.3,54],
  "sahab-cockpit-02":[50,140],"sahab-expressions-03":[51,64,41,36,65.5,36.5,9,56,50.5,60],"sahab-gaze-05":[50,140,37.5,45,85,36,14],"sahab-gaze-06":[60,80,75.5,39,0,0,8,94,53,72],
- "sahab-narrative-portraits-01":[35,45,25,26,43,33,6.5,31,39,44],"sahab-narrative-portraits-05":[42,70,28,39,0,0,8,16.5,53,64],"sahab-narrative-portraits-06":[52,66,38.5,29.5,63,32.2,7.5,47,43.5,58]};
+ "sahab-narrative-portraits-01":[35,45,25,26,43,33,6.5,31,39,44],"sahab-narrative-portraits-05":[42,70,28,39,0,0,8,16.5,53,64],"sahab-narrative-portraits-06":[52,66,38.5,29.5,63,32.2,7.5,47,43.5,58],
+ /* the close-ups: one place for everything in all nine drawings of a person */
+ "ennis-close":[54,62,46,35,62,33.7,5.5,54,50,59],"coral-close":[55,58,43.5,35,59,33,5.5,52.5,47,54],"essence-close":[54,62,45,39,62.5,39,5,54,51.5,59],"eden-close":[54,64,44,38,62,37,5.5,54,52.5,60],"sahab-close":[57,72,45.5,42.5,74,42,10.5],
+ "ennis-worried-big":[47,26,37,15.7,47.5,15,5.5,39,23,27],"coral-worried-big":[57,40,46,24.7,59,25,5,49.6,34.5,39],"essence-worried-big":[58,34,60,22,73,22,4,68,30.5,34],"eden-worried-big":[59.5,36,54,21,70,20,4.5,65,29,33],"sahab-worried-big":[34,43,17.5,24,39,25,7],
+ "ennis-shocked-big":[45,36,49,19,61,19,5,57,30.5,35],"essence-shocked-big":[49,44,32,26,50.5,25,5,41.5,37.5,42.5]};
+/* drawings with the eyes already closed don't blink */
+const SHUT=/-(blink|trying-not-to-laugh|sleepy)$/;
+const rigOf=f=>RIG[f]||RIG[(/^\w+-close(?=-)/.exec(f)||[])[0]]||null;
 
 /* ---------- the feelings ----------
    what moves: rot the head tips (degrees) · hx, hy the head goes sideways, down (percent) · sh shoulders up · lean toward us · sway the body
@@ -86,7 +93,7 @@ function texture(im){
   const k=im.src;let t=TEX.get(k);if(t){TEX.delete(k);TEX.set(k,t);return t}
   t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-  TEX.set(k,t);if(TEX.size>14){const [o,x]=TEX.entries().next().value;gl.deleteTexture(x);TEX.delete(o)}
+  TEX.set(k,t);if(TEX.size>20){const [o,x]=TEX.entries().next().value;gl.deleteTexture(x);TEX.delete(o)}
   return t;
 }
 
@@ -109,12 +116,17 @@ function cheek(im,r,who){
   out=out.map(v=>v/255);
   SKIN.set(k,out);return out;
 }
+/* Dot drew these faces with the mouth closed, half open and open, and with the eyes closed. So here the real drawings take turns instead of the net being bent */
+function frames(p,src,file){
+  p.fr=null;const m=/^(\w+)-close-(mouth-closed|neutral)$/.exec(file);if(!m)return;const fr={},one=(k,f)=>load(src.replace(file,m[1]+"-close-"+f)).then(i=>{fr[k]=i}).catch(()=>{});
+  Promise.all([one("shut","blink")].concat(m[2]==="neutral"?[]:[one("half","mouth-half"),one("open","mouth-open")])).then(()=>{if(clean(p.im.src)===file)p.fr=fr});
+}
 function on(img,o){
   o=o||{};if(reduce||!img||!setup())return null;
   const c=document.createElement("canvas"),g=c.getContext("2d");c.className="puppet";c.setAttribute("aria-hidden","true");
   const p={cv:c,im:null,rig:null,from:{},now:{hz:.24,br:1},name:"calm",t0:0,ph:Math.random()*6,blink:1.2+Math.random()*2.5,lag:0,vel:0,sayTill:0,seed:Math.random()*99,want:null,fill:false};
   NUM.forEach(k=>{if(p.now[k]==null)p.now[k]=0});
-  const wear=(im,file)=>{p.im=im;p.rig=RIG[clean(file)]||null;p.skin=cheek(im,p.rig,clean(file).split("-")[0]);const s=Math.min(1,1100/Math.max(im.naturalWidth,im.naturalHeight));/* small drawings are drawn bigger, so bending them stays smooth */const k=s<1?s:Math.min(1.7,1100/Math.max(im.naturalWidth,im.naturalHeight));c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k)};
+  const wear=(im,file)=>{p.im=im;c.classList.toggle("low",/-close-/.test(clean(file)));p.rig=rigOf(clean(file));p.shut=SHUT.test(clean(file));frames(p,im.src,clean(file));p.skin=cheek(im,p.rig,clean(file).split("-")[0]);const s=Math.min(1,1100/Math.max(im.naturalWidth,im.naturalHeight));/* small drawings are drawn bigger, so bending them stays smooth */const k=s<1?s:Math.min(1.7,1100/Math.max(im.naturalWidth,im.naturalHeight));c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k)};
   p.act=n=>{if(!ACT[n])n="calm";p.from=Object.assign({},p.now);p.name=n;p.t0=performance.now();return p};
   p.talk=s=>{p.sayTill=performance.now()+s*1000;return p};
   p.swap=(src,file)=>{load(src).then(im=>{p.want=[im,file]}).catch(()=>{});return p};
@@ -131,11 +143,14 @@ function on(img,o){
     p.blink-=dt;if(p.blink<-.2)p.blink=(q.wide>.6?2.8:q.shake>.2?.9:1.9)+Math.random()*2.8;const b=p.blink<0?Math.sin(Math.min(1,-p.blink/.2)*Math.PI):0,lid=Math.min(1,Math.max(q.lid,b*1.15));
     const W=c.width,H=c.height;if(cv.width<W||cv.height<H){cv.width=Math.max(cv.width,W);cv.height=Math.max(cv.height,H)}
     gl.viewport(0,cv.height-H,W,H);gl.enable(gl.SCISSOR_TEST);gl.scissor(0,cv.height-H,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-    gl.bindTexture(gl.TEXTURE_2D,texture(p.im));const D=Math.PI/180;
+    /* the mouth holds each shape for a moment, the way it does in a cartoon */
+    if(p.fr&&now-(p.mt||0)>85){p.mt=now;p.mo=say?syl>.55?"open":syl>.2?"half":"":""}
+    const pic=p.fr&&(p.fr[p.mo]||lid>.8&&p.fr.shut)||p.im,own=pic!==p.im,bend=p.fr&&p.fr.half?0:1;
+    gl.bindTexture(gl.TEXTURE_2D,texture(pic));const D=Math.PI/180;
     gl.uniform4f(U.n,r[0]/100,r[1]/100,W/H,0);gl.uniform4f(U.b,Math.sin(p.ph)*q.br,q.sh,q.lean,q.sway*.02+Math.sin(T*.43)*.003);gl.uniform4f(U.h,rot*D,(q.hx+gz*.35)/100+tr,q.hy/100+(say?-syl*.004:0)+tr*.6,drag*D);
-    gl.uniform4f(U.m,(r[7]||0)/100,(r[8]||0)/100,(r[9]||0)/100,r[9]?syl*.013:0);gl.uniform3f(U.k,p.fill?0:.02,p.fill?0:.04,p.fill?1:0);
+    gl.uniform4f(U.m,(r[7]||0)/100,(r[8]||0)/100,(r[9]||0)/100,r[9]?syl*.013*bend:0);gl.uniform3f(U.k,p.fill?0:.02,p.fill?0:.04,p.fill?1:0);
     gl.uniform4f(U.e,(r[2]||0)/100,(r[3]||0)/100,(r[4]||0)/100,(r[5]||0)/100);const gap=r[4]?Math.abs(r[4]-r[2]):99,off=r[4]&&r[7]?(r[7]-(r[2]+r[4])/2)/(gap/2):0,far=1-.38*Math.min(1,Math.abs(off)*1.6),ex=Math.min((r[6]||1)*1.12,gap*.47)/100;
-    gl.uniform1f(U.g,off*(r[4]-r[2])>=0?far:-far);gl.uniform4f(U.l,ex,ex*.66*W/H,r[6]&&p.skin?lid:0,q.wide);
+    gl.uniform1f(U.g,off*(r[4]-r[2])>=0?far:-far);gl.uniform4f(U.l,ex,ex*.66*W/H,r[6]&&p.skin&&!p.shut&&!(own&&pic===p.fr.shut)?lid:0,q.wide);
     gl.uniform3f(U.s,...(p.skin||[0,0,0]));gl.drawArrays(gl.TRIANGLES,0,count);g.clearRect(0,0,W,H);g.drawImage(cv,0,0,W,H,0,0,W,H);
   };
   p.id=clean(o.file||img.src);p.fill=!!o.fill;p.act(o.act||"calm");if(o.talk)p.talk(o.talk);

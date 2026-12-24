@@ -173,7 +173,7 @@ Everybody carries one thing for each kind of game: action (Run It Back), puzzles
 - **Research tokens** open somebody else's piece or a new shell for one you have. That changes the look, never the strength. A new player starts with one.
 - **Three places**: your quarters (what you carry), the Legacy Vault (finds, badges, the crew's gear, also on the TV from the home screen and the lobby) and the Simulation Chamber ("Try it").
 - Saved on the TV in the drawer `gear` (`save.js`). Pictures are Dot's: `tools/gear-art.py` makes `gear/*.webp`. Never flip or redraw them.
-- `node tools/run-check.js <stage> <players> <level> gear` plays Run It Back with tools in every hand. Leave off `gear` to compare.
+- `node tools/run-check.js <stage> 1,2,4 - gear` plays Run It Back with tools in every hand. Leave off `gear` to compare.
 
 ## Season mode: a tournament is an episode
 

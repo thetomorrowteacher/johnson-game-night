@@ -72,9 +72,9 @@ const tool=(w,slot)=>A?at(w,slot).tool:"";
 /* ---------- earning. Every reward says what it is, who got it and why ---------- */
 let fresh={},line=[];
 const got=(d,p,b,why)=>{const x=rec(d,p),first=!x.b[b];x.b[b]=(x.b[b]||0)+1;if(b==="research-unlock-token")x.tok++;(fresh[keyOf(p)]=fresh[keyOf(p)]||[]).push({b,why});return first};
-function find(d,id,why,people){if(d.a[id])return;d.a[id]={why,who:people.map(p=>p.name).slice(0,8)};line.push({img:"r-"+id,t:"Found: "+FINDS[id].name,s:why+" It's in the Legacy Vault, and everybody gets a research token."});people.forEach(p=>got(d,p,"research-unlock-token","The family found the "+FINDS[id].name+"."))}
+function find(d,id,why,people){if(d.a[id])return;d.a[id]={why,who:people.map(p=>p.name).slice(0,8)};line.push({img:"r-"+id,t:"Found: "+FINDS[id].name,s:why+" It's in the Legacy Vault, and everybody gets a research token."});people.forEach(p=>got(d,p,"research-unlock-token","The family found "+(/^The /.test(FINDS[id].name)?"":"the ")+FINDS[id].name+"."))}
 /* one line on the TV for each kind of reward, however many people got it; the usual ones only show on the phones */
-function tellAll(b,names,why){if(names.length)line.push({img:"r-"+b,t:(names.length>3?"Everybody":names.join(names.length===2?" and ":", "))+" got a "+BADGES[b].name,s:b==="research-unlock-token"?"Open something new under Your gear on your phone.":why})}
+function tellAll(b,names,why){if(names.length)line.push({img:"r-"+b,t:(names.length>3?"Everybody":names.join(names.length===2?" and ":", "))+" got "+(/^[AEIOU]/.test(BADGES[b].name)?"an ":"a ")+BADGES[b].name,s:b==="research-unlock-token"?"Open something new under Your gear on your phone.":why})}
 /* after every round. won: did the crew win, null when people played against each other. top: who scored the most. up: who went up a rank */
 function round(o){
   const H=A.H,people=H.roster.filter(p=>!p.cpu);if(!people.length)return;const d=all(),g=H.game,lv=H.level,game=(A.PLUG[g]&&A.PLUG[g].config||{}).name||(A.GAMES&&A.GAMES[g]||{}).name||"the game";fresh={};

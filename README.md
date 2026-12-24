@@ -113,6 +113,7 @@ The opening plays once per visit, can be skipped, and is short on phones. People
 ## Trips, levels, saving and upgrades
 
 - `tourney.js`: the family trip. Chances, votes on the way, scenes between stops. `H.tour` and `H.run` are explained at the top.
+- `lives.js` (`GN_LIVES`): chances for the games where people play against each other, one set per player or team.
 - `save.js` (`GN_SAVE`): the one place for lasting progress. Named drawers, a copy on the family's phones after every round. The round in play saves itself every 8 seconds through `freeze`/`thaw` in app.js.
 - `upgrades.js` (`GN_UP`): XP, ranks and upgrades. A game adds its own with `upgrades:[{id,icon,name,say,max}]`.
 - `go.js` (`GN_GO`): Skip, Next and votes on every phone. A step from a game's `auto()` that carries `next:"label"` puts that button on the phones.
@@ -127,6 +128,16 @@ The opening plays once per visit, can be skipped, and is short on phones. People
 - `beats.js` (`GN_BEATS`): cut-ins and surprise decisions inside a round. A game names its quiet phases with `quiet:["ready"]` and its own lines with `beats:{idle:[],lead:[],last:[]}`.
 - `FX.moment(name)` and `FX.place(id)` in `sfx.js`: the sounds for all of these, and what a world sounds like.
 - `side.js` (`GN_SIDE`, optional): `between({kind,i,n,game,won,hearts})` returns a promise and the trip waits for it.
+
+## Three chances
+
+Every game is played until about three chances are gone, on a trip and in free play. An Extra Heart upgrade adds one.
+
+- **The crew plays together** (Flaugin, Parrot, Tweakin, RuleBreakers, Trust No One, Locked In, Dungeons & Johnsons, Run It Back, Ride Out, Get It Together and the four story games): one shared count in `H.run.hearts`. A win costs nothing and leads to another level, with the same chances. Out of chances with a level beaten, the stop counts as done. With none beaten, the family is asked: three more, a mini game for one, or fly on. In a season the story asks (`GN_SAGA.out`).
+- A game that counts for itself has `tour:{own:true}`, keeps the count in `H.ext.lives`, and starts with `GN_TOUR.left(id)`. In Locked In the clock running out costs one and buys more time. In Dungeons & Johnsons it's the whole party going down.
+- **People play against each other**: everybody, or each team, has their own list in `H.ext.ch`. Spades: a missed bid. Talmbout It and the team race: the team that got less. Vibe Check: a guess off the colors. Run the Block: a lost duel. Switch It, the 3-point contest and Space Racer: the slower half. Chess RPG: the King goes down. H-O-R-S-E already has its letters. Whoever has the most chances left wins.
+- Stack and Secret Agenda keep the list in `H.run.ch`, from hand to hand (`HANDS` in `tourney.js`).
+- "How it ends" in a game's settings turns this off. On a trip, after `STAY` minutes on one game the next win ends the stop, and any phone can say "Fly on" after a win.
 
 ## Season mode: a tournament is an episode
 

@@ -439,7 +439,7 @@ const seasonName=n=>EP.SEASONS[part(n)];
 const elsewhere=()=>{const c=chan();return c.id!=="home"&&c.q.length&&G().step++%2===0?[one("cq:"+c.id,c.q),"Only in "+c.name]:[one("ship",EP.SHIP),"Meanwhile, on the ship"]};
 async function between(o){
   const g=open(),e=ep(),s=SC[e.t]||{},i=o.i,last=i===o.n-2,won=o.prev&&o.prev.won!==false,k="b"+i,short=season().short;g.did.open=1;g.noMini=false;
-  await once(k+"talk",()=>{if(!won)change(q=>{q.eyes++});return scene([won?{k:"title",eyebrow:"Stop "+(i+1)+" of "+o.n+" is ours",title:"One more "+e.piece,sub:o.prev&&o.prev.cleared>1?o.prev.cleared+" levels, with "+(o.prev.hearts===1?"1 chance":(o.prev.hearts||0)+" chances")+" left":"",ms:2400,cue:"reward"}:{k:"title",eyebrow:"Stop "+(i+1)+" of "+o.n,title:"That one got away",ms:2400,cue:"lose"},...talk(won?"won":"lost")],{game:o.prev&&o.prev.game})});
+  await once(k+"talk",()=>{if(!won)change(q=>{q.eyes++});return scene([won?{k:"title",eyebrow:"Stop "+(i+1)+" of "+o.n+" is ours",title:"One more "+e.piece,sub:o.prev&&o.prev.cleared>1?o.prev.cleared+" levels"+(o.prev.hearts>0?", with "+(o.prev.hearts===1?"1 chance":o.prev.hearts+" chances")+" left":" before the chances ran out"):"",ms:2400,cue:"reward"}:{k:"title",eyebrow:"Stop "+(i+1)+" of "+o.n,title:"That one got away",ms:2400,cue:"lose"},...talk(won?"won":"lost")],{game:o.prev&&o.prev.game})});
   /* The episode's own decisions go on the first and last breaks; the ones in between are somewhere else. */
   const q=i===0?e.q[1]:last?e.q[2]:null;
   await once(k+"q",async()=>{if(q)return decide(q,{id:k,eyebrow:e.t});const [x,by]=elsewhere();if(!short)await scene(talk(aboard()&&i%2?"friend":"ship"));return decide(x,{id:k,eyebrow:by})});

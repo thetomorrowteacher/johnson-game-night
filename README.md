@@ -124,6 +124,11 @@ The opening plays once per visit, can be skipped, and is short on phones. People
 
 `saga.js` (`GN_SAGA`) puts a story over a trip: cold open, decisions, time trips, side quests, reality splits, an ending and credits. Free play never uses it. `tourney.js` calls `begin`, `between` and `finale` and waits for their promises.
 
+- The year has 60 episodes. 1 to 52 are in `saga-episodes.js`; `saga-road.js` has the last season (53 to 60), where the vote after 53 picks one of three roads for 54 to 57, the crossroads after 13, 26 and 39, the long story, 12 endings, and `NEW`: the night each new game, mini game and boss first appears.
+- `saga-ways.js`: nights that start in the middle of the trouble, the ways into a game, and running out of chances. A choice opens the doors to the next games. The way in picks the level and what follows: quiet leads to a side quest, loud to the Chair's offer, odd to a jump through time. `GN_SAGA.out({i,game})` asks what to do when the chances are gone and gives `{do:"more"|"play"|"on"}`.
+- `saga-shots.js`: which close-up or medium shot fits a person and a mood (think, look, worry, shock, sure, smile). Never mirror one: the logos would flip.
+- Something the story hasn't reached yet is hidden: `GN_SAGA.found(id)`, `story:true` on the game or mini game. The lobby can open everything. Until a boss or mini game is built, ones we already have stand in under its name.
+- `node tools/story-map.js map.html` draws the flowchart of every route from these files. It gives everything away, so keep the output out of the repo.
 - `saga-episodes.js`: 52 episodes, plus quick questions per game (`QUICK`). `saga-scenes.js`: the middle of each episode. `saga-talk.js`: dialogue, places of the games, wrong turns, secret questions.
 - `saga-branches.js`: eight realities ("channels"). Each has a look and its own voting rule.
 - `saga-more.js` and `saga-places.js`: time trips, side quests, wild answers. **To add more, write a new file that calls `GN_SAGA_ADD({time,quest,wild,ship,wrong,deal,secret,quick,talk,place,channel})`** and load it before `saga.js`.

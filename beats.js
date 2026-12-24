@@ -30,7 +30,7 @@ function lean(who,mood,text,o){
 /* Sahab walks along the bottom of the screen like nothing is going on */
 function stroll(){if(quiet)return;clear();const b=mk("div","beat-cat"+(Math.random()<.5?" back":""));b.setAttribute("aria-hidden","true");const i=mk("i");i.style.backgroundImage="url(avatars/sahab/"+(b.classList.contains("back")?"run-l":"run-r")+".webp)";b.append(i);document.body.append(b);box=b;setTimeout(()=>{if(box===b)clear()},9000)}
 /* the Banneker crosses behind everything */
-function fly(){if(quiet)return;clear();const b=mk("div","beat-ship");b.setAttribute("aria-hidden","true");const i=mk("img");i.src="avatars/ship/"+["core","rover","transport"][Math.floor(Math.random()*3)]+".webp";i.alt="";b.append(i);document.body.append(b);box=b;A.sound("ship");setTimeout(()=>{if(box===b)clear()},4200)}
+function fly(){if(quiet)return;clear();const b=mk("div","beat-ship");b.setAttribute("aria-hidden","true");const i=mk("img");i.src=GN_EDITION.art("avatars/ship/"+["core","rover","transport"][Math.floor(Math.random()*3)]+".webp");i.alt="";b.append(i);document.body.append(b);box=b;A.sound("ship");setTimeout(()=>{if(box===b)clear()},4200)}
 const crew=()=>A.shuffle((A.H.roster||[]).map(p=>A.who(p)));
 
 /* ---------- events ---------- */

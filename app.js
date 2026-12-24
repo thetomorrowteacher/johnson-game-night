@@ -7,6 +7,7 @@
 "use strict";
 const SB_URL="https://hyxiagexyptzvetqjmnj.supabase.co";   // PFLX Applications project (gamenight_* tables)
 const SB_KEY="sb_publishable_BtN0DbvxdMjshCpuc7mS_g_izfzJJ5j";
+window.GN_FN=SB_URL+"/functions/v1/";   // for the scripts beside this one
 const SRV="pflx";   // rooms and seats saved before the server move are ignored
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false}}):null;
 const SITE=location.origin+location.pathname.replace(/index\.html$/,"");
@@ -1095,7 +1096,7 @@ function inRoster(pid){return !!H&&H.roster.some(r=>r.pid===pid)}
 function nameOf(pid){const r=H&&H.roster.find(x=>x.pid===pid);return r?r.name:(H&&H.names[pid])||"Someone"}
 function publicState(){
   const showSecret=H.phase==="result"||(H.phase==="guess"&&H.showWord);
-  return {code:H.code,game:H.game,epoch:H.epoch,phase:H.phase,round:H.round,roster:H.roster,order:H.order,voteRound:H.voteRound,rv:Object.keys(H.rv),again:H.tries>0,checks:H.game==="glitch"&&H.clock?Object.fromEntries(Object.entries(H.checks).map(([i,c])=>[i,{y:Object.values(c).filter(Boolean).length,n:Object.values(c).filter(v=>!v).length,by:Object.keys(c)}])):null,
+  return {ed:GN_EDITION.id(),code:H.code,game:H.game,epoch:H.epoch,phase:H.phase,round:H.round,roster:H.roster,order:H.order,voteRound:H.voteRound,rv:Object.keys(H.rv),again:H.tries>0,checks:H.game==="glitch"&&H.clock?Object.fromEntries(Object.entries(H.checks).map(([i,c])=>[i,{y:Object.values(c).filter(Boolean).length,n:Object.values(c).filter(v=>!v).length,by:Object.keys(c)}])):null,
     ready:Object.keys(H.ready),voted:Object.keys(H.votes),votedOut:H.voted,outcome:H.outcome,endsAt:H.endsAt,clock:clockPublic(),showWord:H.showWord,
     word:H.game==="flaugin"&&showSecret?H.word:null,fib:H.game==="flaugin"&&H.phase==="result"?H.fib:null,clown:H.game==="flaugin"&&H.phase==="result"?H.clown:null,hasClown:H.game==="flaugin"&&!!H.hasClown,
     leaks:H.game==="agenda"&&H.secret&&H.secret.leaks?H.secret.leaks.slice(0,H.leakN):null,lean:H.game==="agenda"&&H.phase==="talk"?leanCounts():null,
@@ -1108,7 +1109,7 @@ function publicState(){
     scores:H.roster.map(r=>[r.pid,H.scores[r.pid]||0])};
 }
 function broadcast(){if(ch&&H)ch.send({type:"broadcast",event:"state",payload:publicState()}).catch(()=>{})}
-function setPhase(p){const prev=H.phase;H.phase=p;if(TOUR&&p==="result")TOUR.settle();if(p==="result"&&H.saveId){if((saves()[H.game]||{}).id===H.saveId)putSave(H.game,null);H.saveId=null}if(p==="result"||p==="lobby")bank(p==="result");H.epoch=Math.max(Date.now(),(H.epoch||0)+1);H.rv={};if(p==="talk")H.checks={};H.lastSec=null;H.clock=newClock(buildSeq(H.game,p,H.order));H.endsAt=H.clock.endsAt;broadcast();renderHost();saveHost();Music.sync();if(mode==="host"){if(p==="result"&&SAVE){SAVE.flush();ch.send({type:"broadcast",event:"keep",payload:{x:SAVE.pack()}}).catch(()=>{})}phaseFx(p,prev);if(SAGA&&SAGA.phase&&seasonOn())SAGA.phase(H.game,p,H.round)}}
+function setPhase(p){const prev=H.phase;H.phase=p;if(TOUR&&p==="result")TOUR.settle();if(p==="result"&&H.saveId){if((saves()[H.game]||{}).id===H.saveId)putSave(H.game,null);H.saveId=null}if(p==="result")GN_EDITION.played();if(p==="result"||p==="lobby")bank(p==="result");H.epoch=Math.max(Date.now(),(H.epoch||0)+1);H.rv={};if(p==="talk")H.checks={};H.lastSec=null;H.clock=newClock(buildSeq(H.game,p,H.order));H.endsAt=H.clock.endsAt;broadcast();renderHost();saveHost();Music.sync();if(mode==="host"){if(p==="result"&&SAVE){SAVE.flush();ch.send({type:"broadcast",event:"keep",payload:{x:SAVE.pack()}}).catch(()=>{})}phaseFx(p,prev);if(SAGA&&SAGA.phase&&seasonOn())SAGA.phase(H.game,p,H.round)}}
 /* Switching games from the lobby. The last game's table (H.ext) means nothing to the next one. */
 function toLobby(g){dropAuto();H.level=null;H.twist=null;if(H.game!==g){H.ext=null;H.run=null}H.game=g;H.phase="lobby";H.epoch=Math.max(Date.now(),(H.epoch||0)+1)}
 function noteJoins(){
@@ -1775,6 +1776,7 @@ function paintMini(m){if(MINI&&P)MINI.phone(P.closed?null:m||null,d=>{if(ch&&P)c
 const notYet=s=>!!(s&&s.tour&&s.tour.t&&s.tour.t.open);
 function onState(s){
   if(!P||!s||s.code!==P.pin)return;
+  GN_EDITION.follow(s.ed);
   const prev=P.state;
   if(prev&&s.epoch<prev.epoch)return;
   if(prev&&(prev.round!==s.round||prev.game!==s.game)){P.first=null;P.final=null;P.myGuesses=[];P.vote=null}

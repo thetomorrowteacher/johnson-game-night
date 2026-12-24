@@ -146,7 +146,7 @@ function paint(box,kind){
   if(cv._k===kind)return;cv._k=kind;const w=cv.width=Math.min(960,Math.round(innerWidth/2)),h=cv.height=Math.round(w*innerHeight/innerWidth),g=cv.getContext("2d"),t0=performance.now();let last=0;
   const one=t=>{g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.clearRect(0,0,w,h);g.save();DRAW[kind](g,w,h,t);g.restore()};
   if(reduce)return one(kind==="tear"||kind==="tunnel"?3:1.4);
-  const f=now=>{if(!cv.isConnected||cv._k!==kind)return;if(now-last>32){last=now;one((now-t0)/1000)}requestAnimationFrame(f)};requestAnimationFrame(f);
+  const f=now=>{if(!cv.isConnected||cv._k!==kind)return;if(now-last>32){last=now;one(Math.max(0,now-t0)/1000)}requestAnimationFrame(f)};requestAnimationFrame(f);
 }
 /* ---------- somewhere else: a painted backdrop for every trip, made from the name and the year ----------
    Past: warm and dusty. Future: tall and lit. Another planet: two suns, floating land. A world that went differently: the picture is doubled.

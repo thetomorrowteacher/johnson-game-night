@@ -54,3 +54,23 @@ button.ct-card{cursor:pointer;min-height:64px}.ct-card p{margin:0;font-weight:70
 .hs-pad{display:grid;gap:12px;grid-template-columns:1fr 1fr}.hs-pad.n1{grid-template-columns:1fr}.hs-pad.n3 .hs-go:first-child{grid-column:1/-1}
 .hs-go{min-height:92px;border:0;border-radius:18px;background:var(--sky);color:#1c1a12;box-shadow:0 7px 0 #a87a00;display:flex;gap:12px;align-items:center;justify-content:center;font:800 1.2rem var(--body);cursor:pointer;touch-action:manipulation}.hs-go i{font-style:normal;font-size:2rem}.hs-go:active{transform:translateY(5px);box-shadow:0 2px 0 #a87a00}.hs-go:disabled{opacity:.45}
 @media (prefers-reduced-motion:no-preference){.hs-guard{transition:left .22s linear,top .22s linear}.hs-crew.hit{animation:soShake .4s 3}}
+
+/* ---------- Rush!: crepe paper and a sun that has to be talked into it ---------- */
+.ru-sky{--sun:0;position:relative;height:21vh;min-height:110px;border-radius:var(--r);overflow:hidden;background:linear-gradient(#0d0a3a,#3a1a7a 55%,#c8327a 85%,#ff9a3c)}
+.ru-sky svg{position:absolute;inset:0;width:100%;height:100%}.ru-sun{transform:translateY(calc((1 - var(--sun))*215px));transition:transform .5s linear}
+.ru-sky::after{content:"";position:absolute;inset:0;background:#0a0630;opacity:calc(.5 - var(--sun)*.5);pointer-events:none}
+.ru-band{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:14px;align-items:end}
+.ru-man{--v:0;display:grid;gap:6px;text-align:center;color:#fff;max-width:260px;width:100%;justify-self:center}.ru-man b{font-weight:800;line-height:1.1;font-size:clamp(.85rem,1.1vw,1.3rem)}.ru-man .gk-shot{border-bottom:9px solid;border-image:repeating-linear-gradient(90deg,#ff3d8b 0 14px,#ffd91f 14px 28px,#12c8b8 28px 42px,#ff7a1f 42px 56px) 9}
+.ru-man.star .gk-shot{box-shadow:0 0 0 5px #ffd91f,0 0 44px #ffd91f}.ru-man.off{opacity:.5}
+.ru-bar{display:block;height:12px;border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden}.ru-bar u{display:block;height:100%;width:100%;transform-origin:0 50%;transform:scaleX(var(--v));background:linear-gradient(90deg,#ff3d8b,#ffd91f);transition:transform .3s}
+.ru-road{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;color:#fff;font-weight:800;text-align:center}.ru-road li{padding:.45em .3em;border-radius:99px;background:rgba(10,6,48,.75);opacity:.75}.ru-road .on{background:#ffd91f;color:#200a3a;opacity:1}.ru-road .done{background:#008f8a;opacity:1}.ru-road .done::before{content:"✓ "}
+#ruSay{min-width:9em}#ruSay.hot{color:#ffd91f}
+.ru-pad{display:flex;flex-direction:column;gap:8px;height:calc(100dvh - 96px);max-height:820px;touch-action:none;user-select:none;-webkit-user-select:none}
+.ru-part{color:#fff;font-size:1.15rem}.ru-lane{flex:1;min-height:180px;width:100%;border-radius:16px;background:rgba(10,6,48,.78);display:block}
+.ru-hit{margin:0;min-height:1.4em;text-align:center;font-weight:800;font-size:1.15rem;color:#fff}.ru-hit.great{color:#ffe45c}.ru-hit.good{color:#a8fff2}.ru-hit.miss{color:#ffb3c8}
+.ru-keys{display:grid;gap:12px;grid-template-columns:1fr 1fr}.ru-keys.n1{grid-template-columns:1fr}
+.ru-key{height:23vh;min-height:120px;border:0;border-radius:24px;background:#ffd91f;color:#200a3a;box-shadow:0 8px 0 #b98f00;display:grid;place-content:center;gap:4px;font:800 1.1rem var(--body);touch-action:none;cursor:pointer}.ru-key.k1{background:#ff5fa2;box-shadow:0 8px 0 #a81f5a}.ru-key i{font-style:normal;font-size:2.3rem;line-height:1}.ru-key:active{transform:translateY(6px);box-shadow:0 2px 0 #7a4a00}
+@media (prefers-reduced-motion:no-preference){.ru-man .gk-shot{animation:ruStep calc(var(--beat)*2) var(--off) ease-in-out infinite}.ru-man:nth-child(even) .gk-shot{animation-direction:reverse}.ru-man.off .gk-shot{animation-play-state:paused}}
+@keyframes ruStep{0%,100%{transform:rotate(-2deg) translateY(0)}25%{transform:translateY(-7px)}50%{transform:rotate(2deg) translateY(0)}75%{transform:translateY(-7px)}}
+/* shared TV sizes */
+.tv #vHost .so-top .timer:not(.hurry){color:var(--on-bg)}

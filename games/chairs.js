@@ -119,9 +119,9 @@ function renderHost(main,side){
   }
   if(h.phase==="result"){
     const won=x.lives>0,best=Math.max(...Object.values(x.score)),top=Object.keys(x.score).filter(i=>x.score[i]===best)[0];if(!won){const g=goal(x);x.pos=g.slice()}
-    main.append(el("p",{class:"verdict "+(won?"win":"lose"),text:won?"Nobody's missing":"The candles are out"}),el("p",{class:"reveal-line",text:won?"Nine chairs, nine people, and somebody already asking who made the pie.":"They would have sat like this. You were close enough to smell the pie."}),table(x,true),
-      el("div",{class:"hs-two"},Q.shot(top,won?"win":"lose","med",K.nameOf(top)),el("div",{class:"panel"},el("h3",{text:S.name}),el("ul",{class:"turn-log"},...x.done.map((d,i)=>el("li",{class:d.ok?"k-got":"k-buzz"},el("span",{text:COURSE[i]}),el("b",{text:d.ok?"✓ "+(d.wrong?d.wrong+" wrong "+(d.wrong===1?"check":"checks"):"first try"):"✗ dark"})))))));
-    const sb=K.scoreboard();sb.append(el("p",{class:"sub",style:"font-size:.82rem",text:"+1 each for every course, +1 more with no wrong checks, +1 for whoever seated the most people, +2 each for the whole supper."}));side.append(sb);const l=Q.lesson(ID);if(l)side.append(l);K.resultFooter(main);
+    main.append(el("p",{class:"verdict "+(won?"win":"lose"),text:won?"Nobody's missing":"The candles are out"}),el("p",{class:"reveal-line",text:won?"Nine chairs, nine people, and somebody already asking who made the pie.":"They would have sat like this. You were close enough to smell the pie."}),el("div",{class:"hs-two"},Q.shot(top,won?"win":"lose","med",K.nameOf(top)),table(x,true)));
+    const log=el("div",{class:"panel"},el("h3",{text:S.name}),el("ul",{class:"turn-log"},...x.done.map((d,i)=>el("li",{class:d.ok?"k-got":"k-buzz"},el("span",{text:COURSE[i]}),el("b",{text:d.ok?"✓ "+(d.wrong?d.wrong+" wrong "+(d.wrong===1?"check":"checks"):"first try"):"✗ dark"})))));
+    const sb=K.scoreboard();sb.append(el("p",{class:"sub",style:"font-size:.82rem",text:"+1 each for every course, +1 more with no wrong checks, +1 for whoever seated the most people, +2 each for the whole supper."}));side.append(sb,log);const l=Q.lesson(ID);if(l)side.append(l);K.resultFooter(main);
   }
 }
 

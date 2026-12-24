@@ -20,13 +20,14 @@ const places=[
 const near=(c,d)=>{const x=c%W,y=Math.floor(c/W);if(d==="u")return y?c-W:-1;if(d==="d")return y<H-1?c+W:-1;if(d==="l")return x?c-1:-1;return x<W-1?c+1:-1};
 const DIR=["u","d","l","r"];
 const at=(g,t)=>g.path[((t%g.path.length)+g.path.length)%g.path.length];
-/* Is there a way? One step for every step the guards take, which is slower than people really are. */
-function solve(m){
+/* Is there a way? One step for every step the guards take, which is slower than people really are.
+   still = the guards wait when the crew waits (the piano), so standing still is no way past them. */
+function solve(m,still){
   const P=12,wall=new Set(m.walls.concat(m.traps)),all=(1<<m.keys.length)-1,seen=new Set(),q=[[m.start,0,0]];
   const bad=(c,t)=>m.guards.some(g=>at(g,t)===c);
   for(let i=0;i<q.length;i++){
     const [c,t,k]=q[i];if(c===m.exit)return true;
-    for(const d of [...DIR,"w"]){
+    for(const d of still?DIR:[...DIR,"w"]){
       const n=d==="w"?c:near(c,d);if(n<0||wall.has(n)||n===m.door&&k!==all||bad(n,t+1)||bad(n,t))continue;
       const ki=m.keys.indexOf(n),nk=ki>=0?k|1<<ki:k,id=n+"|"+(t+1)%P+"|"+nk;if(seen.has(id))continue;seen.add(id);q.push([n,(t+1)%P,nk]);
     }
@@ -52,7 +53,7 @@ function room(seed,k,place){
     const spots=[...all].filter(c=>c!==m.start&&c!==m.exit&&c!==m.door&&!m.keys.includes(c)&&far(c,m.start)>1&&!m.guards.some(o=>o.path.includes(c)));
     for(let i=0;i<2+k&&spots.length>5;i++)m.traps.push(take(spots));
     for(let i=0;i<3&&spots.length;i++)m.crumbs.push(take(spots));
-    if(solve(m))return m;
+    if(solve(m,/hush/.test(place.twist||"")))return m;
   }
   return null;
 }

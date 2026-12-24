@@ -108,5 +108,5 @@ button.nc-seat{cursor:pointer;touch-action:manipulation}.nc-seat.s0{grid-area:1/
 .hs-board:has(.hs-crew.hit) .hs-guard{z-index:5}.hs-board:has(.hs-crew.hit) .hs-crew{opacity:.75}
 .nc-candle{bottom:26%;height:calc(8px + var(--wax)*4.2vh);translate:0;z-index:2}
 /* score screens carry a verdict, a picture and a button as well, so the big picture gives some room back */
-@media (min-width:860px){.tv .verdict~.nc-table{width:min(100%,58vh);margin-inline:auto}.tv .verdict~.nc-table .nc-seat b{font-size:.68rem}.tv .verdict~.nc-table .nc-side{display:none}.tv .verdict~.nc-table~.hs-two,.tv .verdict~.ru-sky~.hs-two{grid-template-columns:minmax(0,23vh) minmax(0,1fr)}.tv .verdict~.hs-two{grid-template-columns:minmax(0,36vh) minmax(0,1fr)}}
+@media (min-width:860px){.tv .hs-two .nc-table .nc-seat b{font-size:.74rem}.tv .hs-two .nc-table .nc-side{display:none}.tv .verdict~.ru-sky~.hs-two{grid-template-columns:minmax(0,23vh) minmax(0,1fr)}.tv .verdict~.hs-two{grid-template-columns:minmax(0,36vh) minmax(0,1fr)}}
 .nc-table.tv:not(:has(.nc-seat b)) .nc-cloth{margin-block:14.5%}

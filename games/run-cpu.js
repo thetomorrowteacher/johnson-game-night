@@ -11,7 +11,7 @@ function ahead(S){
   if(memo.S===S&&memo.t===S.t)return memo.dyn;const dyn=[],d=S.cat.mode==="board"&&S.cat.deck,v=d&&S.cat.go?S.cat.v:0;
   for(let k=0;k<=N;k++){const t=S.t+k*H,f=[];
     for(const m of S.movers){const [x,y]=R.moverAt(m,t),q=k?dyn[k-1].find(o=>o.src===m):m;f.push({src:m,k:"mover",x,y,w:m.w,h:.5,dx:k?x-q.x:m.dx,dy:k?y-q.y:m.dy})}
-    for(const s of S.thin){const gone=s.gone?s.use+k*H<3.6:s.crumble&&s.use&&s.use+k*H>.85;if(!gone&&R.beatOn(s,t))f.push(s)}
+    for(const s of S.thin){const gone=s.gone?s.use+k*H<3.6:s.crumble&&s.use&&s.use+k*H>S.crumb;if(!gone&&R.beatOn(s,t))f.push(s)}
     for(const s of S.steps)if(s.t>k*H)f.push(s);if(d)f.push({src:d,k:"board",x:d.x+v*k*H,y:d.y,w:d.w,h:.4,dx:v*H,dy:0});dyn.push(f)}
   memo={S,t:S.t,dyn};return dyn;
 }
@@ -26,7 +26,7 @@ function think(S,pid,m){
   if(me.plan){const [x,at,hold,stop]=me.plan,u=S.t-me.at;me.x=stop&&u>stop?0:x;if(at==null){me.h=0}else if(at<0){me.h=1}else{if(u>=at&&!me.did){me.did=1;me.j++}me.h=u>=at&&u<at+hold?1:0}}
   return out(me);
 }
-const out=me=>({x:me.x,h:me.h,j:me.j,p:me.p,g:me.g||0});
+const out=me=>({x:me.x,h:me.h,j:me.j,p:me.p,g:me.g||0,s:me.s||0});
 function plan(S,p,me){
   const dyn=ahead(S),A=S.A,b=S.boss,cat=S.cat,crew=S.on(),people=crew.filter(q=>!(S.cpus&&S.cpus[q.pid])),lead=people.length?Math.max(...people.map(q=>q.x)):null;
   /* where to be */
@@ -56,10 +56,10 @@ function plan(S,p,me){
       if(S.touches(q,t+H)&&p.inv<u)return -200+u*20;
       if(cat.mode==="pad"&&cat.set&&near(q.x,cat.x,.95)&&q.vy<=0&&near(q.y,cat.y+.35,.5)){if(hop)return 60-Math.abs(q.x-cat.x);q.vy=21.5*Math.sqrt(S.G);q.on=null}
       for(const g of S.springs)if(near(q.x,g.x,1.15)&&q.vy<=0&&near(q.y,g.y+.4,.5)){q.vy=g.v*Math.sqrt(S.G);q.up=0;q.on=null;q.y=g.y+.75}
-      for(const o of bots){const sp=o.k==="spike"?1.1:o.k==="crawl"?1.5*(S.chill?.7:1):o.k==="hop"&&o.y>o.y0+.05?2.5:o.k==="scrap"?1:0;let bx=o.x+o.v*sp*u,by=o.y;if(sp&&o.k!=="scrap"){const w=o.b-o.a;if(bx<o.a)bx=Math.min(o.b,2*o.a-bx);if(bx>o.b)bx=Math.max(o.a,2*o.b-bx)}
+      for(const o of bots){const sp=S.calm>0&&o.k!=="scrap"?0:o.k==="spike"?1.1*S.pace:o.k==="crawl"?1.5*S.pace:o.k==="hop"&&o.y>o.y0+.05?2.5:o.k==="scrap"?1:0;let bx=o.x+o.v*sp*u,by=o.y;if(sp&&o.k!=="scrap"){const w=o.b-o.a;if(bx<o.a)bx=Math.min(o.b,2*o.a-bx);if(bx>o.b)bx=Math.max(o.a,2*o.b-bx)}
         if(o.k==="fly"){by=o.y0+Math.sin((o.t+u)*1.9)*(S.chill?.6:1.1);bx=o.a+Math.sin((o.t+u)*.8)*1.3}if(o.k==="scrap"){let v=o.vy,y=o.y;for(let z=0;z<k;z+=2){v-=26/30;y+=v/30;if(y<o.y0){y=o.y0;v=Math.abs(v)>4?-v*.7:0}}by=y}
         if(!near(bx,q.x,1)||q.y>by+1.05||q.y+1.5<by+.05)continue;if(o.k!=="spike"&&o.k!=="scrap"&&q.vy<-.5&&q.y>by+.35){return 26+(q.x-p.x)*.4*Math.sign(goal-p.x)+s}if(p.inv<u)return -120+u*20}
-      if(b){const run=b.mode==="charge",cx=run?b.cx-b.side*(9.5+b.q)*(S.chill?.85:1)*Math.max(0,u-Math.max(0,(b.q?S.chill?.88:.76:S.chill?1.15:1)-b.t)):b.cx+vx*u,cy=Math.max(A.y,b.cy+vy*u);
+      if(b){const run=b.mode==="charge",cx=run?b.cx-b.side*(9.5+b.q)*(S.chill?.85:1)*S.rush*Math.max(0,u-Math.max(0,(b.q?S.fast1:S.fast0)-b.t)):b.cx+vx*u,cy=Math.max(A.y,b.cy+vy*u);
         if(weak&&S.t>me.shy&&near(weak.x,q.x,weak.r+.2)&&q.vy<-.5&&q.y>weak.y+weak.h-1&&q.y<weak.y+weak.h+.1)return 90-u*8;
         if((b.hits||run&&(q.x-cx)*b.side<.3)&&near(cx,q.x,dw+.35)&&q.y<cy+dh&&q.y+1.5>cy){if(q.vy<-.5&&q.y>cy+dh-.8)return 6;return -160+u*20}
         if(flee!=null&&near(flee,q.x,dw+1.1))s-=.12;if(S.pull&&q.x>A.teeth-1)return -150+u*20}
@@ -78,10 +78,13 @@ function plan(S,p,me){
   me.plan=best;me.at=S.t;me.did=0;me.score=bs;
   /* powers: to get out of trouble, on bots that can't be stomped, and on an open boss */
   if(p.cd<=0){const spike=bots.find(o=>o.k!=="fly"&&near(o.y,p.y,1.2)&&(o.x-p.x)*p.face>0&&near(o.x,p.x,p.power==="ball"?7:3.2)),at=weak&&(weak.x-p.x)*p.face>0&&near(weak.x,p.x,p.power==="ball"?7:3.4)&&near(weak.y,p.y,1.5);
-    if(bs<-60&&(p.power==="shield"||p.power==="build"&&!p.on&&p.vy<0)||spike&&(p.power==="smash"&&p.on||p.power==="ball"||p.power==="shield"&&near(spike.x,p.x,2))||at&&S.t>me.shy&&(p.power==="smash"&&p.on||p.power==="ball"))me.p++}
+    if(bs<-60&&(p.power==="shield"||p.power==="build"&&!p.on&&p.vy<0&&(!b||p.y<A.y+6))||spike&&(p.power==="smash"&&p.on||p.power==="ball"||p.power==="shield"&&near(spike.x,p.x,2))||at&&S.t>me.shy&&(p.power==="smash"&&p.on||p.power==="ball"))me.p++}
   /* the thing they carry, once a gate: to get out of trouble, to pop a friend, or on something in the way */
   else if(p.g&&S.t>(me.gt||0)){const q=p.tool,hit=bots.some(o=>o.k!=="fly"&&near(o.y,p.y,1.2)&&(o.x-p.x)*p.face>0&&near(o.x,p.x,6))||weak&&S.t>me.shy&&(weak.x-p.x)*p.face>0&&near(weak.x,p.x,7)&&near(weak.y,p.y,1.5);
-    if(bs<-60&&(q==="shield"||q==="step"&&!p.on&&p.vy<0)||q==="ball"&&hit||q==="recover"&&S.up().some(o=>o.st==="bub"&&o.bt>.8&&Math.hypot(o.x-p.x,o.y-p.y)<7)){me.g=(me.g||0)+1;me.gt=S.t+.5}}
+    if(bs<-60&&(q==="shield"||q==="step"&&!p.on&&p.vy<0&&(!b||p.y<A.y+6))||q==="ball"&&hit||q==="recover"&&S.up().some(o=>o.st==="bub"&&o.bt>.8&&Math.hypot(o.x-p.x,o.y-p.y)<7)){me.g=(me.g||0)+1;me.gt=S.t+.5}}
+  /* the special move: when the boss is up and swinging, when friends are down, or when the road ahead is full. A moment later than a person would */
+  if(p.mt>=1&&S.t>(me.st||0)){if(!me.full)me.full=S.t;const busy=bots.filter(o=>near(o.x,p.x,10)).length;
+    if(S.t-me.full>1.5+pid0(p)%4*2&&(b?b.hp>0&&!b.open&&b.mode!=="enter"&&b.t>.4:busy>1||S.up().filter(o=>o.st==="bub").length>1||S.t-me.full>25)){me.s=(me.s||0)+1;me.full=0;me.st=S.t+4}}
   if(p.bossCd>.4&&people.length)me.shy=S.t+3;
 }
 const pid0=p=>{let n=0;for(const c of p.pid)n+=c.charCodeAt(0);return n};

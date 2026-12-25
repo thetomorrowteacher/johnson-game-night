@@ -1,7 +1,7 @@
 /* Plays every stage of Run It Back with computer players and no screen:  node tools/run-check.js [stage] [crew sizes, like 1,2,4] [v: say where they got hit] [gear: everybody carries something from gear.js]
    A stage passes when the crew reaches the boss and beats it with chances left. */
 global.window=global;const p=f=>require("path").join(__dirname,"../games",f);
-["run-stages.js","run-more.js","run-sim.js","run-cpu.js"].forEach(f=>require(p(f)));
+["run-stages.js","run-more.js","run-moves.js","run-sim.js","run-cpu.js"].forEach(f=>require(p(f)));
 const only=process.argv[2]&&process.argv[2]!=="all"?process.argv[2]:null,sizes=(process.argv[3]||"1,2,4").split(",").map(Number),loud=process.argv[4]==="v",TOOL=process.argv.includes("gear")?["shield","step","ball","recover"]:null;let bad=0;
 for(const st of GN_STAGES.LIST){if(only&&st.id!==only)continue;
   for(const n of sizes)for(const chill of [true,false]){

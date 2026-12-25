@@ -5,7 +5,7 @@
    so the picture glides whatever the TV's refresh rate is. */
 window.GN_RUN=(function(){
 "use strict";
-const ST=window.GN_STAGES,CAP=8,RUN=7.6,JUMP=13.6,HW=.32,TALL=1.5,LIVES=3;
+const ST=window.GN_STAGES,MV=window.GN_MOVES,CAP=8,RUN=7.6,JUMP=13.6,HW=.32,TALL=1.5,LIVES=3;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),near=(a,b,d)=>Math.abs(a-b)<d;
 const POWERS={
   build:{name:"Drop a Step",say:"Makes a glowing step. In the air it lands right under your feet.",cd:3.2,c:"#ffd23a"},
@@ -24,31 +24,44 @@ const moverAt=(m,t)=>{const a=(1-Math.cos(t/m.T*Math.PI*2))/2;return [m.x0+m.ax*
 function make(o){
   const stage=ST.get(o.stage),L=stage.L,A=L.arena,G=L.grav||stage.grav||1,DEF=stage.boss,MAX=o.lives||LIVES,U=(p,k)=>((o.ups||{})[p.pid]||{})[k]||0;
   const S={t:0,ev:[],stage,L,A,G,players:{},order:o.order.slice(),bots:[],balls:[],steps:[],stars:[],haz:[],recs:L.recs.map(r=>({x:r[0],y:r[1]})),gate:0,cam:{x:6,y:1,hw:12,vx:0,vy:0,vw:0},boost:0,wipes:0,lives:MAX,max:MAX,over:false,boss:null,won:0,done:false,chill:!!o.chill,magnet:!!o.magnet,shake:0,wind:0,pull:0};
-  o.order.forEach((pid,i)=>{S.players[pid]={pid,power:o.power[pid]||"build",tool:(o.tool||{})[pid]||"",g:0,rush:0,st:i<CAP?"on":"bench",x:1.5+(i%CAP)*.9,y:0,vx:0,vy:0,face:1,on:null,coy:0,buf:0,cd:0,shield:0,smash:0,inv:1.5,rec:0,bops:0,saves:0,oops:0,time:0,bt:0,bossCd:0,run:0,safe:[1.5,0],in:{x:0,h:0,j:0,p:0},sj:0,sp:0,sg:0};refresh(S.players[pid])});
+  /* The further along the thirty-two stages, the harder: quicker bots and bosses, tougher bosses, floors that crumble sooner, less time to get your breath back.
+     The first stages are gentler than the middle ones, and the last ones ask for everything. */
+  const n=ST.LIST.indexOf(stage),far=S.far=o.far==null?n<0?.5:n/(ST.LIST.length-1):o.far,ramp=(a,b)=>a+(b-a)*far;
+  S.pace=ramp(.75,1.45)*(S.chill?.7:1);S.crumb=ramp(1.1,.62);S.fast0=(S.chill?1.15:1)*ramp(1.15,.84);S.fast1=(S.chill?.88:.76)*ramp(1.12,.86);S.rush=ramp(.92,1.2);S.fill=ramp(1,.62);S.breath=ramp(1.25,.7);
+  o.order.forEach((pid,i)=>{S.players[pid]={pid,mt:0,ss:0,show:0,move:MV.of((o.move||{})[pid]),power:o.power[pid]||"build",tool:(o.tool||{})[pid]||"",g:0,rush:0,st:i<CAP?"on":"bench",x:1.5+(i%CAP)*.9,y:0,vx:0,vy:0,face:1,on:null,coy:0,buf:0,cd:0,shield:0,smash:0,inv:1.5,rec:0,bops:0,saves:0,oops:0,time:0,bt:0,bossCd:0,run:0,safe:[1.5,0],in:{x:0,h:0,j:0,p:0,s:0},sj:0,sp:0,sg:0};refresh(S.players[pid])});
   /* upgrades people earned: skin (hits you shrug off until the next gate), dbl (a second jump), quick (powers), pop (bubbles), cat (Sahab's stars) */
   function refresh(p){p.g=p.tool?1:0;p.skin=U(p,"tough");p.dj=U(p,"double")}
   const P=S.players,all=()=>S.order.map(p=>P[p]),on=()=>all().filter(p=>p.st==="on"),up=()=>all().filter(p=>p.st!=="bench"),bench=()=>all().filter(p=>p.st==="bench");
   const ev=(k,x,y,pid)=>S.ev.push([k,x,y,pid]);
   L.bots.forEach(([k,x,y,a,b])=>S.bots.push({k,x,y,y0:y,a:a==null?x:a,b:b==null?x:b,v:-1,t:x%3,vy:0}));
+  /* later stages have more bots on the same ground: on the wide floors, never next to a gate, a jet, a spring or another bot, and never where people land */
+  {const want=Math.round(far*14),clear=x=>x>16&&x<L.end-5&&!L.gates.some(g=>near(g,x,5))&&![...L.jets,...L.springs,...L.pads,...L.bars].some(q=>near(q.x,x,(q.r||0)+3.5))&&!L.boards.some(q=>x>q.x0-7&&x<q.x1+5)&&!L.springs.some(q=>x>q.x&&x<q.x+15)&&!S.bots.some(b=>near(b.x,x,5)),at=[];
+    L.solids.forEach(q=>{if(q.k==="ground")for(let x=q.x+7;x<q.x+q.w-3;x+=2)if(clear(x))at.push([x,q])});
+    for(let i=0,k=0;i<want&&at.length;k++){const j=Math.floor((i+.5)/want*at.length),[x,q]=at.splice(Math.min(j,at.length-1),1)[0];if(!clear(x)){if(k>90)break;continue}const kind=["crawl","fly","hop",far>.4?"spike":"crawl"][i++%4];S.bots.push({k:kind,x,y:q.y+(kind==="fly"?1.9:0),y0:q.y+(kind==="fly"?1.9:0),a:Math.max(q.x+4.4,x-2.6),b:Math.min(q.x+q.w-.8,x+2.6),v:-1,t:x%3,vy:0})}}
   const movers=S.movers=L.movers.map(m=>({...m,k:"mover",x0:m.x,y0:m.y,h:.5,dx:0,dy:0})),thin=S.thin=L.thin.map(s=>({...s,y0:s.y,use:0,gone:0,dy:0}));
   const springs=S.springs=L.springs.map(s=>({...s,hit:0})),cat=S.cat={x:0,y:0,mode:"follow",t:0,nap:false,next:20,spring:0,face:1,dx:0,dy:0,vx:0};
+  Object.assign(cat,{form:"",ft:0,lives:0,turn:Math.max(0,n)});S.calm=0;S.fx=[];
   const inShield=(x,y)=>on().some(p=>p.shield>0&&Math.hypot(p.x-x,p.y+.7-y)<2.8);
+  /* what charges a special move */
+  const earn=(p,k)=>{if(p&&p.st!=="bench"&&!(p.show>0)){const was=p.mt;p.mt=Math.min(1,p.mt+k*S.fill);if(was<1&&p.mt>=1)ev("ready",p.x,p.y,p.pid)}};
   const front=()=>on().reduce((a,p)=>!a||p.x>a.x?p:a,null);
 
   /* fallen too far below the last solid ground to get back */
   const low=p=>p.y<=Math.max(-6,p.safe[1]-9);
   function hurt(p,free){
     if(p.st!=="on"||!free&&!low(p)&&(p.inv>0||inShield(p.x,p.y+.7)))return;
+    if(!free&&cat.form==="lives"&&cat.lives>0){cat.lives--;if(low(p)){const q=p.safe;drop(p,q[0],q[1])}else{p.vy=9;p.vx=-p.face*5;p.on=null;p.up=0}p.inv=1.8;ev("nine",p.x,p.y+.8,p.pid);if(!cat.lives)cat.ft=Math.min(cat.ft,.6);return}
     if(!free&&!low(p)&&p.skin>0){p.skin--;p.inv=1.6;p.vy=8;p.vx=-p.face*6;p.on=null;p.up=0;ev("tough",p.x,p.y+.8,p.pid);return}
     const fell=low(p);p.st="bub";p.bt=0;p.vx=p.vy=0;p.on=null;p.shield=p.smash=p.rush=0;p.slam=0;p.y=Math.max(p.y,p.safe[1]-4);
     if(!free){p.oops++;if(!S.chill)p.rec=Math.max(0,p.rec-3);S.shake=.3}
     ev(free?"left":fell?"fall":"hurt",p.x,p.y,p.pid);
   }
-  function drop(p,x,y){p.st="on";p.x=x;p.y=y+.05;p.vx=0;p.vy=5;p.inv=2;p.on=null;p.bt=0;p.still=.4;p.lx=p.x;p.ly=p.y}
+  function drop(p,x,y){p.st="on";p.x=x;p.y=y+.05;p.vx=0;p.vy=5;p.inv=2*S.breath;p.on=null;p.bt=0;p.still=.4;p.lx=p.x;p.ly=p.y}
   function spot(p){const f=front();return f?f.safe:p.safe}
-  function swap(outP,inP){const s=outP.st==="on"&&outP.on&&outP.on.k==="ground"?[outP.x,outP.y]:spot(outP);outP.st="bench";outP.on=null;S.order.splice(S.order.indexOf(outP.pid),1);S.order.push(outP.pid);inP.sj=inP.in.j;inP.sp=inP.in.p;inP.sg=inP.in.g||0;drop(inP,s[0],s[1]);ev("tag",s[0],s[1],inP.pid)}
-  function breakBot(b,p,how){b.dead=1;if(p&&how!=="shield")p.bops++;ev("break",b.x,b.y+.5,p&&p.pid)}
-  function hitBoss(p,x,y){const b=S.boss;if(!b||!b.open||b.hp<=0||p.bossCd>0)return false;p.bossCd=.5;p.bops++;b.hp--;b.flash=.2;S.shake=.3;ev("bosshit",x,y,p.pid);if(easy()&&!b.half&&b.hp>0&&b.hp<=b.max/2){b.half=1;if(S.lives<MAX){S.lives++;ev("heart",x,y)}}if(b.hp<=0){b.mode="dead";b.open=0;b.t=0;b.fakes=null;S.won=S.t;S.balls=[];S.haz=[];S.wind=S.pull=0;S.bots.forEach(q=>{if(q.k==="scrap"&&!q.dead)breakBot(q)});ev("bossdown",b.cx,A.y+3)}else if(--b.take<=0)go("think");return true}
+  function swap(outP,inP){const s=outP.st==="on"&&outP.on&&outP.on.k==="ground"?[outP.x,outP.y]:spot(outP);outP.st="bench";outP.on=null;S.order.splice(S.order.indexOf(outP.pid),1);S.order.push(outP.pid);inP.sj=inP.in.j;inP.sp=inP.in.p;inP.sg=inP.in.g||0;inP.ss=inP.in.s||0;drop(inP,s[0],s[1]);ev("tag",s[0],s[1],inP.pid)}
+  function breakBot(b,p,how){b.dead=1;if(p&&how!=="shield"){p.bops++;earn(p,how==="move"?0:.09)}ev("break",b.x,b.y+.5,p&&p.pid)}
+  function hitBoss(p,x,y){const b=S.boss;if(!b||!b.open||b.hp<=0||p.bossCd>0)return false;p.bossCd=.5;p.bops++;earn(p,.13);hitFor(p,x,y,1);return true}
+  function hitFor(p,x,y,n){const b=S.boss;b.hp=Math.max(0,b.hp-n);b.flash=.2;S.shake=.3;ev("bosshit",x,y,p.pid);if(easy()&&!b.half&&b.hp>0&&b.hp<=b.max/2){b.half=1;if(S.lives<MAX){S.lives++;ev("heart",x,y)}}if(b.hp<=0){b.mode="dead";b.open=0;b.t=0;b.fakes=null;S.won=S.t;S.balls=[];S.haz=[];S.wind=S.pull=0;S.bots.forEach(q=>{if(q.k==="scrap"&&!q.dead)breakBot(q)});ev("bossdown",b.cx,A.y+3)}else if((b.take-=n)<=0)go("think")}
   /* where the boss can be hit right now */
   const weak=()=>{const b=S.boss;if(!b||!b.open)return null;return b.mode==="hot"?{x:A.b-2.4,y:A.y+.4,r:1.7,h:2.3}:{x:b.cx,y:b.cy,r:DEF.w,h:DEF.h}};
 
@@ -68,6 +81,33 @@ function make(o){
       p.g=0;if(out){const s=spot(p);drop(p,s[0],s[1])}o.forEach(b=>{p.saves++;ev("save",b.x,b.y,p.pid);const s=b.y<p.y+4?[b.x,b.y]:spot(b);drop(b,s[0],s[1])})}
     else{p.g=0;if(q==="shield")p.shield=Math.max(p.shield,2.2);if(q==="step")layStep(p);if(q==="ball")toss(p);if(q==="dash"){p.rush=.24;p.inv=Math.max(p.inv,.4);p.slam=0;p.smash=0;if(!p.on)p.vy=Math.max(p.vy,2)}}
     ev("gear",p.x,p.y+.8,p.pid);
+  }
+  /* ---------- special moves (games/run-moves.js) ---------- */
+  function special(p){
+    if(p.mt<1||p.st!=="on"||S.won)return false;p.mt=0;p.show=.9;p.inv=Math.max(p.inv,1.6);const x=p.x,y=p.y,seen=S.cam.hw+1;ev("special",x,y+.8,p.pid);S.fx.push({k:p.move.prop,x,y,t:0,face:p.face,pid:p.pid});
+    const DO={
+      bridge(){let h=p.on?p.y:p.safe[1];for(let i=0;i<8;i++){const a=x-1+i*4*p.face,l=p.face>0?a:a-4,top=Math.max(-9,...L.solids.filter(q=>q.x<l+4.6&&q.x+q.w>l-.6).map(q=>q.y));if(top>h)h=Math.min(top,h+1.6);S.steps.push({k:"step",road:1,x:l,w:4.05,y:h+.02,h:.3,t:8+i*.12});S.bots.forEach(b=>{if(!b.dead&&b.x>l-.5&&b.x<l+4.5&&near(b.y+.5,h+.8,2))breakBot(b,p,"move")})}
+        p.y=Math.max(p.y,h>p.y+2?p.y:p.y+.05)},
+      guard(){on().forEach(q=>{q.shield=Math.max(q.shield,4.5)})},
+      quake(){S.shake=.6;S.bots.forEach(b=>{if(!b.dead&&near(b.x,S.cam.x,seen))breakBot(b,p,"move")});S.haz=[]},
+      freeze(){S.calm=Math.max(S.calm,6)},
+      shot(){S.balls.push({x:x+p.face,y:y+1.4,vx:p.face*17,vy:0,t:2.2,pid:p.pid,big:1,prop:p.move.prop})},
+      grab(){const ps=on();let i=0;S.recs.forEach(q=>{if(!q.by&&near(q.x,S.cam.x,seen)){const w=ps[i++%ps.length];q.by=w.pid;w.rec++;if(i%3===1)ev("rec",q.x,q.y,w.pid)}})},
+      pop(){up().filter(q=>q.st==="bub").forEach(q=>{p.saves++;ev("save",q.x,q.y,p.pid);const s=q.y<p.y+4&&Math.abs(q.x-x)<9?[p.x,p.y]:spot(q);drop(q,s[0],s[1])})},
+      charge(){all().forEach(q=>{q.cd=0})},
+      tough(){all().forEach(q=>{q.skin++})}
+    };p.move.do.forEach(k=>DO[k]());daze(p,2);return true;
+  }
+  /* knocks a boss that is up and fighting dizzy, wherever it was, and costs it n */
+  function daze(p,n){const b=S.boss;if(!b||b.hp<=0||b.mode==="dead"||b.mode==="enter")return;b.cy=A.y;b.cx=clamp(b.cx,A.a+DEF.w,A.b-DEF.w);S.haz=[];go("stuck");if(DEF.id==="clamp"){b.cx=A.b-2.4}hitFor(p,b.cx,A.y+1.6,n)}
+  /* ---------- what Sahab turns into ---------- */
+  function change(x,y){const F=MV.FORMS[cat.turn++%MV.FORMS.length];cat.form=F.id;cat.ft=F.secs;cat.lives=9;cat.hit=0;ev("form",x,y,F.id)}
+  const copies=()=>[-3.2,2.6,5.4].map((d,i)=>[cat.x+d*cat.face+Math.sin(S.t*2.2+i*2)*.7,cat.y]);
+  function forms(dt){
+    if(!cat.form)return;cat.ft-=dt;if(cat.ft<=0){ev("unform",cat.x,cat.y);cat.form="";return}
+    if(cat.mode!=="follow")return;const f=front(),hit=(x,y,r)=>S.bots.forEach(b=>{if(!b.dead&&near(b.x,x,r)&&b.y<y+r*1.3&&b.y>y-1)breakBot(b,f,"move")});
+    if(cat.form==="big"){hit(cat.x,cat.y,2.1);if(f&&S.boss&&!cat.hit&&!S.boss.open&&S.boss.t>.6&&S.boss.mode!=="enter"&&S.boss.hp>0){cat.hit=1;S.shake=.5;daze(f,1)}}
+    if(cat.form==="copy")copies().forEach(([x,y])=>{hit(x,y,1.1);for(const q of up())if(q.st==="bub"&&q.bt>.4&&near(q.x,x,1.6)&&q.y-y<5){ev("save",q.x,q.y);drop(q,q.x,q.y);break}});
   }
   const boxes=()=>L.solids,solidNow=s=>!s.gone&&beatOn(s,S.t),floors=()=>[...L.solids,...thin.filter(solidNow),...movers,...S.steps,...(cat.mode==="board"&&cat.deck?[cat.deck]:[])];
 
@@ -101,6 +141,8 @@ function make(o){
     if(p.on)p.dj=U(p,"double");
     if(i.j!==p.sj){p.sj=i.j;if(!p.on&&p.coy<=0&&p.dj>0&&!p.slam&&!p.still){p.dj--;p.vy=JUMP*.92;p.up=1;ev("double",p.x,p.y,p.pid)}else p.buf=.13}
     if(i.p!==p.sp){p.sp=i.p;power(p)}
+    if((i.s||0)!==p.ss){p.ss=i.s||0;special(p)}
+    p.show=Math.max(0,p.show-dt);earn(p,.005*dt)
     if((i.g||0)!==p.sg){p.sg=i.g||0;gear(p)}
     p.still=Math.max(0,(p.still||0)-dt);const w=p.still?0:clamp(i.x,-1,1);if(Math.abs(w)>.15)p.face=w<0?-1:1;
     if(p.smash>0)p.smash-=dt;if(p.rush>0)p.rush-=dt;if(p.slam&&p.smash<=0)p.slam=0;
@@ -117,8 +159,8 @@ function make(o){
     /* Sahab the springboard */
     if(cat.mode==="pad"&&cat.set&&!cat.nap&&near(p.x,cat.x,.95)&&p.vy<=0&&near(p.y,cat.y+.35,.5)){p.vy=21.5*Math.sqrt(G);p.up=0;p.on=null;p.slam=0;p.y=cat.y+.9;cat.spring=.35;ev("spring",p.x,p.y,p.pid)}
     for(const s of springs)if(near(p.x,s.x,1.15)&&p.vy<=0&&near(p.y,s.y+.4,.5)){p.vy=s.v*Math.sqrt(G);p.up=0;p.on=null;p.slam=0;p.y=s.y+.75;s.hit=.35;ev("drum",p.x,p.y,p.pid)}
-    for(const r of S.recs){if(r.by)continue;const d=Math.hypot(r.x-p.x,r.y-(p.y+.8));if(d<.95){r.by=p.pid;p.rec++;ev("rec",r.x,r.y,p.pid)}else if(S.magnet&&d<3.6){r.x+=(p.x-r.x)*dt*7;r.y+=(p.y+.8-r.y)*dt*7}}
-    for(const s of S.stars)if(!s.got&&Math.hypot(s.x-p.x,s.y-p.y-.8)<1.2){s.got=1;S.boost=8;all().forEach(q=>{q.cd=Math.min(q.cd,.2)});ev("boost",s.x,s.y,p.pid)}
+    for(const r of S.recs){if(r.by)continue;const d=Math.hypot(r.x-p.x,r.y-(p.y+.8));if(d<.95){r.by=p.pid;p.rec++;earn(p,.028);ev("rec",r.x,r.y,p.pid)}else if((S.magnet||cat.form==="magnet")&&d<(cat.form==="magnet"?7:3.6)){r.x+=(p.x-r.x)*dt*7;r.y+=(p.y+.8-r.y)*dt*7}}
+    for(const s of S.stars)if(!s.got&&Math.hypot(s.x-p.x,s.y-p.y-.8)<1.2){s.got=1;S.boost=8;all().forEach(q=>{q.cd=Math.min(q.cd,.2)});ev("boost",s.x,s.y,p.pid);change(s.x,s.y)}
     for(const b of S.bots){
       if(b.dead||!near(b.x,p.x,.95)||p.y>b.y+1.05||p.y+TALL<b.y+.05)continue;
       if(p.smash>0||p.shield>0)breakBot(b,p);
@@ -142,7 +184,7 @@ function make(o){
   /* spinning arms, jets, and what a boss throws: does this body touch any of it at time t? */
   function touches(p,t){
     for(const b of L.bars)if(near(b.x,p.x,b.r+1)){const a=t*b.v;for(let k=.8;k<=b.r;k+=.42)for(const s of [1,-1])if(Math.hypot(b.x+Math.cos(a)*k*s-p.x,b.y+Math.sin(a)*k*s-(p.y+.75))<.62)return true}
-    for(const j of L.jets)if(near(j.x,p.x,.62)&&p.y<j.y+j.h&&p.y+TALL>j.y&&jetAt(j,t)===2)return true;
+    for(const j of L.jets)if(!S.steps.some(q=>q.road&&j.x>q.x&&j.x<q.x+q.w&&p.y>=q.y-.1)&&near(j.x,p.x,.62)&&p.y<j.y+j.h&&p.y+TALL>j.y&&jetAt(j,t)===2)return true;
     const d=t-S.t;for(const h of S.haz){
       if(h.k==="wave"){if(near(h.x+h.v*d,p.x,.62)&&p.y<h.y+.8&&p.y+TALL>h.y)return true}
       else if(h.k==="drop"){const u=h.t+d-.95,y=A.y+9-16*u;if(u>0&&near(h.x,p.x,.8)&&y<p.y+TALL&&y>p.y-.6)return true}
@@ -151,8 +193,8 @@ function make(o){
     return false;
   }
   function bubble(p,dt){
-    p.bt+=dt;if((p.in.g||0)!==p.sg){p.sg=p.in.g||0;gear(p);if(p.st==="on")return}const f=front(),n=up().filter(q=>q.st==="bub").indexOf(p),tx=(f?f.x-1.2:S.cam.x-2.5)-n*1.35,ty=(f?f.y:S.cam.y)+3.4-(n%2)*.7,k=Math.min(1,dt*1.5);p.x+=(tx-p.x)*k;p.y+=(ty-p.y)*k+Math.sin(S.t*3+p.x)*.006;
-    if(p.bt>.5)for(const q of on())if(Math.hypot(q.x-p.x,q.y+.6-p.y-.6)<1.35){q.saves++;ev("save",p.x,p.y,q.pid);return drop(p,p.x,p.y)}
+    p.bt+=dt;p.ss=p.in.s||0;if((p.in.g||0)!==p.sg){p.sg=p.in.g||0;gear(p);if(p.st==="on")return}const f=front(),n=up().filter(q=>q.st==="bub").indexOf(p),tx=(f?f.x-1.2:S.cam.x-2.5)-n*1.35,ty=(f?f.y:S.cam.y)+3.4-(n%2)*.7,k=Math.min(1,dt*1.5);p.x+=(tx-p.x)*k;p.y+=(ty-p.y)*k+Math.sin(S.t*3+p.x)*.006;
+    if(p.bt>.5)for(const q of on())if(Math.hypot(q.x-p.x,q.y+.6-p.y-.6)<1.35){q.saves++;earn(q,.16);ev("save",p.x,p.y,q.pid);return drop(p,p.x,p.y)}
     const b=bench();if(b.length&&p.bt>1.4)return swap(p,b[0]);
     if(on().length&&p.bt>4.5-1.3*U(p,"pop")){const s=spot(p);ev("pop",s[0],s[1],p.pid);drop(p,s[0],s[1])}
   }
@@ -194,13 +236,15 @@ function make(o){
     if(S.t>cat.next&&!S.won&&!S.stars.some(s=>!s.got)){cat.mode="fetch";cat.t=0;ev("fetch",cat.x,cat.y);return}
     if(Math.abs(f.x-cat.x)>24){cat.x=f.x-8;cat.y=f.y;cat.vx=0}
     /* trots along behind, easing in and out instead of starting and stopping */
-    const back=f.x-1.7*f.face;[cat.x,cat.vx]=glide(cat.x,cat.vx,near(cat.x,back,.35)&&Math.abs(cat.vx)<.4?cat.x:back,.3,dt);cat.vx=clamp(cat.vx,-15,15);if(Math.abs(cat.vx)>.6)cat.face=cat.vx<0?-1:1;if(f.on)cat.y+=(f.y-cat.y)*Math.min(1,dt*9);
+    const back=cat.form==="big"?f.x+4.2*f.face:f.x-1.7*f.face;[cat.x,cat.vx]=glide(cat.x,cat.vx,near(cat.x,back,.35)&&Math.abs(cat.vx)<.4?cat.x:back,.3,dt);cat.vx=clamp(cat.vx,-15,15);if(Math.abs(cat.vx)>.6)cat.face=cat.vx<0?-1:1;if(f.on)cat.y+=(f.y-cat.y)*Math.min(1,dt*9);
   }
   /* ---------- the bosses. Each has its own list of moves; these are the moves. ---------- */
   function go(mode){const b=S.boss;b.mode=mode;b.t=0;b.k=0;b.hits=0;b.fakes=null;b.open=mode==="stuck"||mode==="hot"?1:0;b.take=Math.ceil(b.max*(mode==="hot"?.4:.25));S.pull=S.wind=0}   // take: the most one opening can cost the boss, so every crew sees the whole fight
   const haz=h=>S.haz.push(Object.assign({t:0},h)),waves=x=>[-1,1].forEach(d=>haz({k:"wave",x:x+d*DEF.w*.6,y:A.y,v:d*7}));
   function boss(dt){
-    const b=S.boss,ps=on(),Y=A.y;b.t+=dt;b.flash=Math.max(0,(b.flash||0)-dt);const M=DEF.moves,q=Math.min(M.length-1,Math.floor((1-b.hp/b.max)*M.length)),fast=q?S.chill?.88:.76:S.chill?1.15:1,sd=b.side,home=sd>0?A.b-DEF.w-.4:A.a+DEF.w+.4,clampy=DEF.id==="clamp";
+    const b=S.boss,ps=on(),Y=A.y;b.t+=dt;b.flash=Math.max(0,(b.flash||0)-dt);const M=DEF.moves,q=Math.min(M.length-1,Math.max(far>.62?1:0,Math.floor((1-b.hp/b.max)*M.length))),fast=q?S.fast1:S.fast0,sd=b.side,home=sd>0?A.b-DEF.w-.4:A.a+DEF.w+.4,clampy=DEF.id==="clamp";
+    /* from the middle of the ladder on, things also fall from above while the boss is busy. The red ring shows where */
+    if(far>.3&&!b.open&&b.hp>0&&b.mode!=="enter"&&!["rain","gust","pull","heat"].includes(b.mode)){b.sky=(b.sky||0)+dt;if(b.sky>(S.chill?1.35:1)*ramp(8,2.6)&&ps.length){b.sky=0;const w=ps[Math.floor(S.t*11)%ps.length];S.haz.push({k:"drop",t:0,x:clamp(w.x+w.vx*.4,A.a+.5,A.b-.5),y:Y})}}
     const ease=(x,y,k)=>{const m=Math.min(1,dt*k);b.cx+=(x-b.cx)*m;b.cy+=(y-b.cy)*m},pick=()=>ps.length?ps[Math.floor(S.t*7)%ps.length]:null;
     switch(b.mode){
     case "dead":if(b.t>4&&!S.done){S.done=true;ev("done",b.cx,Y+2)}return;
@@ -213,16 +257,16 @@ function make(o){
       if(!b.who||b.t<=dt){const w=pick();b.who=w&&w.pid}
       if(!b.k){const w=P[b.who]&&P[b.who].st==="on"?P[b.who]:ps[0];if(w&&b.t<1.15*fast)b.cx+=clamp(w.x-b.cx,-15*dt,15*dt);b.cx=clamp(b.cx,A.a+DEF.w,A.b-DEF.w);b.cy+=(Y+6.5-b.cy)*Math.min(1,dt*6);if(b.t>1.6*fast)b.k=1;return}
       b.cy-=30*dt;if(b.cy<=Y){b.cy=Y;const hop=b.mode==="hop",x=b.cx;S.shake=.5;ev("slam",x,Y);ps.forEach(p=>{if(near(p.x,x,DEF.w+.3)&&p.y<Y+2.3)hurt(p,false)});go(hop?"think":"stuck");if(DEF.quake)waves(x)}return}
-    case "stuck":if(b.t>(b.q?2.6:3.2))go("think");return;
-    case "roll":{const n=q?5:3,k=Math.floor(b.t/(.75*fast));if(k<n&&k>=b.k){b.k=k+1;S.bots.push({k:"scrap",x:clampy?A.b-1:b.cx-sd*DEF.w,y:Y+1.5,y0:Y,vy:k%2?7:0,v:-(6.5+q*1.2)*(clampy?1:sd),t:0});ev("spit",b.cx,Y+1.5)}if(b.t>n*.75*fast+.8)go("think");return}
+    case "stuck":if(b.t>(b.q?2.6:3.2)*S.breath)go("think");return;
+    case "roll":{const n=q?5:3,k=Math.floor(b.t/(.75*fast));if(k<n&&k>=b.k){b.k=k+1;S.bots.push({k:"scrap",x:clampy?A.b-1:b.cx-sd*DEF.w,y:Y+1.5,y0:Y,vy:k%2?7:0,v:-(6.5+q*1.2)*S.rush*(clampy?1:sd),t:0});ev("spit",b.cx,Y+1.5)}if(b.t>n*.75*fast+.8)go("think");return}
     case "pull":S.pull=b.t>.8?(q?5:4.4):0;if(b.t>.8+(q?3.2:2.8)){go("hot");ev("hot",A.b-2,Y+2)}return;
-    case "hot":if(b.t>3.3)go("think");return;
-    case "waves":{const n=q?4:3,g=1.25*fast,k=Math.floor((b.t-.5)/g);if(b.t>.5&&k<n&&k>=b.k){b.k=k+1;haz({k:"wave",x:b.cx-sd*DEF.w,y:Y,v:-sd*(6.5+q*.8)});ev("wave",b.cx,Y+1)}if(b.t>n*g+.6)go("think");return}
+    case "hot":if(b.t>3.3*S.breath)go("think");return;
+    case "waves":{const n=q?4:3,g=1.25*fast,k=Math.floor((b.t-.5)/g);if(b.t>.5&&k<n&&k>=b.k){b.k=k+1;haz({k:"wave",x:b.cx-sd*DEF.w,y:Y,v:-sd*(6.5+q*.8)*S.rush});ev("wave",b.cx,Y+1)}if(b.t>n*g+.6)go("think");return}
     case "heat":ease(home-sd*4,Y,3);if(b.t>1){go("stuck");ev("hot",b.cx,Y+2)}return;
     case "rain":{const n=q?8:5,g=.42*fast,k=Math.floor(b.t/g);if(k<n&&k>=b.k){b.k=k+1;const w=pick();haz({k:"drop",x:k%2&&w?clamp(w.x,A.a+.5,A.b-.5):A.a+1+((k*7.3+S.t*3.1)%(A.b-A.a-2)),y:Y})}if(b.t>n*g+1.3)go("think");return}
     case "low":case "high":if(!b.k){b.k=1;haz({k:"beam",hi:b.mode==="high",y:Y});ev("aim",b.cx,Y+2)}if(b.k===1&&b.t>1.05){b.k=2;ev("beam",b.cx,Y+1)}if(b.t>1.9)go("think");return;
     /* a run at the far wall. Jump over (on easy it pulls up short, so the corner is safe); it hits the wall and sits there seeing stars */
-    case "charge":if(b.t<1*fast){b.cx+=Math.sin(b.t*60)*.02;b.cy=Y;if(!b.k){b.k=1;ev("aim",b.cx,Y+1)}return}b.hits=1;b.cy=Y;b.cx-=sd*(9.5+q)*(S.chill?.85:1)*dt;const room=DEF.w+(S.chill?1.4:.2);if(sd>0?b.cx<A.a+room:b.cx>A.b-room){b.side=-sd;S.shake=.5;ev("slam",b.cx,Y+1);go("stuck")}return;
+    case "charge":if(b.t<1*fast){b.cx+=Math.sin(b.t*60)*.02;b.cy=Y;if(!b.k){b.k=1;ev("aim",b.cx,Y+1)}return}b.hits=1;b.cy=Y;b.cx-=sd*(9.5+q)*(S.chill?.85:1)*S.rush*dt;const room=DEF.w+(S.chill?1.4:.2);if(sd>0?b.cx<A.a+room:b.cx>A.b-room){b.side=-sd;S.shake=.5;ev("slam",b.cx,Y+1);go("stuck")}return;
     case "dive":{const u=(b.t-.9*fast)/1.7;if(u<0){ease(sd>0?A.b-1:A.a+1,Y+6,5);return}if(u>=1){b.side=-sd;go("think");return}b.hits=1;b.cx=sd>0?A.b-1-(A.b-A.a-2)*u:A.a+1+(A.b-A.a-2)*u;b.cy=Y+6-5.4*Math.sin(Math.PI*u);return}
     case "tired":ease(A.mid,Y,4);if(b.t>.9){b.cy=Y;go("stuck");ev("hot",b.cx,Y+2)}return;
     /* under the floor, after somebody, and up. "digup" leaves the tail stuck */
@@ -242,29 +286,30 @@ function make(o){
     DT=dt;S.t+=dt;S.shake=Math.max(0,S.shake-dt);S.boost=Math.max(0,S.boost-dt);
     movers.forEach(m=>{const [x,y]=moverAt(m,S.t);m.dx=x-m.x;m.dy=y-m.y;m.x=x;m.y=y});
     thin.forEach(s=>{
-      if(s.crumble&&s.use){s.use+=dt;if(!s.gone&&s.use>.85){s.gone=1;ev("crumble",s.x+s.w/2,s.y)}if(s.use>3.6)fix(s)}
+      if(s.crumble&&s.use){s.use+=dt;if(!s.gone&&s.use>S.crumb){s.gone=1;ev("crumble",s.x+s.w/2,s.y)}if(s.use>3.6)fix(s)}
       if(s.sink){const to=s.ride?Math.max(s.y0-7,s.y-1.7*dt):Math.min(s.y0,s.y+2.2*dt);s.dy=to-s.y;s.y=to;s.ride=0}
     });
     springs.forEach(s=>{s.hit=Math.max(0,s.hit-dt)});
     S.steps=S.steps.filter(s=>(s.t-=dt)>0);S.stars.forEach(s=>{s.t+=dt});
     S.haz=S.haz.filter(h=>{h.t+=dt;if(h.k==="wave"){h.x+=h.v*dt;return h.x>A.a-1&&h.x<A.b+1}return h.t<(h.k==="drop"?1.6:1.6)});
     sahab(dt);
-    for(const b of S.bots){if(b.dead)continue;b.t+=dt;
-      if(b.k==="crawl"||b.k==="spike"){b.x+=b.v*(b.k==="spike"?1.1:1.5)*(S.chill?.7:1)*dt;if(b.x<b.a)b.v=1;if(b.x>b.b)b.v=-1}
+    S.calm=Math.max(0,S.calm-dt);S.fx=S.fx.filter(q=>(q.t+=dt)<1.6);forms(dt);
+    for(const b of S.bots){if(b.dead||S.calm>0&&b.k!=="scrap")continue;b.t+=dt;
+      if(b.k==="crawl"||b.k==="spike"){b.x+=b.v*(b.k==="spike"?1.1:1.5)*S.pace*dt;if(b.x<b.a)b.v=1;if(b.x>b.b)b.v=-1}
       else if(b.k==="hop"){b.vy-=30*dt;b.y+=b.vy*dt;if(b.y<=b.y0){b.y=b.y0;b.vy=0;if(b.t>1.5){b.t=0;b.vy=10.5}}else{b.x+=b.v*2.5*dt;if(b.x<b.a)b.v=1;if(b.x>b.b)b.v=-1}}
       else if(b.k==="fly"){b.y=b.y0+Math.sin(b.t*1.9)*(S.chill?.6:1.1);b.x=b.a+Math.sin(b.t*.8)*1.3}
       else if(b.k==="scrap"){b.vy-=26*dt;b.x+=b.v*dt;b.y+=b.vy*dt;if(b.y<b.y0){b.y=b.y0;b.vy=Math.abs(b.vy)>4?-b.vy*.7:0}if(b.x<A.a-1.5||b.x>A.b+2)b.dead=2}
       if(!b.dead&&inShield(b.x,b.y+.5))breakBot(b,null,"shield");
     }
     const fl=floors();
-    for(const p of all()){if(p.st==="on")walk(p,dt,fl);else if(p.st==="bub")bubble(p,dt);else{p.sj=p.in.j;p.sp=p.in.p;p.sg=p.in.g||0}}
-    for(const b of S.balls){b.t-=dt;b.vy-=30*dt;b.x+=b.vx*dt;const y0=b.y;b.y+=b.vy*dt;const s=b.vy<0&&fl.find(q=>b.x>q.x&&b.x<q.x+q.w&&y0-.25>=q.y-.2&&b.y-.25<=q.y);if(s){b.y=s.y+.25;b.vy=9.5;ev("bounce",b.x,b.y)}
+    for(const p of all()){if(p.st==="on")walk(p,dt,fl);else if(p.st==="bub")bubble(p,dt);else{p.sj=p.in.j;p.sp=p.in.p;p.sg=p.in.g||0;p.ss=p.in.s||0}}
+    for(const b of S.balls){if(b.big){b.t-=dt;b.x+=b.vx*dt;for(const q of S.bots)if(!q.dead&&near(q.x,b.x,1.7)&&near(q.y,b.y-1,3))breakBot(q,P[b.pid],"move");continue}b.t-=dt;b.vy-=30*dt;b.x+=b.vx*dt;const y0=b.y;b.y+=b.vy*dt;const s=b.vy<0&&fl.find(q=>b.x>q.x&&b.x<q.x+q.w&&y0-.25>=q.y-.2&&b.y-.25<=q.y);if(s){b.y=s.y+.25;b.vy=9.5;ev("bounce",b.x,b.y)}
       const w=boxes().find(q=>b.x>q.x&&b.x<q.x+q.w&&b.y<q.y-.05&&b.y>q.y-q.h);if(w){b.vx*=-1;b.x+=b.vx*dt*2}
       const p=P[b.pid];for(const q of S.bots)if(!q.dead&&Math.hypot(q.x-b.x,q.y+.5-b.y)<.85){breakBot(q,p);b.vx*=.98}
       const k=weak();if(k&&near(k.x,b.x,k.r)&&b.y<k.y+k.h+.3){if(hitBoss(p,b.x,b.y))b.t=0}
-      for(const q of all())if(q.st==="bub"&&Math.hypot(q.x-b.x,q.y+.6-b.y)<1.2){p.saves++;ev("save",q.x,q.y,p.pid);drop(q,q.x,q.y)}
+      for(const q of all())if(q.st==="bub"&&Math.hypot(q.x-b.x,q.y+.6-b.y)<1.2){p.saves++;earn(p,.16);ev("save",q.x,q.y,p.pid);drop(q,q.x,q.y)}
     }
-    S.balls=S.balls.filter(b=>b.t>0&&b.y>-6);S.bots=S.bots.filter(b=>!b.dead);
+    S.balls=S.balls.filter(b=>b.t>0&&(b.big||b.y>-6));S.bots=S.bots.filter(b=>!b.dead);
     if(S.boss)boss(dt);wipe();
     const ps=on(),f=front();
     if(f){
@@ -273,7 +318,7 @@ function make(o){
         all().filter(p=>p.st==="bub").forEach(p=>drop(p,s[0],s[1]));
         const b=bench();if(b.length)on().sort((a,c)=>c.time-a.time).slice(0,Math.min(b.length,CAP-1)).forEach((p,i)=>{swap(p,b[i])});
       }
-      if(!S.boss&&f.x>L.end+3){const n=up().length;S.boss={mode:"enter",t:0,n:0,q:0,k:0,side:1,cx:A.x,cy:A.y+6.5,max:Math.round((n<2?8:6+4*n)*(S.chill?.7:1)),open:0,hits:0};S.boss.hp=S.boss.max;all().forEach(refresh);if(easy())S.lives=MAX;up().forEach((p,i)=>{if(p.x<A.a+.5||p.st!=="on")drop(p,A.a+1+i*.7,A.y)});cat.mode="follow";cat.deck=null;S.stars=[];ev("boss",A.mid,A.y+4)}
+      if(!S.boss&&f.x>L.end+3){const n=up().length;S.boss={mode:"enter",t:0,n:0,q:0,k:0,side:1,cx:A.x,cy:A.y+6.5,max:Math.round((n<2?8:6+4*n)*(S.chill?.7:1)*ramp(1,2)),open:0,hits:0};S.boss.hp=S.boss.max;all().forEach(refresh);if(easy())S.lives=MAX;up().forEach((p,i)=>{if(p.x<A.a+.5||p.st!=="on")drop(p,A.a+1+i*.7,A.y)});cat.mode="follow";cat.deck=null;S.stars=[];ev("boss",A.mid,A.y+4)}
     }
     const c=S.cam;
     if(S.boss){[c.hw,c.vw]=glide(c.hw,c.vw,13.5,1.1,dt);[c.x,c.vx]=glide(c.x,c.vx,A.mid+.5,.9,dt);[c.y,c.vy]=glide(c.y,c.vy,A.y+1,.8,dt)}
@@ -294,12 +339,12 @@ function make(o){
   /* a saved run: everybody comes back on the last solid ground they stood on */
   function load(o){
     ["t","gate","boost","wipes","won","order","recs","bots","boss","lives"].forEach(k=>{if(o[k]!==undefined)S[k]=o[k]});
-    S.order.forEach(id=>{const p=P[id];Object.assign(p,o.players[id],{on:null,shield:0,smash:0,slam:0,rush:0,in:{x:0,h:0,j:0,p:0},sj:0,sp:0,sg:0});if(p.st==="on")drop(p,p.safe[0],p.safe[1])});
+    S.order.forEach(id=>{const p=P[id];Object.assign(p,o.players[id],{on:null,shield:0,smash:0,slam:0,rush:0,in:{x:0,h:0,j:0,p:0},sj:0,sp:0,sg:0,ss:0,show:0,mt:p.mt||0,move:p.move});if(p.st==="on")drop(p,p.safe[0],p.safe[1])});
     S.bots=S.bots.filter(b=>b.k!=="scrap");if(S.boss&&S.boss.mode!=="dead"&&S.boss.mode!=="enter")go("think");
     Object.assign(S.cam,o.cam);const f=front();if(f){cat.x=f.x-1.7;cat.y=f.y}cat.next=S.t+20;
   }
-  const keep=()=>({stage:stage.id,t:S.t,gate:S.gate,boost:S.boost,wipes:S.wipes,lives:S.lives,won:S.won,order:S.order,recs:S.recs,bots:S.bots,boss:S.boss,cam:S.cam,players:Object.fromEntries(S.order.map(id=>[id,Object.assign({},P[id],{on:null})]))});
-  return Object.assign(S,{load,keep,step,blend,on,up,bench,front,weak,body,touches,floors,solidNow,input(pid,i){const p=P[pid];if(p)p.in=i}});
+  const keep=()=>({stage:stage.id,t:S.t,gate:S.gate,boost:S.boost,wipes:S.wipes,lives:S.lives,won:S.won,order:S.order,recs:S.recs,bots:S.bots,boss:S.boss,cam:S.cam,players:Object.fromEntries(S.order.map(id=>[id,Object.assign({},P[id],{on:null,move:null})]))});
+  return Object.assign(S,{load,keep,step,copies,special,blend,on,up,bench,front,weak,body,touches,floors,solidNow,input(pid,i){const p=P[pid];if(p)p.in=i}});
 }
 return {make,POWERS,CAP,TALL,LIVES,RUN,beatOn,beatSoon,jetAt,windAt,moverAt};
 })();

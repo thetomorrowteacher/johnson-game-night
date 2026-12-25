@@ -1,4 +1,4 @@
-/* Run It Back: how each of the fifteen worlds looks, by day or by night, and what its boss looks like. games/run-stages.js says where things are; games/run3d.js puts the two together.
+/* Run It Back: how each of the sixteen worlds looks, by day or by night, and what its boss looks like. games/run-stages.js says where things are; games/run3d.js puts the two together.
    One rule for every stage, so the crew is always the brightest, busiest thing on the TV: a soft sky with ONE landmark,
    two layers of quiet shapes in nearly the same colour, plain ground with one bright edge to land on, and no signs.
    Loaded on every screen but only used on the TV, after three.js has arrived. */
@@ -83,7 +83,14 @@ const THEMES={
     /* the clock face from the inside, with uptown behind the glass */
     land(g){halo(g,1240,270,430,"#ffe0a0aa");disc(g,1240,270,200,"#ffe9bc");g.strokeStyle="#6a4030";g.lineWidth=16;g.beginPath();g.arc(1240,270,200,0,TAU);g.stroke();g.lineWidth=8;for(let i=0;i<12;i++){const a=i/12*TAU,r=i%3?168:152;g.beginPath();g.moveTo(1240+Math.cos(a)*r,270+Math.sin(a)*r);g.lineTo(1240+Math.cos(a)*184,270+Math.sin(a)*184);g.stroke()}g.lineCap="round";g.lineWidth=12;g.beginPath();g.moveTo(1240,270);g.lineTo(1226,130);g.moveTo(1240,270);g.lineTo(1190,186);g.stroke();disc(g,1240,270,14,"#6a4030")},
     farS(g,H){many(g,6,15,(x,i)=>cog(g,x,H-50-rnd(i)*80,44+rnd(i+2)*34,12))},
-    nearS(g,H){many(g,5,44,(x,i)=>cog(g,x,H-14,60+rnd(i)*30,14));g.fillRect(0,H-14,1024,14)}}
+    nearS(g,H){many(g,5,44,(x,i)=>cog(g,x,H-14,60+rnd(i)*30,14));g.fillRect(0,H-14,1024,14)}},
+  lagos:{sky:["#0d0b2e","#3a1660","#a83a86"],top:"#5fe3ea",face:"#2c2a5e",edge:"#ffffff",thin:"#ff6ac0",far:"#4a2478",near:"#2c1a58",light:[0xf0e4ff,0x3a2468,0xffd0f0],tex:"panel",prop:"sign",
+    /* one tower with rings of light, the long bridge, and the lagoon giving it all back */
+    land(g){stars(g,40,300,.4);halo(g,1240,330,460,"#ff5ab0aa");const c="#1c1145";poly(g,c,1176,520,1200,190,1240,60,1280,190,1304,520);[[210,46],[262,58],[320,70],[384,82]].forEach(([y,r],i)=>{g.strokeStyle=i%2?"#ff7ac8":"#6af0ff";g.lineWidth=9;g.beginPath();g.ellipse(1240,y,r,r*.22,0,0,TAU);g.stroke()});disc(g,1240,60,9,"#ffffff");
+      for(let i=0;i<26;i++){const x=i*80,h=70+rnd(i+3)*190,w=54+rnd(i)*26;if(Math.abs(x-1240)<110)continue;g.fillStyle="#24154f";g.fillRect(x,520-h,w,h);g.fillStyle=["#6af0ff","#ff7ac8","#ffd76a"][i%3];if(rnd(i+8)>.45)g.fillRect(x+w*.4,520-h+16,8,h*.45);for(let k=0;k<4;k++)if(rnd(i*7+k)>.5)g.fillRect(x+8,520-h+30+k*26,10,5)}
+      g.strokeStyle="#ffd76a";g.lineWidth=5;g.beginPath();g.moveTo(0,498);g.quadraticCurveTo(600,466,1190,498);g.stroke();for(let i=0;i<60;i++){g.globalAlpha=.3;g.fillStyle=["#6af0ff","#ff7ac8","#ffd76a"][i%3];g.fillRect(rnd(i)*2048,524+rnd(i+40)*60,30+rnd(i+9)*70,4)}g.globalAlpha=1},
+    farS(g,H){many(g,11,7,(x,i)=>{const w=40+rnd(i)*44,h=80+rnd(i+3)*130;g.fillRect(x-w/2,H-h,w,h);if(i%3===0)g.fillRect(x-3,H-h-34,6,34)})},
+    nearS(g,H){many(g,6,52,(x,i)=>{const w=90+rnd(i)*50,h=44+rnd(i+3)*50;g.fillRect(x-w/2,H-h,w,h);poly(g,g.fillStyle,x-w*.62,H-h,x+w*.62,H-h,x+w*.5,H-h-18,x-w*.5,H-h-18)});g.fillRect(0,H-22,1024,22)}}
 };
 function cog(g,x,y,r,n){g.save();g.translate(x,y);g.beginPath();g.arc(0,0,r,0,TAU);g.arc(0,0,r*.42,0,TAU,true);g.fill();for(let i=0;i<n;i++){g.rotate(TAU/n);g.fillRect(-r*.13,-r*1.18,r*.26,r*.24)}g.restore()}
 function palm(g,x,y,s){g.save();g.translate(x,y);g.scale(s,s);g.lineCap="round";g.lineWidth=9;g.beginPath();g.moveTo(0,40);g.quadraticCurveTo(2,-20,14,-60);g.stroke();g.lineWidth=10;[[-46,-46],[-34,-84],[4,-100],[44,-92],[72,-66],[62,-36]].forEach(([a,b])=>{g.beginPath();g.moveTo(14,-60);g.quadraticCurveTo(14+(a-14)*.55,Math.min(b,-60)-14,a,b);g.stroke()});g.restore()}
@@ -115,6 +122,7 @@ const PROP={
   signal(k,g){k.cube(g,.14,3,.14,"#4a4a72",0,1.5,0);k.cube(g,.6,1,.3,"#33335a",0,3,0);k.put(g,k.G("Sphere",.16,10,8),k.glow("#ffb04a"),0,3.2,.16);k.put(g,k.G("Sphere",.16,10,8),"#5a5a80",0,2.8,.16)},
   weed(k,g){[[-.4,2.2,.15],[0,3,-.08],[.42,1.8,-.2]].forEach(([x,h,a])=>k.put(g,k.G("Sphere",.5,8,8),"#4fa88a",x,h/2,0,[0,0,a],[.36,h,.3]))},
   lolly(k,g){k.cube(g,.12,2.4,.12,"#fff4f4",0,1.2,0);k.put(g,k.G("Cylinder",.8,.8,.2,24),"#f08aa8",0,2.9,0,[Math.PI/2,0,0]);k.put(g,k.G("Torus",.45,.09,8,24),"#fff4f4",0,2.9,.1)},
+  sign(k,g){k.cube(g,.14,3.2,.14,"#2a2050",0,1.6,0);k.cube(g,.8,1.7,.12,"#1c1445",.5,2.5,0);[["#ff7ac8",.55],["#6af0ff",0],["#ffd76a",-.55]].forEach(([c,y])=>k.cube(g,.5,.2,.04,k.glow(c),.5,2.5+y,.09))},
   lantern(k,g){k.cube(g,.14,2.6,.14,"#5a4a38",0,1.3,0);k.cube(g,.8,.1,.1,"#5a4a38",.32,2.55,0);k.put(g,k.G("Cylinder",.2,.24,.5,10),k.glow("#ffd88a"),.62,2.15,0)}
 };
 
@@ -170,6 +178,12 @@ const BOSS={
     [-1,0,1].forEach(i=>k.cube(g,.2,.9,.2,"#c0483f",i*.55,.36,1.05,[-.5,0,-i*.2]));k.cube(g,2.4,.24,.5,"#c0483f",0,.72,.75);k.put(g,k.G("Cylinder",.95,.85,.5,20),"#25305e",0,2.95,0);k.put(g,k.G("Cylinder",1.02,1.02,.14,20),"#e8b04a",0,2.72,0);k.cube(g,1.5,.1,.6,"#15182e",0,2.68,.85,[.2,0,0]);
     const w=[-1,1].map(s=>{const q=k.grp(g,s*1.35,.55,.1);k.put(q,k.G("Cylinder",.55,.55,.3,16),"#c0483f",0,0,0,[0,0,Math.PI/2]);k.cube(q,.34,.14,.9,"#e8b04a",0,0,0);return q}),p=[0,1,2].map(()=>k.put(g,k.G("Sphere",.3,10,8),"#eef0ff",0,3.4,-.4));k.cube(g,.9,.12,.08,"#15182e",0,1.02,.8);k.face(g,1.75,.86,1);
     return (b,S)=>{const go=b.mode==="charge"?14:3;w.forEach(q=>{q.rotation.x=S.t*go});p.forEach((q,i)=>{const u=(S.t*.7+i/3)%1;q.position.set(Math.sin(i*2)*.2,3.3+u*1.3,-.4);q.scale.setScalar(.4+u*.9)})}},
+  /* a yellow city bus that stood up. Headlights for eyes, wheels for shoulders */
+  danfo(k,g){
+    k.cube(g,2.7,1.7,1.7,"#ffc61a",0,1.85,0);k.cube(g,2.74,.2,1.74,"#15131e",0,1.5,0);k.cube(g,2.74,.1,1.74,"#15131e",0,1.24,0);k.cube(g,2.3,.72,.08,"#1c2a58",0,2.3,.86);k.cube(g,2.2,.34,1.2,"#ffc61a",0,2.86,-.1);k.cube(g,1.5,.3,.08,"#15131e",0,2.88,.52);[-.45,-.15,.15,.45].forEach((x,i)=>k.cube(g,.18,.14,.05,k.glow(i%2?"#ff7ac8":"#6af0ff"),x,2.88,.57));
+    [-.75,.75].forEach(x=>{k.cube(g,.62,1,.8,"#3a3658",x,.5,0);k.cube(g,.8,.3,1.1,"#15131e",x,.15,.1);k.cube(g,.5,.08,.05,k.glow("#6af0ff"),x,.62,.42)});k.cube(g,1.1,.26,.1,"#e8ecff",0,1.36,.88);for(let i=0;i<4;i++)k.cube(g,.06,.26,.03,"#15131e",(i-1.5)*.26,1.36,.94);
+    const w=[-1,1].map(s=>{const a=k.grp(g,s*1.62,1.95,0);k.put(a,k.G("Cylinder",.56,.56,.36,18),"#15131e",0,0,0,[0,0,Math.PI/2]);k.put(a,k.G("Cylinder",.3,.3,.4,14),k.glow("#ff7ac8"),0,0,0,[0,0,Math.PI/2]);k.cube(a,.4,1,.5,"#ffc61a",s*.16,-.75,.1);k.cube(a,.5,.4,.6,"#3a3658",s*.16,-1.3,.1);return a});k.face(g,2.3,.95,1);
+    return (b,S)=>w.forEach((a,i)=>{a.rotation.x=b.mode==="charge"?S.t*16:b.mode==="stuck"?.2:Math.sin(S.t*3+i*3)*.3})},
   /* an octopus in shades who never hurries */
   ink(k,g){
     k.put(g,k.G("Sphere",1.15,20,14),"#8a5ac8",0,1.95,0,null,[1,1.12,.95]);[[-.5,2.9,.55],[.35,3,.5],[.75,2.4,.65]].forEach(([x,y,z])=>k.put(g,k.G("Sphere",.16,8,6),"#b48ae8",x,y,z,null,[1,1,.5]));

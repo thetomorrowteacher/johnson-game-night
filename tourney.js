@@ -191,7 +191,7 @@ function route(i,r,next){const t=T();if(r&&r.next&&G(r.next)){t.plan[i]=r.next;r
   GO().vote({eyebrow:"Stop "+(i+1)+" of "+t.n,title:i?"Where to next?":"Where to first?",opts:o.map(g=>({label:G(g).name,sub:TEASE[KIND[g]]||"",img:"tiles/"+g+".jpg"})),secs:18,done:k=>{moving=false;if(A.H!==h)return;t.plan[i]=o[k];A.saveHost();next()}})}
 /* Another round of the same game: the family picks which level. */
 function pickLevel(next){const H=A.H,g=H.game,seen=A.store.get("lv:"+g,[]),all=A.levelsOf(g).filter(l=>!(l.min>A.phones().length));
-  const list=A.shuffle(all.filter(l=>!seen.includes(l.id))).concat(A.shuffle(all.filter(l=>seen.includes(l.id)&&l.id!==(H.level||{}).id))).slice(0,3+scout());
+  const list=G(g).ladder?A.ladder(g,all).slice(0,3+scout()):A.shuffle(all.filter(l=>!seen.includes(l.id))).concat(A.shuffle(all.filter(l=>seen.includes(l.id)&&l.id!==(H.level||{}).id))).slice(0,3+scout());
   if(list.length<2||!A.people().length||A.store.get("lvpick:"+g,"")&&!on())return next();moving=true;
   /* the last one on the list comes with a twist: a level they know, but not like this */
   const tw=TW()?TW().some(g,1)[0]:null,z=list.length-1;H.nextTwist=null;

@@ -103,24 +103,33 @@ function make(){
       p.ok=1})().catch(()=>{});return p;
   }
   const quad=(u0,v0,u1,v1,px)=>{const g=new T.PlaneGeometry(1,1),u=g.attributes.uv,p=g.attributes.position;for(let i=0;i<4;i++){const a=u.getX(i),b=u.getY(i);u.setXY(i,mix(u0,u1,a),mix(v0,v1,b));p.setXYZ(i,mix(u0,u1,a)-px,mix(v0,v1,b),0)}return g};
-  /* a thin light line round every person and round Sahab, so they stand out from any sky */
-  const flat=()=>{const m=new T.MeshBasicMaterial({transparent:true,alphaTest:.25,side:T.DoubleSide,fog:false});m.onBeforeCompile=q=>{q.fragmentShader=q.fragmentShader.replace("#include <map_fragment>",`#include <map_fragment>
+  /* Every person has a thin light line round them, and round that a thick one in their own colour, so they stand out from any sky and from each other.
+     band is that colour (none for bots and bosses). rng is the part of the picture on show, so the next frame over never leaks in */
+  const flat=band=>{const u={band:{value:C3(band||"#000")},on:{value:band?1:0},rng:{value:new T.Vector2(0,1)}},m=new T.MeshBasicMaterial({transparent:true,alphaTest:.25,side:T.DoubleSide,fog:false});m.userData.u=u;m.onBeforeCompile=q=>{Object.assign(q.uniforms,u);q.fragmentShader=("uniform vec3 band;uniform float on;uniform vec2 rng;\n"+q.fragmentShader).replace("void main() {",`#ifdef USE_MAP
+    float ink(vec2 p){return p.x<rng.x||p.x>rng.y||p.y<0.||p.y>1.?0.:texture2D(map,p).a;}
+    #endif
+    void main() {`).replace("#include <map_fragment>",`#include <map_fragment>
     #ifdef USE_MAP
-      vec2 sz=vec2(textureSize(map,0)),o=vec2(sz.y/sz.x,1.)*.0085;float near=0.;for(int i=0;i<8;i++){float a=float(i)*.7854;near=max(near,texture2D(map,vMapUv+o*vec2(cos(a),sin(a))).a);}
-      float line=smoothstep(.35,.75,near)*(1.-smoothstep(.3,.8,sampledDiffuseColor.a));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.97,.9),line);diffuseColor.a=max(diffuseColor.a,opacity*line);
+      vec2 sz=vec2(textureSize(map,0)),k=vec2(sz.y/sz.x,1.);float me=ink(vMapUv),near=0.,wide=0.;diffuseColor.a=opacity*me;
+      for(int i=0;i<8;i++){float a=float(i)*.7854;near=max(near,ink(vMapUv+k*.0085*vec2(cos(a),sin(a))));}
+      if(on>.5)for(int i=0;i<12;i++){float a=float(i)*.5236;vec2 d=k*vec2(cos(a),sin(a));wide=max(wide,max(ink(vMapUv+d*.044),max(ink(vMapUv+d*.031),ink(vMapUv+d*.018))));}
+      float line=smoothstep(.35,.75,near)*(1.-smoothstep(.3,.8,me)),far=smoothstep(.35,.75,wide)*(1.-smoothstep(.3,.8,max(me,near)));
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.97,.9),line);diffuseColor.rgb=mix(diffuseColor.rgb,band,far);diffuseColor.a=max(diffuseColor.a,opacity*max(line,far));
     #endif`)};return m};
+  const C3=c=>new T.Color(c);
   const shade=new T.MeshBasicMaterial({map:canvasTex(64,64,(g)=>{const q=g.createRadialGradient(32,32,4,32,32,31);q.addColorStop(0,"rgba(0,0,0,.6)");q.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=q;g.fillRect(0,0,64,64)}),transparent:true,depthWrite:false});
   const bubT=canvasTex(128,128,(g)=>{const q=g.createRadialGradient(64,64,30,64,64,62);q.addColorStop(0,"rgba(160,230,255,.06)");q.addColorStop(.82,"rgba(140,220,255,.28)");q.addColorStop(.95,"rgba(230,250,255,.95)");q.addColorStop(1,"rgba(230,250,255,0)");g.fillStyle=q;g.beginPath();g.arc(64,64,62,0,7);g.fill();g.fillStyle="rgba(255,255,255,.8)";g.beginPath();g.ellipse(42,36,12,7,-.7,0,7);g.fill()});
   const HIP=.37;let men={};
   function man(p,info,i){
-    const g=grp(actors),lean=grp(g),m=flat(),full=put(lean,new T.PlaneGeometry(1,1),flat(),0,.5,0),doll=grp(lean);
+    const g=grp(actors),lean=grp(g),m=flat(info.color),full=put(lean,new T.PlaneGeometry(1,1),flat(info.color),0,.5,0),doll=grp(lean);
     const bub=plane(g,2.700,2.700,new T.MeshBasicMaterial({map:bubT,transparent:true,depthWrite:false,fog:false}),0,.95,.15),sh=plane(g,5.600,5.600,new T.MeshBasicMaterial({map:bubT,color:"#ff9a8a",transparent:true,depthWrite:false,fog:false}),0,.8,.2);
     const dot=put(actors,G("Plane",1,1),shade,0,0,0,[-Math.PI/2,0,0],[1.300,1,1]);dot.scale.set(1.300,.9,1);
-    const tag=document.createElement("div");tag.className="rb-tag";tag.style.setProperty("--c",info.color);tag.textContent=info.name;tags.append(tag);
-    return {g,lean,m,full,doll,bub,sh,dot,tag,info,z:(i%4)*.12-.1,sq:0,turn:1,mood:"",last:null};
+    const ring=put(actors,G("Ring",.62,.86,32),new T.MeshBasicMaterial({color:info.color,transparent:true,opacity:.95,depthWrite:false,fog:false,side:T.DoubleSide}),0,0,0,[-Math.PI/2,0,0]);
+    const tag=document.createElement("div");tag.className="rb-tag";tag.style.setProperty("--c",info.color);tag.style.setProperty("--t",info.ink);tag.textContent=info.name;tags.append(tag);
+    return {g,lean,m,full,doll,bub,sh,dot,ring,tag,info,z:(i%4)*.12-.1,sq:0,turn:1,mood:"",last:null};
   }
   function dress(q){const p=pic(q.info.av,"idle");if(!p.ok||q.dressed)return;q.dressed=1;q.m.map=p.tex;q.m.needsUpdate=true;const c=p.cut,wide=g=>g.scale(p.asp,1,1);q.torso=new T.Mesh(wide(quad(0,HIP-.03,1,1,.5)),q.m);q.legs=[[0,c],[c,1]].map(([a,b])=>{const h=grp(q.doll,((a+b)/2-.5)*p.asp,HIP,-.01);const l=new T.Mesh(wide(quad(a,0,b,HIP,(a+b)/2)),q.m);l.position.y=-HIP;h.add(l);return h});q.doll.add(q.torso);q.asp=p.asp}
-  const actors=grp(scene),H=1.95;
+  const actors=grp(scene),H=1.95,BIG=1.25;
   /* Dot's moving pictures are frames side by side. Each plane shows one frame, or the whole picture when f is null. They are all drawn
      facing right (-r) and facing left (-l), so nobody in the family is ever mirrored.
        walk 6 (walk, walk-l) · run 6 · jump 5: take off, going up, coming down, ready to land, landed
@@ -135,6 +144,7 @@ function make(){
     if(c.dash&&!dash&&!air)c.slide=0;c.dash=dash;
     if(st==="bub"&&c.st!=="bub"||p.skin<c.skin)c.hit=0;if(st==="on"&&c.st==="bub")c.up=0;c.st=st;c.skin=p.skin;
     if(run&&go){c.top=Math.max(sp,c.top*.96);c.stop=9}else if(!air&&!go&&c.top>2.6&&c.stop>8){c.stop=0;c.top=0}
+    if(p.show>0)return ["surge",null];
     if(st==="bub")return c.hit<.45?["hit"+way,0]:["shock",null];
     if(dash)return ["dash"+way,p.smash>.24?0:1];
     if(p.slam&&air)return ["use"+way,2];
@@ -149,27 +159,33 @@ function make(){
     if(run&&go||run&&c.stop>.5){const quick=sp>(q.fast?3:4.2);q.fast=quick;return quick?["run"+way,Math.floor(p.run/3.8*6)%6]:[p.face<0?"walk-l":"walk",Math.floor(p.run*2.2)%6]}
     q.fast=false;return ["stop"+way,c.stop<.13?0:c.stop<.26?1:2];
   }
-  function frame(mesh,f,n){const k=f==null?"":f+"/"+n;if(mesh.f===k)return;mesh.f=k;const u=mesh.geometry.attributes.uv,a=f==null?0:f/n,b=f==null?1:(f+1)/n;u.setX(0,a);u.setX(1,b);u.setX(2,a);u.setX(3,b);u.needsUpdate=true}
+  /* asp is how wide one frame is next to its height. The plane is a little bigger than the drawing, so the line round it has room */
+  const PAD=.055;
+  function frame(mesh,f,n,asp=1){const k=(f==null?"":f+"/"+n)+"@"+asp.toFixed(3);if(mesh.f===k)return;mesh.f=k;const u=mesh.geometry.attributes.uv,q=mesh.geometry.attributes.position,a=f==null?0:f/n,b=f==null?1:(f+1)/n,px=PAD/asp,pu=px*(b-a);
+    [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([x,y],i)=>{q.setXY(i,x*(.5+px),y*(.5+PAD));u.setXY(i,x<0?a-pu:b+pu,y<0?-PAD:1+PAD)});u.needsUpdate=q.needsUpdate=true;mesh.material.userData.u.rng.value.set(a,b)}
   function pose(q,p,S,dt,ground){
-    const t=S.t,st=p.st;q.g.visible=q.dot.visible=st!=="bench";q.tag.hidden=st==="bench";if(st==="bench")return;dress(q);
+    const t=S.t,st=p.st;q.g.visible=q.dot.visible=st!=="bench";q.ring.visible=false;q.tag.hidden=st==="bench";if(st==="bench")return;dress(q);
     const run=st==="on"&&p.on&&Math.abs(p.vx)>.8,air=st==="on"&&!p.on;q.fly=air?(q.fly||0)+dt:0;const fly=q.fly>.05||air&&Math.abs(p.vy)>3,fam=q.info.fam;
-    const [mood,fr]=fam?act(q,p,S,dt,run,air,fly):[st==="bub"?"shock":p.cd>0&&p.cd0-p.cd<.32&&!air?"power":S.won&&!air?"win":"",null];
+    const [mood,fr]=fam?act(q,p,S,dt,run,air,fly):[p.show>0?"power":st==="bub"?"shock":p.cd>0&&p.cd0-p.cd<.32&&!air?"power":S.won&&!air?"win":"",null];
     const pc=mood&&pic(q.info.av,mood),useFull=!!(pc&&pc.ok);q.full.visible=useFull;q.doll.visible=!useFull;
     if(useFull){if(q.mood!==mood){q.mood=mood;q.full.material.map=pc.tex;q.full.material.needsUpdate=true}
-      const n=fr==null?1:FRAMES[mood.split("-")[0]],cell=n>1&&mood.slice(0,4)!=="walk",h=cell?CELL:H;frame(q.full,fr,n);
+      const n=fr==null?1:FRAMES[mood.split("-")[0]],cell=n>1&&mood.slice(0,4)!=="walk",h=cell?CELL:H;frame(q.full,fr,n,pc.asp/n);
       q.full.scale.set(h*pc.asp/n*(fam?1:.98),h,1);q.full.position.y=h/2-(cell?h*FEET:0)}
     q.doll.scale.setScalar(H);
     if(q.legs){const s=Math.sin(p.run*2.300)*(run?.62:0);const k=air?.35:0;q.legs[0].rotation.z=s+k;q.legs[1].rotation.z=-s-k*.4}
     q.land=Math.max(0,(q.land||0)-dt);if(q.wasOn===false&&p.on){q.sq=1;q.land=.24}q.wasOn=!!p.on;q.sq=Math.max(0,q.sq-dt*6);
-    const bob=run&&!useFull?Math.abs(Math.sin(p.run*2.300))*.1:0,sq=q.sq*.16-(air?clamp(p.vy*.006,-.08,.08):0);
+    const bob=run&&!useFull?Math.abs(Math.sin(p.run*2.300))*.1:0,still=st==="on"&&!run&&!air&&!(p.show>0)&&!reduce,sq=(still?Math.sin(t*2.7+q.z*23)*.016:0)+q.sq*.16-(air?clamp(p.vy*.006,-.08,.08):0);
     q.turn+=(p.face-q.turn)*Math.min(1,dt*20);q.lean.scale.set((fam&&useFull?1:Math.abs(q.turn)<.12?.12*p.face:q.turn)*(1+sq),1-sq,1);q.lean.position.y=bob;q.lean.rotation.z=st==="bub"?Math.sin(t*2+q.z*9)*.35:p.slam||fam&&useFull?0:-p.vx*.018;
-    q.g.position.set(p.x,p.y,q.z);const op=p.inv>0&&st==="on"?.68+.24*Math.cos(t*9):1;q.full.material.opacity=op;q.m.opacity=op;
+    q.g.position.set(p.x,p.y,q.z);q.g.scale.setScalar(p.show>0?BIG+.25*Math.sin(Math.min(1,p.show/.9)*Math.PI):BIG);const op=p.inv>0&&st==="on"?.68+.24*Math.cos(t*9):1;q.full.material.opacity=op;q.m.opacity=op;
     q.bub.visible=st==="bub";q.sh.visible=p.shield>0;if(p.shield>0){const k=1+Math.sin(t*10)*.03;q.sh.scale.set(5.600*k,5.600*k,1)}
-    const gy=ground(p.x,p.y);q.dot.visible=gy!=null&&st==="on";if(gy!=null){q.dot.position.set(p.x,gy+.03,q.z);const k=clamp(1-(p.y-gy)*.13,.35,1);q.dot.scale.set(1.300*k,.9*k,1)}
+    const gy=ground(p.x,p.y);q.dot.visible=gy!=null&&st==="on";if(gy!=null){q.dot.position.set(p.x,gy+.03,q.z);const k=clamp(1-(p.y-gy)*.13,.35,1);q.dot.scale.set(1.300*k,.9*k,1);q.ring.position.set(p.x,gy+.05,q.z);q.ring.scale.set(1.25*k,1*k,1)}q.ring.visible=q.dot.visible
   }
 
   /* ---------- Sahab ---------- */
-  const cat=grp(scene),catP=put(cat,new T.PlaneGeometry(1,1),flat(),0,0,.1),coil=grp(cat);for(let i=0;i<4;i++)put(coil,G("Torus",.55,.07,6,16),"#c9d0e8",0,.12+i*.15,0,[Math.PI/2,0,0]);put(coil,G("Cylinder",.75,.75,.12,16),glow("#43e0ff"),0,.72,0);
+  const cat=grp(scene),catP=put(cat,new T.PlaneGeometry(1,1),flat("#ffffff"),0,0,.1),coil=grp(cat);for(let i=0;i<4;i++)put(coil,G("Torus",.55,.07,6,16),"#c9d0e8",0,.12+i*.15,0,[Math.PI/2,0,0]);put(coil,G("Cylinder",.75,.75,.12,16),glow("#43e0ff"),0,.72,0);
+  const twins=[0,1,2].map(()=>{const m=new T.Mesh(catP.geometry,catP.material);m.visible=false;scene.add(m);return m});
+  const showKit={G,put,cube,grp,glow,see:(c,o)=>new T.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,side:T.DoubleSide,fog:false}),sheet(g,w,h,draw){const W=Math.round(w*64),H2=Math.round(h*64),t=canvasTex(W,H2,x=>draw(x,W,H2)),m=new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,fog:false,side:T.DoubleSide});return put(g,new T.PlaneGeometry(w,h),m,0,0,0)}},SHOW=window.GN_RUNSHOW,MV=window.GN_MOVES;
+  const WEAR=Object.fromEntries(Object.keys(SHOW.WEAR).map(k=>{const g=grp(cat);g.visible=false;return [k,{g,tick:SHOW.WEAR[k](showKit,g)}]}));
   const deckG=grp(scene);cube(deckG,1,.22,2.600,"#2a2348",0,-.14,0);cube(deckG,1,.08,.06,glow("#43e0ff"),0,-.1,1.320);cube(deckG,1,.08,.06,glow("#c06aff"),0,-.24,1.320);
   const zz=plane(cat,1.400,.7,text("Z z z",2,1,"#ffffff"),.7,1.500,.1);
   function drawCat(S){
@@ -181,10 +197,15 @@ function make(){
     const m=c.nap&&c.set?"nap":cat.air>0&&moving?"jump"+way:cat.tn>0?"hit"+way:quick?(c.mode==="fetch"?"dash":"run")+way:moving?c.face<0?"walk-l":"walk":c.spring>0?"win":cat.st>0&&!pad||c.face<0&&!pad?"stop"+way:"idle",p=pic("sahab",m),
       n=FRAMES[m.split("-")[0]]||1,cell=n>1&&m.slice(0,4)!=="walk",h=cell?CELL:m==="nap"?.75:1.150;
     if(p.ok){if(catP.material.map!==p.tex){catP.material.map=p.tex;catP.material.needsUpdate=true}
-      frame(catP,n===1?null:n===5?dy>0?1:2:n===4?3:n===3?cat.st>.26?0:cat.st>.12?1:2:m.startsWith("dash")?Math.floor(Math.abs(c.x)*.7)%2:Math.floor(c.deck?S.t*9:Math.abs(c.x)*(cell?1.9:2.2))%6,n);cat.h=h;cat.n=n;cat.cell=cell;cat.asp=p.asp}
+      frame(catP,n===1?null:n===5?dy>0?1:2:n===4?3:n===3?cat.st>.26?0:cat.st>.12?1:2:m.startsWith("dash")?Math.floor(Math.abs(c.x)*.7)%2:Math.floor(c.deck?S.t*9:Math.abs(c.x)*(cell?1.9:2.2))%6,n,p.asp/n);cat.h=h;cat.n=n;cat.cell=cell;cat.asp=p.asp}
     coil.visible=pad;coil.scale.y=pad?(c.spring>0?1.900:1+Math.sin(S.t*6)*.05):1;zz.visible=!!(c.nap&&c.set);zz.position.y=1.300+Math.sin(S.t*2)*.12;
+    /* one of that cat's forms: the line round Sahab takes its colour, and what goes with it appears */
+    const F=c.form?MV.form(c.form):null,want=F?(c.form==="big"?2.35:1.2):1;cat.k=mix(cat.k||1,want,Math.min(1,.12));catP.material.userData.u.band.value.set(F?F.c:"#ffffff");
+    Object.keys(WEAR).forEach(k=>{WEAR[k].g.visible=c.form===k&&!c.nap});if(WEAR[c.form])WEAR[c.form].tick(S.t,(cat.h||1.150)*(c.form==="big"?.5:.8));cat.scale.setScalar(cat.k);
     const lift=pad?.76*coil.scale.y:0,H1=cat.h||1.15;catP.scale.set(H1*(cat.asp||1)/(cat.n||1),H1,1);catP.position.set(0,H1/2+lift-(cat.cell?H1*FEET:0),c.deck?-.9:.12);cat.position.set(c.x+(c.deck?c.deck.w*.36:0),c.y,.1);
     deckG.visible=!!c.deck;if(c.deck){deckG.position.set(c.x,c.y,0);deckG.scale.x=c.deck.w}
+    /* Copycat: two more of the same cat, running along */
+    const cp=c.form==="copy"&&!c.nap?S.copies():[];twins.forEach((q,i)=>{const a=cp[i];q.visible=!!a&&p.ok;if(a){q.material=catP.material;q.scale.copy(catP.scale);q.position.set(a[0],a[1]+catP.position.y,.05-i*.1)}});
   }
 
   /* ---------- bots, balls, steps, records, stars ---------- */
@@ -206,7 +227,7 @@ function make(){
     if(k==="scrap"){const r=grp(g,0,.5,0);drawn(r,p,i,size,foot);g.userData.roll=r}else g.userData.pic=drawn(g,p,i,size,foot)}});
   const live=new Map();let frameNo=0;
   function thing(o,make1){let g=live.get(o);if(!g){g=grp(scene);make1(g);live.set(o,g)}g.userData.f=frameNo;return g}
-  function sweep(){live.forEach((g,o)=>{if(g.userData.f!==frameNo){scene.remove(g);live.delete(o)}})}
+  function sweep(){live.forEach((g,o)=>{if(g.userData.f!==frameNo){scene.remove(g);live.delete(o);if(g.userData.own)g.traverse(q=>{if(q.material&&!q.material.isMeshLambertMaterial&&q.material.transparent){if(q.material.map)q.material.map.dispose();q.material.dispose()}})}})}
   const recG=(()=>{const N=140,a=new T.InstancedMesh(G("Cylinder",.3,.3,.08,20),new T.MeshLambertMaterial({color:"#ffcf4a",emissive:"#a87418"}),N),b=new T.InstancedMesh(G("Cylinder",.12,.12,.1,14),new T.MeshBasicMaterial({color:"#3a2a20",fog:false}),N);[a,b].forEach(m=>{m.frustumCulled=false;scene.add(m)});return [a,b]})();
   const Q2=new T.Quaternion(),tip=new T.Quaternion().setFromEuler(new T.Euler(Math.PI/2,0,0)),none=V3(0,0,0),one=V3(1,1,1);
   function records(S){S.recs.forEach((r,i)=>{Q.setFromEuler(E3.set(0,S.t*1.500+i*.2,0));Q2.copy(Q).multiply(tip);const s=r.by?none:one,p=V3(r.x,r.y,0);M4.compose(p,Q2,s);recG[0].setMatrixAt(i,M4);recG[1].setMatrixAt(i,M4)});recG.forEach(m=>{m.count=S.recs.length;m.instanceMatrix.needsUpdate=true})}
@@ -273,12 +294,12 @@ function make(){
   }
 
   /* ---------- the frame ---------- */
-  let swing=0,ride=0,w=0,h=0;
+  let swing=0,ride=0,w=0,h=0,focus=null,near2=0;const foc=new T.Vector3();
   function start(S,infos){
     build(S);
-    Object.values(men).forEach(q=>{actors.remove(q.g,q.dot);q.tag.remove()});men={};
-    S.order.forEach((p,i)=>{men[p]=man(S.players[p],infos[p],i);["idle","win","shock",...(infos[p].fam?["walk","walk-l",...["run","jump","stop","dash","hit","use"].flatMap(m=>[m+"-r",m+"-l"])]:["power"])].forEach(m=>pic(infos[p].av,m))});["idle","walk","walk-l","run-r","run-l","jump-r","jump-l","stop-r","stop-l","hit-r","hit-l","dash-r","dash-l","win","nap"].forEach(m=>pic("sahab",m));
-    swing=ride=0;
+    Object.values(men).forEach(q=>{actors.remove(q.g,q.dot,q.ring);q.tag.remove()});men={};
+    S.order.forEach((p,i)=>{men[p]=man(S.players[p],infos[p],i);["idle","win","shock",...(infos[p].fam?["surge","walk","walk-l",...["run","jump","stop","dash","hit","use"].flatMap(m=>[m+"-r",m+"-l"])]:["power"])].forEach(m=>pic(infos[p].av,m))});["idle","walk","walk-l","run-r","run-l","jump-r","jump-l","stop-r","stop-l","hit-r","hit-l","dash-r","dash-l","win","nap","surge","power"].forEach(m=>pic("sahab",m));
+    swing=ride=near2=0;focus=null;
   }
   function size(){const a=box.clientWidth,b=box.clientHeight;if(!a||!b)return false;if(a!==w||b!==h){w=a;h=b;R.setSize(a,b,false);cam.aspect=a/b;cam.updateProjectionMatrix()}return true}
   const pA=new T.Vector3(),pB=new T.Vector3(),lA=new T.Vector3(),lB=new T.Vector3();let slow=0;
@@ -288,24 +309,28 @@ function make(){
     const ground=(x,y)=>{let v=null;for(const s of fl)if(x>s.x&&x<s.x+s.w&&s.y<=y+.3&&(v==null||s.y>v))v=s.y;return v};
     S.order.forEach(p=>{const q=men[p];if(q)pose(q,S.players[p],S,dt,ground)});drawCat(S);records(S);
     moveStage(S,dt);
-    S.bots.forEach(b=>{const near=Math.abs(b.x-S.cam.x)<30;if(!near)return;const g=thing(b,MAKE[b.k]),u=g.userData;g.position.set(b.x,b.y,0);if(u.pic){u.pic.scale.x=Math.abs(u.pic.scale.y)*(b.v>0?-1:1);if(!reduce&&b.k!=="hop")u.pic.rotation.z=Math.sin(S.t*(b.k==="fly"?5:11)+b.x*2)*.05}else g.rotation.y=b.k==="crawl"||b.k==="spike"?(b.v<0?-.5:.5):b.k==="hop"?(b.v<0?-.35:.35):0;if(u.spin)u.spin.rotation.y=S.t*22;if(u.roll)u.roll.rotation.z-=b.v*dt*2;if(b.k==="hop")g.scale.y=b.y>b.y0+.05?1.100:.92+.08*Math.sin(b.t*8)});
-    S.balls.forEach(b=>{const g=thing(b,g=>{put(g,G("Sphere",.27,14,10),"#5ab8ff",0,0,0);put(g,G("Torus",.27,.025,5,18),glow("#0b1a3a"),0,0,0);put(g,G("Torus",.27,.025,5,18),glow("#0b1a3a"),0,0,0,[0,Math.PI/2,0])});g.position.set(b.x,b.y,0);g.rotation.z-=dt*12});
-    S.steps.forEach(s=>{const g=thing(s,g=>{cube(g,s.w,.26,2.200,new T.MeshBasicMaterial({color:"#ffd23a",transparent:true,opacity:.75,fog:false}),0,-.13,0);cube(g,s.w,.06,.06,glow("#fff"),0,-.02,1.120)});g.position.set(s.x+s.w/2,s.y,0);g.visible=s.t>1||Math.floor(S.t*10)%2===0});
+    S.bots.forEach(b=>{const near=Math.abs(b.x-S.cam.x)<30;if(!near)return;const g=thing(b,MAKE[b.k]),u=g.userData;g.position.set(b.x,b.y,0);if(u.pic){u.pic.scale.x=Math.abs(u.pic.scale.y)*(b.v>0?-1:1);if(!reduce&&b.k!=="hop")u.pic.rotation.z=S.calm>0?0:Math.sin(S.t*(b.k==="fly"?5:11)+b.x*2)*.05;u.pic.material.color.set(S.calm>0?"#7fb8ff":"#ffffff")}else g.rotation.y=b.k==="crawl"||b.k==="spike"?(b.v<0?-.5:.5):b.k==="hop"?(b.v<0?-.35:.35):0;if(u.spin)u.spin.rotation.y=S.t*22;if(u.roll)u.roll.rotation.z-=b.v*dt*2;if(b.k==="hop")g.scale.y=b.y>b.y0+.05?1.100:.92+.08*Math.sin(b.t*8)});
+    S.balls.forEach(b=>{if(b.big){const g=thing(b,g=>(SHOW.BIG[b.prop]||SHOW.BIG.ball)(showKit,g));g.position.set(b.x,b.y,.2);g.scale.x=b.vx<0?-1:1;if(g.userData.roll)g.userData.roll.rotation.z-=dt*9;return}const g=thing(b,g=>{put(g,G("Sphere",.27,14,10),"#5ab8ff",0,0,0);put(g,G("Torus",.27,.025,5,18),glow("#0b1a3a"),0,0,0);put(g,G("Torus",.27,.025,5,18),glow("#0b1a3a"),0,0,0,[0,Math.PI/2,0])});g.position.set(b.x,b.y,0);g.rotation.z-=dt*12});
+    /* what a special move brings with it */
+    S.fx.forEach(f=>{const c=men[f.pid]?men[f.pid].info.color:"#ffd23a",g=thing(f,g=>{g.userData.own=1;g.userData.tick=(SHOW.PROP[f.k]||SHOW.PROP.ball)(showKit,g,c);g.userData.ring=put(g,G("Ring",.86,1,48),showKit.see(c,.9),0,.12,0,[-Math.PI/2,0,0])}),u=Math.min(1,f.t/SHOW.secs);g.position.set(f.x,f.y,0);g.scale.x=f.face<0&&f.k==="grid"?-1:1;g.userData.tick(u);const r=g.userData.ring;r.scale.setScalar(1+u*13);r.material.opacity=.9*(1-u)});
+    S.steps.forEach(s=>{const g=thing(s,g=>{if(s.road){cube(g,s.w,.3,2.500,showKit.see("#f5c518",.62),0,-.15,0);cube(g,s.w,.08,.07,glow("#ffffff"),0,-.03,1.270);for(let i=0;i<4;i++)cube(g,.05,.02,2.500,glow("#fff6c8"),(i-1.5)*s.w/4,.01,0);return}cube(g,s.w,.26,2.200,new T.MeshBasicMaterial({color:"#ffd23a",transparent:true,opacity:.75,fog:false}),0,-.13,0);cube(g,s.w,.06,.06,glow("#fff"),0,-.02,1.120)});g.position.set(s.x+s.w/2,s.y,0);g.visible=s.t>1||Math.floor(S.t*10)%2===0});
     S.stars.forEach(s=>{if(s.got)return;const g=thing(s,g=>{put(g,G("Octahedron",.42,0),glow("#ffd23a"),0,0,0);put(g,G("Octahedron",.62,0),new T.MeshBasicMaterial({color:"#fff6b0",wireframe:true,fog:false}),0,0,0)});g.position.set(s.x,s.y+Math.sin(S.t*4)*.15,.2);g.rotation.y=S.t*3});
     drawBoss(S,dt);drawHaz(S);sweep();sparks(dt);gates.forEach((q,i)=>{const on=S.gate>i;q.m.color.set(on?"#7dff8a":"#ffffff");q.f.position.y=mix(q.f.position.y,on?3.1:1.2,Math.min(1,dt*5))});
     /* the camera: a side view that follows the crew, and swings round for the ride and for the boss */
     const c=S.cam,d=c.hw/(Math.tan(cam.fov*Math.PI/360)*cam.aspect);
     pA.set(c.x-1.500,c.y+4.100,Math.max(d,9));lA.set(c.x,c.y+2.700,0);
     const on=S.boss&&S.boss.mode==="enter"&&S.boss.t<2.300?1:0,rd=S.cat.deck&&S.cat.go===1?1:0;swing+=(on-swing)*Math.min(1,dt*3.200);ride+=(rd-ride)*Math.min(1,dt*1.800);
+    /* while a special move has the floor, the camera leans in on whoever used it */
+    const fp=focus&&S.players[focus];near2+=((fp?1:0)-near2)*Math.min(1,dt*(fp?9:3.500));if(fp)foc.set(fp.x,fp.y,0);if(near2>.002&&!reduce){pB.set(foc.x-1,foc.y+2.800,8.500);lB.set(foc.x+.4,foc.y+1.500,0);pA.lerp(pB,near2*.75);lA.lerp(lB,near2*.75)}
     if(!reduce){if(ride>.002){pB.set(S.cat.x-9.500,S.cat.y+5,11.500);lB.set(S.cat.x+4.500,S.cat.y+1.600,0);pA.lerp(pB,ride);lA.lerp(lB,ride)}if(swing>.002){pB.set(S.A.mid-7,S.A.y+3,10.500);lB.set(S.A.mid+4,S.A.y+2.600,-1);pA.lerp(pB,swing);lA.lerp(lB,swing)}
       if(S.shake>0){pA.x+=Math.sin(S.t*41)*S.shake*.3;pA.y+=Math.sin(S.t*53)*S.shake*.3}}
     cam.position.copy(pA);cam.lookAt(lA);cam.updateMatrixWorld();if(sky){sky.offset.x=clamp(.02+c.x*.00045+(ride+swing)*.05,0,.2);sky.repeat.y=Math.min(1,1.6/cam.aspect);sky.offset.y=1-sky.repeat.y}R.render(scene,cam);
 /* names step up out of each other's way when the crew bunches up */
-    const put1=[];S.order.map(p=>[men[p],S.players[p]]).filter(([q,m])=>q&&m.st!=="bench").sort((a,b)=>b[1].x-a[1].x).forEach(([q,m])=>{pB.set(m.x,m.y+2.350,q.z).project(cam);const x=(pB.x+1)/2*w,wide=q.wide||(q.wide=q.tag.offsetWidth||70);let y=Math.max(26,(1-pB.y)/2*h),up=0;while(up<8&&put1.some(o=>Math.abs(o[0]-x)<(o[2]+wide)/2&&Math.abs(o[1]-y+up*26)<26))up++;put1.push([x,y-up*26,wide]);q.lift=mix(q.lift||0,up*26,Math.min(1,dt*10));q.tag.hidden=x<-40||x>w+40;q.tag.style.transform=`translate(${x.toFixed(1)}px,${(y-q.lift).toFixed(1)}px) translate(-50%,-100%)`});
+    const put1=[],TG=Math.max(30,w*.026);S.order.map(p=>[men[p],S.players[p]]).filter(([q,m])=>q&&m.st!=="bench").sort((a,b)=>b[1].x-a[1].x).forEach(([q,m])=>{pB.set(m.x,m.y+2.900,q.z).project(cam);const x=(pB.x+1)/2*w,wide=q.wide||(q.wide=q.tag.offsetWidth||70);let y=Math.max(TG+4,(1-pB.y)/2*h),up=0;const full=u=>put1.some(o=>Math.abs(o[0]-x)<(o[2]+wide)/2&&Math.abs(o[1]-y+u*TG)<TG-1);while(full(up)&&y-(up+1)*TG>=TG+4)up++;if(full(up)){up=-1;while(up>-9&&full(up))up--}put1.push([x,y-up*TG,wide]);q.lift=mix(q.lift||0,up*TG,Math.min(1,dt*10));q.tag.hidden=x<-40||x>w+40;q.tag.style.transform=`translate(${x.toFixed(1)}px,${Math.max(TG+4,y-q.lift).toFixed(1)}px) translate(-50%,-100%)`});
     /* a slow TV gets fewer dots instead of a slow game */
     if(performance.now()-t0>24){if(++slow>40&&ratio>.6){ratio=Math.max(.6,ratio*.8);R.setPixelRatio(ratio);w=0;slow=0}}else slow=Math.max(0,slow-1);
   }
-  return {el:box,start,draw,burst,info:()=>Object.assign({ratio},R.info.render)};
+  return {el:box,start,draw,burst,focus(p){focus=p},info:()=>Object.assign({ratio},R.info.render)};
 }
 return {load};
 })();

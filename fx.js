@@ -92,7 +92,8 @@ window.GN_FX=(function(){
   const LOOKS={flaugin:"dark",glitch:"dark",mafia:"dark",chess:"chip",uno:"chip",ladder:"chip"};
   let look=null,route=null;
   function play(name,arg){if(!on||!S[name])return;if(route&&route(name))return;try{(look&&look[name]||S[name])(arg)}catch(e){}}
-  function vibrate(p){try{if(on&&navigator.vibrate)navigator.vibrate(p)}catch(e){}}
+  /* what you feel doesn't depend on whether the sounds are on. haptics.js asks when the last one was */
+  let buzzed=-1e9;function vibrate(p){try{if(navigator.vibrate){buzzed=performance.now();navigator.vibrate(p)}}catch(e){}}
 
   /* confetti in the family colors */
   let cv=null,parts=[],raf=0;
@@ -119,7 +120,7 @@ window.GN_FX=(function(){
     (function f(t){const k=Math.min(1,(t-t0)/ms);const e=1-Math.pow(1-k,3);el.textContent=String(Math.round(from+(to-from)*e));if(k<1)requestAnimationFrame(f)})(t0);
   }
   return {
-    play,tone,vibrate,confetti,countUp,reduce,
+    play,tone,vibrate,buzzedAt:()=>buzzed,confetti,countUp,reduce,
     unlock(){ac()},
     /* where sfx.js plugs in its recordings */
     bus(){const c=ac();return c?{ctx:c,out:master}:null},

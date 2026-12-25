@@ -1,4 +1,4 @@
-/* Run It Back: more stages. Five more worlds, and a Side B for every world: the same place at another hour, laid out differently, with the boss's harder moves.
+/* Run It Back: more stages. Six more worlds, and a Side B for every world: the same place at another hour, laid out differently, with the boss's harder moves.
    These are put together from the pieces below instead of being laid by hand. `mix` says which pieces a world likes, and the seed fixes the order,
    so a stage is the same every time it's played. After changing a piece or a mix run tools/run-check.js, and pick another seed for a stage that can't be finished. */
 (function(){
@@ -45,15 +45,15 @@ function build(mix,seed){
   });
 }
 
-/* ---------- the backup tapes: five more worlds ---------- */
+/* ---------- the backup tapes: six more worlds ---------- */
 const NEW=[
-{id:"train",name:"The Midnight Express",where:"The Moon railroad, last train out",say:"Mane Frame had backups. The first ones are on a train, and the train is moving.",place:"snowtrain",seed:2,mix:["belts","wind","raft","gap","fall","arm"],
+{id:"train",name:"The Midnight Express",where:"The Moon railroad, last train out",say:"Another backup is on a train, and the train is moving.",place:"snowtrain",seed:2,mix:["belts","wind","raft","gap","fall","arm"],
   zones:["The caboose","Freight row","The long trestle","The dining car","The engine"],tips:["The floor is moving. Lean into it.","Hold on to your hat.","Keep it moving up here.","Almost at the engine.","That is one loud whistle."],
   boss:{id:"conductor",name:"The Conductor",moves:[["charge","waves"],["roll","charge","low","charge"]],w:1.7,h:2.3}},
-{id:"deep",name:"The Blue Hole",where:"A mile under Andros, The Bahamas",say:"Down here the bass travels for miles. So does whoever is making it.",place:"trench",grav:.72,seed:3,mix:["drums","sink","jets","raft","lifts","gap"],
+{id:"deep",name:"The Blue Hole",where:"A mile under Andros, The Bahamas",say:"There is another backup down here, where the bass travels for miles.",place:"trench",grav:.72,seed:3,mix:["drums","sink","jets","raft","lifts","gap"],
   zones:["The drop off","Bubble alley","The wreck","The glow garden","The bottom"],tips:["You float down here. Jump big.","Bubbles throw you up.","Clams sink. Keep it moving.","Watch the vents.","Something has eight arms."],
   boss:{id:"ink",name:"Ink Floyd",moves:[["waves","rain","heat"],["rain","low","waves","high","heat"]],w:1.7,h:2.5}},
-{id:"sugar",name:"Sugar Hill",where:"A planet made of candy",say:"The party records are stuck in the taffy. Do not lick anything.",place:"shrooms",seed:4,mix:["tower","belts","drums","sink","gap","flyers"],
+{id:"sugar",name:"Sugar Hill",where:"A planet made of candy",say:"Mane Frame had backups, and the first one is stuck in the taffy. Do not lick anything.",place:"shrooms",seed:4,mix:["tower","belts","drums","sink","gap","flyers"],
   zones:["Peppermint way","The taffy pull","Gumdrop steps","The syrup works","The sweet tooth"],tips:["Gumdrops are bouncy.","The taffy belts pull both ways.","Marshmallow sinks. Hop, hop, hop.","Sticky up ahead.","Something is chewing."],
   boss:{id:"gum",name:"Big Gum",moves:[["hop","hop","slam"],["roll","hop","hop","rain","slam"]],w:1.6,h:2.3,quake:1}},
 {id:"juke",name:"The Haunted Juke Joint",where:"A Mississippi swamp, way past midnight",say:"The blues never left this place. Neither did the band.",place:"haunt",seed:5,mix:["beat","fall","lifts","gap","sink","wind"],
@@ -61,7 +61,10 @@ const NEW=[
   boss:{id:"boo",name:"Boo Diddley",moves:[["blink","dive"],["dive","blink","rain","blink"]],w:1.4,h:2.2,fly:1}},
 {id:"tock",name:"Uptown Clockworks",where:"Harlem, 2120, inside the big clock",say:"Every party uptown runs on this clock. Somebody is messing with the time.",place:"market",seed:6,mix:["arm","lifts","beat","raft","jets","belts"],
   zones:["The lobby","The gear room","The pendulum","The chimes","The clock face"],tips:["Stand still and time the arm.","Wait for the lift.","Blue and pink steps take turns.","Steam comes right after the hiss.","It's almost midnight."],
-  boss:{id:"tock",name:"Grandmaster Tock",moves:[["low","high","aim","slam"],["low","rain","high","hop","slam"]],w:1.6,h:2.5}}
+  boss:{id:"tock",name:"Grandmaster Tock",moves:[["low","high","aim","slam"],["low","rain","high","hop","slam"]],w:1.6,h:2.5}},
+{id:"lagos",name:"Neon Lagos",where:"Lagos, 2199, a rainy Friday night",say:"The whole city runs on Afrobeats, and tonight somebody unplugged it. Follow the neon.",place:"neon",seed:7,mix:["beat","jets","lifts","belts","flyers","arm"],
+  zones:["The night market","Overhead expressway","Drone alley","The sky bridge","The last bus stop"],tips:["Neon signs take turns. Blue, then pink.","The expressway moves. So do you.","Look up. Delivery drones.","Wait for the lift.","That bus is not in service."],
+  boss:{id:"danfo",name:"Danfo Prime",moves:[["charge","low","waves"],["charge","high","roll","rain","charge"]],w:1.8,h:2.6}}
 ];
 /* ---------- Side B: what changes in each world ---------- */
 const FLIP={
@@ -79,12 +82,16 @@ const FLIP={
   deep:[22,["lifts","jets","drums","fall","raft","sink"],"The tide turned. Ink Floyd is playing the long version.",[["rain","heat"],["low","waves","heat"],["high","rain","low","waves","heat"]]],
   sugar:[23,["drums","sink","jets","tower","belts","raft"],"It melted, then it froze again. Big Gum has a new flavor.",[["hop","slam"],["roll","hop","slam"],["rain","hop","roll","hop","slam"]]],
   juke:[24,["sink","beat","flyers","fall","arm","lifts"],"Second set. The whole band is dead and they still sound good.",[["blink","dive"],["rain","blink","dive"],["dive","blink","waves","blink"]]],
-  tock:[65,["lifts","arm","belts","beat","tower","raft"],"The clock is running backwards. Grandmaster Tock is not.",[["low","slam"],["rain","low","slam"],["low","hop","slam"]]]
+  tock:[65,["lifts","arm","belts","beat","tower","raft"],"The clock is running backwards. Grandmaster Tock is not.",[["low","slam"],["rain","low","slam"],["low","hop","slam"]]],
+  lagos:[26,["raft","beat","arm","wind","jets","fall"],"Four in the morning, and Danfo Prime is still taking passengers.",[["charge","low"],["waves","charge","high","charge"],["low","roll","charge","rain","charge"]]]
 };
 const PLACE={yard:"yard",bluff:"bluff",cay:"harbor",europa:"europa",kesh:"dunes",polly:"jungle",io:"volcano",cloud:"cloud",console:"circuit",vault:"library"};
 ST.LIST.forEach(s=>{s.place=PLACE[s.id]});
 NEW.forEach(s=>{s.L=build(s.mix,s.seed);ST.add(s)});
 ST.LIST.slice().forEach(s=>{const [seed,mix,say,moves]=FLIP[s.id];
   ST.add({id:s.id+"-b",side:s.id,name:s.name+", Side B",where:s.where,say,place:s.place,grav:s.grav,L:build(mix,seed),zones:s.zones,tips:["Side B. Same place, new path.","","","",s.tips[4]],boss:Object.assign({},s.boss,{moves})})});
+/* the order they are played in: each one asks a little more than the last (measured with slow-thumbed computer players), and every world comes before its Side B */
+const ORDER="yard cay europa polly bluff io cloud kesh console vault sugar deep cloud-b bluff-b deep-b tock train lagos europa-b polly-b tock-b cay-b yard-b sugar-b kesh-b train-b console-b lagos-b io-b juke juke-b vault-b".split(" ");
+ST.LIST.sort((a,b)=>ORDER.indexOf(a.id)-ORDER.indexOf(b.id));
 ST.build=build;
 })();

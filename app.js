@@ -271,9 +271,14 @@ const levelsOf=g=>(PLUG[g]&&PLUG[g].levels)||(window.GN_LEVELS||{})[g]||[];
 function pickLevel(g,n){
   const all=levelsOf(g);if(!all.length)return null;const asked=H&&H.nextLevel&&all.find(l=>l.id===H.nextLevel);if(H)H.nextLevel=null;if(asked&&!(asked.min>n))return asked;const want=TOUR&&TOUR.on()?"":store.get("lvpick:"+g,"");
   const one=all.find(l=>l.id===want);if(one&&!(one.min>n))return one;
-  const list=all.filter(l=>!(l.min>n)),seen=store.get("lv:"+g,[]);let pool=list.filter(l=>!seen.includes(l.id));
+  const list=all.filter(l=>!(l.min>n));if(GAMES[g].ladder&&list.length)return ladder(g,list)[0];const seen=store.get("lv:"+g,[]);let pool=list.filter(l=>!seen.includes(l.id));
   if(!pool.length){store.set("lv:"+g,seen.slice(-1));pool=list.filter(l=>l.id!==seen[seen.length-1]);if(!pool.length)pool=list}
   return pool[rnd(pool.length)];
+}
+/* Games that get harder as you go (ladder:true in games/*.js) come in order: first what the family hasn't beaten yet. Two tries without a win and the next one opens too. */
+function ladder(g,list){
+  const past=l=>{const b=SAVE&&SAVE.beat(g,l.id);return !!b&&(b.w>0||b.n>1)},todo=list.filter(l=>!past(l));if(todo.length)return todo.concat(list.filter(past));
+  const seen=store.get("lv:"+g,[]),i=list.findIndex(l=>l.id===seen[seen.length-1]);return list.slice(i+1).concat(list.slice(0,i+1));
 }
 function markLevel(g,l){if(l)store.set("lv:"+g,store.get("lv:"+g,[]).filter(x=>x!==l.id).concat(l.id))}
 function levelRow(g){
@@ -2336,7 +2341,7 @@ WALK.init({get H(){return H},get mode(){return mode},FX,store,people,whoKey,broa
 if(TOUR)TOUR.init({people,CPU,cfg,get H(){return H},get mode(){return mode},GAMES,PLUG,AV,FX,CINE,el,store,shuffle,phones,whoKey,leaderList,saveHost,broadcast,renderHost,hostDeal,launch:launchTrip,
   tellMic:(pid,s)=>{if(ch&&H)ch.send({type:"broadcast",event:"mic",payload:{pid,s}}).catch(()=>{})},
   ready:()=>!$("vHome").hidden&&!document.querySelector(".cine,.tut,dialog[open]"),
-  levelsOf,UP,SAVE,SAVES:()=>saves(),found:tilesShown,
+  levelsOf,ladder,UP,SAVE,SAVES:()=>saves(),found:tilesShown,
   /* pick the interrupted round back up when enough of its people are here: a function, or null */
   lost(g){const s=lostRound(g);return s&&Object.keys(matchSave(s)).length>=GAMES[g].min?()=>continueGame(g):null},watch(g){watchTut(g,true);return TUT.playing()},goLobby(g){setGame(g);toLobby(g);H.err="";setTag(GAMES[g].name+" · Room "+H.code);broadcast();saveHost();renderHost();Music.sync();setTimeout(()=>watchTut(g,true),900)}});
 if($("tripBtn"))$("tripBtn").onclick=()=>TOUR&&TOUR.showPick("free");

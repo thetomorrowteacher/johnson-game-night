@@ -378,7 +378,7 @@ async function chooseWorld(i){
 const FIRST={court:"morpheus",rush:"sunrise",chairs:"other"};
 async function wayIn(i,game){
   const g=G(),n=Math.max(2,A.phones().length);if(!g)return;
-  const all=(A.levelsOf?A.levelsOf(game):[]).filter(l=>!(l.min>n)),seen=A.store.get("lv:"+game,[]),l=A.shuffle(all).sort((a,b)=>seen.lastIndexOf(a.id)-seen.lastIndexOf(b.id)),f=NEW(g.n).some(x=>x[2]===game)&&all.find(x=>x.id===FIRST[game]);if(f)l.splice(0,0,...l.splice(l.indexOf(f),1));
+  const all=(A.levelsOf?A.levelsOf(game):[]).filter(l=>!(l.min>n)),seen=A.store.get("lv:"+game,[]),up=A.GAMES[game].ladder&&A.ladder,l=up?up(game,all):A.shuffle(all).sort((a,b)=>seen.lastIndexOf(a.id)-seen.lastIndexOf(b.id)),f=NEW(g.n).some(x=>x[2]===game)&&all.find(x=>x.id===FIRST[game]);if(f)l.splice(0,0,...l.splice(l.indexOf(f),1));
   const ways=["quiet","loud","odd"],lv=l.length>2?l.slice(0,3):[];
   const r=await ask({id:"in"+i,q:one("inq",["How do we go in?","What's the plan?","Which way in?","How do we want to do this?"]),eyebrow:A.GAMES[game].name+". Each way is a different level, and a different story after",secs:20,size:"big",say:true,opts:ways.map((w,k)=>({label:one("in:"+w,WY.SAY[w]),sub:(lv[k]?lv[k].name+". ":"")+WY.WAY[w].say}))});if(!r||!G())return;
   const w=ways[r.pick];g.way=g.way||{};g.way[i]={game,w,lv:lv[r.pick]?lv[r.pick].id:null};if(w==="loud")change(s=>{s.eyes++});

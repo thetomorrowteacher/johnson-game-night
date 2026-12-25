@@ -42,10 +42,10 @@ const TINT={memphis:"#ff4fd8",rings:"#8fb8ff",cay:"#2ff0d0",moon:"#ffd98a",andro
 /* ---------- one racer's dashboard: over their half of the TV, or over their own phone ---------- */
 const HITS={cat:"Sahab!",bass:"Bass drop!",grits:"Hot grits!",conch:"Conch shell!",slipper:"Caught that slipper!",freeze:"Freeze cup!",fuzz:"Static!",small:"Fun size!",gold:"Run over!",move:"Watch the road!"};
 let snow="";function noise(){if(!snow){const c=document.createElement("canvas");c.width=c.height=96;const g=c.getContext("2d"),d=g.createImageData(96,96);for(let i=0;i<9216;i++){const v=90+Math.random()*130;d.data[i*4]=d.data[i*4+1]=d.data[i*4+2]=v;d.data[i*4+3]=255}g.putImageData(d,0,0);snow="url("+c.toDataURL()+")"}return snow}
-function dash(id,name){
+function dash(id,name,hearts){
   const place=el("b",{class:"sr-place"}),lap=el("span",{class:"sr-lap"}),fuel=el("u"),big=el("div",{class:"sr-big","aria-live":"polite"}),cat=el("img",{class:"sr-cat",src:GN_EDITION.art("avatars/sahab/win.webp"),alt:"Sahab is on your windshield"}),fuzz=el("div",{class:"sr-fuzz"});
   const one=icon(),two=icon(),cnt=el("b"),nm=el("span"),item=el("div",{class:"sr-item"},el("div",{class:"sr-slot"},one,cnt),el("div",{class:"sr-slot next"},two),nm),stars=el("span",{class:"sr-stars"}),wi=icon(),warn=el("div",{class:"sr-warn"},wi,el("b",{text:"Incoming!"}));fuzz.style.backgroundImage=noise();
-  const d=el("div",{class:"sr-dash"},fuzz,cat,el("div",{class:"sr-top"},place,el("div",null,name?el("b",{text:name}):el("b"),lap,stars)),item,el("i",{class:"sr-fuel"},fuel),warn,big);let bt=0,wt=0,spun=0;
+  const d=el("div",{class:"sr-dash"},fuzz,cat,el("div",{class:"sr-top"},place,el("div",null,name?el("b",{text:name}):el("b"),hearts?el("span",{class:"sr-hearts",role:"img","aria-label":hearts[0]+" of "+hearts[1]+" chances left"},"\u2665".repeat(hearts[0]),el("i",{text:"\u2665".repeat(Math.max(0,hearts[1]-hearts[0]))})):null,lap,stars)),item,el("i",{class:"sr-fuel"},fuel),warn,big);let bt=0,wt=0,spun=0;
   return {el:d,id,
     set(q,laps){place.textContent=nth(q.place);lap.textContent=q.end?"Done "+clock(q.end):"Lap "+Math.min(laps,Math.max(1,q.lap+1))+" of "+laps;stars.textContent=q.stars?"\u2605 "+q.stars:"";
       const roll=q.item&&q.wind>0;item.hidden=!q.item;item.classList.toggle("roll",!!roll);setIcon(one,roll?IK[spun++%IK.length]:q.item);cnt.textContent=!roll&&q.n>1?q.n:"";nm.textContent=roll?"":q.item?ITEMS[q.item].name:"";setIcon(two,q.next);two.parentNode.hidden=!q.next;
@@ -118,6 +118,7 @@ function onAct(p){
   if(p.type==="in")return input(p.pid,p.i);
   if(p.type==="eye"){x.eye[p.pid]=p.ok?1:0;return}
   if(p.type==="bolt"&&["gear","between"].includes(K.H.phase)){if(typeof p.k==="string"&&bolt(p.pid,p.k)){K.FX.play("rim");tell();K.renderHost()}return}
+  if(p.type==="tv"){if(["gear","between"].includes(K.H.phase)&&resplit(p)){K.FX.play("pop");tell();K.renderHost()}return}
   if(p.type==="gear"&&K.H.phase==="gear"){if(!x.ready[p.pid])K.FX.play("pop");x.ready[p.pid]=1;tell();K.renderHost()}
 }
 function input(pid,t){
@@ -135,14 +136,42 @@ function setup(){
 }
 function stop(){cancelAnimationFrame(raf);raf=0;hush();S=null;simKey=""}
 const cockpit=p=>X().many&&!!X().eye[p]&&!!wire&&wire.up(p);
+/* How the TV is shared when two to four people race. Spot 0 comes first, and it is the large one in "One big". The family's choice is kept for next time */
+const SPLIT={grid:"Squares",side:"Side by side",stack:"Stacked",big:"One big"},SPLITS={2:["side","stack","big"],3:["grid","side","stack","big"],4:["grid","side","big"]};
+function spots(k,n){
+  if(k==="big"&&n>1)return [[0,0,.72,1],...Array.from({length:n-1},(_,i)=>[.72,i/3,.28,1/3])];
+  const col=k==="side"?n:k==="stack"?1:n===1?1:n<=4?2:n<=6?3:n<=8?4:3,row=Math.ceil(n/col);return Array.from({length:n},(_,i)=>[i%col/col,Math.floor(i/col)/row,1/col,1/row]);
+}
+const people=x=>x.races[Math.min(x.n,x.races.length-1)].crew.filter(p=>!bot(p));
+/* {k: the split, who: everybody in the order of their spots}, or null when there is nothing to choose */
+function split(x){
+  const crew=people(x),L=x.many?null:SPLITS[crew.length];if(!L)return null;const t=x.tv||(x.tv={}),k=t.k||((SV()?SV().get(ID,{}):{}).tv||{})[crew.length],at=p=>{const i=(t.who||[]).indexOf(p);return i<0?99:i};
+  return {k:L.includes(k)?k:L[0],who:crew.map((p,i)=>[p,i]).sort((a,b)=>at(a[0])-at(b[0])||a[1]-b[1]).map(a=>a[0])};
+}
+function resplit(d){
+  const x=X(),t=x&&split(x);if(!t||!["gear","between","race"].includes(K.H.phase))return false;
+  if(SPLITS[t.who.length].includes(d.k)){x.tv.k=d.k;if(SV())SV().patch(ID,q=>{(q.tv=q.tv||{})[t.who.length]=d.k})}
+  else if(Array.isArray(d.swap)){const [a,b]=d.swap.map(p=>t.who.indexOf(p));if(a<0||b<0||a===b)return false;[t.who[a],t.who[b]]=[t.who[b],t.who[a]];x.tv.who=t.who}else return false;
+  return true;
+}
+/* the picker, the same on the TV and on the phones: small pictures of each split, then who sits where. Tap two names to trade places */
+let grab=null;
+function screens(t,nameOf,send){
+  const n=t.who.length,box=el("div",{class:"sr-split"}),put=(r,e)=>{e.style.cssText=`left:${r[0]*100}%;top:${r[1]*100}%;width:${r[2]*100}%;height:${r[3]*100}%`;return e};if(!t.who.includes(grab))grab=null;
+  const seats=t.who.map((p,i)=>put(spots(t.k,n)[i],el("button",{type:"button","aria-pressed":String(grab===p),onclick:()=>{const a=n===2?t.who[1-i]:grab;if(a&&a!==p){grab=null;return send({swap:[a,p]})}grab=a===p?null:p;seats.forEach((b,j)=>b.setAttribute("aria-pressed",String(t.who[j]===grab)))}},el("span",{text:nameOf(p)}))));
+  box.append(el("div",{class:"sr-splits",role:"group","aria-label":"How to share the TV"},...SPLITS[n].map(k=>el("button",{type:"button","aria-pressed":String(k===t.k),onclick:()=>send({k})},el("i",{"aria-hidden":"true"},...spots(k,n).map(r=>put(r,el("u")))),el("b",{text:SPLIT[k]})))),
+    el("div",{class:"sr-seats",role:"group","aria-label":"Who goes where"},...seats),el("p",{class:"sub",text:n===2?"Tap a name to trade places.":"Tap two names to trade places."}));
+  return box;
+}
+const hostScreens=again=>{const t=split(X());return t&&screens(t,K.nameOf,d=>{if(resplit(d)){K.FX.play("pop");again()}})};
 /* who gets a window on the TV right now */
 function layout(){
-  const x=X(),crew=x.races[x.n].crew.filter(p=>!bot(p)),big=x.many||!crew.length,need=big?[null,...crew.filter(p=>!cockpit(p))]:crew,key=need.join();if(key===paneKey&&ui.wall.childElementCount)return;paneKey=key;ui.wall.textContent="";setTimeout(()=>{if(AUD&&AUD.live())panes.forEach(p=>{if(p.id)AUD.where(p.id,side(p.id))})},0);
-  const n=need.length,col=n===1?1:n<=4?2:n<=6?3:n<=8?4:3,row=Math.ceil(n/col);
-  panes=need.map((p,i)=>{const r=[i%col/col,Math.floor(i/col)/row,1/col,1/row],d=p?dash(p,inf[p].name):null,w=el("div",{class:"sr-pane"+(col>1&&i%col===col-1?" right":"")},d&&d.el);w.style.cssText=`left:${r[0]*100}%;top:${r[1]*100}%;width:${r[2]*100}%;height:${r[3]*100}%`;ui.wall.append(w);return {id:p,r,d}});
-  ui.map.el.className="sr-map"+(n===3&&!big?" spare":big?" cast":n===1?" solo":"");
+  const x=X(),crew=x.races[x.n].crew.filter(p=>!bot(p)),big=x.many||!crew.length,t=split(x),need=big?[null,...crew.filter(p=>!cockpit(p))]:t?t.who:crew,k=t?t.k:"grid",key=k+need.join();if(key===paneKey&&ui.wall.childElementCount)return;paneKey=key;ui.wall.textContent="";setTimeout(()=>{if(AUD&&AUD.live())panes.forEach(p=>{if(p.id)AUD.where(p.id,side(p.id))})},0);
+  const n=need.length,at=spots(k,n);
+  panes=need.map((p,i)=>{const r=at[i],d=p?dash(p,inf[p].name,x.ch?[GN_LIVES.left(x.ch,p),x.ch.max]:null):null,w=el("div",{class:"sr-pane"+(r[0]>0&&r[0]+r[2]>.99?" right":"")+(n>1&&r[2]<.4?" slim":"")+(r[3]<.4?" low":"")},d&&d.el);w.style.cssText=`left:${r[0]*100}%;top:${r[1]*100}%;width:${r[2]*100}%;height:${r[3]*100}%`;ui.wall.append(w);return {id:p,r,d}});
+  ui.map.el.className="sr-map"+(t&&k!=="grid"?` ${k} n${n}`:n===3&&!big?" spare":big?" cast":n===1?" solo":"");
   /* if the TV has to show some people's windows as well, the broadcast keeps the first box and the map moves into it */
-  const mini=big&&n>1;ui.list.hidden=mini;ui.map.el.style.cssText=mini?`width:9%;left:8px;bottom:auto;top:${100/row}%;transform:translateY(calc(-100% - 8px))`:"";
+  const mini=big&&n>1;ui.list.hidden=mini;ui.map.el.style.cssText=mini?`width:9%;left:8px;bottom:auto;top:${at[0][3]*100}%;transform:translateY(calc(-100% - 8px))`:"";
 }
 const say=(id,t,ms)=>panes.forEach(p=>{if(p.d&&(!id||p.d.id===id))p.d.say(t,ms)}),bigAll=(t,ms)=>{say(null,t,ms);if(ui)ui.big.say(t,ms)};
 function loop(now){
@@ -207,32 +236,35 @@ const isGP=x=>x.races.some(q=>q.track!==x.races[0].track);
 const rank=x=>x.order.slice().sort((a,b)=>GN_LIVES.left(x.ch,b)-GN_LIVES.left(x.ch,a)||x.pts[b]-x.pts[a]||(x.best[a]||1e9)-(x.best[b]||1e9));
 function pub(){
   const x=X();if(!x)return null;const race=x.races[Math.min(x.n,x.races.length-1)],o={order:x.order,ready:x.ready,many:x.many,n:x.n,of:x.races.length,track:race.track,crew:race.crew,laps:x.laps,chill:x.chill,pts:x.pts,cup:x.cup,even:x.even?1:undefined};
-  if(["gear","between"].includes(K.H.phase)){o.up=x.up;o.picks=x.picks;o.offer=x.offer}
+  if(["gear","between"].includes(K.H.phase)){o.up=x.up;o.picks=x.picks;o.offer=x.offer;const t=split(x);if(t)o.tv=t}
   if(K.H.phase==="race"&&x.many){const f=infos(race);o.grid=race.grid.map(p=>[p,f[p].name,f[p].av,f[p].color,f[p].up])}if(["between","result"].includes(K.H.phase)&&x.last)o.last=x.last.map(q=>[q.id,q.name,+q.end.toFixed(1),q.pts]);return o;
 }
 function renderHost(main,side){
   const x=X(),ph=K.H.phase;if(!x)return;const race=x.races[Math.min(x.n,x.races.length-1)];
   const get=()=>{if(window.GN_RACE3D&&!view&&!noView)GN_RACE3D.load().then(v=>{view=v;noView=!v;if(K.H&&K.H.game===ID)K.renderHost()})};
+  const tvPanel=to=>{const s=hostScreens(()=>{tell();K.renderHost()});if(s)to.append(el("div",{class:"panel"},el("h3",{text:"Your screens"}),s))};
   if(ph==="gear"){
     get();const n=x.order.filter(p=>x.ready[p]||bot(p)).length;
     main.append(el("p",{class:"eyebrow",text:isGP(x)?x.cup+" · "+new Set(x.races.map(q=>q.track)).size+" courses":TR[race.track].name+" · "+TR[race.track].where}),el("p",{class:"big-msg",text:"Start your engines"}),el("p",{class:"sub",text:"Hold your phone sideways like a steering wheel. Pick tilt or touch to get on the grid."}),
       el("div",{class:"sr-road"},...[...new Set(x.races.map(q=>q.track))].map(t=>el("div",null,mini(t),el("b",{text:TR[t].name}),el("small",{text:TR[t].where}),record(t)?el("small",{class:"sr-rec",text:"Best lap: "+record(t).who+", "+clock(record(t).s)}):null))),
       el("div",{class:"rb-gear"},...x.order.map(p=>{const on=x.ready[p]||bot(p),d=el("div",{class:on?"on":""},K.pic(p,on?"power":"idle"),el("b",{text:K.nameOf(p)}),el("span",{text:on?"Ready":"Getting in…"}),kitOf((x.up||{})[p]));d.style.setProperty("--p","var(--sky)");return d})),
       el("button",{class:"btn-big",text:n<x.order.length?"Start anyway":"Let's race",onclick:begin}));
-    side.append(el("div",{class:"panel"},el("h3",{text:"Power ups"}),el("ul",{class:"sr-ups"},...IK.map(k=>el("li",null,icon(k),el("span",null,el("b",{text:ITEMS[k].name}),document.createTextNode(ITEMS[k].say)))))));
+    tvPanel(side);side.append(el("div",{class:"panel"},el("h3",{text:"Power ups"}),el("ul",{class:"sr-ups"},...IK.map(k=>el("li",null,icon(k),el("span",null,el("b",{text:ITEMS[k].name}),document.createTextNode(ITEMS[k].say)))))));
     if(x.races.some(q=>q.heat))side.append(el("div",{class:"panel"},el("h3",{text:"Heats"}),el("p",{class:"sub",text:"Eight race at a time. Your points count the same in every heat."})));return;
   }
   if(ph==="race"){
     if(noView){main.append(el("p",{class:"big-msg",text:"This screen can't draw 3D"}),el("p",{class:"sub",text:"Space Racer needs a newer browser on the TV. Try it in Chrome on a laptop."}),el("button",{class:"btn-big",text:"Go back",onclick:()=>K.setPhase("lobby")}));return}
     if(!view){main.append(el("p",{class:"big-msg",text:"Building the track…"}));get();return}
     ui={wall:el("div",{class:"sr-wall"}),map:makeMap(),big:dash("",""),list:el("ol",{class:"sr-list"}),key:""};ui.big.el.className="sr-dash sr-all";paneKey="";
-    view.el.querySelectorAll(".sr-wall,.sr-map,.sr-list,.sr-all").forEach(n=>n.remove());view.el.append(ui.wall,ui.map.el);if(x.many)view.el.append(ui.big.el,ui.list);
-    main.append(el("div",{class:"rpg-stage bk sr-stage"},view.el,el("div",{class:"rpg-foot"},el("span",{class:"sr-foot",text:TR[race.track].name+(race.heat?" · Heat "+race.heat:"")+(x.ch?" · Race "+(x.n+1):x.races.length>1?" · Race "+(x.n+1)+" of "+x.races.length:"")}),el("button",{class:"btn-chalk btn-small",text:"End this race",onclick:finish}))));setup();return;
+    view.el.querySelectorAll(".sr-wall,.sr-map,.sr-list,.sr-all,.sr-tv").forEach(n=>n.remove());view.el.append(ui.wall,ui.map.el);if(x.many)view.el.append(ui.big.el,ui.list);
+    /* change the split without stopping the race */
+    const tv=el("div",{class:"sr-tv",id:"srTv",hidden:true}),fill=()=>{const s=hostScreens(()=>{layout();fill()});tv.textContent="";if(s)tv.append(s)},more=split(x)?el("button",{type:"button",class:"btn-chalk btn-small",text:"Change screens","aria-expanded":"false","aria-controls":"srTv",onclick:()=>{tv.hidden=!tv.hidden;more.setAttribute("aria-expanded",String(!tv.hidden));more.textContent=tv.hidden?"Change screens":"Done";if(!tv.hidden)fill()}}):null;if(more)view.el.append(tv);
+    main.append(el("div",{class:"rpg-stage bk sr-stage"},view.el,el("div",{class:"rpg-foot"},el("span",{class:"sr-foot",text:TR[race.track].name+(race.heat?" · Heat "+race.heat:"")+(x.ch?" · Race "+(x.n+1):x.races.length>1?" · Race "+(x.n+1)+" of "+x.races.length:"")}),more,el("button",{class:"btn-chalk btn-small",text:"End this race",onclick:finish}))));setup();return;
   }
   const table=()=>{const ul=el("ul",{class:"turn-log"});(x.last||[]).forEach((q,i)=>ul.append(el("li",{class:cpu(q.id)?"":"k-got"},el("span",{class:"bk-row"},cpu(q.id)?null:K.pic(q.id,"idle","sm"),nth(i+1)+" "+q.name),el("b",{text:(q.end?clock(q.end):"Still out there")+" · +"+q.pts}))));const r=record(x.lastTrack);return el("div",{class:"panel"},el("h3",{text:TR[x.lastTrack].name+(x.lastHeat?", heat "+x.lastHeat:"")}),x.fast||r?el("p",{class:"sr-rec",text:x.fast?(x.fast.old?"New best lap! ":"First best lap here: ")+x.fast.who+", "+clock(x.fast.s):"Best lap: "+r.who+", "+clock(r.s)}):null,ul)};
   if(ph==="between"){
     const nx=x.races[x.n];main.append(el("p",{class:"eyebrow",text:(x.cup||"Next up")+" · race "+(x.n+1)+(x.ch?". "+GN_LIVES.said(x.ch):" of "+x.races.length)}),el("div",{class:"sr-road one"},el("div",null,mini(nx.track))),el("p",{class:"big-msg",text:TR[nx.track].name+(nx.heat?", heat "+nx.heat:"")}),el("p",{class:"sub",text:(nx.heat?"On the grid: "+nx.crew.map(K.nameOf).join(", ")+".":TR[nx.track].where+". "+TR[nx.track].say)}));
-    const ul=el("ul",{class:"turn-log"});rank(x).forEach(p=>ul.append(el("li",{class:"k-got"},el("span",{class:"bk-row"},K.pic(p,"idle","sm"),K.nameOf(p),kitOf((x.up||{})[p])),el("b",{text:x.pts[p]+" points"}))));main.append(el("button",{class:"btn-big",text:"Next race",onclick:begin}),el("div",{class:"panel"},el("h3",{text:"So far"}),ul));side.append(table());return;
+    const ul=el("ul",{class:"turn-log"});rank(x).forEach(p=>ul.append(el("li",{class:"k-got"},el("span",{class:"bk-row"},K.pic(p,"idle","sm"),K.nameOf(p),kitOf((x.up||{})[p])),el("b",{text:x.pts[p]+" points"}))));main.append(el("button",{class:"btn-big",text:"Next race",onclick:begin}),el("div",{class:"panel"},el("h3",{text:"So far"}),ul));side.append(table());tvPanel(side);return;
   }
   if(ph==="result"){
     const r=rank(x);main.append(el("p",{class:"verdict win",text:K.nameOf(r[0])+" wins "+(x.ch&&!x.cup?"with "+GN_LIVES.left(x.ch,r[0])+(GN_LIVES.left(x.ch,r[0])===1?" chance left!":" chances left!"):isGP(x)?(x.cup==="The Grand Tour"?"the Grand Tour!":"the "+x.cup+"!"):"the race!")}),el("p",{class:"sub",text:x.last&&x.races.length===1&&cpu(x.last[0].id)?x.last[0].name+" crossed the line first, but drones don't get trophies.":"That trophy rides on the Banneker tonight."}),el("div",{class:"bk-faces"},...r.slice(0,3).map(p=>K.pic(p,"win","xl full"))));
@@ -305,6 +337,8 @@ let paintAt=0;function cloop(now){
 }
 const racing=s=>s.phase==="race"&&s.ext&&s.ext.crew.includes(K.P.pid);
 function live(v,s){if(!racing(s)||!pad||!pad.box.isConnected||pad.key!==s.round+"."+s.ext.n)return false;paint();if(s.ext.many&&eye&&!pad.glass.contains(eye.el))board3(s);return true}
+/* how the TV is split, picked from the couch */
+function couch(v,s){const t=s.ext.tv;if(t&&t.who.includes(K.P.pid))v.append(el("div",{class:"panel"},el("h3",{text:"Screens on the TV"}),screens(t,p=>K.rosterName(s,p)||"Player",d=>{K.FX.vibrate(20);K.act("tv",d)})))}
 /* pick what to bolt on */
 function garage(v,x,id){
   const n=(x.picks||{})[id]||0,u=(x.up||{})[id]||{},have=UK.some(k=>u[k]);if(!n&&!have)return;
@@ -318,13 +352,13 @@ function renderPlayer(v,s){
     const r=x.ready[id];v.append(el("p",{class:"big-msg",text:r?"You're on the grid":"How do you want to steer?"}),el("p",{class:"sub",text:r?"Turn your phone sideways and hold it like a wheel. Turn on your rotation lock if the screen keeps flipping.":"Your ship goes on its own. You steer, boost and slide."}));if(note)v.append(el("p",{class:"sub",text:note}));if(r)garage(v,x,id);
     v.append(el("div",{class:"rpg-picks rb-picks"},...[["tilt","Tilt my phone","Hold it sideways and turn it like a steering wheel."],["touch","Use my thumb","Slide left and right on the screen."]].filter(w=>w[0]!=="tilt"||canTilt).map(([k,t,d])=>{const b=el("button",{type:"button","aria-pressed":String(!!r&&way===k),onclick:()=>choose(k)},el("b",{text:t}),el("small",{text:d}));b.style.setProperty("--p","var(--sky)");return b})));
     const seg=(t,opts,cur,on)=>el("div",{class:"cfg-row"},el("span",{class:"cfg-label",text:t}),el("div",{class:"seg",role:"group","aria-label":t},...opts.map(([k,n])=>el("button",{type:"button","aria-pressed":String(k===cur),text:n,onclick:()=>{on(k);pad=null;K.renderPlayer()}}))));
-    v.append(el("div",{class:"panel sr-feel"},seg("Steering",[[.72,"Calm"],[1,"Normal"],[1.4,"Quick"]],gain,k=>{gain=k;put("gain",k)}),seg("Boost button",[[false,"Right hand"],[true,"Left hand"]],swap,k=>{swap=k;put("swap",k?"1":"0")})),
+    v.append(el("div",{class:"panel sr-feel"},seg("Steering",[[.72,"Calm"],[1,"Normal"],[1.4,"Quick"]],gain,k=>{gain=k;put("gain",k)}),seg("Boost button",[[false,"Right hand"],[true,"Left hand"]],swap,k=>{swap=k;put("swap",k?"1":"0")})));if(r)couch(v,s);v.append(
       el("ul",{class:"sr-tips"},...["Hold Boost just before GO for a rocket start.","Hold Slide in a bend, then let go when the sparks change color.","Tap Slide in the air to flip. A clean flip lands with a kick.","Stay close behind somebody, and their wind slings you past."].map(t=>el("li",{text:t}))));return;
   }
   if(racing(s)){const k=s.round+"."+x.n;if(!pad)pad=makePad();if(pad.key!==k){pad.key=k;stat=null;CS=null;me={x:0,b:0,d:0,i:0};sentT="";pad.face.textContent="";pad.face.append(K.pic(id,"idle"));pad.glass.textContent="";pad.box.classList.remove("cock")}if(way==="tilt")listen();v.append(pad.box);paint();send(true);if(x.many)board3(s);return}
   if(s.phase==="race"){v.append(el("p",{class:"big-msg",text:x.order.includes(id)?"You're in another heat":"Watch the TV"}),el("p",{class:"sub",text:"Get loud for "+x.crew.map(p=>K.rosterName(s,p)).filter(Boolean).slice(0,4).join(", ")+"."}));return}
   const mine=(x.last||[]).findIndex(q=>q[0]===id);
-  if(s.phase==="between"){v.append(el("p",{class:"big-msg",text:mine<0?"Next race coming up":nth(mine+1)+" place"}),el("p",{class:"sub",text:(x.pts[id]||0)+" points so far. Next: "+TR[x.track].name+"."+(x.crew.includes(id)?" You're on the grid.":"")}));if(x.order.includes(id))garage(v,x,id);return}
+  if(s.phase==="between"){v.append(el("p",{class:"big-msg",text:mine<0?"Next race coming up":nth(mine+1)+" place"}),el("p",{class:"sub",text:(x.pts[id]||0)+" points so far. Next: "+TR[x.track].name+"."+(x.crew.includes(id)?" You're on the grid.":"")}));if(x.order.includes(id)){garage(v,x,id);couch(v,s)}return}
   if(s.phase==="result"){if(line){line.stop();line=null;lineRound=0}const got=((s.reveal||{}).rp||{})[id]||0;v.append(el("p",{class:"verdict "+(got===5?"win":""),text:got===5?"You won it!":"Good race!"}),el("p",{class:"sub",text:(mine>=0?nth(mine+1)+" in the last race. ":"")+(got?"+"+got+" points tonight.":"")}),K.myScore(s));return}
   v.append(el("p",{class:"big-msg",text:"Watch the TV"}),el("p",{class:"sub",text:"You're in on the next race."}));
 }
@@ -333,7 +367,7 @@ window.GN_PLUGINS=window.GN_PLUGINS||{};
 window.GN_PLUGINS[ID]={
   config:{name:"Space Racer",min:1,local:false,seg:null,timer:0,timerLabel:"",
     sub:{host:"Open a room. The TV is the track, and your phone is the steering wheel."},
-    rules:["Your ship goes on its own. Hold your phone sideways and tilt it to steer.","Hold Slide in a bend to fill your boost. Hold Boost to use it.","Drive through the question boxes for a power up. You can hold two. Tap Item to use one.","Hit a ramp, then tap Slide in the air to flip. Land it for a kick of speed.","Pick an upgrade for your ship before every race. Finish in the back half and you get two.","Watch out for hot grits, flying slippers, and Sahab jumping on your windshield.","Thirteen courses, three cups. Let it surprise you, or pick your own.","Up to four people split the TV. With five or more, your phone turns into your own cockpit.","First one over the line after the last lap wins."]},
+    rules:["Your ship goes on its own. Hold your phone sideways and tilt it to steer.","Hold Slide in a bend to fill your boost. Hold Boost to use it.","Drive through the question boxes for a power up. You can hold two. Tap Item to use one.","Hit a ramp, then tap Slide in the air to flip. Land it for a kick of speed.","Pick an upgrade for your ship before every race. Finish in the back half and you get two.","Watch out for hot grits, flying slippers, and Sahab jumping on your windshield.","Thirteen courses, three cups. Let it surprise you, or pick your own.","Up to four people split the TV. Pick Side by side, Stacked, Squares or One big, and trade places. With five or more, your phone turns into your own cockpit.","First one over the line after the last lap wins."]},
   defaults:{track:"random",laps:"3",tough:"chill",fill:"on",drones:"1"},
   /* one level per course, for the family trip */
   levels:ALL.map(t=>({id:t,name:TR[t].name,say:TR[t].say,track:t})),tour:{set:{laps:"3",fill:"on"}},

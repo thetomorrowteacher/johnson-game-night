@@ -236,10 +236,10 @@ gl_FragColor=vec4(c,1.);}`);
     const q=S.ships[id],m=ships[id],c=cams[id]||(cams[id]={d:q.d,fov:66,h:0,sh:0,orb:0}),fast=q.boost>0||q.burn||q.warp>0||q.gold>0;c.d+=(q.d-c.d)*Math.min(1,dt*7.5);c.h+=((q.h+m.hop)-c.h)*Math.min(1,dt*6);
     /* on the grid the camera swings round from the front; once you finish it circles you */
     const pre=!S.go&&!reduce?clamp(1-S.t/2.8,0,1):0;c.orb=q.end?c.orb+dt*.5:0;const a0=pre?smooth(pre)*2.7:q.end&&!reduce?Math.min(2.6,c.orb*1.4):0;
-    const wide=(asp<.8?9.6:7.6)+(q.warp>0?2:0),up=(asp<.8?4.4:3.1)+c.h*.72+(pre?smooth(pre)*1.6:0),back=Math.cos(a0)*wide,side=Math.sin(a0)*wide;
-    const a=RC.at(tr,q.s-back,clamp(c.d*.94+side,-tr.w-(a0?9:3),tr.w+(a0?9:3)),up),k=a0?clamp(1-a0*2,0,1):1,b=RC.at(tr,q.s+11*k,c.d*(k?.82:1)+q.yaw*5*k,mix(1.1,asp<.8?.6:1.05,k)+c.h*.8);cam.position.set(...a.p);cam.up.set(...a.u);cam.lookAt(...b.p);
+    const low=clamp((asp-2.2)/2.5,0,1),wide=(asp<.8?9.6:7.6)+low*3+(q.warp>0?2:0),up=(asp<.8?4.4:3.1)+c.h*.72+(pre?smooth(pre)*1.6:0),back=Math.cos(a0)*wide,side=Math.sin(a0)*wide;
+    const a=RC.at(tr,q.s-back,clamp(c.d*.94+side,-tr.w-(a0?9:3),tr.w+(a0?9:3)),up),k=a0?clamp(1-a0*2,0,1):1,b=RC.at(tr,q.s+(11-low*6)*k,c.d*(k?.82:1)+q.yaw*5*k,mix(1.1,asp<.8?.6:1.05,k)+c.h*.8);cam.position.set(...a.p);cam.up.set(...a.u);cam.lookAt(...b.p);
     if(!reduce){cam.rotateZ(-q.drift*.05-q.st*.035);c.sh=Math.max(0,c.sh-dt*2.4);if(q.spin>0&&!c.was)c.sh=1;c.was=q.spin>0;if(m.bump){c.sh=Math.max(c.sh,.5);m.bump=0}if(c.sh){cam.position.x+=Math.sin(S.t*71)*c.sh*.16;cam.position.y+=Math.sin(S.t*83)*c.sh*.16}}
-    c.fov+=((fast&&!reduce?79:asp<.8?74:65)-c.fov)*Math.min(1,dt*(fast?6:3));cam.fov=c.fov;return fast&&!reduce?clamp((c.fov-66)/16,0,1):0;
+    c.fov+=((fast&&!reduce?79:asp<.8?74:65)-c.fov)*Math.min(1,dt*(fast?6:3));cam.fov=asp>2.4?2*Math.atan(Math.tan(c.fov*Math.PI/360)*2.4/asp)*180/Math.PI:c.fov;/* a long low window shows less sky, not a stretched road */return fast&&!reduce?clamp((c.fov-66)/16,0,1):0;
   }
   /* trackside: wait up ahead, let them go by, then cut to the next spot */
   /* is the line from here to there over the road, not through a building? */
@@ -251,7 +251,7 @@ gl_FragColor=vec4(c,1.);}`);
   }
 
   /* ---------- light: glow, colour, speed blur ---------- */
-  let rt=null,b1=null,b2=null,c1=null,c2=null,rw=0,rh=0,raa=-1;
+  let rt=null,b1=null,b2=null,c1=null,c2=null,rw=0,rh=0,raa=-1;const sets=new Map();
   const TEX={value:null},brightM=pass({t:TEX,px:{value:new T.Vector2()}},"uniform sampler2D t;uniform vec2 px;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(i%2==0?-1.:1.,i<2?-1.:1.)*px;vec3 q=min(texture2D(t,v+o).rgb,vec3(9.));c+=q/(1.+max(q.r,max(q.g,q.b))*.25);}c*=.25;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(.75,1.7,l),1.);}");
   const blurM=pass({t:{value:null},dir:{value:new T.Vector2()}},"uniform sampler2D t;uniform vec2 dir;void main(){vec3 c=texture2D(t,v).rgb*.227;c+=(texture2D(t,v+dir*1.385).rgb+texture2D(t,v-dir*1.385).rgb)*.316;c+=(texture2D(t,v+dir*3.231).rgb+texture2D(t,v-dir*3.231).rgb)*.0702;gl_FragColor=vec4(c,1.);}");
   const endM=pass({t:{value:null},a:{value:null},b:{value:null},k:{value:1},ex:{value:1},fast:{value:0},ice:{value:0}},
@@ -261,7 +261,9 @@ void main(){vec2 q=v-.5;vec3 c;if(fast>.01){c=vec3(0.);float e=smoothstep(.05,.5
 c+=(texture2D(a,v).rgb*.8+texture2D(b,v).rgb*1.15)*k;c=aces(c*ex*.82);float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.05);
 c=mix(c,vec3(.8,.95,1.),ice*smoothstep(.16,.5,dot(q,q)));c*=1.-dot(q,q)*.42;c=max(c,0.);
 gl_FragColor=vec4(mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c)),1.);}`);
-  function targets(w,h){const q=TIER[level];if(rt&&rw===w&&rh===h&&raa===level)return;[rt,b1,b2,c1,c2].forEach(t=>t&&t.dispose());rw=w;rh=h;raa=level;const o={type:T.HalfFloatType,depthBuffer:false};rt=new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,samples:q.aa});const m=n=>new T.WebGLRenderTarget(Math.max(2,w/n|0),Math.max(2,h/n|0),o);b1=m(4);b2=m(4);c1=m(14);c2=m(14)}
+  function targets(w,h){const q=TIER[level];if(rt&&rw===w&&rh===h&&raa===level)return;
+    /* the windows on the TV can have two sizes, so keep a set for each */
+    if(raa!==level||sets.size>3){sets.forEach(l=>l.forEach(t=>t.dispose()));sets.clear()}rw=w;rh=h;raa=level;const key=w+"x"+h,old=sets.get(key);if(old){[rt,b1,b2,c1,c2]=old;return}const o={type:T.HalfFloatType,depthBuffer:false};rt=new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,samples:q.aa});const m=n=>new T.WebGLRenderTarget(Math.max(2,w/n|0),Math.max(2,h/n|0),o);b1=m(4);b2=m(4);c1=m(14);c2=m(14);sets.set(key,[rt,b1,b2,c1,c2])}
   const run=(m,to)=>{quad.material=m;R.setRenderTarget(to);R.render(qs,flat)};
   function develop(x,y,w,h,fast,ice){
     R.setScissorTest(false);const bloom=TIER[level].bloom;
@@ -300,8 +302,8 @@ gl_FragColor=vec4(mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c)),1
     const w=box.clientWidth,h=box.clientHeight;if(!w||!h||!tr)return;const pr=ratio();if(w!==W||h!==Hh||R.getPixelRatio()!==pr){W=w;Hh=h;R.setPixelRatio(pr);R.setSize(w,h,false)}
     /* too slow for this screen, for a while? Take the next step down */
     const t0=performance.now(),gap=t0-lastT;lastT=t0;if(gap<400&&dt>0){bad=clamp(bad+(gap>27?1:-.6),0,120);if(bad>70&&level<TIER.length-1&&!opt.fixed){level++;bad=0}}
-    R.info.reset();pose(S,dt);const near=(views.length>2?.6:views.length>1?.75:1)*(level>1?.75:1);/* small things stop sooner when the picture is small or the screen is slow */
-    views.forEach(v=>{const x=v.r[0]*w,y=h-(v.r[1]+v.r[3])*h,vw=v.r[2]*w,vh=v.r[3]*h,me=v.id&&S.ships[v.id];S.order.forEach(id=>{const o=S.ships[id],m=ships[id];if(m){m.g.visible=!(me&&o!==me&&S.gap(o.s,me.s)<-1.8&&S.gap(o.s,me.s)>-12&&Math.abs(o.d-me.d)<4);m.tr.forEach(e=>{e.m.visible=m.g.visible})}});/* nobody on your bumper blocks your view */
+    R.info.reset();pose(S,dt);const nearOf=r=>{const a=r[2]*r[3];return (a<.4?.6:a<.6?.75:views.length>1?.85:1)*(level>1?.75:1)};/* small things stop sooner when the picture is small or the screen is slow */
+    views.forEach(v=>{const near=nearOf(v.r),x=v.r[0]*w,y=h-(v.r[1]+v.r[3])*h,vw=v.r[2]*w,vh=v.r[3]*h,me=v.id&&S.ships[v.id];S.order.forEach(id=>{const o=S.ships[id],m=ships[id];if(m){m.g.visible=!(me&&o!==me&&S.gap(o.s,me.s)<-1.8&&S.gap(o.s,me.s)>-12&&Math.abs(o.d-me.d)<4);m.tr.forEach(e=>{e.m.visible=m.g.visible})}});/* nobody on your bumper blocks your view */
       const fast=v.id?chase(S,v.id,dt,vw/vh):cast(S);cam.aspect=vw/vh;cam.updateProjectionMatrix();cam.updateMatrixWorld();seats(S);skyG.position.copy(cam.position);const fog=scene.fog.far;chunks.forEach(k=>{k.q.visible=cam.position.distanceTo(k.c)-k.r<Math.min(fog,k.far*near)});
       streak.visible=fast>.15;if(streak.visible){for(let i=0;i<SN;i++){const a=rnd(i)*TAU,r=5+rnd(i+5)*8,z=-((rnd(i+9)*70-S.t*95)%70+70)%70;M4.compose(U.set(Math.cos(a)*r,Math.sin(a)*r*.7,z),Q.identity(),B.set(1,1,3+rnd(i+2)*7));M4.premultiply(cam.matrixWorld);streak.setMatrixAt(i,M4)}streak.instanceMatrix.needsUpdate=true}
       if(!hdr){R.setRenderTarget(null);R.setScissorTest(true);R.setViewport(x,y,vw,vh);R.setScissor(x,y,vw,vh);R.render(scene,cam);return}

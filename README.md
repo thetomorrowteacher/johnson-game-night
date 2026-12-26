@@ -115,6 +115,14 @@ On a TV or laptop the home screen is the ship's cockpit (`cockpit.js`, `cockpit.
 
 The opening plays once per visit, can be skipped, and is short on phones. People who ask their device for less motion get a still sky and no opening flight. The sky also stands behind every other screen that isn't inside a game's own world.
 
+### The painted look
+
+- `plates.js`: the painted picture behind each game and level place (`worlds/plates/`, 1600x900). A new game needs one: save the picture, add its name to `ALL`, and list it in `FX` if a lamp, mist or light should move in front of it. Without a painting, the scene drawn in `worlds.js` shows instead. The title cards use the same paintings, so rerun `tools/title-cards.js` after a change.
+- `look.css`: the finish on panels, buttons, playing cards, the card table and small words on a painting. It is loaded last with low weight, so a game's own style wins.
+- `worlds/ground/`: floors, walls, felt and walnut that repeat without a seam. `games/run3d.js` paints the ground of each stage with them (`GROUND`), and has a sky painting per stage. `games/ride3d.js` has one per ride for the TV (`SKY`).
+- `games/look3d.js`: light, glow, contact shade and quality steps for the 3D games. It steps down by itself when a screen is slow.
+- Dot's December 25 pack: `avatars/<who>/special-r` and `-l` (wind up, action, recovery), `avatars/sahab/form-<form>-r` and `-l`, and `games/art/boss-danfo.webp`. Cells are 256 with the feet at 243; Danfo Prime's are 512 with the feet at 490. The pack's extra run pictures repeat the three poses the game already has, so they are not used. The guests' bodies wait for Ennis' review.
+
 `tools/title-cards.js` paints the title cards in `tiles/` from Dot's character packs (kept in Drive). Give each card its own scene and poses nobody else is using. `tools/new-poses.py` cuts the action poses, the walk and the rooms from the same packs, and `tools/story-cast.py` cuts the figures that `episodes.js`, `tutorials.js` and `cast.js` name.
 
 `tools/dot-art.py <packs>` makes the pictures from Dot's December 24 packs. Everybody in the family has their own drawing for each direction, so never mirror them:

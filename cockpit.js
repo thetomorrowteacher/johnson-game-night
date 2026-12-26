@@ -208,18 +208,24 @@ const FILM="intro/adventures.mp4?v=2",SAID=[[.9,6.2,"In a universe right next do
 let reelV=null,filming=false;
 function getFilm(){if(reelV&&reelV.getAttribute("src")!==GN_EDITION.film(FILM))reelV=null;if(!reelV){reelV=mk("video","");reelV.playsInline=true;reelV.preload="auto";reelV.src=GN_EDITION.film(FILM);reelV.setAttribute("aria-label","The title film for Adventures with the Johnsons")}return reelV}
 /* done(true) when it ran or was skipped, done(false) when it couldn't start in time */
-function film(done){
+/* part: {from, to} in seconds, for the opening titles of an episode. Then the room goes on by itself, so nobody is told that somebody came aboard */
+function film(done,part){
   if(filming)return;filming=true;const v=getFilm(),o=mk("div","cpit-film"),c=mk("p","cpit-cap"),s=mk("button","cpit-skip","Skip");s.type="button";c.setAttribute("aria-live","polite");
-  let shown="",mark=-1,still=0,ran=false,wait=0;const sync=()=>document.dispatchEvent(new Event("gn:aboard"));
-  const end=ok=>{if(!filming)return;filming=false;clearInterval(wait);v.pause();document.removeEventListener("keydown",key,true);if(v.error)reelV=null;o.classList.add("out");setTimeout(()=>o.remove(),ok?450:0);done(ok);sync()};
+  let shown="",mark=-1,still=0,ran=false,wait=0;const sync=()=>{if(!part)document.dispatchEvent(new Event("gn:aboard"))};
+  const end=ok=>{if(!filming)return;filming=false;clearInterval(wait);v.pause();v.volume=1;document.removeEventListener("keydown",key,true);if(v.error)reelV=null;o.classList.add("out");setTimeout(()=>o.remove(),ok?450:0);done(ok);sync()};
   const key=e=>{if(e.key==="Tab"||e.key==="f"||e.key==="F"||e.metaKey||e.ctrlKey)return;e.preventDefault();e.stopPropagation();if(e.repeat)return;end(true)};
   o.append(v,c,s);document.body.append(o);s.onclick=()=>end(true);document.addEventListener("keydown",key,true);s.focus({preventScroll:true});sync();
-  v.onended=()=>end(true);v.muted=!FX.isOn();try{v.currentTime=0}catch(e){}
+  v.onended=()=>end(true);v.muted=!FX.isOn();try{v.currentTime=part?part.from:0}catch(e){}if(part)v.volume=0;
   const p=v.play();if(p)p.catch(()=>{if(!filming)return;v.muted=true;v.play().catch(()=>end(false))});
   wait=setInterval(()=>{const t=v.currentTime,l=SAID.find(q=>t>=q[0]&&t<q[1]),w=l?l[2]:"";v.muted=!FX.isOn();
     if(w!==shown){shown=w;c.textContent=w;c.classList.toggle("in",!!w)}
-    if(t>mark+.01){mark=t;still=0;ran=ran||t>.2}else if(++still>(ran?60:50)||v.error)end(ran)},120);
+    if(part&&mark>0&&t<part.from-1)return end(false);   // this browser can't jump into the film
+    if(part){v.volume=Math.max(0,Math.min(1,(t-part.from)*2,(part.to-t)*2));if(t>=part.to)return end(true)}
+    if(t>mark+.01){mark=t;still=0;ran=ran||t>(part?part.from:0)+.2}else if(++still>(ran?60:50)||v.error)end(ran)},120);
+  return ()=>end(true);
 }
+/* an episode's opening titles: the adventures, the cat, and the name of the show. Gives the way to end it early, or nothing when a film is on already */
+const titles=done=>film(done,{from:23.9,to:40.4});
 /* ---------- the opening ---------- */
 let playing=false;
 const root=document.documentElement;
@@ -248,5 +254,5 @@ function short(drop){
   let done=false;const end=()=>{if(done)return;done=true;document.body.classList.remove("cpit-hush");b.classList.add("out");want=.05;setTimeout(()=>b.remove(),500)};want=1.6;setTimeout(()=>b.classList.add("open"),60);setTimeout(()=>{want=.05},1500);setTimeout(end,reduce?1400:3200);b.onclick=end;
 }
 today();
-return {today,view,sync,ways,intro,film,filming:()=>filming,wide,busy:()=>busy||playing,playing:()=>playing,waiting:()=>playing&&!ui.gate.hidden,games:list,_:{state:()=>({at,speed,on,res,busy,zoom})}};
+return {today,view,sync,ways,intro,film,titles,filming:()=>filming,wide,busy:()=>busy||playing,playing:()=>playing,waiting:()=>playing&&!ui.gate.hidden,games:list,_:{state:()=>({at,speed,on,res,busy,zoom})}};
 })();

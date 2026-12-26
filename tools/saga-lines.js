@@ -4,7 +4,7 @@
    node tools/saga-lines.js --write    lists the clips that are in voice/cast in saga-voices.js, so the game plays them */
 const fs=require("fs"),path=require("path"),root=path.join(__dirname,"..");
 global.window=global;global.matchMedia=()=>({matches:true});global.document={addEventListener(){}};
-["saga-episodes","saga-scenes","saga-talk","saga-branches","saga-more","saga-places","saga-road","saga-ways","saga-shots","saga-stage","saga"].forEach(f=>require(path.join(root,f+".js")));
+["saga-episodes","saga-scenes","saga-talk","saga-branches","saga-more","saga-places","saga-road","saga-ways","saga-recap","saga-shots","saga-stage","saga"].forEach(f=>require(path.join(root,f+".js")));
 const E=GN_SAGA_EPISODES,S=GN_SAGA_SCENES,K=GN_SAGA_TALK,out=new Map(),add=(who,x)=>{if(x&&x!=="…")out.set(GN_SAGA.lineId(who,x),[who,x])};
 ["won","lost","ship","friend","round","retry","pick","tag"].forEach(k=>K[k].forEach(l=>l.forEach(([w,x])=>add(w,x))));
 Object.values(K.react).forEach(l=>l.forEach(([w,x])=>add(w,x)));K.nobody.concat(K.disagree).forEach(([w,x])=>add(w,x));
@@ -12,6 +12,8 @@ Object.values(S).forEach(s=>{(s.talk||[]).forEach(([w,x])=>add(w,x));add("narrat
 const q=c=>{add("narrator",c[2]);add("narrator",c[5])};
 /* the long story, its roads and endings, the ways in, and the new things */
 const R=GN_SAGA_ROAD,Y=GN_SAGA_WAYS;E.L.concat(R.PATH.seat,R.PATH.table).forEach(e=>{(e.sting||[]).forEach(x=>add("chair",x));e.open.forEach(x=>add("narrator",x));e.q.forEach(q);e.ends.forEach(x=>add("narrator",x));e.late.forEach(x=>add("narrator",x));add("narrator",e.f);if(e.m)e.m.slice(1).forEach(x=>add("narrator",x))});
+/* last time on: the narrator's lines that never change */
+const RCP=GN_SAGA_RECAP;[RCP.SAID.show].concat(Object.values(RCP.HOOK).flatMap(x=>typeof x==="string"?x:Object.values(x))).forEach(x=>add("narrator",x));
 const long=x=>typeof x==="string"?add("narrator",x):Array.isArray(x)&&/^[a-z]+$/.test(x[0])&&x.length===2?add(x[0],x[1]):null;
 Object.values(R.THREAD).forEach(x=>(x.of?[x.a,x.b]:x.by?[x.pull,x.seat,x.table]:[x]).forEach(l=>l.forEach(long)));Object.values(R.CROSS).concat(Object.values(R.AFTER),Object.values(R.END).map(e=>e[1].concat(e[2]))).flat().forEach(x=>add("narrator",x));
 R.FORK.opts.forEach(o=>add("narrator",o[3]));R.NEW.forEach(x=>{add(x[4][0],x[4][1]);[x[5],x[7],x[8]].forEach(y=>add("narrator",y))});

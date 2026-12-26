@@ -1,5 +1,5 @@
 /* Season mode: every trip is an episode. The story lies over the whole night, whatever games are in it.
-   Take-off:       cold open, title, what the crew says, the first decision, and which world to land on first (tourney.js calls begin)
+   Take-off:       last time on (saga-recap.js), the opening titles, cold open, title, what the crew says, the first decision, and which world to land on first (tourney.js calls begin)
    In a game:      small decisions while people play, and a scene with a decision between its rounds (phase). Play is never stopped in the middle.
    Between stops:  what the crew thinks of the last one, a decision, a piece of the long story, what the way they went in leads to (a side quest, the Chair, or time),
                    on some nights a new mini game or a boss, then the family picks the next game and the way in (between)
@@ -14,11 +14,11 @@
      road: the way to the end picked at episode 53, boss: {boss: 1 when it was beaten},
      eyes: how closely the Static is watching (0 to 12), favors: owed to the Chair, items: side quests won (their number), short: less story
    The 60 episodes hang together through saga-road.js: crossroads, three roads through the last season, twelve endings, and when each new game shows up.
-   Text: saga-road, saga-ways, saga-episodes, saga-scenes, saga-talk, saga-branches (realities, the Static), saga-more (time, quests, wild answers), saga-places.
+   Text: saga-recap, saga-road, saga-ways, saga-episodes, saga-scenes, saga-talk, saga-branches (realities, the Static), saga-more (time, quests, wild answers), saga-places.
    Sound and motion: saga-stage.js. Recording and phone voices: saga-rec.js. */
 window.GN_SAGA=(function(){
 "use strict";
-const EP=window.GN_SAGA_EPISODES,SC=window.GN_SAGA_SCENES,TK=window.GN_SAGA_TALK,REC=()=>window.GN_SAGA_REC||null,BR=window.GN_SAGA_BRANCHES,MO=window.GN_SAGA_MORE,RD=window.GN_SAGA_ROAD,WY=window.GN_SAGA_WAYS,SH=window.GN_SAGA_SHOTS,ST=window.GN_SAGA_STAGE||{hum(){},play(){},amb(){},paint(){},place(){return null}},FE=window.GN_FEEL;
+const EP=window.GN_SAGA_EPISODES,SC=window.GN_SAGA_SCENES,TK=window.GN_SAGA_TALK,REC=()=>window.GN_SAGA_REC||null,BR=window.GN_SAGA_BRANCHES,MO=window.GN_SAGA_MORE,RD=window.GN_SAGA_ROAD,WY=window.GN_SAGA_WAYS,SH=window.GN_SAGA_SHOTS,RC=window.GN_SAGA_RECAP,ST=window.GN_SAGA_STAGE||{hum(){},play(){},amb(){},paint(){},place(){return null}},FE=window.GN_FEEL;
 const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 let A=null;
 const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -107,14 +107,18 @@ function setHush(v,tone,feel){
 let stage=null;const FILM=window.GN_FILM;
 const mini=()=>!!(window.GN_MINI&&GN_MINI.playing&&GN_MINI.playing());
 const busy=()=>!!stage||!!sheet||mini();
-function draw(o){
-  const c=chan(),b=mk("div","saga-scene"+(o.c?" "+o.c:"")),far=mk("div","film-cam");b.setAttribute("role","region");b.setAttribute("aria-label","The story");if(c.id!=="home"&&!o.room)b.dataset.chan=c.id;
+/* what is behind the people: a room of the ship, a game's world, a place in time, or the Chair's room */
+function backdrop(far,o){
   let spot=null;
-  if(o.room==="chair"){const r=mk("div","saga-room");r.append(mk("i"));far.append(r);b.classList.add("dark")}
+  if(o.room==="chair"){const r=mk("div","saga-room");r.append(mk("i"));far.append(r)}
   else if(o.place&&(spot=ST.place(o.place)))far.append(spot);
   else if(o.game&&window.GN_WORLD&&GN_WORLD.has(o.game)){const w=mk("div","saga-world");w.innerHTML=GN_WORLD.art(o.game);far.append(w)}
   else{const im=mk("img","saga-bg");im.alt="";im.src=o.bg||one("bg",BG.ship);far.append(im)}
-  b.append(far,mk("div","saga-shade"),mk("div","saga-set"));FILM.dress(b);b.append(mk("div","film-black"),mk("div","saga-box"),mk("p","cine-skip","Next: Enter. Skip: Esc, or use your phone"));
+}
+function draw(o){
+  const c=chan(),b=mk("div","saga-scene"+(o.c?" "+o.c:"")),far=mk("div","film-cam");b.setAttribute("role","region");b.setAttribute("aria-label","The story");if(c.id!=="home"&&!o.room)b.dataset.chan=c.id;
+  backdrop(far,o);if(o.room==="chair")b.classList.add("dark");
+  b.append(far);if(o.recap)b.append(mk("div","saga-dash"),mk("p","saga-bug","Last time"));b.append(mk("div","saga-shade"),mk("div","saga-set"));FILM.dress(b);b.append(mk("div","film-black"),mk("div","saga-box"),mk("p","cine-skip","Next: Enter. Skip: Esc, or use your phone"));
   if(c.id!=="home"&&!o.room&&!o.place)b.append(mk("p","saga-chan",c.n+" · "+c.name));
   b.querySelector(".saga-box").setAttribute("aria-live","polite");
   document.body.append(b);ST.paint(b,o.fx||(o.room?"":c.id==="home"||o.place?"dust":c.id));ST.amb(o.room?"chair":o.amb||(c.id==="home"?null:c.id));song=o.room?"static":o.song||"story";setHush(o.room?.3:.45);return b;
@@ -149,9 +153,9 @@ function rowOf(set,ppl,feel,pose){ppl.slice(0,6).forEach((p,k)=>{const id=A.AV.n
   w.append(fits?SH.act(id,feel,{i:k,still:FE.still,loop:true}):A.AV.el(id,pose(k),"xl full",p.name));set.append(w)});set.style.setProperty("--n",Math.min(6,ppl.length))}
 function scene(shots,o){
   o=o||{};shots=shots.filter(Boolean);if(!shots.length||!A.H)return Promise.resolve();
-  if(!o.room&&G()&&!G().did.scare){const l=FE.scare(shots);if(l){shots=l;G().did.scare=1}}
+  if(!o.room&&!o.recap&&G()&&!G().did.scare){const l=FE.scare(shots);if(l){shots=l;G().did.scare=1}}
   if(SH.ready)shots.forEach(s=>{if(s.who2||s.row||s.k==="scare")SH.ready(crew().map(p=>A.AV.norm(p.av,p.name)),s.k==="scare"?"surprise":s.feel||FEELING[s.mood])});
-  if(REC())REC().keep();o=Object.assign({bg:one("bg",BG.ship)},o);KP("scene",G(),shots,o);
+  if(REC())REC().keep();o=Object.assign({bg:one("bg",BG.ship)},o);if(!o.recap)KP("scene",G(),shots,o);
   return new Promise(done=>{
     const box=draw(o),set=box.querySelector(".saga-set"),words=box.querySelector(".saga-box"),fx0=o.fx||(o.room?"":chan().id==="home"||o.place?"dust":chan().id);
     let i=-1,t=0,up=0,off=null,voice=null,over=false;const sides={};let nextSide=0;const h=A.H;
@@ -169,6 +173,8 @@ function scene(shots,o){
         if(shots[i].k==="scare"&&!held){waiting=true;ST.cutoff();setHush(0);t=setTimeout(next,1000*ST.toBeat(1,.9));return}}
       const s=shots[i];let ms=s.ms||0;const tone=lastTone=FILM.toneOf(s,o)||lastTone,landed=held&&i===big,boo=s.k==="scare",at=shots.length<2?.6:i/(shots.length-1);
       box.classList.remove("hold");if(boo)held=false;let pup=null;
+      /* a cut to somewhere else, in the middle of a scene */
+      if(s.at){L.far.textContent="";backdrop(L.far,Object.assign({},s.at.game||s.at.room?{}:{bg:one("bg",BG.ship)},s.at))}if(o.recap)box.classList.toggle("dash",!!s.dash);
       /* the strings climb with the scene; the ship's song steps back to let them */
       if(o.song&&!boo)setHush(landed||s.k==="title"?.8:.5);else if(!o.room&&s.k==="title"){ST.under(null);setHush(.7)}   // a title belongs to the story's own song
       else if(!o.room&&!boo){ST.under(tone,s.feel);ST.level(landed?1:.15+.7*at);setHush(landed||["win","reveal","intro"].includes(s.cue)?.7:.42-.2*at,tone,s.feel)}
@@ -200,7 +206,7 @@ function scene(shots,o){
         else{if(s.clear!==false||s.who2)set.textContent="";
           /* the camera goes to somebody's face: always when the shot asks for one, else on every other line that has nothing else to show */
           if(s.photo){const f=mk("div","saga-photo"),im=mk("img");im.alt="";im.src="worlds/story/photo.webp";f.append(im);set.append(f)}
-          if(!s.who2&&!s.row&&!o.room&&!set.firstChild){const m=s.feel&&!s.mood&&FE.EMO[s.feel].mood||s.mood||s.act&&!(s.full||capN%3===0)&&{h:"smile",n:"sure",b:"think",k:"smile"}[s.act];if(m||!s.act&&i&&capN%2){const e=closeUp(s.face||star(),m||"look",{right:capN%4>1});set.append(e);pup=FE.alive(e,{act:s.feel?FE.EMO[s.feel].act:BODY[m]||"calm"})}capN++}
+          if(!s.who2&&!s.row&&!s.plain&&!o.room&&!set.firstChild){const m=s.feel&&!s.mood&&FE.EMO[s.feel].mood||s.mood||s.act&&!(s.full||capN%3===0)&&{h:"smile",n:"sure",b:"think",k:"smile"}[s.act];if(m||!s.act&&i&&capN%2){const e=closeUp(s.face||star(),m||"look",{right:capN%4>1});set.append(e);pup=FE.alive(e,{act:s.feel?FE.EMO[s.feel].act:BODY[m]||"calm"})}capN++}
           if(s.eyebrow)words.append(mk("p","eyebrow",s.eyebrow));words.append(wordsIn(s.text));if(!ms)ms=readMs(s.text)+500;if(s.cue)cue(s.cue,ms/1000);else if(s.act)ST.play(s.act);else if(s.feel&&FE.EMO[s.feel].cue)ST.play(FE.EMO[s.feel].cue);else ST.play("cap")}
         const cast=!s.photo&&(s.who2||(s.act||s.row)&&!set.querySelector(".saga-shot")&&crew().slice(0,4)),feel=s.feel||FEELING[s.mood]||FEELING[s.act];
         if(cast)rowOf(set,cast,feel,k=>s.act?ACT[s.act][k%4]:s.mood||["point","win","talk","think"][k%4]);
@@ -214,7 +220,7 @@ function scene(shots,o){
     };
     const key=e=>{if(e.key==="Enter"||e.key===" "||e.key==="ArrowRight"){e.preventDefault();e.stopPropagation();next()}else if(e.key==="Escape"){e.preventDefault();e.stopPropagation();end()}};
     document.addEventListener("keydown",key,true);box.addEventListener("click",next);
-    if(window.GN_GO)off=GN_GO.add({opts:shots.length>1?[{label:"Next",run:next},{label:"Skip scene",run:end}]:[{label:"Skip scene",run:end}]});
+    if(window.GN_GO)off=GN_GO.add({opts:shots.length>1?[{label:"Next",run:next},{label:o.recap?"Skip the recap":"Skip scene",run:end}]:[{label:"Skip scene",run:end}]});
     const watch=setInterval(()=>{if(A.H!==h||!T())end()},500);
     stage={end};next();
   });
@@ -326,7 +332,7 @@ function answers(q){
 }
 async function decide(q,o,again){
   const l=answers(q),r=await ask(Object.assign({q:q[0],opts:l.map(x=>({label:x[0],sub:x[3]||""})),secs:24,size:"big",say:true},o));if(!r)return null;
-  const a=l[r.pick];count(q[0],a[0],a[2],r,true);await scene(after(a[1],a[2],r),o);
+  const a=l[r.pick];count(q[0],a[0],a[2],r,true);if(G())G().picks[G().picks.length-1].t=a[1];await scene(after(a[1],a[2],r),o);
   /* the Rerun: once a night, that didn't happen */
   if(chan().id==="rerun"&&!again&&G()&&!G().did.rr){const b=await ask({id:o.id+"rr",q:"Run that back?",eyebrow:"The Rerun, once a night",fair:true,opts:[{label:"Run it back",sub:"It never happened"},{label:"Leave it",sub:"It's fine the way it was"}],secs:12,size:"big"});
     if(b&&b.pick===0&&G()){G().did.rr=1;G().picks.pop();await scene([{k:"title",eyebrow:"Same Tuesday",title:"Again",ms:2200,cue:"rewind",fx:"tunnel"}],o);return decide(q,Object.assign({},o,{id:o.id+"x"}),true)}}
@@ -436,12 +442,23 @@ async function thread(){
   if(x.of)x=(s.log[x.of]||{fin:0}).fin?x.b:x.a;else if(x.by)x=x[road()];
   await scene(x.map((y,i)=>typeof y==="string"?{k:"cap",eyebrow:"Meanwhile",text:y,mood:"look",cue:i?null:"watch"}:y.card?{k:"title",eyebrow:"Place card "+y.card+" of 9",title:y.name,sub:"In the same handwriting as all the others.",ms:3400,cue:"item"}:{k:"say",who:y[0],text:y[1]}));
 }
-/* what's worth remembering before tonight starts */
+/* Last time on: what every episode after the first one opens with. The shots are in saga-recap.js; this is where it finds out what happened. */
 function previously(){
-  const g=G(),s=season();if(g.n<2||s.short)return [];const p=s.log[g.n-1],x=[13,26,39].filter(n=>s.log[n]&&n<g.n-1).pop(),l=[];
-  if(p&&g.n-1!==53)l.push({k:"cap",eyebrow:"Last time, on Game Night with the Johnsons",text:epOf(g.n-1).ends[p.end||0],mood:"look"});
-  if(x&&(g.n%4===1||g.n>52))l.push({k:"cap",eyebrow:"Because of “"+epOf(x).t+"”",text:RD.CROSS[x][s.log[x].fin?1:0],mood:"think"});
-  if(g.n>53&&g.n<60)l.push({k:"cap",eyebrow:"The road we picked: "+RD.ROADS[road()],text:RD.FORK.opts.find(o=>o[0]===road())[3],mood:"sure"});return l;
+  const g=G(),s=season(),old=s.last&&s.last.n===EP.L.length&&g.n===1,n=old?s.last.n:g.n-1,p=old?s.last:s.log[n];if(!n||!p)return [];const e=epOf(n),end=old&&RD.END[p.end],x=[13,26,39].filter(k=>s.log[k]&&k<n).pop(),line=[];
+  let last=s.last&&s.last.n===n?s.last:null;if(!last&&window.GN_KEEP)try{last=RC.from(GN_KEEP.shelf().find(k=>k.n===n&&k.done),e)}catch(err){}
+  if(x&&(g.n%4===1||g.n>52))line.push({k:"cap",eyebrow:"Because of “"+epOf(x).t+"”",text:RC.brief(RD.CROSS[x][s.log[x].fin?1:0],120),mood:"think"});
+  if(g.n>53&&g.n<60)line.push({k:"cap",eyebrow:"The road we picked: "+RD.ROADS[road()],text:RC.brief(RD.FORK.opts.find(o=>o[0]===road())[3],120),mood:"sure"});
+  const said=e.sting||BR.STING[n-1]||[];
+  return RC.shots({n:g.n,e,log:p,last,road:road(),line,end:end?end[1][0]:old?"":e.ends[p.end||0],final:end?end[0]:old?e.t:"",good:p.won*2>p.of,chair:old?"":said[0],short:s.short,games:A.GAMES,
+    place:Object.fromEntries(Object.entries(TK.PLACE).map(([k,v])=>[k,v[0]])),turn:(SC[e.t]||{}).turn,crew:crew().length?crew().slice(0,4):null,faceOf:nm=>{const q=crew().find(c=>c.name===nm);return q?castOf(q):undefined}});
+}
+/* The opening titles: the second half of the title film. Not in the short story, and not when nothing should move. */
+function titles(){
+  const S=window.GN_SHIP;if(season().short||reduce||FE.still||!S||!S.titles)return Promise.resolve();const h=A.H;
+  return new Promise(done=>{let over=false,off=null;const w=setInterval(()=>{if(A.H!==h||!T())cut()},500);
+    const fin=()=>{if(over)return;over=true;clearInterval(w);if(off)off();stage=null;setHush(1);done()};
+    tune("story",0);const cut=S.titles(fin);if(!cut)return fin();
+    stage={end:cut};if(window.GN_GO)off=GN_GO.add({opts:[{label:"Skip the opening",run:cut}]})});
 }
 async function two(x,id,o){for(const [k,q] of [["a",x.a],["b",x.b]]){if(!G())return;await decide(q,Object.assign({id:id+k,eyebrow:x.t},o))}}
 async function timeTrip(i){
@@ -493,8 +510,10 @@ const chanIn=()=>{const c=chan();return c.id==="home"?[]:[{k:"title",eyebrow:"Yo
 async function begin(){
   const M=window.GN_SCORE;if(M&&M.prep&&ST.music())M.prep("story");   // the story's song and its two hits, ready before the first title
   const g=open(),e=ep(),s=SC[e.t]||{talk:[]};g.step=g.step||0;if(REC())REC().start(e);KP("night",g,{n:g.n,t:e.t,at:e.at,where:where(g.n),season:seasonName(g.n)});save();
+  const was=previously();if(was.length&&M&&M.prep&&ST.music())M.prep("loud",["main"]);
+  await once("prev",()=>scene(was,{recap:1,c:"recap",song:"loud"}));
+  await once("titles",titles);
   await once("chan",()=>scene(chanIn()));
-  await once("prev",()=>scene(previously()));
   /* some nights set off from the ship, some start in the middle of it and tell how it got to that */
   const mid=WY.MIDDLE[g.n],name={k:"title",eyebrow:"Game Night with the Johnsons · "+where(g.n),title:e.t,sub:seasonName(g.n),cue:"win"};
   await once("open",()=>scene(mid?[{k:"cap",eyebrow:"Right in the middle of it",text:mid[0],cue:"danger",mood:"shock"},{k:"say",who:mid[1],text:mid[2]},name,{k:"cap",eyebrow:"How it got to that. "+e.at,text:e.open[0]},{k:"cap",text:e.open[1]},...say(s.talk||[])]
@@ -550,7 +569,7 @@ async function finale(o){
     c.id!=="home"&&{k:"cap",eyebrow:c.name,text:one("ce:"+c.id,c.end)},
     e.season&&{k:"title",eyebrow:"The end of "+seasonName(g.n),title:"You led with "+TRAIT[lead()][0],sub:fav()>0?"Blip would like it known that it loves you.":"Blip is still deciding about you.",cue:"end"},
     e.f&&{k:"cap",eyebrow:"Brought back to Earth. This one's true.",text:e.f}],{bg:one("bgh",BG.home)}));
-  if(!g.did.saved){change(x=>{x.log[g.n]={fin:a,won:w,of:n,at:Date.now(),tr:lead(),end:a*2+(good?0:1),ch:c.id};x.trust=Math.max(-12,Math.min(20,x.trust+g.trust));x.eyes+=good?-1:1});g.did.saved=1;A.saveHost()}
+  if(!g.did.saved){change(x=>{x.log[g.n]={fin:a,won:w,of:n,at:Date.now(),tr:lead(),end:a*2+(good?0:1),ch:c.id};x.last=RC.keep(g,e,o.stops);x.trust=Math.max(-12,Math.min(20,x.trust+g.trust));x.eyes+=good?-1:1});g.did.saved=1;A.saveHost()}
   await once("split",split);if(g.n===53)await once("fork",fork);
   await wrap(o,e,w);
 }
@@ -569,7 +588,7 @@ async function lastNight(o,w,good){
   if(!T())return;const end=RD.END[g.end]||RD.END.static;
   await once("ending",()=>scene([...end[1].map((text,i)=>({k:"cap",text,cue:i?null:"reveal",ms:readMs(text)+1800,mood:["look","smile","smile"][i],who2:i===2&&crew().length?crew():null})),{k:"title",eyebrow:"The end",title:end[0],sub:"One of twelve",cue:"win",ms:5200},
     ...[13,26,39].filter(n=>s.log[n]).map(n=>({k:"cap",eyebrow:"Because of “"+epOf(n).t+"”",text:RD.AFTER[n][s.log[n].fin?1:0]})),{k:"cap",eyebrow:RD.ROADS[road()],text:RD.AFTER[road()],mood:"smile"}],{bg:one("bgh",BG.home),song:TUNE[g.end]||"static"}));
-  if(!g.did.saved){const f=DB().get("endings",[]);if(!f.includes(g.end))DB().set("endings",f.concat(g.end));change(x=>{x.log[g.n]={fin:0,won:w,of:o.stops.length,at:Date.now(),tr:lead(),end:0,ch:"home"}});g.did.saved=1;A.saveHost()}
+  if(!g.did.saved){const f=DB().get("endings",[]);if(!f.includes(g.end))DB().set("endings",f.concat(g.end));change(x=>{x.log[g.n]={fin:0,won:w,of:o.stops.length,at:Date.now(),tr:lead(),end:0,ch:"home"};x.last=RC.keep(g,e,o.stops,{end:g.end||"static",won:w,of:o.stops.length})});g.did.saved=1;A.saveHost()}
   await wrap(o,e,w,end[2]);
 }
 /* the song under each of the twelve endings: the quiet ones, and the ones with the whole family in them. The rest belong to the Static */
@@ -732,6 +751,6 @@ const openAll=()=>{DB().set("found",Object.assign(DB().get("found",{}),{"*":1}))
 /* something the family decided outside the story (beats.js): it goes in the credits too */
 function note(kind,x){const g=on()&&G();if(g&&x&&x.q&&g.picks.length<24){g.picks.push({q:String(x.q),a:String(x.a),tr:"",by:"",no:[]});A.saveHost()}}
 function lobby(){const t=T();return t&&t.season&&!t.done&&!t.opened?{eyebrow:where(season().n),title:epOf(season().n).t,say:epOf(season().n).open[0]}:null}
-return {init(a){A=a;if(A.store&&"music" in ST)ST.music=()=>A.store.get("music",true)!==false;clearInterval(ticker);ticker=setInterval(tick,250);if(REC())REC().init(a)},begin,between,finale,phase,pub,act,phone,card,lobby,lineId,reset,hush,chan,note,found,now(){const t=A&&A.H&&A.H.tour,n=t&&t.season&&!t.done&&t.saga?t.saga.n:season().n;return Object.assign({},epOf(n),{n})},opened,openAll,out,mode,
+return {init(a){A=a;if(A.store&&"music" in ST)ST.music=()=>A.store.get("music",true)!==false;clearInterval(ticker);ticker=setInterval(tick,250);if(REC())REC().init(a)},begin,between,finale,phase,pub,act,phone,card,lobby,lineId,reset,hush,chan,previously,note,found,now(){const t=A&&A.H&&A.H.tour,n=t&&t.season&&!t.done&&t.saga?t.saga.n:season().n;return Object.assign({},epOf(n),{n})},opened,openAll,out,mode,
   _:{get A(){return A},season,epOf,ask,scene,doors,G,busy,deal,split,later,quest,timeTrip,emerge,caught,thread,wayIn,lastVote,fork,lastNight,road,change,skip:()=>stage&&stage.end()}};
 })();

@@ -60,10 +60,14 @@ return function(T,R,o){
     g.putImageData(im,0,0);const t=new T.CanvasTexture(s);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=phone?2:8;return t}
 
   /* ---------- a world: sky, sun, shadow, haze, and what shiny things reflect ---------- */
-  const skyFrag=`varying vec3 vD;uniform vec3 cA,cB,cC,cF,cSun,cOrb,cTwo;uniform vec3 dOrb,dTwo;uniform vec4 uK;uniform float rOrb,rTwo,uTime;`+NOISE+`
+  const skyFrag=`varying vec3 vD;uniform vec3 cA,cB,cC,cF,cSun,cOrb,cTwo;uniform vec3 dOrb,dTwo;uniform vec4 uK;uniform float rOrb,rTwo,uTime;
+#include <clipping_planes_pars_fragment>
+`+NOISE+`
   vec3 disc(vec3 col,vec3 d,vec3 o,float r,vec3 c,float night){float a=acos(clamp(dot(d,o),-1.,1.));float g=exp(-max(0.,a-r)*${"9."});col+=c*g*mix(.5,.26,night);
     float m=smoothstep(r,r*.965,a);if(m>0.){vec3 s=(d-o)/r;float cr=gnF(s*2.6+o*5.);float lit=mix(1.9,(.55+cr*.75)*(.72+.5*dot(s,normalize(vec3(-.5,.7,0.)))),night);col=mix(col,c*lit,m);}return col;}
-  void main(){vec3 d=normalize(vD);float y=d.y;vec3 col=y>.42?mix(cB,cA,clamp((y-.42)/.5,0.,1.)):y>.06?mix(cC,cB,(y-.06)/.36):mix(cF,cC,smoothstep(0.,.06,y));
+  void main(){
+#include <clipping_planes_fragment>
+    vec3 d=normalize(vD);float y=d.y;vec3 col=y>.42?mix(cB,cA,clamp((y-.42)/.5,0.,1.)):y>.06?mix(cC,cB,(y-.06)/.36):mix(cF,cC,smoothstep(0.,.06,y));
     float night=uK.x;
     if(uK.y>0.){vec3 q=floor(d*190.);float s=gnH(q);vec3 f=fract(d*190.)-.5;float tw=.6+.4*sin(uTime*2.+s*400.);col+=vec3(.9,.95,1.)*smoothstep(1.-uK.y,1.,s)*smoothstep(.42,.0,length(f))*3.*tw*smoothstep(.02,.3,y);
       float n=gnF(d*3.2+2.)*gnF(d*6.+9.);col+=mix(cC,cB,.4)*n*.55*smoothstep(0.,.4,y);}
@@ -74,8 +78,12 @@ return function(T,R,o){
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }`;
-  const lowFrag=`varying vec3 gnW;uniform vec3 cA,cB,cF,cSun,cSky,dSun;uniform float uTime,uNear,uFar,uKind;`+NOISE+`
-  void main(){vec2 p=gnW.xz;float d=length(gnW-cameraPosition);vec3 v=normalize(gnW-cameraPosition),col;
+  const lowFrag=`varying vec3 gnW;uniform vec3 cA,cB,cF,cSun,cSky,dSun;uniform float uTime,uNear,uFar,uKind;
+#include <clipping_planes_pars_fragment>
+`+NOISE+`
+  void main(){
+#include <clipping_planes_fragment>
+    vec2 p=gnW.xz;float d=length(gnW-cameraPosition);vec3 v=normalize(gnW-cameraPosition),col;
     if(uKind<.5){float n=gnF(vec3(p*.055+uTime*.018,uTime*.03)),m=gnF(vec3(p*.13-uTime*.03,3.));float k=smoothstep(.28,.72,n*.65+m*.35);col=mix(cA,cB,k);col*=.82+.36*smoothstep(-.12,.12,n-gnF(vec3(p*.055+uTime*.018+.12,uTime*.03)));}
     else if(uKind<1.5){vec2 g=abs(fract(p/8.)-.5)*8.;float w=.05+d*.0016;float l=smoothstep(w+.05,w,min(g.x,g.y)),h=exp(-min(g.x,g.y)*1.6);float pulse=.7+.5*pow(.5+.5*sin(p.y*.05+uTime*1.4),6.);col=cA*(.7+.4*gnN(vec3(p*.4,1.)))+cB*(l*1.7*pulse+h*.24);}
     else if(uKind<2.5){float n=gnF(vec3(p*.05,2.)),q=sin(p.y*.28+n*9.+p.x*.05);float e=gnF(vec3(p*.05+.1,2.));col=mix(cA,cB,smoothstep(-.6,1.,q)*.6+n*.4);col*=.8+.4*smoothstep(-.1,.1,n-e);}
@@ -91,11 +99,11 @@ return function(T,R,o){
     const sun=new T.DirectionalLight(w.sun[0],w.sun[1]*1.55),dir=V3(...w.sun[2]).normalize(),night=w.stars>0&&!w.day,hot=w.orb?V3(...w.orb[2]).normalize():dir.clone(),tw=w.orb&&w.orb[3]?V3(w.orb[2][0]+.32,w.orb[2][1]-.04,w.orb[2][2]).normalize():V3(0,1,0);
     sc.fog=new T.Fog(w.fog[0],w.fog[1],w.fog[2]);const hemi=new T.HemisphereLight(w.hemi[0],w.hemi[1],w.hemi[2]*.42);sc.add(hemi,sun,sun.target);
     const su={cA:lin(w.sky[0]),cB:lin(w.sky[1]),cC:lin(w.sky[2]),cF:lin(w.fog[0]),cSun:lin(w.sun[0]),cOrb:lin(w.orb?w.orb[0]:"#fff"),cTwo:lin(w.orb&&w.orb[3]||"#fff"),dOrb:{value:hot},dTwo:{value:tw},rOrb:{value:w.orb?w.orb[1]*2/270:0},rTwo:{value:w.orb&&w.orb[3]?w.orb[1]/270:0},uK:{value:new T.Vector4(night?1:0,w.stars?Math.min(.02,w.stars/20000):0,w.clouds==null?.5:w.clouds,0)},uTime:U.uTime};
-    const sm=new T.ShaderMaterial({uniforms:su,vertexShader:"varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",fragmentShader:skyFrag,side:T.BackSide,depthWrite:false,fog:false});
+    const sm=new T.ShaderMaterial({uniforms:su,vertexShader:"varying vec3 vD;\n#include <clipping_planes_pars_vertex>\nvoid main(){vD=position;vec4 mvPosition=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mvPosition;\n#include <clipping_planes_vertex>\n}",fragmentShader:skyFrag,clipping:true,side:T.BackSide,depthWrite:false,fog:false});
     const dome=new T.Mesh(new T.SphereGeometry(300,32,20),sm);dome.renderOrder=-9;dome.frustumCulled=false;sc.add(dome);
     /* reflections: the sky itself, photographed once */
     pm=pm||new T.PMREMGenerator(R);const es=new T.Scene();es.add(new T.Mesh(dome.geometry,sm));const fl=new T.Mesh(new T.CircleGeometry(280,24),new T.MeshBasicMaterial({color:w.hemi[1]}));fl.rotation.x=-Math.PI/2;fl.position.y=-20;es.add(fl);const tm=R.toneMapping;R.toneMapping=T.NoToneMapping;const env=pm.fromScene(es,.02,.1,400);R.toneMapping=tm;fl.geometry.dispose();fl.material.dispose();sc.environment=env.texture;sc.environmentIntensity=night?1.1:.55;
-    let low=null;if(KIND[w.below[1]]!=null){low=new T.Mesh(new T.PlaneGeometry(600,600),new T.ShaderMaterial({uniforms:{cA:lin(w.below[0]),cB:lin(w.below[2]),cF:lin(w.fog[0]),cSun:lin(w.sun[0]),cSky:lin(w.sky[1]),dSun:{value:w.orb?hot:dir},uTime:U.uTime,uNear:{value:w.fog[1]},uFar:{value:w.fog[2]},uKind:{value:KIND[w.below[1]]}},vertexShader:"varying vec3 gnW;void main(){vec4 w=modelMatrix*vec4(position,1.);gnW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}",fragmentShader:lowFrag}));low.rotation.x=-Math.PI/2;low.position.y=w.lowY||-9;sc.add(low)}
+    let low=null;if(KIND[w.below[1]]!=null){low=new T.Mesh(new T.PlaneGeometry(600,600),new T.ShaderMaterial({uniforms:{cA:lin(w.below[0]),cB:lin(w.below[2]),cF:lin(w.fog[0]),cSun:lin(w.sun[0]),cSky:lin(w.sky[1]),dSun:{value:w.orb?hot:dir},uTime:U.uTime,uNear:{value:w.fog[1]},uFar:{value:w.fog[2]},uKind:{value:KIND[w.below[1]]}},clipping:true,vertexShader:"varying vec3 gnW;\n#include <clipping_planes_pars_vertex>\nvoid main(){vec4 w=modelMatrix*vec4(position,1.);gnW=w.xyz;vec4 mvPosition=viewMatrix*w;gl_Position=projectionMatrix*mvPosition;\n#include <clipping_planes_vertex>\n}",fragmentShader:lowFrag}));low.rotation.x=-Math.PI/2;low.position.y=w.lowY||-9;sc.add(low)}
     const S=sun.shadow,span=phone?13:20;S.camera.left=S.camera.bottom=-span;S.camera.right=S.camera.top=span;S.camera.near=1;S.camera.far=110;S.bias=-.0004;S.normalBias=.05;S.radius=phone?2:3;
     const X=V3(),Y=V3(),f=V3(),rim=new T.Color(w.sun[0]).lerp(new T.Color(w.sky[1]),.35);
     return {sun,dome,low,env,shadow(n){sun.castShadow=n>0;if(n>0&&S.mapSize.x!==n){S.mapSize.set(n,n);if(S.map){S.map.dispose();S.map=null}}},

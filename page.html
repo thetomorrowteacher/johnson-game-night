@@ -23,10 +23,12 @@ button{cursor:pointer;font:inherit;border:0;color:#fff;touch-action:manipulation
 #who button{flex-direction:row;align-items:center;gap:10px}#who .av{width:48px;height:52px}
 #yours{margin:12px 0 0;padding:12px 16px;border-radius:14px;background:rgba(0,0,0,.35)}#yours p{margin:.2em 0}
 .keys{display:none}@media (hover:hover) and (pointer:fine){.keys{display:block}.thumbs{display:none}}kbd{display:inline-block;min-width:1.7em;padding:1px 7px;border-radius:6px;background:#fff;color:#241038;font:800 .95em/1.4 Figtree,sans-serif;text-align:center}
-#exit{position:fixed;z-index:60;top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));min-height:44px;padding:8px 18px;border-radius:99px;background:rgba(7,4,20,.78);font-weight:800;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}
+#exit,#scr{position:fixed;z-index:60;top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));min-height:44px;padding:8px 18px;border-radius:99px;background:rgba(7,4,20,.78);font-weight:800;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}
 [hidden]{display:none!important}
 /* the book and the pad share one screen here */
 #ring .rpg-stage.sp{position:fixed;inset:0;height:100%;min-height:0;display:flex;flex-direction:column;padding:0;gap:0;background:#0c0a14;color:#fff}#ring .rpg-foot{display:none}#ring .sp-top{top:max(8px,env(safe-area-inset-top))}
+#scr{right:auto;left:max(12px,env(safe-area-inset-left))}@media (max-width:520px){#scr{top:max(62px,env(safe-area-inset-top))}}
+#ring:has(.sp-arr)~#scr,#ring:has(.sp-arr)~#exit{visibility:hidden}#ring:has(.sp-arr)~#pad{display:none}
 #pad .rb-pad{background:none;pointer-events:none}#pad .rb-pad button,#pad .rb-zone{pointer-events:auto}#pad .rb-top,#pad .sp-eye{display:none}#pad .rb-zone{background:none}
 body:not(.touch) #pad .rb-pad :is(.rb-zone,.rb-btns){display:none}body:not(.touch) #pad .sp-map{position:fixed;right:16px;top:90px;width:230px}
 #keys{position:fixed;z-index:30;left:0;right:0;bottom:120px;text-align:center;pointer-events:none;font-weight:800}#keys span{padding:7px 16px;border-radius:99px;background:rgba(7,4,20,.8)}body.touch #keys{display:none}
@@ -43,6 +45,7 @@ body.touch #ring .sp-top{padding:5px 12px 7px;gap:4px 8px}body.touch #ring .sp-i
   <button class="go" id="start">Open the book</button>
   <h2 id="ah">Which chapter?</h2><div class="pick" id="where" role="group" aria-labelledby="ah"></div>
   <h2 id="wh">Who are you?</h2><div class="pick" id="who" role="group" aria-labelledby="wh"></div>
+  <h2 id="mh">Who's with you?</h2><div class="pick" id="mates" role="group" aria-labelledby="mh"></div>
   <h2 id="fh">Which page?</h2><div class="pick" id="side" role="group" aria-labelledby="fh"></div>
   <h2 id="th">How tough?</h2><div class="pick" id="tough" role="group" aria-labelledby="th"></div>
   <h2>The controls</h2>
@@ -56,7 +59,7 @@ body.touch #ring .sp-top{padding:5px 12px 7px;gap:4px 8px}body.touch #ring .sp-i
   <button class="go" id="next">Next chapter</button><button class="go alt" id="again">Read that one again</button><button class="go alt" id="back">Change something</button>
 </main>
 <div id="ring" hidden></div><div id="pad" hidden></div><p id="keys" hidden><span>Arrows move &nbsp; Space jump &nbsp; J power</span></p>
-<button id="exit" hidden>Leave</button>
+<button id="exit" hidden>Leave</button><button id="scr" hidden>Screens</button>
 <script src="fx.js?v=202612312400"></script>
 <script src="haptics.js?v=202612312400"></script>
 <script src="sfx.js?v=202612312800"></script>
@@ -66,6 +69,7 @@ body.touch #ring .sp-top{padding:5px 12px 7px;gap:4px 8px}body.touch #ring .sp-i
 <script src="games/page-chapters.js?v=202612313000"></script>
 <script src="games/page-cpu.js?v=202612313000"></script>
 <script src="games/page-worlds.js?v=202612313000"></script>
+<script src="games/page-screens.js?v=202612313000"></script>
 <script src="games/look3d.js?v=202612313000"></script>
 <script src="games/page3d.js?v=202612313000"></script>
 <script>
@@ -77,15 +81,15 @@ window.GN_LINK=(function(){let tv=null,ph=null;return {can:true,host:(send,on)=>
 (function(){
 "use strict";
 const $=id=>document.getElementById(id),AV=GN_AV,FX=GN_FX,CH=GN_PAGES,G=GN_PLUGINS.page,KEY="flaudjer:page:pick";
-let c={who:"ennis",ch:"rain",side:"0",tough:"chill"};try{Object.assign(c,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+let c={who:"ennis",ch:"rain",side:"0",tough:"chill",mates:"1"};try{Object.assign(c,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
 if(!AV.LIST.some(a=>a.id===c.who))c.who="ennis";c.ch=CH.get(c.ch).id;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(c))}catch(e){}};try{localStorage.setItem("flaudjer:page:eye","0")}catch(e){}
 if(matchMedia("(hover:none),(pointer:coarse)").matches)document.body.classList.add("touch");addEventListener("touchstart",()=>document.body.classList.add("touch"),{passive:true,once:true});
 function el(tag,attrs,...kids){const e=document.createElement(tag);if(attrs)for(const k in attrs){const v=attrs[k];if(v==null)continue;if(k==="class")e.className=v;else if(k==="text")e.textContent=v;else if(k.startsWith("on"))e[k]=v;else e.setAttribute(k,v)}kids.forEach(k=>k!=null&&e.append(k));return e}
 /* the little that games/page.js needs from the big app (app.js, CORE) */
 const H={game:"page",code:"SOLO",round:0,phase:"menu",roster:[],scores:{},ext:null,level:null},P={pid:"me",state:null};
-const me=()=>H.roster[0],K={H,P,el,FX,nameOf:()=>me().name,rosterName:()=>me().name,avOf:()=>me(),phones:()=>H.roster,pic:(p,m,k)=>AV.el(me().av,m,k,me().name),cfg:()=>({tough:c.tough,ch:c.ch}),
-  api:async()=>({round:H.round+1}),shuffle:a=>a.slice(),act(){},tell(){},addScores(){},CINE:{playing:()=>false},Music:{sync(){const p=G.score("play");song(p==="peak"?"peak":"main")}},
+const me=()=>H.roster[0],who=p=>H.roster.find(q=>q.pid===p)||me(),K={H,P,el,FX,nameOf:p=>who(p).name,rosterName:(s,p)=>who(p).name,avOf:p=>who(p),phones:()=>H.roster,pic:(p,m,k)=>AV.el(who(p).av,m,k,who(p).name),cfg:()=>({tough:c.tough,ch:c.ch}),
+  api:async()=>({round:H.round+1}),shuffle:a=>a.slice(),act(t,o){if(t==="scr")G.onAct(Object.assign({pid:"me",type:t},o))},tell(){},addScores(){},CINE:{playing:()=>false},Music:{sync(){const p=G.score("play");song(p==="peak"?"peak":"main")}},
   cue(k){if(k==="win")song("win");return 1},broadcast(){sync()},renderHost(){if(H.phase==="play"){$("ring").textContent="";G.renderHost($("ring"),el("div"))}},setPhase(p){H.phase=p;if(p==="result")finish();else{sync();K.renderHost()}}};
 function sync(){if(H.phase!=="play")return;P.state={game:"page",phase:H.phase,round:H.round,ext:G.pub()};if(!G.live($("pad"),P.state)){$("pad").textContent="";G.renderPlayer($("pad"),P.state)}}
 G.init(K);
@@ -99,16 +103,19 @@ const sides=()=>group("side",CH.get(c.ch).stories.map((s,i)=>[String(i),s.name,C
 group("who",AV.LIST.map(a=>[a.id,a.name,null,AV.el(a.id,"idle")]),"who");
 const chapters=()=>group("where",CH.LIST.map((s,i)=>[s.id,(i+1)+". "+s.name,s.say]),"ch");chapters();sides();
 group("tough",[["chill","Chill","More ink, and The Editor takes its time."],["regular","Regular","Every fall counts."]],"tough");
+group("mates",[["1","One partner","Two pictures side by side."],["3","Three partners","Four pictures side by side, one for each of you."]],"mates");
 let busy=false;
 async function start(){
   if(busy)return;busy=true;$("err").hidden=true;FX.unlock();awake();song("main");
-  H.roster=[{pid:"me",name:AV.LIST.find(a=>a.id===c.who).name,av:c.who}];H.level={set:{ch:c.ch}};H.phase="crew";await G.deal(["me"]);if(c.side==="1")G.onAct({pid:"me",type:"crew",swap:1});
-  $("menu").hidden=$("end").hidden=true;$("ring").hidden=$("pad").hidden=$("exit").hidden=$("keys").hidden=false;scrollTo(0,0);busy=false;setTimeout(()=>{$("keys").hidden=true},9000);K.setPhase("play");
+  H.roster=[{pid:"me",name:AV.LIST.find(a=>a.id===c.who).name,av:c.who}];if(c.mates==="3")AV.LIST.filter(a=>AV.isFamily(a.id)&&a.id!==c.who).slice(0,3).forEach((a,i)=>H.roster.push({pid:"cp"+i,name:a.name,av:a.id,cpu:true}));
+  H.level={set:{ch:c.ch}};H.phase="crew";await G.deal(H.roster.map(p=>p.pid));if(c.mates==="3")G.onAct({pid:"me",type:"scr",s:{split:4}});if(c.side==="1")G.onAct({pid:"me",type:"crew",swap:1});
+  $("menu").hidden=$("end").hidden=true;$("ring").hidden=$("pad").hidden=$("exit").hidden=$("scr").hidden=$("keys").hidden=false;scrollTo(0,0);busy=false;setTimeout(()=>{$("keys").hidden=true},9000);K.setPhase("play");
 }
-function off(){song("");["ring","pad","exit","keys"].forEach(i=>{$(i).hidden=true});$("ring").textContent=$("pad").textContent=""}
+function off(){song("");["ring","pad","exit","scr","keys"].forEach(i=>{$(i).hidden=true});$("ring").textContent=$("pad").textContent=""}
 function finish(){const x=H.ext,ch=CH.get(x.chap);off();$("end").hidden=false;$("endT").textContent=x.clear?"That's our story":x.lives<=0?"Out of ink":"To be continued";
   $("endP").textContent=x.clear?ch.end+" You picked up "+x.words+" words.":"You made it to page "+(x.room+1)+" of "+ch.rooms.length+".";$("next").hidden=!x.clear||ch.d>=CH.LIST.length-1;if(!x.clear)FX.play("lose");$("endT").focus()}
 $("start").onclick=start;$("again").onclick=start;$("next").onclick=()=>{c.ch=CH.LIST[Math.min(CH.LIST.length-1,CH.get(c.ch).d+1)].id;save();chapters();sides();start()};$("back").onclick=()=>{$("end").hidden=true;$("menu").hidden=false};
+$("scr").onclick=()=>G.screens();
 $("exit").onclick=()=>{H.phase="menu";H.ext=null;off();$("menu").hidden=false};
 document.addEventListener("visibilitychange",()=>{if(document.hidden)au.pause();else if(part&&!$("ring").hidden){au.play().catch(()=>{});awake()}});
 })();

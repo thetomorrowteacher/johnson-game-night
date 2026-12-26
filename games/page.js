@@ -15,13 +15,34 @@ function colours(ids,av){const o={},taken=new Set();ids.forEach(p=>{const c=AV.c
 const inkOn=c=>{const n=parseInt(c.slice(1),16),f=v=>{v/=255;return v<=.04?v/12.92:Math.pow((v+.055)/1.055,2.4)},l=.2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255);return (l+.05)/.055>1.05/(l+.05)?"#15130e":"#ffffff"};
 const infos=(ids,av,name,col)=>Object.fromEntries(ids.map(p=>{const a=AV.LIST.find(q=>q.id===av(p))||AV.LIST[4],c=col(p);return [p,{av:a.id,name:name(p),color:c,ink:inkOn(c),skin:a.skin}]}));
 
+/* ---------- whose picture goes where on the TV ---------- */
+const SC=window.GN_PAGESCREENS,scrKey="flaudjer:page:screens";
+const botIn=x=>p=>drone(p)||!!(x.bots||[]).includes(p);
+function scrOf(x){const n=x.order.filter(p=>!botIn(x)(p)).length;let d={};try{d=JSON.parse(localStorage.getItem(scrKey)||"{}")}catch(e){}return SC.clean(x.scr,{mode:d.mode,split:d.split&&n>2?d.split:n>2?4:2})}
+const panesOf=(x,split)=>SC.panes(x.order,x.crew,botIn(x),split);
+function setScr(s){const x=X();if(!x)return;x.scr=SC.clean(s,scrOf(x));try{localStorage.setItem(scrKey,JSON.stringify({mode:x.scr.mode,split:x.scr.split}))}catch(e){}place();tell();if(ui&&ui.arr)ui.arr.paint()}
+/* tell the picture and the words under it where everybody sits */
+function place(){
+  const x=X();if(!x||!view||!ui||!ui.say)return;let s=scrOf(x),box=view.el;const l=SC.sort(panesOf(x,s.split),s.slots),tall=box.clientWidth<box.clientHeight*.9,R=SC.rects(l.length,s.mode!=="row"?s.mode:tall?"stack":l.length>2&&box.clientWidth<520?"grid":"row");l.forEach((p,i)=>{p.r=R[i]});view.tiles(l);ui.tiles=l;ui.box=box.clientWidth+"x"+box.clientHeight;ui.shared=null;
+}
+function captions(shared){
+  const l=shared?[0,1].map(c=>({crew:c,r:view.el.clientWidth<view.el.clientHeight*.9?[0,0,1,1-c*.13]:[c/2,0,.5,1]})):ui.tiles;
+  ui.say.forEach((b,i)=>{const p=l[i];b.box.hidden=!p;if(!p)return;b.c=p.crew;b.t=b.n=null;const [a,q,w,h]=p.r,m=Math.min(.015,w*.03);b.box.style.cssText=`left:${(a+m)*100}%;width:${(w-m*2)*100}%;bottom:calc(${(1-q-h)*100}% + 16px);--c:${CREW[p.crew].c}`;b.i.textContent=CREW[p.crew].name;b.box.classList.toggle("slim",w<.3||h<.34)})
+}
+function screens(open){
+  if(!ui||!ui.stage)return;if(ui.arr){ui.arr.remove();ui.arr=null}if(!open){last=performance.now();return}const x=X();
+  ui.arr=SC.panel({el,get:()=>scrOf(X()),set:setScr,panes:n=>panesOf(X(),n),can4:()=>SC.most(x.order,x.crew),name:nameOf,col:colOf,crew:CREW,done:()=>screens(false)});view.el.append(ui.arr);const b=ui.arr.querySelector(".sp-done");if(b)b.focus({preventScroll:true});
+}
+
 /* ---------- on the TV ---------- */
 let S=null,view=null,noView=false,raf=0,last=0,acc=0,simKey="",hudAt=0,postAt=0,eyeAt=0,goAt=0,heard={},wire=null,ui=null,fxAt={},news={},sent={},eyes={},back=null,steps={};
 function cfgRows(box,c,set,segRow){box.append(segRow("How tough",[["chill","Chill"],["regular","Regular"]],c.tough,set("tough"),c.tough==="regular"?"A fall costs the family a drop of ink. Run dry and that's one of your three chances.":"More ink in the bottle, and The Editor takes its time."))}
+/* the way the pictures were set up stays from one chapter to the next */
+let keepScr=null;
 /* two crews as even as they can be. Nobody plays alone: an empty crew gets a helper */
 async function deal(ids){
   const c=K.cfg(ID),r=await K.api({action:"dealCards",code:K.H.code,hostToken:K.H.hostToken,game:ID,cards:Object.fromEntries(K.H.roster.map(p=>[p.pid,{ok:1}]))}),q=K.H.level&&K.H.level.set&&K.H.level.set.ch||c.ch,T=window.GN_TOUR,lives=T?T.left(ID):3;
-  K.H.round=r.round;stop();const ppl=K.shuffle(ids.filter(p=>!seat(p))).concat(ids.filter(seat)),x=K.H.ext={chap:CH.LIST.some(z=>z.id===q)?q:CH.LIST[0].id,order:ppl,crew:{},who:{},ready:{},lives,max:Math.max(lives,T?T.full():3),chill:c.tough!=="regular",clear:false,time:0,words:0,note:null};
+  K.H.round=r.round;stop();{const was=X();if(was&&was.scr)keepScr=was.scr}const ppl=K.shuffle(ids.filter(p=>!seat(p))).concat(ids.filter(seat)),x=K.H.ext={chap:CH.LIST.some(z=>z.id===q)?q:CH.LIST[0].id,order:ppl,crew:{},who:{},ready:{},lives,max:Math.max(lives,T?T.full():3),chill:c.tough!=="regular",bots:ids.filter(seat),scr:keepScr,clear:false,time:0,words:0,note:null};
   ppl.forEach((p,i)=>{x.crew[p]=i%2});helpers(x);x.col=colours(x.order,avId);
   if(!wire&&window.GN_LINK)wire=GN_LINK.host((pid,s)=>K.tell(pid,s),(pid,t)=>input(pid,t));
 }
@@ -31,6 +52,7 @@ function onAct(p){
   const x=X();if(!x||!x.order.includes(p.pid))return;
   if(p.type==="rtc"){if(wire)wire.signal(p.pid,p.s);return}
   if(p.type==="in")return input(p.pid,p.i);
+  if(p.type==="scr"&&X()){setScr(p.s);return}
   if(p.type==="crew"&&K.H.phase==="crew"){
     if(p.swap){const c=x.crew[p.pid],n=k=>x.order.filter(q=>x.crew[q]===k&&!drone(q)).length;if(n(1-c)-n(c)<2){x.crew[p.pid]=1-c;delete x.ready[p.pid];helpers(x);x.col=colours(x.order,avId);K.FX.play("pop")}}
     if(p.ready&&!x.ready[p.pid]){x.ready[p.pid]=1;K.FX.play("join")}tell();K.renderHost()}
@@ -56,7 +78,7 @@ function feelIt(p,k){if(!S||!S.players[p]||drone(p))return;const n=news[p]||(new
 const every=k=>S.order.forEach(p=>feelIt(p,k)),crewFeel=(c,k)=>S.order.forEach(p=>{if(S.players[p].crew===c)feelIt(p,k)});
 function loop(now){
   if(!S||!K.H||K.H.game!==ID||K.H.phase!=="play"){raf=0;hush();return}raf=requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1000);last=now;if(document.hidden)return;
-  const busy=K.CINE.playing();
+  const busy=K.CINE.playing()||!!(ui&&ui.arr);
   if(!goAt&&!busy&&view&&view.el.isConnected){goAt=now+2400;[3,2,1].forEach((n,i)=>setTimeout(()=>{if(S){big(String(n),650);K.FX.play("tick")}},i*800))}
   if(goAt&&goAt!==1&&now>=goAt){goAt=1;big("Go!",900);K.FX.play("whistle")}
   if(goAt===1&&!busy){
@@ -121,11 +143,12 @@ function finish(clear){
   best(x,0).forEach(p=>{rp[p]=(rp[p]||0)+2});best(x,1).forEach(p=>{rp[p]=(rp[p]||0)+1});
   cancelAnimationFrame(raf);raf=0;hush();K.addScores(rp);K.H.reveal={rp};K.setPhase("result");if(clear)K.FX.confetti(180);
 }
-function pub(){const x=X();if(!x)return null;const end=K.H.phase==="result";return {chap:x.chap,order:x.order,crew:x.crew,who:x.who,ready:x.ready,col:x.col,lives:x.lives,max:x.max,chill:x.chill,note:x.note,clear:x.clear,st:end?x.st:null,words:end?x.words:0}}
+function pub(){const x=X();if(!x)return null;const end=K.H.phase==="result";return {chap:x.chap,order:x.order,crew:x.crew,who:x.who,ready:x.ready,col:x.col,lives:x.lives,max:x.max,chill:x.chill,bots:x.bots,scr:x.scr||scrOf(x),note:x.note,clear:x.clear,st:end?x.st:null,words:end?x.words:0}}
 const hearts=(n,m)=>"\u2665".repeat(Math.max(0,n))+"\u2661".repeat(Math.max(0,m-Math.max(0,n)));
 function hud(){
   if(!ui||!ui.ink||!ui.ink.isConnected||!S)return;const r=S.R(),h=[S.hint(0),S.hint(1)];ui.stage.classList.toggle("one",r.shared);
-  [0,1].forEach(c=>{const s=ui.say[c],t=h[c]||"";if(s.t!==t){s.t=t;s.p.textContent=t;s.box.classList.toggle("on",!!t)}const n=r.shared?"":S.ch.stories[S.story(c)].name;if(s.n!==n){s.n=n;s.w.textContent=n}});
+  if(ui.box!==view.el.clientWidth+"x"+view.el.clientHeight)place();if(ui.shared!==!!r.shared){ui.shared=!!r.shared;captions(ui.shared)}
+  ui.say.forEach(s=>{if(s.box.hidden)return;const c=s.c,t=h[c]||"";if(s.t!==t){s.t=t;s.p.textContent=t;s.box.classList.toggle("on",!!t)}const n=r.shared?"":S.ch.stories[S.story(c)].name;if(s.n!==n){s.n=n;s.w.textContent=n}});
   const k=S.ink+"/"+S.inkMax;if(ui.k!==k){ui.k=k;ui.fill.style.width=S.ink/S.inkMax*100+"%";ui.bar.setAttribute("aria-label",S.ink+" of "+S.inkMax+" drops of ink");ui.bar.classList.toggle("low",S.ink<4)}
   if(ui.lv!==S.lives){ui.lv=S.lives;ui.lives.textContent=hearts(S.lives,S.max);ui.lives.setAttribute("aria-label",S.lives+" chances left")}const top=document.getElementById("tourHud");ui.lives.hidden=!!(top&&top.offsetParent);
   if(ui.w!==S.words){ui.w=S.words;ui.words.textContent=S.words+" words"}const pr=Math.round(S.room/(S.L.rooms.length-1)*100);if(ui.pr!==pr){ui.pr=pr;ui.prog.style.width=pr+"%"}
@@ -144,11 +167,11 @@ function renderHost(main,side){
   if(ph==="play"){
     if(noView){main.append(el("p",{class:"big-msg",text:"This screen can't draw 3D"}),el("p",{class:"sub",text:"Same Page needs a newer browser on the TV. Try it in Chrome on a laptop."}),el("button",{class:"btn-big",text:"Go back",onclick:()=>finish(false)}));return}
     if(!view){main.append(el("p",{class:"big-msg",text:"Opening the book\u2026"}));load3d();return}
-    ui={chips:{},say:[0,1].map(c=>{const p=el("b"),w=el("small"),box=el("div",{class:"sp-say","aria-live":"polite"},el("span",null,el("i",{text:CREW[c].name}),w),p);box.style.setProperty("--c",CREW[c].c);return {box,p,w,t:null,n:""}}),fill:el("u"),lives:el("b",{class:"rb-lives",role:"img"}),words:el("small"),prog:el("u"),big:el("div",{class:"rb-big sp-big","aria-live":"polite"}),noteT:el("b"),wipe:el("i",{class:"sp-wipe","aria-hidden":"true"})};
+    ui={chips:{},say:[0,1,2,3].map(n=>{const p=el("b"),w=el("small"),i=el("i"),box=el("div",{class:"sp-say"},el("span",null,i,w),p);return {box,p,w,i,c:n%2,t:null,n:null}}),fill:el("u"),lives:el("b",{class:"rb-lives",role:"img"}),words:el("small"),prog:el("u"),big:el("div",{class:"rb-big sp-big","aria-live":"polite"}),noteT:el("b"),wipe:el("i",{class:"sp-wipe","aria-hidden":"true"})};
     ui.bar=el("div",{class:"sp-ink",role:"img"},ui.fill,el("em",{text:"Ink","aria-hidden":"true"}));ui.ink=el("div",{class:"sp-top"},ui.lives,ui.bar,ui.words,el("i",{class:"sp-prog","aria-hidden":"true"},ui.prog));ui.note=el("div",{class:"sp-note","aria-live":"polite"},el("small",{text:"The Editor"}),ui.noteT);
     const chips=el("div",{class:"rb-chips"},...x.order.map(p=>{const c={s:el("small"),st:""};c.d=el("span",{class:"rb-chip sp-chip"},pic(p,"idle","sm"),el("span",{text:nameOf(p)}),c.s);c.d.style.setProperty("--c",colOf(p));c.d.style.setProperty("--t",CREW[x.crew[p]].c);ui.chips[p]=c;return c.d}));
-    ui.stage=el("div",{class:"rpg-stage bk sp"},view.el,el("div",{class:"rpg-foot"},chips,el("button",{class:"btn-chalk btn-small",text:"Close the book",onclick:()=>finish(false)})));main.append(ui.stage);
-    view.el.querySelectorAll(".sp-top,.sp-say,.rb-big,.sp-note,.sp-wipe").forEach(n=>n.remove());view.el.append(ui.ink,ui.wipe,ui.say[0].box,ui.say[1].box,ui.note,ui.big);setup();hud();return;
+    ui.stage=el("div",{class:"rpg-stage bk sp"},view.el,el("div",{class:"rpg-foot"},chips,el("button",{class:"btn-chalk btn-small sp-scr",text:"Screens",onclick:()=>screens(!ui.arr)}),el("button",{class:"btn-chalk btn-small",text:"Close the book",onclick:()=>finish(false)})));main.append(ui.stage);
+    view.el.querySelectorAll(".sp-top,.sp-say,.rb-big,.sp-note,.sp-wipe,.sp-arr").forEach(n=>n.remove());view.el.append(ui.ink,ui.wipe,...ui.say.map(s=>s.box),ui.note,ui.big);setup();place();hud();return;
   }
   if(ph==="result"){
     const r=rank(x);main.append(el("p",{class:"verdict win",text:x.clear?"That's our story":x.lives<=0?"Out of ink":"To be continued"}),el("p",{class:"sub",text:x.clear?"You finished "+ch.name+" in "+clock(x.time)+" with "+x.words+" words."+(x.top?" That's the most words we've ever brought home from here.":""):"You made it to page "+((x.room||0)+1)+" of "+ch.rooms.length+" in "+ch.name+"."}),el("div",{class:"bk-faces"},...r.slice(0,6).map(p=>pic(p,"win","xl full"))));
@@ -186,8 +209,8 @@ const glass=(function(){
 })();
 function makePad(){
   const knob=el("i"),ring=el("div",{class:"rb-ring"},knob),zone=el("div",{class:"rb-zone sp-zone",role:"application","aria-label":"Slide your thumb to move"},ring),mk=(cls,t)=>{const n=el("span",{text:t}),s=el("small"),b=el("button",{type:"button",class:cls},n,s);return [b,n,s]},[jump,jn,js]=mk("rb-jump sp-jump","Jump"),[pow,pn,ps]=mk("sp-pow","Power");
-  const flash=el("i",{class:"rb-flash","aria-hidden":"true"}),head=el("b"),note=el("span",{"aria-live":"polite"}),heart=el("em",{role:"img"}),face=el("div",{class:"rb-face"}),map=el("div",{class:"sp-map",hidden:""}),glassBox=el("div",{class:"sp-glass"}),eye=el("button",{type:"button",class:"sp-eye",text:"See it on my phone"});
-  const box=el("div",{class:"rb-pad sp-pad"},glassBox,el("div",{class:"rb-top"},face,el("div",null,head,note),heart),map,zone,el("div",{class:"rb-btns sp-btns"},pow,jump),eye,flash);
+  const flash=el("i",{class:"rb-flash","aria-hidden":"true"}),head=el("b"),note=el("span",{"aria-live":"polite"}),heart=el("em",{role:"img"}),face=el("div",{class:"rb-face"}),map=el("div",{class:"sp-map",hidden:""}),glassBox=el("div",{class:"sp-glass"}),eye=el("button",{type:"button",class:"sp-eye",text:"See it on my phone"}),scr=el("button",{type:"button",class:"sp-eye sp-scr",text:"TV screens",onclick:()=>phoneScreens(!arr)});
+  const box=el("div",{class:"rb-pad sp-pad"},glassBox,el("div",{class:"rb-top"},face,el("div",null,head,note),heart),map,zone,el("div",{class:"rb-btns sp-btns"},pow,jump),scr,eye,flash);
   let id=null,ox=0,oy=0;const RAD=54;
   const move=e=>{let dx=e.clientX-ox,dy=e.clientY-oy;const d=Math.hypot(dx,dy);if(d>RAD){dx*=RAD/d;dy*=RAD/d}const l=Math.min(1,d/RAD),k=l<.16?0:Math.min(1,(l-.16)/.6)/(Math.hypot(dx,dy)||1);me.x=dx*k;me.y=-dy*k;knob.style.transform=`translate(${dx}px,${dy}px)`;send()};
   zone.addEventListener("pointerdown",e=>{e.preventDefault();if(id!=null)return;id=e.pointerId;try{zone.setPointerCapture(id)}catch(_){}ring.style.transform="";const r=ring.getBoundingClientRect(),z=zone.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,m=r.width/2;
@@ -197,13 +220,19 @@ function makePad(){
   const press=(b,down,up)=>{b.addEventListener("pointerdown",e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add("on");down();send()});["pointerup","pointercancel"].forEach(k=>b.addEventListener(k,()=>{b.classList.remove("on");if(up)up();send()}))};
   press(jump,()=>{me.jh=1;me.j++;K.FX.vibrate(10)},()=>{me.jh=0});press(pow,()=>{me.ph=1;me.p++;K.FX.vibrate(16)},()=>{me.ph=0});
   eye.addEventListener("click",()=>{want=!want;try{localStorage.setItem("flaudjer:page:eye",want?"1":"0")}catch(e){}eyeSaid=0;if(!want)glass.shut();paint()});
-  box.addEventListener("touchstart",e=>{if(e.target!==eye)e.preventDefault()},{passive:false});box.addEventListener("contextmenu",e=>e.preventDefault());
+  box.addEventListener("touchstart",e=>{if(e.target!==eye&&e.target!==scr&&!(e.target.closest&&e.target.closest(".sp-arr")))e.preventDefault()},{passive:false});box.addEventListener("contextmenu",e=>e.preventDefault());
   return {box,head,note,heart,face,jump,jn,js,pow,pn,ps,map,glass:glassBox,eye,flash,zone,mk:""};
+}
+/* a phone can move the pictures on the TV too */
+let arr=null,mine=null;
+function phoneScreens(open){
+  if(arr){arr.remove();arr=null}if(!open||!pad)return;const x=()=>K.P.state.ext,get=()=>SC.clean(mine||x().scr);mine=null;
+  arr=SC.panel({el,get,set:s=>{mine=s;K.act("scr",{s})},panes:n=>panesOf(x(),n),can4:()=>SC.most(x().order,x().crew),name:pName,col:p=>(x().col||{})[p]||"#fff",crew:CREW,done:()=>phoneScreens(false)});arr.scr=JSON.stringify(x().scr);pad.box.append(arr);
 }
 /* a keyboard works too: arrows or WASD, space to jump, J or Enter for Power */
 const keys={},KEYS={" ":"j",j:"p",x:"p",enter:"p",arrowleft:"l",a:"l",arrowright:"r",d:"r",arrowup:"u",w:"u",arrowdown:"d",s:"d"};
 function key(e,down){
-  if(!pad||!pad.box.isConnected||e.metaKey||e.ctrlKey||e.altKey||e.target&&e.target.closest&&e.target.closest("button")&&e.key==="Enter")return;const k=KEYS[e.key.toLowerCase()];if(!k)return;e.preventDefault();if(e.repeat)return;keys[k]=down;
+  if(arr||ui&&ui.arr&&ui.arr.isConnected||!pad||!pad.box.isConnected||e.metaKey||e.ctrlKey||e.altKey||e.target&&e.target.closest&&e.target.closest("button")&&e.key==="Enter")return;const k=KEYS[e.key.toLowerCase()];if(!k)return;e.preventDefault();if(e.repeat)return;keys[k]=down;
   if(k==="j"){me.jh=down?1:0;if(down)me.j++}else if(k==="p"){me.ph=down?1:0;if(down)me.p++}else{me.x=(keys.r?1:0)-(keys.l?1:0);me.y=(keys.u?1:0)-(keys.d?1:0)}send();
 }
 addEventListener("keydown",e=>key(e,true));addEventListener("keyup",e=>key(e,false));addEventListener("blur",()=>{Object.keys(keys).forEach(k=>{keys[k]=false});if(me.x||me.y||me.jh){me.x=me.y=me.jh=me.ph=0;send()}});
@@ -214,6 +243,7 @@ function paint(){
   pad.heart.textContent=hearts(a[4],x.max);pad.heart.setAttribute("aria-label",a[4]+" chances left");const col=(x.col||{})[id]||CREW[c].c;pad.box.style.setProperty("--me",col);pad.box.style.setProperty("--ink",inkOn(col));pad.box.dataset.look=W.look;
   pad.jn.textContent="Jump";pad.js.textContent=R?"":"Twice: "+air.name;pad.pn.textContent=R?"Blast":a[3]==="boss"?"Hit it":hand.name;pad.ps.textContent="";pad.pow.classList.toggle("near",!!a[9]);
   pad.jump.classList.toggle("wait",R&&!!a[7]);pad.pow.classList.toggle("wait",R&&!!a[7]);pad.zone.classList.toggle("wait",R&&!a[7]);
+  if(arr&&JSON.stringify(x.scr)!==arr.scr){arr.scr=JSON.stringify(x.scr);mine=null;arr.paint()}
   const k=a[8]?a[8].lane.join("")+a[8].at:"";if(pad.mk!==k){pad.mk=k;pad.map.hidden=!k;pad.box.classList.toggle("mapped",!!k);if(k){const m=a[8];pad.map.replaceChildren(el("b",{text:"Their floor. Tell them!"}),el("div",{class:"sp-tiles",role:"img","aria-label":"From where they stand: "+m.lane.map(l=>["left","middle","right"][l]).join(", ")},...m.lane.map((l,r)=>el("p",{class:r===m.at+1?"next":r<=m.at?"past":""},...[0,1,2].map(i=>el("i",{class:i===l?"ok":"",text:i===l?r===m.at+1?["Left","Middle","Right"][l]:"\u2191":""})))).reverse()))}}
   pad.eye.hidden=!up||!glass.ok();pad.eye.textContent=want?"Back to the pad":"See it on my phone";pad.eye.setAttribute("aria-pressed",String(want));pad.box.classList.toggle("eyed",want&&up);if(want&&up)glass.on(x,s);
 }
@@ -226,7 +256,7 @@ function renderPlayer(v,s){
     v.append(h,el("p",{class:"sub",text:"You start in "+ch.stories[c].name+(mates.length?" with "+mates.join(", ")+".":".")}),row("Jump twice: "+SIM.AIR[ch.air[c]].name,SIM.AIR[ch.air[c]].say),row("Power: "+ch.hand[c].name,ch.hand[c].say),
       el("button",{class:"btn-big",type:"button",text:x.ready[id]?"Waiting for the others":"I'm ready",disabled:x.ready[id]?"":null,onclick:()=>{K.act("crew",{ready:1});K.FX.play("pop")}}),n(1-c)-n(c)<2?el("button",{class:"btn-chalk",type:"button",text:"Go to the "+CREW[1-c].name,onclick:()=>K.act("crew",{swap:1})}):null);return;
   }
-  if(s.phase==="play"&&x.order.includes(id)){connect(s);if(!pad)pad=makePad();if(pad.round!==s.round){pad.round=s.round;stat=null;me=fresh0();sentT="";pad.face.replaceChildren(K.pic(id,"idle"))}v.append(pad.box);paint();send(true);return}
+  if(s.phase==="play"&&x.order.includes(id)){connect(s);if(!pad)pad=makePad();if(pad.round!==s.round){pad.round=s.round;phoneScreens(false);stat=null;me=fresh0();sentT="";pad.face.replaceChildren(K.pic(id,"idle"))}v.append(pad.box);paint();send(true);return}
   if(s.phase==="result"){if(line){line.stop();line=null;lineRound=0}const got=((s.reveal||{}).rp||{})[id]||0,t=(x.st||{})[id];v.append(el("p",{class:"verdict "+(x.clear?"win":""),text:x.clear?"That's our story!":x.lives<=0?"Out of ink":"To be continued"}),el("p",{class:"sub",text:(t?"You helped the other crew "+t[0]+(t[0]===1?" time":" times")+" and picked up "+t[1]+(t[1]===1?" word. ":" words. "):"")+(got?"+"+got+" points tonight.":"")}),K.myScore(s));return}
   v.append(el("p",{class:"big-msg",text:"Watch the TV"}),el("p",{class:"sub",text:"You're in on the next chapter."}));
 }
@@ -242,7 +272,7 @@ window.GN_PLUGINS[ID]={
   startPhase:"crew",cardPhases:[],
   init(core){K=core;window.__spHost=()=>({H:K.H,S,view,wire})},
   auto(ph){const x=X();if(!x||ph!=="crew")return null;const on=x.order.filter(p=>!drone(p)&&!seat(p)&&here(p));return {secs:90,all:on.length>0&&on.every(p=>x.ready[p]),wait:2500,label:"Starting",next:"Open the book",go:begin}},
-  cfgRows,deal,pub,onAct,renderHost,renderPlayer,live,
+  cfgRows,deal,pub,onAct,renderHost,renderPlayer,live,screens:()=>screens(!(ui&&ui.arr)),
   onTell(s){if(line)line.signal(s)},
   scene(ph){return ph==="crew"?["Which page are you on?","Same Page"]:ph==="play"?[chOf(X()).name,"Same Page"]:ph==="result"?["Final score","Same Page"]:null},
   cine(p){const x=X();if(!x)return null;const ch=chOf(x),us=l=>K.cineCast(l.filter(q=>!drone(q)));

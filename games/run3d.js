@@ -33,7 +33,7 @@ function make(){
   /* ground whose colour melts into the haze below, so the floor you can stand on is always the clearest line on screen */
   function block(s,top,face,edge,d=4){
     const H=13,g=keep(new T.BoxGeometry(s.w,H,d,1,4,1)),n=g.attributes.position,uv=g.attributes.uv,nz=g.attributes.normal,col=[],a=new T.Color(face),b=new T.Color(look.sky[2]);
-    for(let i=0;i<n.count;i++){const y=H/2-n.getY(i),k=clamp((y-2.5)/8,0,1),c=a.clone().lerp(b,k*k*(3-2*k));if(!nz.getZ(i))c.multiplyScalar(mix(.84,1,k));col.push(c.r,c.g,c.b);uv.setXY(i,(s.x+n.getX(i))/4,-y/4)}
+    for(let i=0;i<n.count;i++){const y=H/2-n.getY(i),k=clamp((y-2.5)/8,0,1),c=a.clone().lerp(b,k*k*(3-2*k));if(!nz.getZ(i))c.multiplyScalar(mix(.84,1,k));col.push(c.r,c.g,c.b);uv.setXY(i,(s.x+n.getX(i)+(Math.abs(nz.getX(i))>.5?n.getZ(i):0))/4,-y/4)}
     g.setAttribute("color",new T.Float32BufferAttribute(col,3));const m=new T.Mesh(g,live1.face);m.position.set(s.x+s.w/2,s.y-H/2-.14,0);world.add(m);
     plane(world,s.w,1.1,under(),s.x+s.w/2,s.y-.88,d/2+.02);cube(world,s.w,.05,.05,live1.basic("#120c1e"),s.x+s.w/2,s.y-.36,d/2+.07);cube(world,s.w,.34,d+.12,live1.basic(top),s.x+s.w/2,s.y-.17,0);cube(world,s.w,.13,.06,live1.basic(edge),s.x+s.w/2,s.y-.07,d/2+.08);
   }
@@ -41,7 +41,8 @@ function make(){
   let shadeU=null;const under=()=>shadeU||(shadeU=new T.MeshBasicMaterial({map:canvasTex(4,64,g=>{const q=g.createLinearGradient(0,0,0,64);q.addColorStop(0,"rgba(10,4,24,.62)");q.addColorStop(.35,"rgba(10,4,24,.3)");q.addColorStop(1,"rgba(10,4,24,0)");g.fillStyle=q;g.fillRect(0,0,4,64)}),transparent:true,depthWrite:false}));
   const live2={thin:[],movers:[],belts:[],jets:[],springs:[],winds:[],bars:[]},gates=[];
   /* the painted sky (worlds/skies), once it has loaded. It sinks into the stage's haze the same way */
-  function paintSky(stage,id,W){const i=new Image(),mine=sky;i.onload=()=>{if(sky!==mine)return;const c=mine.image,g=c.getContext("2d"),w=c.width,h=c.height;g.drawImage(i,0,0,w,h*.94);
+  const GROUND={deep:"train",lagos:"bluff"};let farLayer=null;
+  function paintSky(stage,id,W){const i=new Image(),mine=sky;i.onload=()=>{if(sky!==mine)return;if(farLayer)farLayer.visible=false;const c=mine.image,g=c.getContext("2d"),w=c.width,h=c.height;g.drawImage(i,0,0,w,h*.94);
     const f=g.createLinearGradient(0,h*.4,0,h*.74);f.addColorStop(0,W.sky[2]+"00");f.addColorStop(.55,W.sky[2]+"88");f.addColorStop(1,W.sky[2]);g.fillStyle=f;g.fillRect(0,h*.4,w,h);mine.needsUpdate=true};i.src="worlds/skies/"+id+".webp"}
   function build(S){
     const L=S.L,id=S.stage.side||S.stage.id,W=look=WD.get(S.stage.id);built=S.stage.id;
@@ -54,9 +55,11 @@ function make(){
     /* a layer is one colour that fades into the haze, cut out by a painted shape */
     const layer=(fn,c,z,wide,high,y)=>{const t=keep(canvasTex(1024,256,(g,w,h)=>{g.fillStyle="#000";g.fillRect(0,0,w,h);g.fillStyle=g.strokeStyle="#fff";fn(g,h)}));t.colorSpace=T.NoColorSpace;t.wrapS=T.RepeatWrapping;t.repeat.x=1200/wide;
       const q=keep(new T.PlaneGeometry(1200,high,1,4)),n=q.attributes.position,col=[],a=new T.Color(c),b=new T.Color(W.sky[2]);for(let i=0;i<n.count;i++){const f=a.clone().lerp(b,clamp((.5-n.getY(i)/high-.35)/.65,0,1));col.push(f.r,f.g,f.b)}q.setAttribute("color",new T.Float32BufferAttribute(col,3));
-      const m=new T.Mesh(q,keep(new T.MeshBasicMaterial({alphaMap:t,vertexColors:true,transparent:true,depthWrite:false,fog:false})));m.position.set(120,y,z);m.renderOrder=z<-40?-3:-2;world.add(m)};
-    layer(W.farS,W.far,-70,130,32,1);layer(W.nearS,W.near,-30,74,16,0);
-    const tex=keep(canvasTex(256,256,g=>{g.fillStyle="#fff";g.fillRect(0,0,256,256);g.strokeStyle="rgba(0,0,0,.13)";g.lineWidth=5;WD.TEX[W.tex](g)}));tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=4;live1.face=keep(new T.MeshBasicMaterial({map:tex,vertexColors:true}));
+      const m=new T.Mesh(q,keep(new T.MeshBasicMaterial({alphaMap:t,vertexColors:true,transparent:true,depthWrite:false,fog:false})));m.position.set(120,y,z);m.renderOrder=z<-40?-3:-2;world.add(m);return m};
+    farLayer=layer(W.farS,W.far,-70,130,32,1);layer(W.nearS,W.near,-30,74,16,0);
+    const tex=keep(canvasTex(256,256,g=>{g.fillStyle="#fff";g.fillRect(0,0,256,256);g.strokeStyle="rgba(0,0,0,.13)";g.lineWidth=5;WD.TEX[W.tex](g)}));tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=4;const face=live1.face=keep(new T.MeshBasicMaterial({map:tex,vertexColors:true}));
+    /* the painted ground (worlds/ground), once it has loaded. Every other tile is mirrored, so no seam shows */
+    const gi=new Image();gi.onload=()=>{if(live1.face!==face)return;const p=keep(new T.Texture(gi));p.colorSpace=T.SRGBColorSpace;p.wrapS=p.wrapT=T.MirroredRepeatWrapping;p.repeat.set(.8,.8);p.anisotropy=8;p.needsUpdate=true;face.map=p;face.needsUpdate=true};gi.src="worlds/ground/"+(GROUND[id]||id)+".webp";
     L.solids.forEach(s=>{
       if(s.k==="belt"){
         cube(world,s.w,1,3.6,live1.basic("#3a3a4e"),s.x+s.w/2,s.y-.5,0);const t=keep(canvasTex(64,32,g=>{g.fillStyle="#55556e";g.fillRect(0,0,64,32);g.fillStyle="#ffb84a";const d=s.v>0?1:-1;g.beginPath();[[32-d*10,3],[32+d*4,16],[32-d*10,29],[32-d*2,29],[32+d*12,16],[32-d*2,3]].forEach((q,i)=>g[i?"lineTo":"moveTo"](...q));g.fill()}));t.wrapS=T.RepeatWrapping;t.repeat.x=s.w/1.6;

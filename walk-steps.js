@@ -144,6 +144,13 @@ rush:[
   {t:"Hold the long ones",s:"A long note has a tail. Keep your thumb down until the tail is gone.",press:"Blow",ok:"Beautiful."},
   {t:"Call and answer",s:"When it says Listen, wait one bar. Then give it right back. You heard: high, high, low.",seq:{rows:[["big",["Low","High"]]],go:["High","High","Low"]},ok:"Right back at them.",no:"High, high, low."}
 ],
+rent:[
+  {t:"Roll, then buy the street",s:"Your phone is your wallet. The board is on the TV. Land on an open street and you can buy it.",seq:{rows:[["big",["🎲 Roll"]],["big",["Buy it for $140"]]],go:["🎲 Roll","Buy it for $140"]},ok:"That's yours. Anybody who lands there pays you.",no:"Roll first, then buy."},
+  {t:"Get two that match",s:"Two streets with the same shape double your rent, and then you can build. Which one goes with your ▲?",seq:{rows:[["pick",["● Fish Fry Row","▲ Peach Court","★ Station Square"]]],go:["▲ Peach Court"]},ok:"Double rent!",no:"Look for the same shape: ▲."},
+  {t:"Build any time",s:"It doesn't have to be your turn. Tap to put up a food truck, and the rent jumps.",seq:{rows:[["card",["Peach Court"]],["pick",["▴ $70"]]],go:["▴ $70"]},ok:"Rent just went way up.",no:"Tap the price to build."},
+  {t:"One secret bid",s:"When somebody passes on a street, everybody bids once. Nobody sees your number until the end.",slide:{ends:["$0","$200"],to:60,look:"bar"},ok:"Bid's in. Keep a straight face."},
+  {t:"Make a deal",s:"Trade streets or cash with anybody, any time. They get it on their phone.",seq:{rows:[["pick",["You want ▲ Peach Court"]],["pick",["You add $150"]],["big",["Send the offer"]]],go:["You want ▲ Peach Court","You add $150","Send the offer"]},ok:"Now watch their face.",no:"Pick what you want, add cash, then send it."}
+],
 chairs:[
   {t:"Read your clue out loud",s:"Nine people need their own chairs back. Your phone has a clue nobody else can see.",seq:{rows:[["card",["Pearl sits by the window."]],["big",["I read it out"]]],go:["I read it out"]},ok:"Now listen for the others.",no:"Read it to the room, then tap the button."},
   {t:"Tap a guest, then a chair",s:"It's one table for everybody, so anybody can move anybody. Pearl sits by the window.",seq:{rows:[["pick",["Pearl"]],["tile",[["🪑","window"],["🪑 ","kitchen"]]]],go:["Pearl","🪑"]},ok:"Pearl's home.",no:"Tap Pearl first, then the chair by the window."},

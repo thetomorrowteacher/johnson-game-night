@@ -162,6 +162,7 @@ const PLACE={
  court:["The Core Hub, courtroom mode","Somebody did something, and it's got to be settled.","The judge is a cat."],
  heist:["The floor of the ship","What we need is under there.","We'd have to be ant sized."],
  rush:["The street before sunrise","Somebody's got to wake the sun up.","It only gets up for a band."],
+ rent:["The town that goes in a circle","Every deed in town just went blank.","Somebody's got to own it. Better us than the Static."],
  chairs:["The long table","There's nine people who need to get home.","Nobody remembers who sat where."]
 };
 const WRONG=[

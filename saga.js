@@ -344,7 +344,7 @@ async function wrongTurn(o){
 /* ---------- which game comes next ----------
    The last thing the family chose opens the doors: two worlds that follow from it, and one other way out. On the night a new game first shows up, it's one of them.
    Then they pick one of three ways in. Each is a level of that game, and each sends the story down its own branch when they come back (saga-ways.js). */
-const FITS={h:["taboo","wave","spades","copycat","dnd","sort","rush","chairs"],n:["runback","brawl","racer","buckets","floor","mafia","dnd","rush","heist"],b:["glitch","rules","ladder","chess","escape","sort","chairs","court"],k:["agenda","flaugin","spades","uno","mafia","racer","court","heist"]};
+const FITS={h:["taboo","wave","spades","copycat","dnd","sort","rush","chairs"],n:["runback","brawl","racer","buckets","floor","mafia","dnd","rush","heist"],b:["glitch","rules","ladder","chess","escape","sort","chairs","court","rent"],k:["agenda","flaugin","spades","uno","mafia","racer","court","heist","rent"]};
 /* what the family chose last decides which doors there are */
 const cause=()=>{const l=G().picks.filter(p=>p.tr&&FITS[p.tr]);return l[l.length-1]||null};
 const LONG=["dnd","escape","spades","mafia"],SIDE={h:"the ones with heart",n:"the ones with nerve",b:"the thinkers",k:"the hustlers"};
@@ -616,7 +616,7 @@ function credits(o,e,w){
    Between a game's own rounds: a short scene and a decision, while the countdown to the next round waits.
    During talking and thinking games: one small question at the edge of the screen. Never where the phone is a controller or somebody is on a clock. */
 const BREAK={spades:["handEnd"],floor:["duelEnd"],ladder:["reveal"],taboo:["turnEnd"],wave:["reveal"],buckets:["board"],racer:["between"],mafia:["dawn"],dnd:["level"]};
-const CALM={copycat:["talk"],flaugin:["clues","talk"],agenda:["talk"],glitch:["talk"],rules:["play"],mafia:["day"],spades:["play"],uno:["play"],escape:["solve"],chess:["muster"]};
+const CALM={copycat:["talk"],flaugin:["clues","talk"],agenda:["talk"],glitch:["talk"],rules:["play"],mafia:["day"],spades:["play"],rent:["play"],uno:["play"],escape:["solve"],chess:["muster"]};
 let plan=null,brk=null,ticker=0;
 function phase(game,p,round){
   const t=T();if(!t||t.done)return;const g=open();plan=null;

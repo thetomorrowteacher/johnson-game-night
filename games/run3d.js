@@ -2,6 +2,7 @@
    games/run-worlds.js holds each stage's colours, sky and boss; this file builds them, and draws the crew, the bots and everything that moves.
    The family are Dot's drawings: they walk, run, brake, turn, dash, slide, jump, fall, get up and use each power in poses drawn for that, facing right and facing left.
    Guests are cut at the hip so their legs can run. The first ten bosses and four of the bots are Dot's drawings too (games/art); the rest are built from shapes.
+   Square Up is drawn here too: its state (games/brawl-sim.js) has the same shape, and S.paint adds what only that game has (games/brawl-show.js).
    three.js loads only when a TV opens the game; phones never load it. */
 window.GN_RUN3D=(function(){
 "use strict";
@@ -84,7 +85,7 @@ function make(){
     L.winds.forEach(z=>{const list=[];for(let i=0;i<9;i++)list.push(cube(world,2.4,.05,.05,live1.wind||(live1.wind=keep(new T.MeshBasicMaterial({color:"#ffffff",transparent:true,opacity:.55}))),0,0,0));const f=L.solids.filter(s=>s.x<z.b&&s.x+s.w>z.a);live2.winds.push({z,list,y:f.length?Math.min(...f.map(s=>s.y)):0,o:0})});
     /* a gate is one post with a flag that goes up and turns green */
     L.gates.slice(1).forEach(x=>{const s=L.solids.find(q=>x>=q.x&&x<=q.x+q.w),g=grp(world,x,s?s.y:0,-1.3),m=keep(new T.MeshBasicMaterial({color:"#ffffff"}));cube(g,.12,3.5,.12,live1.basic(W.day?"#6a6a80":"#d0d4e8"),0,1.75,0);const f=cube(g,1.1,.7,.05,m,.6,1.2,0);gates.push({m,f})});
-    boss=makeBoss(S);
+    boss=S.stage.boss?makeBoss(S):null;
   }
   /* everything in a stage that moves by itself */
   function moveStage(S,dt){
@@ -156,6 +157,8 @@ function make(){
     if(st==="bub"&&c.st!=="bub"||p.skin<c.skin)c.hit=0;if(st==="on"&&c.st==="bub")c.up=0;c.st=st;c.skin=p.skin;
     if(run&&go){c.top=Math.max(sp,c.top*.96);c.stop=9}else if(!air&&!go&&c.top>2.6&&c.stop>8){c.stop=0;c.top=0}
     if(p.show>0)return ["special"+way,p.show>.72?0:p.show>.16?1:2];
+    /* Square Up (games/brawl-sim.js) says which drawing it wants */
+    if(p.pose)return p.pose;
     if(st==="bub")return c.hit<.45?["hit"+way,0]:["shock",null];
     if(dash)return ["dash"+way,p.smash>.24?0:1];
     if(p.slam&&air)return ["use"+way,2];
@@ -186,7 +189,9 @@ function make(){
     if(q.legs){const s=Math.sin(p.run*2.300)*(run?.62:0);const k=air?.35:0;q.legs[0].rotation.z=s+k;q.legs[1].rotation.z=-s-k*.4}
     q.land=Math.max(0,(q.land||0)-dt);if(q.wasOn===false&&p.on){q.sq=1;q.land=.24}q.wasOn=!!p.on;q.sq=Math.max(0,q.sq-dt*6);
     const bob=run&&!useFull?Math.abs(Math.sin(p.run*2.300))*.1:0,still=st==="on"&&!run&&!air&&!(p.show>0)&&!reduce,sq=(still?Math.sin(t*2.7+q.z*23)*.016:0)+q.sq*.16-(air?clamp(p.vy*.006,-.08,.08):0);
-    q.turn+=(p.face-q.turn)*Math.min(1,dt*20);q.lean.scale.set((fam&&useFull?1:Math.abs(q.turn)<.12?.12*p.face:q.turn)*(1+sq),1-sq,1);q.lean.position.y=bob;q.lean.rotation.z=st==="bub"?Math.sin(t*2+q.z*9)*.35:p.slam||fam&&useFull?0:-p.vx*.018;
+    q.turn+=(p.face-q.turn)*Math.min(1,dt*20);q.lean.scale.set((fam&&useFull?1:Math.abs(q.turn)<.12?.12*p.face:q.turn)*(1+sq),1-sq,1);q.lean.position.y=bob;q.lean.rotation.z=st==="bub"?Math.sin(t*2+q.z*9)*.35:p.slam||fam&&useFull?0:-clamp(p.vx,-14,14)*.018;
+    /* leaning into a punch, or tumbling through the air round your own middle */
+    if(p.rot){q.lean.rotation.z+=p.rot;const a=q.lean.rotation.z,k=Math.abs(p.rot)>.5?.85:0;q.lean.position.x=Math.sin(a)*k;q.lean.position.y=bob+(1-Math.cos(a))*k}else q.lean.position.x=0;
     q.g.position.set(p.x,p.y,q.z);q.g.scale.setScalar(p.show>0?BIG+.25*Math.sin(Math.min(1,p.show/.9)*Math.PI):BIG);const op=p.inv>0&&st==="on"?.68+.24*Math.cos(t*9):1;q.full.material.opacity=op;q.m.opacity=op;
     q.bub.visible=st==="bub";q.sh.visible=p.shield>0;if(p.shield>0){const k=1+Math.sin(t*10)*.03;q.sh.scale.set(5.600*k,5.600*k,1)}
     const gy=ground(p.x,p.y);q.dot.visible=gy!=null&&st==="on";if(gy!=null){q.dot.position.set(p.x,gy+.03,q.z);const k=clamp(1-(p.y-gy)*.13,.35,1);q.dot.scale.set(1.300*k,.9*k,1);q.ring.position.set(p.x,gy+.05,q.z);q.ring.scale.set(1.25*k,1*k,1)}q.ring.visible=q.dot.visible
@@ -281,7 +286,7 @@ function make(){
     D.lines=[];for(let i=0;i<12;i++)D.lines.push(cube(D.root,2,.06,.06,see("#ffffff",.6),0,0,0));D.o=0;return D;
   }
   function drawBoss(S,dt){
-    const D=boss,A=S.A;D.root.visible=S.cam.x>A.a-34;if(!D.root.visible)return;
+    const D=boss,A=S.A;if(!D)return;D.root.visible=S.cam.x>A.a-34;if(!D.root.visible)return;
     const def=S.stage.boss,b=S.boss||{mode:"wait",cx:def.id==="clamp"?A.mid:A.x-4.500,cy:A.y+(def.id==="clamp"?6.500:def.fly?4:0),t:0,q:0,side:1,hp:1,max:1,flash:0},t=S.t,m=b.mode,dead=m==="dead",wk=S.boss&&S.weak(),k=Math.min(1,dt*9);
     const up=m==="charge"&&b.t<1||m==="heat",q=D.me,act=(q,x,y,bend)=>{q.g.position.set(x,y,-.7);q.yaw=mix(q.yaw,def.id==="clamp"?0:-b.side*.6,k);q.g.rotation.y=q.yaw;q.lean.rotation.z=bend;if(q.tick)q.tick(b,S,dt);q.fs.slice(0,1).forEach(f=>f(dead?"out":wk&&m!=="hot"?"dizzy":up||b.q||m==="charge"?"mad":""))};
     const y=dead?Math.max(A.y-1.500,b.cy-Math.max(0,b.t-1)*1.200):b.cy;act(q,b.cx,y,dead?Math.min(1.300,b.t*1.500)*.9:up?Math.sin(t*38)*.05:m==="charge"?b.side*.16:m==="stuck"?Math.sin(t*6)*.07:Math.sin(t*2.200)*.025);
@@ -312,7 +317,7 @@ function make(){
   function start(S,infos){
     build(S);
     Object.values(men).forEach(q=>{actors.remove(q.g,q.dot,q.ring);q.tag.remove()});men={};
-    S.order.forEach((p,i)=>{men[p]=man(S.players[p],infos[p],i);["idle","win","shock",...(infos[p].fam?["surge","walk","walk-l",...["run","jump","stop","dash","hit","use"].flatMap(m=>[m+"-r",m+"-l"])]:["power"])].forEach(m=>pic(infos[p].av,m))});["idle","walk","walk-l","run-r","run-l","jump-r","jump-l","stop-r","stop-l","hit-r","hit-l","dash-r","dash-l","win","nap","surge","power"].forEach(m=>pic("sahab",m));
+    S.order.forEach((p,i)=>{men[p]=man(S.players[p],infos[p],i);["idle","win","shock",...(infos[p].more||[]),...(infos[p].fam?["surge","walk","walk-l",...["run","jump","stop","dash","hit","use"].flatMap(m=>[m+"-r",m+"-l"])]:["power"])].forEach(m=>pic(infos[p].av,m))});["idle","walk","walk-l","run-r","run-l","jump-r","jump-l","stop-r","stop-l","hit-r","hit-l","dash-r","dash-l","win","nap","surge","power"].forEach(m=>pic("sahab",m));
     swing=ride=near2=0;focus=null;
   }
   function size(){const a=box.clientWidth,b=box.clientHeight;if(!a||!b)return false;if(a!==w||b!==h){w=a;h=b;R.setSize(a,b,false);cam.aspect=a/b;cam.updateProjectionMatrix()}return true}
@@ -329,7 +334,7 @@ function make(){
     S.fx.forEach(f=>{const c=men[f.pid]?men[f.pid].info.color:"#ffd23a",g=thing(f,g=>{g.userData.own=1;g.userData.tick=(SHOW.PROP[f.k]||SHOW.PROP.ball)(showKit,g,c);g.userData.ring=put(g,G("Ring",.86,1,48),showKit.see(c,.9),0,.12,0,[-Math.PI/2,0,0])}),u=Math.min(1,f.t/SHOW.secs);g.position.set(f.x,f.y,0);g.scale.x=f.face<0&&f.k==="grid"?-1:1;g.userData.tick(u);const r=g.userData.ring;r.scale.setScalar(1+u*13);r.material.opacity=.9*(1-u)});
     S.steps.forEach(s=>{const g=thing(s,g=>{if(s.road){cube(g,s.w,.3,2.500,showKit.see("#f5c518",.62),0,-.15,0);cube(g,s.w,.08,.07,glow("#ffffff"),0,-.03,1.270);for(let i=0;i<4;i++)cube(g,.05,.02,2.500,glow("#fff6c8"),(i-1.5)*s.w/4,.01,0);return}cube(g,s.w,.26,2.200,new T.MeshBasicMaterial({color:"#ffd23a",transparent:true,opacity:.75,fog:false}),0,-.13,0);cube(g,s.w,.06,.06,glow("#fff"),0,-.02,1.120)});g.position.set(s.x+s.w/2,s.y,0);g.visible=s.t>1||Math.floor(S.t*10)%2===0});
     S.stars.forEach(s=>{if(s.got)return;const g=thing(s,g=>{put(g,G("Octahedron",.42,0),glow("#ffd23a"),0,0,0);put(g,G("Octahedron",.62,0),new T.MeshBasicMaterial({color:"#fff6b0",wireframe:true,fog:false}),0,0,0)});g.position.set(s.x,s.y+Math.sin(S.t*4)*.15,.2);g.rotation.y=S.t*3});
-    drawBoss(S,dt);drawHaz(S);sweep();sparks(dt);gates.forEach((q,i)=>{const on=S.gate>i;q.m.color.set(on?"#7dff8a":"#ffffff");q.f.position.y=mix(q.f.position.y,on?3.1:1.2,Math.min(1,dt*5))});
+    drawBoss(S,dt);drawHaz(S);if(S.paint)S.paint({thing,showKit,men,scene,reduce,glow,put,G,grp,cube},dt);sweep();sparks(dt);gates.forEach((q,i)=>{const on=S.gate>i;q.m.color.set(on?"#7dff8a":"#ffffff");q.f.position.y=mix(q.f.position.y,on?3.1:1.2,Math.min(1,dt*5))});
     /* the camera: a side view that follows the crew, and swings round for the ride and for the boss */
     const c=S.cam,d=c.hw/(Math.tan(cam.fov*Math.PI/360)*cam.aspect);
     pA.set(c.x-1.500,c.y+4.100,Math.max(d,9));lA.set(c.x,c.y+2.700,0);
@@ -340,7 +345,7 @@ function make(){
       if(S.shake>0){pA.x+=Math.sin(S.t*41)*S.shake*.3;pA.y+=Math.sin(S.t*53)*S.shake*.3}}
     cam.position.copy(pA);cam.lookAt(lA);cam.updateMatrixWorld();if(sky){sky.offset.x=clamp(.02+c.x*.00045+(ride+swing)*.05,0,.2);sky.repeat.y=Math.min(1,1.6/cam.aspect);sky.offset.y=1-sky.repeat.y}if(L3)L3.render(scene,cam);else R.render(scene,cam);
 /* names step up out of each other's way when the crew bunches up */
-    const put1=[],TG=Math.max(30,w*.026);S.order.map(p=>[men[p],S.players[p]]).filter(([q,m])=>q&&m.st!=="bench").sort((a,b)=>b[1].x-a[1].x).forEach(([q,m])=>{pB.set(m.x,m.y+2.900,q.z).project(cam);const x=(pB.x+1)/2*w,wide=q.wide||(q.wide=q.tag.offsetWidth||70);let y=Math.max(TG+4,(1-pB.y)/2*h),up=0;const full=u=>put1.some(o=>Math.abs(o[0]-x)<(o[2]+wide)/2&&Math.abs(o[1]-y+u*TG)<TG-1);while(full(up)&&y-(up+1)*TG>=TG+4)up++;if(full(up)){up=-1;while(up>-9&&full(up))up--}put1.push([x,y-up*TG,wide]);q.lift=mix(q.lift||0,up*TG,Math.min(1,dt*10));q.tag.hidden=x<-40||x>w+40;q.tag.style.transform=`translate(${x.toFixed(1)}px,${Math.max(TG+4,y-q.lift).toFixed(1)}px) translate(-50%,-100%)`});
+    const put1=[],TG=Math.max(30,w*.026);S.order.map(p=>[men[p],S.players[p]]).filter(([q,m])=>q&&m.st!=="bench").sort((a,b)=>b[1].x-a[1].x).forEach(([q,m])=>{pB.set(m.x,m.y+2.900,q.z).project(cam);const x=(pB.x+1)/2*w,wide=q.wide||(q.wide=q.tag.offsetWidth||70);let y=Math.max(TG+4,(1-pB.y)/2*h),up=0;const full=u=>put1.some(o=>Math.abs(o[0]-x)<(o[2]+wide)/2&&Math.abs(o[1]-y+u*TG)<TG-1);while(full(up)&&y-(up+1)*TG>=TG+4)up++;if(full(up)){up=-1;while(up>-9&&full(up))up--}put1.push([x,y-up*TG,wide]);q.lift=mix(q.lift||0,up*TG,Math.min(1,dt*10));q.tag.hidden=x<-40||x>w+40||!!m.away;q.tag.style.transform=`translate(${x.toFixed(1)}px,${Math.max(TG+4,y-q.lift).toFixed(1)}px) translate(-50%,-100%)`});
     /* a slow TV loses the glow first, then gets fewer dots instead of a slow game */
     if(performance.now()-t0>24){if(++slow>40&&L3&&L3.level()<3){L3.step();slow=0}else if(slow>40&&ratio>.6){ratio=Math.max(.6,ratio*.8);R.setPixelRatio(ratio);w=0;slow=0}}else slow=Math.max(0,slow-1);
   }

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1c1040">
+<title>Square Up | Johnson Family Game Night</title>
+<meta name="description" content="Practice Square Up by yourself against the computer. No room, no PIN, one screen.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="story.css?v=202612314500">
+<link rel="stylesheet" href="games/brawl.css?v=202612314100">
+<style>
+:root{--display:"Bowlby One","Arial Black",Impact,sans-serif;--sky:#ffd23a;--r:16px}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}body{background:linear-gradient(#2c1050,#0c0420) fixed #0c0420;color:#fff;font:600 1.05rem/1.45 Figtree,system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+h1,h2{font-family:var(--display);font-weight:400;line-height:1.05;margin:0}h1{font-size:clamp(2.6rem,11vw,4.6rem);color:#ffd23a;text-shadow:0 5px 0 #c8382c}h2{font-size:1.4rem;margin:26px 0 10px}
+p{margin:.5em 0;text-wrap:pretty;max-width:62ch}a{color:#ffd23a}.quiet{color:#dccbf0}
+button{cursor:pointer;font:inherit;border:0;color:#fff;touch-action:manipulation}button:focus-visible,a:focus-visible{outline:4px solid #35f0ff;outline-offset:3px}
+.go{display:block;width:100%;min-height:64px;margin:16px 0 8px;padding:14px 18px;border-radius:18px;background:#ffd23a;color:#241038;font:400 1.35rem/1.1 var(--display);box-shadow:0 6px 0 #a5402a}.go.alt{background:none;color:#fff;box-shadow:inset 0 0 0 3px #fff;font:800 1.05rem/1.2 inherit}
+.pick{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.pick button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:56px;padding:10px 12px;border-radius:14px;text-align:left;background:#3a1f66;box-shadow:inset 0 0 0 2px rgba(255,255,255,.16)}.pick :is(b,small){display:block}.pick b{font:400 1.05rem/1.15 var(--display)}.pick small{font-size:.92rem;line-height:1.3;color:#e6d8f6}
+.pick button[aria-pressed=true]{background:#ffd23a;color:#241038}.pick button[aria-pressed=true] small{color:#4a2a10}
+#who button{flex-direction:row;align-items:center;gap:10px}#who .av{width:48px;height:52px}
+#yours{margin:12px 0 0;padding:12px 16px;border-radius:14px;background:rgba(0,0,0,.35)}#yours p{margin:.2em 0}
+.keys{display:none}@media (hover:hover) and (pointer:fine){.keys{display:block}.thumbs{display:none}}kbd{display:inline-block;min-width:1.7em;padding:1px 7px;border-radius:6px;background:#fff;color:#241038;font:800 .95em/1.4 Figtree,sans-serif;text-align:center}
+#exit{position:fixed;z-index:60;top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));min-height:44px;padding:8px 18px;border-radius:99px;background:rgba(7,4,20,.78);font-weight:800;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}
+[hidden]{display:none!important}
+/* the arena and the pad share one screen here */
+#ring .rpg-stage.bw{display:flex;flex-direction:column;padding-top:0;background:#0c0420;color:#fff}#ring .rb-view{flex:1;position:relative;min-height:0;overflow:hidden}#ring .rb-view canvas{display:block;width:100%;height:100%}
+#ring .rpg-stage.bw>.bk-hud{top:max(10px,env(safe-area-inset-top));left:max(4px,env(safe-area-inset-left))}#ring .rpg-stage.bw .bw-scores{position:static;padding:4px 10px;background:rgba(0,0,0,.55)}#ring .rpg-foot{padding:8px 14px}#ring .rpg-foot .btn-chalk{display:none}#ring .bw-feed{top:66px}
+#pad .rb-pad{background:none;pointer-events:none}#pad .rb-pad button,#pad .rb-zone{pointer-events:auto}#pad .rb-top{align-self:start;justify-self:start;width:auto;min-height:0;padding:6px 12px!important;border-radius:14px;background:rgba(7,4,20,.6)}#pad .rb-top span{display:none}#pad .rb-top b{font-size:1.05rem}#pad .rb-face .av{width:34px;height:36px}
+body:not(.touch) #pad :is(.rb-zone,.rb-btns){display:none}body:not(.touch) #pad .rb-pad{display:none}body.touch #ring .rpg-foot{display:none}
+#keys{position:fixed;z-index:30;left:0;right:0;bottom:74px;text-align:center;pointer-events:none;font-weight:800}#keys span{padding:7px 16px;border-radius:99px;background:rgba(7,4,20,.7)}body.touch #keys{display:none}
+@media (orientation:portrait){body.touch #ring .rpg-stage.bw{bottom:auto;height:52%}body.touch #pad .rb-pad{top:52%;background:linear-gradient(#1c1450,#080418)}body.touch #pad .rb-top{position:fixed;max-width:calc(100% - 118px);top:max(10px,env(safe-area-inset-top));left:12px}body.touch #pad .bw-pad{grid-template:minmax(0,1fr)/1fr 1.3fr}body.touch #pad .bw-btns{max-height:none}body.touch #pad .bw-zone{padding-bottom:7vh}}
+@media (orientation:landscape){body.touch #pad .bw-pad{grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(0,1.05fr);column-gap:24vw}body.touch #pad .bw-zone{background:none;padding-bottom:5vh}body.touch #pad .bw-hint{display:none}
+  body.touch #pad .bw-btns{align-self:end;height:54vh}body.touch #pad .bw-btns button{opacity:.8}body.touch #pad .bw-btns .rb-spec{min-height:44px!important}}
+</style>
+</head>
+<body data-game="brawl">
+<main id="menu">
+  <h1>Square Up</h1>
+  <p>Hit people until their number gets big, then send them off the edge. This is practice, just you and the computer. For the whole family, open Square Up on the TV and use your phones.</p>
+  <button class="go" id="start">Square up</button>
+  <h2 id="wh">Who are you?</h2><div class="pick" id="who" role="group" aria-labelledby="wh"></div>
+  <div id="yours" aria-live="polite"></div>
+  <h2 id="ah">Where?</h2><div class="pick" id="where" role="group" aria-labelledby="ah"></div>
+  <h2 id="mh">How?</h2><div class="pick" id="mode" role="group" aria-labelledby="mh"></div>
+  <h2 id="fh">How many fighters?</h2><div class="pick" id="fill" role="group" aria-labelledby="fh"></div>
+  <h2 id="th">How tough?</h2><div class="pick" id="tough" role="group" aria-labelledby="th"></div>
+  <h2>The controls</h2>
+  <p class="keys"><kbd>&larr;</kbd> <kbd>&rarr;</kbd> move, <kbd>&darr;</kbd> guard. <kbd>Space</kbd> jump, and again in the air. <kbd>J</kbd> hit, hold it for the big one. <kbd>K</kbd> trick. <kbd>L</kbd> super, once it's full. Hold <kbd>&uarr;</kbd> and press <kbd>K</kbd> to get back up.</p>
+  <p class="thumbs">Your left thumb slides to move. Slide down to guard. Your right thumb has Jump, Hit and your trick. Slide up and tap your trick to get back up. Turn your phone sideways for a bigger picture.</p>
+  <p id="err" role="alert" hidden></p>
+  <p><a href="./">Back to Game Night</a></p>
+</main>
+<main id="end" hidden>
+  <h1 id="endT" tabindex="-1"></h1><p id="endP"></p>
+  <button class="go" id="again">Run that back</button><button class="go alt" id="next">Another arena</button><button class="go alt" id="back">Change something</button>
+</main>
+<div id="ring" hidden></div><div id="pad" hidden></div><p id="keys" hidden><span>Arrows move &nbsp; Space jump &nbsp; J hit &nbsp; K trick &nbsp; L super</span></p>
+<button id="exit" hidden>Leave</button>
+<script src="fx.js?v=202612312400"></script>
+<script src="haptics.js?v=202612312400"></script>
+<script src="sfx.js?v=202612314100"></script>
+<script src="editions.js?v=202612314100"></script>
+<script src="avatars.js?v=202612311300"></script>
+<script src="games/run-stages.js?v=202612312200"></script>
+<script src="games/run-more.js?v=202612312400"></script>
+<script src="games/run-moves.js?v=202612312400"></script>
+<script src="games/run-sim.js?v=202612312400"></script>
+<script src="games/run-worlds.js?v=202612312400"></script>
+<script src="games/run-show.js?v=202612312400"></script>
+<script src="games/run3d.js?v=202612314500"></script>
+<script src="games/brawl-stages.js?v=202612314100"></script>
+<script src="games/brawl-sim.js?v=202612314100"></script>
+<script src="games/brawl-cpu.js?v=202612314100"></script>
+<script src="games/brawl-show.js?v=202612314100"></script>
+<script>
+/* the TV and the phone are the same page here, so the line between them is a function call */
+window.GN_LINK=(function(){let tv=null,ph=null;return {can:true,host:(send,on)=>{tv=on;return {signal(){},drop(){},up:()=>true,post(p,t){if(ph)ph(t);return true},stop(){}}},phone:(send,on)=>{ph=on;return {start(){},signal(){},up:true,post(t){if(tv)tv("me",t);return true},stop(){ph=null}}}}})();
+</script>
+<script src="games/brawl.js?v=202612314100"></script>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id),AV=GN_AV,FX=GN_FX,SIM=GN_BRAWL,ST=GN_BRAWLSTAGES,MV=GN_MOVES,G=GN_PLUGINS.brawl,KEY="flaudjer:bw:pick";
+let c={who:"ennis",stage:"",mode:"last",fill:"4",tough:"0"};try{Object.assign(c,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+if(!SIM.F[c.who])c.who="ennis";if(c.stage&&!ST.LIST.some(s=>s.id===c.stage))c.stage="";if(!SIM.MODES[c.mode])c.mode="last";
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(c))}catch(e){}};
+if(matchMedia("(hover:none),(pointer:coarse)").matches)document.body.classList.add("touch");addEventListener("touchstart",()=>document.body.classList.add("touch"),{passive:true,once:true});
+function el(tag,attrs,...kids){const e=document.createElement(tag);if(attrs)for(const k in attrs){const v=attrs[k];if(v==null)continue;if(k==="class")e.className=v;else if(k==="text")e.textContent=v;else if(k.startsWith("on"))e[k]=v;else e.setAttribute(k,v)}kids.forEach(k=>k!=null&&e.append(k));return e}
+/* the little that games/brawl.js needs from the big app (app.js, CORE) */
+const H={game:"brawl",code:"SOLO",round:0,phase:"menu",roster:[],scores:{},ext:null,level:null},P={pid:"me",state:null};
+const me=()=>H.roster[0],K={H,P,el,FX,nameOf:()=>me().name,avOf:()=>me(),phones:()=>H.roster,pic:(p,m,k)=>AV.el(me().av,m,k,me().name),cfg:()=>({mode:c.mode,sides:"mix",fill:c.fill,tough:c.tough,stage:""}),
+  api:async()=>({round:H.round+1}),shuffle:a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},act(){},tell(){},addScores(){},CINE:{playing:()=>false},Music:{sync(){const p=G.score("fight");song(p==="peak"?"peak":"main")}},
+  cue(){song("win");return 1},broadcast(){sync()},renderHost(){if(H.phase==="fight"){$("ring").textContent="";G.renderHost($("ring"),el("div"))}},setPhase(p){H.phase=p;if(p==="result")finish();else{sync();K.renderHost()}}};
+function sync(){if(H.phase!=="fight")return;P.state={game:"brawl",phase:H.phase,round:H.round,ext:G.pub()};if(!G.live($("pad"),P.state)){$("pad").textContent="";G.renderPlayer($("pad"),P.state)}}
+G.init(K);
+/* the song, from the same files the TV uses */
+const LOOP={main:29.782,peak:22.33},au=new Audio();let part="";au.preload="none";au.volume=.34;
+function song(p){if(part===p||!p&&!part)return;part=p;if(!p||!FX.isOn()){au.pause();return}au.src="music/games/loud-"+p+".mp3?v=2";au.currentTime=0;au.play().catch(()=>{})}
+au.addEventListener("timeupdate",()=>{if(LOOP[part]&&au.currentTime>LOOP[part])au.currentTime-=LOOP[part]});au.addEventListener("ended",()=>{if(LOOP[part]){au.currentTime=0;au.play().catch(()=>{})}});
+let lock=null;function awake(){if(navigator.wakeLock&&!lock)navigator.wakeLock.request("screen").then(l=>{lock=l;l.addEventListener("release",()=>{lock=null})}).catch(()=>{})}
+function group(id,list,key){$(id).replaceChildren(...list.map(([v,t,s,pic])=>{const tx=el("span",null,el("b",{text:t}),s?el("small",{text:s}):null);const b=el("button",{type:"button","aria-pressed":String(c[key]===v),onclick:()=>{c[key]=v;save();[...$(id).children].forEach(x=>x.setAttribute("aria-pressed",String(x===b)));FX.play("pop");yours()}},...(pic?[pic,tx]:tx.childNodes));return b}))}
+function yours(){const f=SIM.of(c.who);$("yours").replaceChildren(el("p",{text:"Trick: "+f.trick.name+". "+f.trick.say}),el("p",{text:"Super: "+MV.of(c.who).name+"."}))}
+group("who",AV.LIST.map(a=>[a.id,a.name,SIM.F[a.id].kind,AV.el(a.id,"idle")]),"who");
+group("where",[["","Surprise me","Any of the ten."]].concat(ST.LIST.map(s=>[s.id,s.name,s.say])),"stage");
+group("mode",Object.keys(SIM.MODES).map(k=>[k,SIM.MODES[k].name,SIM.MODES[k].say]),"mode");
+group("fill",[["0","Just two"],["4","Four"],["6","Six"],["8","Eight"]],"fill");
+group("tough",[["0","Easy","They're just happy to be here."],["1","Medium","They'll make you work for it."],["2","Hard","They came to win."]],"tough");yours();
+let last="",busy=false;
+async function start(stage){
+  if(busy)return;busy=true;$("err").hidden=true;FX.unlock();awake();song("main");
+  const pool=ST.LIST.map(s=>s.id).filter(s=>s!==last);last=stage||c.stage||pool[Math.floor(Math.random()*pool.length)];
+  H.roster=[{pid:"me",name:AV.LIST.find(a=>a.id===c.who).name,av:c.who}];H.level={set:{stage:last}};H.phase="pick";await G.deal(["me"]);
+  $("menu").hidden=$("end").hidden=true;$("ring").hidden=$("pad").hidden=$("exit").hidden=$("keys").hidden=false;scrollTo(0,0);busy=false;setTimeout(()=>{$("keys").hidden=true},9000);K.setPhase("fight");
+}
+function off(){song("");["ring","pad","exit","keys"].forEach(i=>{$(i).hidden=true});$("ring").textContent=$("pad").textContent=""}
+function finish(){
+  const x=H.ext,s=G.pub(),t=s.stats&&s.stats.me||[0,0,0],won=!s.early&&(s.mode==="last"?s.place[0]==="me":s.team.me===s.winner);off();if(s.early){$("menu").hidden=false;return}
+  $("end").hidden=false;$("endT").textContent=won?"You got it!":s.mode==="last"?"You came in number "+(s.place.indexOf("me")+1):"They got you";
+  $("endP").textContent=t[0]+(t[0]===1?" knockout, ":" knockouts, ")+t[1]+(t[1]===1?" fall, ":" falls, ")+t[2]+"% damage, at "+ST.get(s.stage).name+"."+(won&&c.tough!=="2"?" Try them tougher.":"");if(!won)FX.play("lose");$("endT").focus();
+}
+$("start").onclick=()=>start();$("again").onclick=()=>start(last);$("next").onclick=()=>{const l=ST.LIST.map(s=>s.id).filter(s=>s!==last);start(l[Math.floor(Math.random()*l.length)])};$("back").onclick=()=>{$("end").hidden=true;$("menu").hidden=false};
+$("exit").onclick=()=>{H.phase="menu";H.ext=null;off();$("menu").hidden=false};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)au.pause();else if(part&&!$("ring").hidden){au.play().catch(()=>{});awake()}});
+})();
+</script>
+</body>
+</html>

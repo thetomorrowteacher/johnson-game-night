@@ -708,6 +708,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 .uno-group{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:8px 10px;border-radius:12px;background:var(--soft);color:inherit;border:0;font:inherit}
 .uno-group small{font-weight:800}.uno-group.ok,.uno-spot.ok{cursor:pointer;box-shadow:0 0 0 4px var(--sky)}
 .uno-mini{display:flex}.uno-mini .uc{width:30px;height:44px;border-radius:7px;box-shadow:inset 0 0 0 2px #fffaee}.uno-mini .uc+.uc{margin-left:-8px}.uno-mini .uc .uc-oval b{font-size:.85rem}.uno-mini .uc .uc-corner{display:none}
+.uno-laid.party .uno-group{color:var(--ink)}.uno-mini .uc.word .uc-oval b{font-size:.5rem}#vHost .uno-laid.party .uc.word .uc-oval b{font-size:.75rem}
 .uno-build{display:grid;grid-template-columns:repeat(4,auto);justify-content:center;gap:10px}
 .uno-spot{display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px;border:0;border-radius:14px;background:none;color:var(--on-bg);font:inherit;font-weight:800}
 .uno-spot small{font-size:.8rem}.uno-put{padding:0;border:0;background:none;cursor:pointer;border-radius:12px}
@@ -902,9 +903,9 @@ button.uc{cursor:pointer;transition:transform .12s ease}
   .lad-lane.done{animation:pop .5s ease both}
 }
 </style>
-<link rel="stylesheet" href="story.css?v=202612312700">
-<link rel="stylesheet" href="cockpit.css?v=202612312700">
-<link rel="stylesheet" href="cast.css?v=202612311300">
+<link rel="stylesheet" href="story.css?v=202612314500">
+<link rel="stylesheet" href="cockpit.css?v=202612314100">
+<link rel="stylesheet" href="cast.css?v=202612314100">
 <link rel="stylesheet" href="tourney.css?v=202612311600">
 <link rel="stylesheet" href="saga.css?v=202612311700">
 <link rel="stylesheet" href="film.css?v=202612311300">
@@ -914,13 +915,18 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <link rel="stylesheet" href="side-story.css?v=202612311700">
 <link rel="stylesheet" href="boss.css?v=202612311300">
 <link rel="stylesheet" href="games/ride.css?v=202612311300">
+<link rel="stylesheet" href="games/brawl.css?v=202612314100">
+<link rel="stylesheet" href="games/lawn.css?v=202612314100">
 <link rel="stylesheet" href="games/story-games.css?v=202612311300">
+<link rel="stylesheet" href="games/rent.css?v=202612314100">
 <link rel="stylesheet" href="editions.css?v=202612312500">
 <link rel="stylesheet" href="party.css?v=202612311300">
 <link rel="stylesheet" href="walk.css?v=202612311100">
-<link rel="stylesheet" href="home.css?v=202612311600">
+<link rel="stylesheet" href="games/page.css?v=202612314100">
+<link rel="stylesheet" href="home.css?v=202612312600">
 <link rel="stylesheet" href="gear.css?v=202612312100">
-<link rel="stylesheet" href="look.css?v=202612312700">
+<link rel="stylesheet" href="sahab.css?v=202612314100">
+<link rel="stylesheet" href="look.css?v=202612314500">
 </head>
 <body>
 <script>try{if(!sessionStorage.getItem("gn:intro")&&!/[?&]pin=/i.test(location.search)&&!/^#[A-Za-z]{4}$/.test(location.hash))document.documentElement.classList.add("intro-on")}catch(e){}</script>
@@ -951,6 +957,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
     <div class="row hero-row"><button class="btn-chalk btn-small" id="boardBtn" type="button">Leaderboard</button>
       <button class="btn-chalk btn-small" id="cupBtn" type="button">Long tournament</button>
       <button class="btn-chalk btn-small" id="vaultBtn" type="button">Legacy Vault</button>
+      <button class="btn-chalk btn-small" id="sahabBtn" type="button">Raise Sahab</button>
       <button class="btn-chalk btn-small" id="leagueBtn" type="button">Watch how it started</button></div>
     <div id="freeList">
     <div class="row free-top"><button class="btn-small" id="tripBtn" type="button">Play 3, 5 or 7 games in a row</button></div>
@@ -1024,6 +1031,19 @@ button.uc{cursor:pointer;transition:transform .12s ease}
           <div class="row"><button data-host="rules">Host on the TV</button></div>
         </div>
       </article>
+      <article class="game-tile" data-game="brawl">
+        <div class="game-art parallax" data-parallax aria-hidden="true">
+          <img class="parallax-img" src="tiles/brawl.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
+          <span class="place-tag">The Banneker's top deck</span>
+          <span class="art-tag">Your phone is the controller</span>
+        </div>
+        <div class="game-body">
+          <h3 class="game-name">Square <span>Up</span></h3>
+          <p class="game-desc">The whole family in one arena, all fighting at once. Every hit makes them more shook, and the more shook they are, the farther they fly. Twelve fighters with their own tricks and supers, ten arenas, and one cat who is not getting involved.</p>
+          <p class="seats">1 to 30 players, 8 fighting at once</p>
+          <div class="row"><button data-host="brawl">Host on the TV</button></div>
+        </div>
+      </article>
       <article class="game-tile" data-game="runback">
         <div class="game-art parallax" data-parallax aria-hidden="true">
           <img class="parallax-img" src="tiles/runback.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
@@ -1035,6 +1055,19 @@ button.uc{cursor:pointer;transition:transform .12s ease}
           <p class="game-desc">The whole crew runs, jumps and bounces through 32 stages in 16 worlds, all on the TV at once. Pick a power, ride Sahab, pop your people out of bubbles, and beat the boss at the end.</p>
           <p class="seats">1 to 30 players, 8 running at once</p>
           <div class="row"><button data-host="runback">Host on the TV</button></div>
+        </div>
+      </article>
+      <article class="game-tile" data-game="page">
+        <div class="game-art parallax" data-parallax aria-hidden="true">
+          <img class="parallax-img" src="tiles/page.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
+          <span class="place-tag">Two stories, stuck together</span>
+          <span class="art-tag">Your phone is the controller</span>
+        </div>
+        <div class="game-body">
+          <h3 class="game-name">Same <span>Page</span></h3>
+          <p class="game-desc">Half the family's in one story, half's in another, and it's all on the TV side by side. Make their bridge, call out their steps, trade places, and beat The Editor together. Ten chapters, and nobody finishes alone.</p>
+          <p class="seats">1 to 30 players, 8 running at once</p>
+          <div class="row"><button data-host="page">Host on the TV</button></div>
         </div>
       </article>
       <article class="game-tile" data-game="sort">
@@ -1063,6 +1096,19 @@ button.uc{cursor:pointer;transition:transform .12s ease}
           <div class="row"><button data-host="racer">Host on the TV</button></div>
         </div>
       </article>
+      <article class="game-tile" data-game="lawn">
+        <div class="game-art parallax" data-parallax aria-hidden="true">
+          <img class="parallax-img" src="tiles/lawn.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
+          <span class="place-tag">Your own front porch, 3 AM</span>
+          <span class="art-tag">The whole block is sleepwalking</span>
+        </div>
+        <div class="game-body">
+          <h3 class="game-name">Get Off My <span>Lawn</span></h3>
+          <p class="game-desc">Everybody's in the yard together, and each phone is one person's eyes. Answer questions and grab drops for juice, grow plants with an attitude, and throw slippers until the neighbors wake up and go home. Twelve yards, and you can turn the questions off.</p>
+          <p class="seats">1 to 30 players</p>
+          <div class="row"><button data-host="lawn">Host on the TV</button><a class="btn-chalk" href="lawn.html">Practice on this phone</a></div>
+        </div>
+      </article>
       <article class="game-tile" data-game="court">
         <div class="game-art parallax" data-parallax aria-hidden="true">
           <img class="parallax-img" src="tiles/court.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
@@ -1071,9 +1117,22 @@ button.uc{cursor:pointer;transition:transform .12s ease}
         </div>
         <div class="game-body">
           <h3 class="game-name">Order in the <span>Court</span></h3>
-          <p class="game-desc">One of you is charged with something silly. Two sides argue it out loud with the evidence on their phones, everybody else is the jury, and the cat has the gavel. Watch his patience. He has three paws of it.</p>
+          <p class="game-desc">One of you is charged with something silly. Two sides argue it out loud with the evidence on their phones, everybody else is the jury, and the cat has the gavel. Watch her patience. She has three paws of it.</p>
           <p class="seats">3 to 30 players</p>
           <div class="row"><button data-host="court">Host on the TV</button></div>
+        </div>
+      </article>
+      <article class="game-tile" data-game="rent">
+        <div class="game-art parallax" data-parallax aria-hidden="true">
+          <img class="parallax-img" src="tiles/rent.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
+          <span class="place-tag">The town that goes in a circle</span>
+          <span class="art-tag">Buy it, build it, collect</span>
+        </div>
+        <div class="game-body">
+          <h3 class="game-name">Rent's <span>Due</span></h3>
+          <p class="game-desc">Buy up the block, build on it and charge your cousins rent. The town is on the TV, your phone is your wallet, and you can bid, build and make deals any time, even when it's not your turn. Twelve towns, and every one plays by its own rule.</p>
+          <p class="seats">2 to 30 players</p>
+          <div class="row"><button data-host="rent">Host on the TV</button></div>
         </div>
       </article>
       <article class="game-tile" data-game="heist">
@@ -1470,47 +1529,47 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <script src="bg.js?v=202612311300"></script>
 <script src="fx.js?v=202612312400"></script>
 <script src="haptics.js?v=202612312400"></script>
-<script src="sfx.js?v=202612311300"></script>
+<script src="sfx.js?v=202612314100"></script>
 <script src="kwanzaa.js?v=202612311300"></script>
 <script src="history.js?v=202612311300"></script>
 <script src="today.js?v=202612311300"></script>
-<script src="editions.js?v=202612312700"></script>
+<script src="editions.js?v=202612314100"></script>
 <script src="avatars.js?v=202612311300"></script>
-<script src="plates.js?v=202612312700"></script>
-<script src="worlds.js?v=202612311300"></script>
+<script src="plates.js?v=202612314500"></script>
+<script src="worlds.js?v=202612314100"></script>
 <script src="games/story-worlds.js?v=202612311300"></script>
-<script src="places.js?v=202612312700"></script>
+<script src="places.js?v=202612314500"></script>
 <script src="save.js?v=202612311300"></script>
 <script src="go.js?v=202612311300"></script>
 <script src="film.js?v=202612311300"></script>
-<script src="world.js?v=202612312700"></script>
+<script src="world.js?v=202612314500"></script>
 <script src="cast.js?v=202612311300"></script>
-<script src="missions.js?v=202612311300"></script>
-<script src="league.js?v=202612311300"></script>
-<script src="score.js?v=202612311800"></script>
-<script src="cockpit.js?v=202612312700"></script>
-<script src="episodes.js?v=202612311300"></script>
-<script src="tutorials.js?v=202612312700"></script>
+<script src="missions.js?v=202612314100"></script>
+<script src="league.js?v=202612314100"></script>
+<script src="score.js?v=202612314100"></script>
+<script src="cockpit.js?v=202612314100"></script>
+<script src="episodes.js?v=202612314100"></script>
+<script src="tutorials.js?v=202612314500"></script>
 <script src="content.js?v=202612311300"></script>
-<script src="levels.js?v=202612311300"></script>
+<script src="levels.js?v=202612314100"></script>
 <script src="content-more.js?v=202612311300"></script>
 <script src="games/taboo.js?v=202612311300"></script>
-<script src="games/wave.js?v=202612312700"></script>
+<script src="games/wave.js?v=202612314500"></script>
 <script src="games/mafia.js?v=202612311300"></script>
 <script src="games/spades.js?v=202612311300"></script>
 <script src="games/stack-phase.js?v=202612311300"></script>
 <script src="games/stack-count.js?v=202612311300"></script>
-<script src="games/stack.js?v=202612311300"></script>
+<script src="games/stack.js?v=202612314100"></script>
 <script src="games/locked-rooms.js?v=202612311300"></script>
 <script src="games/locked.js?v=202612312100"></script>
 <script src="games/look3d.js?v=202612312700"></script>
-<script src="games/stage3d.js?v=202612312700"></script>
+<script src="games/stage3d.js?v=202612314500"></script>
 <script src="games/dnd-stories.js?v=202612311300"></script>
-<script src="games/dnd-more.js?v=202612311300"></script>
+<script src="games/dnd-more.js?v=202612314100"></script>
 <script src="games/dnd.js?v=202612311300"></script>
 <script src="games/chess.js?v=202612311300"></script>
 <script src="games/floor-trivia.js?v=202612311300"></script>
-<script src="games/floor.js?v=202612311300"></script>
+<script src="games/floor.js?v=202612314100"></script>
 <script src="games/ladder-words.js?v=202612311300"></script>
 <script src="games/ladder.js?v=202612311300"></script>
 <script src="games/sort-words.js?v=202612311300"></script>
@@ -1533,8 +1592,20 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <script src="games/run-cpu.js?v=202612312400"></script>
 <script src="games/run-worlds.js?v=202612312400"></script>
 <script src="games/run-show.js?v=202612312400"></script>
-<script src="games/run3d.js?v=202612312700"></script>
+<script src="games/run3d.js?v=202612314500"></script>
 <script src="games/runback.js?v=202612312400"></script>
+<script src="games/brawl-stages.js?v=202612314100"></script>
+<script src="games/brawl-sim.js?v=202612314100"></script>
+<script src="games/brawl-cpu.js?v=202612314100"></script>
+<script src="games/brawl-show.js?v=202612314100"></script>
+<script src="games/brawl.js?v=202612314100"></script>
+<script src="games/page-sim.js?v=202612314100"></script>
+<script src="games/page-chapters.js?v=202612314100"></script>
+<script src="games/page-cpu.js?v=202612314100"></script>
+<script src="games/page-worlds.js?v=202612314100"></script>
+<script src="games/page-screens.js?v=202612314100"></script>
+<script src="games/page3d.js?v=202612314100"></script>
+<script src="games/page.js?v=202612314100"></script>
 <script src="games/race-sim.js?v=202612312300"></script>
 <script src="games/race-worlds.js?v=202612312200"></script>
 <script src="games/race3d.js?v=202612312300"></script>
@@ -1542,22 +1613,34 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <script src="games/racer.js?v=202612312300"></script>
 <script src="games/ride-sim.js?v=202612311300"></script>
 <script src="games/ride-worlds.js?v=202612311300"></script>
-<script src="games/ride3d.js?v=202612312700"></script>
+<script src="games/ride3d.js?v=202612314500"></script>
 <script src="games/ride-ar.js?v=202612312100"></script>
 <script src="games/ride.js?v=202612312100"></script>
+<script src="games/rent-boards.js?v=202612314100"></script>
+<script src="games/rent-sim.js?v=202612314100"></script>
+<script src="games/rent3d.js?v=202612314100"></script>
+<script src="games/rent.js?v=202612314100"></script>
+<script src="games/lawn-stages.js?v=202612314100"></script>
+<script src="games/lawn-sim.js?v=202612314100"></script>
+<script src="games/lawn-art.js?v=202612314100"></script>
+<script src="games/lawn3d.js?v=202612314100"></script>
+<script src="games/lawn-seat.js?v=202612314100"></script>
+<script src="games/lawn.js?v=202612314100"></script>
 <script src="cpu.js?v=202612311300"></script>
 <script src="upgrades.js?v=202612312100"></script>
 <script src="gear.js?v=202612312100"></script>
+<script src="sahab-sim.js?v=202612314100"></script>
+<script src="sahab.js?v=202612314100"></script>
 <script src="side-text.js?v=202612311300"></script>
 <script src="side-games.js?v=202612311300"></script>
 <script src="side-story.js?v=202612311300"></script>
 <script src="boss.js?v=202612311800"></script>
 <script src="side.js?v=202612311800"></script>
 <script src="twists.js?v=202612311300"></script>
-<script src="beats.js?v=202612311300"></script>
-<script src="saga-episodes.js?v=202612311300"></script>
-<script src="saga-scenes.js?v=202612311300"></script>
-<script src="saga-talk.js?v=202612311300"></script>
+<script src="beats.js?v=202612314100"></script>
+<script src="saga-episodes.js?v=202612314100"></script>
+<script src="saga-scenes.js?v=202612314100"></script>
+<script src="saga-talk.js?v=202612314100"></script>
 <script src="saga-branches.js?v=202612311300"></script>
 <script src="saga-more.js?v=202612311300"></script>
 <script src="saga-places.js?v=202612311700"></script>
@@ -1575,13 +1658,13 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <script src="keep-art.js?v=202612311600"></script>
 <script src="keep-comic.js?v=202612311600"></script>
 <script src="keep-toon.js?v=202612311600"></script>
-<script src="saga.js?v=202612312400"></script>
+<script src="saga.js?v=202612314100"></script>
 <script src="lives.js?v=202612311300"></script>
 <script src="party.js?v=202612312700"></script>
-<script src="tourney.js?v=202612312700"></script>
+<script src="tourney.js?v=202612314500"></script>
 <script src="home.js?v=202612311600"></script>
-<script src="walk-steps.js?v=202612312400"></script>
+<script src="walk-steps.js?v=202612314100"></script>
 <script src="walk.js?v=202612311100"></script>
-<script src="app.js?v=202612312500"></script>
+<script src="app.js?v=202612314100"></script>
 </body>
 </html>

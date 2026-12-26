@@ -31,6 +31,7 @@ uno:[
   L("trade","Hand Me That","Sevens trade hands, zeros pass them, and the shuffle ruins everything.","market",{zero:true,swap7:true,tricks:true}),
   L("sum","Make It Add Up","Two cards that add up to the top card go down together.","academy",{sum:true}),
   L("runs","Get in Line","Three in a row go down together, and one higher fits on any color.","snowtrain",{runs:true,up:true}),
+  L("party","The Block Party","Point fingers, pass the pile, and link two people up. When one draws, they both draw.","yard",{party:true,jump:true}),
   L("phases","Three Phases","Finish three phases, then get rid of every card.","cloud",{mode:"phase",phases:"3"}),
   L("colors","True Colors","Phases again, and this time it's all about color.","reef",{mode:"phase",goals:[[["col",5]],[["col",4],["set",3]],[["col",8]]]}),
   L("count","Count to Twelve","Empty your stash first. The piles only go up.","library",{mode:"count"}),

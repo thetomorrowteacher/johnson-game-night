@@ -111,6 +111,14 @@ runback:[
   {t:"Your special move",s:"This one is all yours. It fills up while you play, faster when you help. When it says Ready, tap it and watch the TV.",seq:{rows:[["power",[["Special move","Ready!"]]]],go:["Special move"]},ok:"That's you!"},
   {t:"In a bubble? Shout",s:"If you get hit, you float in a bubble until somebody touches it. If everybody is in a bubble at once, that costs a chance.",seq:{rows:[["bad",["Pop your teammate"]]],go:["Pop your teammate"]},ok:"They're back."}
 ],
+brawl:[
+  {t:"Slide your thumb to move",s:"Watch your fighter on the TV, not your phone. Your left thumb moves you. Slide down to guard.",slide:{ends:["◀","▶"],to:92,look:"run"},ok:"There you go."},
+  {t:"Tap Hit, and slide while you do",s:"A tap is a quick jab. Slide up, down or sideways while you tap and it's a different hit.",seq:{rows:[["key",["▲","▶","▼"]],["bad",["Hit"]]],go:[["▲","▶","▼"],"Hit"]},ok:"Now you've got four hits, not one.",no:"Pick a direction, then tap Hit."},
+  {t:"Hold Hit for the big one",s:"Stand on the ground and keep it held. Let go when they're close.",press:"Hit",ok:"That one sends people."},
+  {t:"Watch their number",s:"Every hit makes somebody more shook. The higher the number, the farther they fly. Who do you go after?",seq:{rows:[["pick",["12%","118%","40%"]]],go:["118%"]},ok:"One good hit and they're gone.",no:"The highest number flies the farthest."},
+  {t:"Fell off? Get back",s:"Tap Jump again in the air. Still short? Slide up and tap Trick, and you shoot straight up.",seq:{rows:[["key",["▲"]],["power",["Trick"]]],go:["▲","Trick"]},ok:"Back on the deck.",no:"Up first, then Trick."},
+  {t:"Your super",s:"It fills when you hit and when you get hit. When it says Ready, tap it.",seq:{rows:[["power",[["Your super","Ready!"]]]],go:["Your super"]},ok:"That's you!"}
+],
 racer:[
   {t:"Steer. That's all, at first",s:"Your ship goes on its own. Tilt the phone like a wheel, or slide your thumb if you picked that. Here, slide.",slide:{ends:["Left","Right"],to:80,look:"wheel"},ok:"Nice line."},
   {t:"Hold Slide in a bend",s:"Sliding fills up your boost. Let go when the sparks change color.",press:"Slide",ok:"Boost is filling up."},

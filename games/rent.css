@@ -11,8 +11,12 @@
 .rd-sets{display:flex;flex-wrap:wrap;gap:4px}.rd-sets i{font-style:normal;font-size:.95rem;line-height:1;padding:4px 6px;border-radius:6px;background:var(--h,#33405e);color:#fff;letter-spacing:.08em}.rd-sets i.set{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--h)}
 .rd-money{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:2px}.rd-money strong{font-family:var(--display);font-weight:400;font-size:clamp(1.2rem,1.7vw,1.8rem);line-height:1}.rd-money small{font-size:.92rem;white-space:nowrap}
 /* the middle of the screen: only up when there is something to read or decide */
-.rd-mid{position:absolute;z-index:2;left:50%;top:51%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:12px;width:min(44vw,820px);padding:18px 26px;border-radius:20px;background:rgba(8,12,16,.86);color:#fff;text-align:center}
-.rd-mid.k-pick{top:62%}
+.rd-mid{position:absolute;z-index:2;left:50%;bottom:112px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:12px;width:min(44vw,820px);padding:18px 26px;border-radius:20px;background:rgba(8,12,16,.86);color:#fff;text-align:center}
+/* whose eyes these are, and where in town that is */
+.rd-eye{padding:5px 16px;border-radius:99px;background:var(--card);color:var(--ink);font-weight:800;font-size:clamp(1rem,1.4vw,1.4rem)}
+.rd-map{position:absolute;z-index:2;right:28px;bottom:112px;width:clamp(200px,17vw,330px);padding:8px;border-radius:14px;background:rgba(8,12,16,.8)}.rd-map .rd-mini i{font-size:.85rem;border-radius:3px}
+.rd-blink{position:absolute;inset:0;background:#05070c;opacity:0;pointer-events:none}
+.rd-way b{display:block;font-family:var(--display);font-weight:400;font-size:clamp(1.6rem,3vw,3.4rem);line-height:1;padding:8px 18px;border-radius:16px;background:var(--card);color:var(--ink)}
 .rd-mid p{margin:0}.rd-k{color:var(--sky);font-weight:800;font-size:clamp(1.05rem,1.5vw,1.5rem)}.rd-news{font-family:var(--display);font-size:clamp(1.4rem,2.3vw,2.4rem);line-height:1.18;text-wrap:balance}
 .rd-say{font-weight:800;font-size:clamp(1.15rem,1.7vw,1.7rem)}.rd-note{margin:0;font-size:1.02rem;line-height:1.35}
 .rd-ways{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}.rd-ways span{display:flex;flex-direction:column;gap:3px;padding:10px 20px;border-radius:14px;background:var(--card);color:var(--ink)}.rd-ways b{font-family:var(--display);font-weight:400;font-size:clamp(1.6rem,2.8vw,3rem);line-height:1}.rd-ways small{font-weight:800;font-size:1.1rem}
@@ -31,20 +35,28 @@
 .rd-mini i{position:relative;font-style:normal;display:grid;place-items:center;border-radius:5px;background:var(--h,#33405e);color:#fff;font-size:.95rem;line-height:1;box-shadow:inset 0 0 0 3px var(--o,transparent),inset 0 0 0 4px rgba(255,255,255,.0)}.rd-mini i.c{background:var(--card);color:var(--ink)}
 .rd-mini em{position:absolute;top:1px;left:0;right:0;text-align:center;font-style:normal;font-size:.55rem;line-height:1;letter-spacing:-.05em}.rd-mini span{position:absolute;inset:auto 0 1px;display:flex;justify-content:center;gap:1px;flex-wrap:wrap}.rd-mini span b{width:11px;height:11px;border-radius:50%;border:2px solid #fff}.rd-mini span b.me{width:17px;height:17px;border-width:3px;box-shadow:0 0 0 2px #000}.rd-mini u{position:absolute;inset:0;display:grid;place-items:center;text-decoration:none;font-size:1.4rem}
 .rd-flat{flex:1;min-height:0;display:grid;grid-template-columns:minmax(220px,19vw) minmax(0,1fr) minmax(220px,19vw);gap:20px}.rd-flat .rd-side{position:static;width:auto}
-.rd-fb{position:relative;min-height:0;display:grid;place-items:center}.rd-fb .rd-mini{width:100%;height:auto}.rd-fb .rd-mini i{font-size:1.7rem}.rd-fb .rd-mini em{font-size:1rem}.rd-fb .rd-mini span b{width:24px;height:24px}.rd-fb .rd-mid{top:50%;width:70%}
+.rd-fb{position:relative;min-height:0;display:grid;place-items:center}.rd-fb .rd-mini{width:100%;height:auto}.rd-fb .rd-mini i{font-size:1.7rem}.rd-fb .rd-mini em{font-size:1rem}.rd-fb .rd-mini span b{width:24px;height:24px}.rd-fb .rd-mid{top:50%;bottom:auto;transform:translate(-50%,-50%);width:70%}
 /* names on the 3D town */
 .rd-tag b{background:rgba(8,12,16,.85)}
 
 /* ---------- the wallet: the town steps back so the numbers can be read ---------- */
-body[data-game=rent]:not(.tv) #world{opacity:.3}
-.rd-ph{display:flex;flex-direction:column;gap:12px;min-height:calc(100dvh - 130px)}
+body[data-game=rent]:not(.tv) #world{opacity:.3}body.rd-in #world{display:none}
+.rd-eyes{position:fixed;inset:0;z-index:-1;overflow:hidden;background:#0b1016}.rd-eyes canvas{display:block;width:100%;height:100%}.rd-eyes .rpg-labels{position:absolute;inset:0;pointer-events:none}
+.rd-in .rd-ph:not(.see)::before{content:"";position:fixed;inset:0;z-index:-1;background:rgba(6,14,18,.84)}
+.rd-in .rd-wallet{background:rgba(6,14,18,.8)}.rd-in footer{display:none}
+/* a choice is waiting: everything it needs fits on one screen, with the street above it */
+.rd-ph.act{gap:8px}.act .rd-wallet{padding-block:4px}.act .rd-body{gap:8px}.act .rd-look{min-height:56px}.act .rd-look button{height:52px}.act .rd-dock{gap:8px;padding:10px}.act .rd-picks{gap:8px}.act .rd-picks button{min-height:62px;padding-block:6px}.act .rd-dock>:is(.btn-big,.btn-chalk){padding-block:8px;min-height:56px}.act .rd-dock>.btn-big.rd-roll{min-height:96px}.act .rd-dock:has(.rd-step) .rd-note{display:none}
+.rd-look{flex:1;min-height:104px;display:flex;align-items:center;justify-content:space-between;touch-action:none;cursor:grab;margin-inline:-8px!important}.rd-look button{width:48px;height:60px;min-height:0;padding:0 0 6px;border-radius:14px;background:rgba(6,14,18,.62);color:#fff;box-shadow:none;font-size:2.2rem;line-height:1}
+.rd-in .gl-mine{width:fit-content;margin-inline:auto;padding:3px 14px;border-radius:99px;background:rgba(6,14,18,.8)}
+.rd-dock{display:flex;flex-flow:row wrap;gap:10px}.rd-dock>*{margin:0;flex:1 0 100%;min-width:0}.rd-dock>:is(.btn-big,.btn-chalk){flex:1 1 40%;width:auto}.rd-dock>.btn-big.rd-roll{flex-basis:100%}.rd-in .rd-dock{padding:12px;border-radius:18px;background:rgba(6,14,18,.8)}
+.rd-ph{display:flex;flex-direction:column;gap:12px;min-height:calc(100dvh - 130px)}.rd-ph.see{min-height:calc(100dvh - 164px)}
 .rd-wallet{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-radius:16px;background:rgba(0,0,0,.42);border-left:10px solid var(--c);color:#fff}.rd-wallet>div{display:flex;flex-direction:column;gap:1px;min-width:0}.rd-wallet small{font-size:.9rem}.rd-wallet strong{font-family:var(--display);font-weight:400;font-size:2.1rem;line-height:1;color:var(--sky)}.rd-wr{text-align:right}
 .rd-body{flex:1;display:flex;flex-direction:column;gap:12px}.rd-body>*{margin:0}.rd-body .big-msg{font-size:1.6rem;line-height:1.15}.rd-body .btn-big{width:100%}
 .rd-tabs{position:sticky;bottom:0;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 0 calc(8px + env(safe-area-inset-bottom));background:var(--bg2);box-shadow:0 0 0 100vmax var(--bg2);clip-path:inset(0 -100vmax)}
 .rd-tabs button{min-height:50px;padding:6px 2px;border-radius:12px;box-shadow:none;background:rgba(255,255,255,.12);color:#fff;font-size:1rem}.rd-tabs button[aria-pressed=true]{background:var(--card);color:var(--ink)}
 .rd-bar{display:block;height:8px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden}.rd-bar u{display:block;height:100%;background:var(--sky);transform-origin:0 50%;animation:rdBar linear both}
 @keyframes rdBar{to{transform:scaleX(0)}}
-.rd-roll{min-height:min(26vh,190px);font-size:2.3rem;border-radius:30px}
+.rd-roll{min-height:min(16vh,110px);font-size:2.3rem;border-radius:30px}
 .rd-picks{display:grid;gap:10px}.rd-picks button{display:flex;align-items:center;gap:14px;min-height:74px;padding:10px 14px;text-align:left;background:var(--card);color:var(--ink);border-left:12px solid var(--h);border-radius:16px}.rd-picks i{flex:none;font-style:normal;font-family:var(--display);font-weight:400;font-size:2rem;min-width:1.3em;text-align:center}.rd-picks span{flex:1;display:flex;flex-direction:column;gap:2px}.rd-picks b{font-size:1.15rem;line-height:1.15}.rd-picks small{font-size:1rem;font-weight:600}.rd-picks em{font-style:normal;font-size:.9rem;font-weight:800;padding:3px 8px;border-radius:99px;background:var(--soft)}
 .rd-lead{font-weight:800;color:var(--sky);font-size:1.08rem}
 .rd-step{display:grid;grid-template-columns:repeat(2,minmax(50px,1fr)) minmax(0,1.9fr) repeat(2,minmax(50px,1fr));gap:6px;align-items:center}.rd-step button{min-height:54px;padding:4px;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;box-shadow:none;font-size:1.1rem}
@@ -56,11 +68,12 @@ body[data-game=rent]:not(.tv) #world{opacity:.3}
 .rd-chips{display:flex;flex-wrap:wrap;gap:8px}.rd-chips button{width:auto;display:flex;align-items:center;gap:7px;min-height:46px;padding:6px 12px;border-radius:12px;background:rgba(255,255,255,.1);color:#fff;box-shadow:none;font-size:1rem;text-align:left}.rd-chips i{font-style:normal;background:var(--h);color:#fff;border-radius:6px;padding:3px 6px}.rd-chips em{font-style:normal;font-size:.85rem;color:var(--sky)}.rd-chips button[aria-pressed=true]{background:var(--card);color:var(--ink)}.rd-chips button[aria-pressed=true] em{color:inherit}
 @media (orientation:landscape) and (max-height:500px){
   body:not(.tv) #vPlayer:has(.rd-ph):not([hidden]){display:block;column-count:auto}
-  .rd-ph{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:10px 18px;min-height:calc(100dvh - 60px)}
+  .rd-ph{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr);grid-template-rows:auto 1fr;gap:10px 18px;min-height:calc(100dvh - 60px)}.rd-ph.see{min-height:calc(100dvh - 76px)}.rd-in .gl-mine{position:absolute;top:10px;left:132px}
+  .act .rd-look{min-height:24px}.act .rd-look button{display:none}.act .rd-dock:has(.rd-picks) .big-msg{font-size:1.1rem}.act .rd-dock>:is(.btn-big,.btn-chalk){min-height:50px}
   .rd-wallet{grid-column:1}.rd-tabs{grid-column:1;grid-row:2;position:sticky;top:8px;bottom:auto;align-self:start;grid-template-columns:1fr 1fr;padding:0;background:none;box-shadow:none;clip-path:none}.rd-body{grid-column:2;grid-row:1/span 2}
   /* everything a turn needs fits without scrolling: buttons side by side, deeds without the advice */
-  .rd-body{flex-flow:row wrap;align-content:flex-start;gap:8px 10px}.rd-body>*{flex:1 0 100%;min-width:0}.rd-body>:is(.btn-big,.btn-chalk){flex:1 1 40%;width:auto;min-height:50px}.rd-body>.btn-big.rd-roll{flex-basis:100%}
-  .rd-body .big-msg{font-size:1.35rem}.rd-body>.rd-deed:not(:has(.rd-open)){gap:4px;padding-bottom:8px}.rd-body>.rd-deed:not(:has(.rd-open)) .rd-note,.rd-lead:has(+.rd-deed){display:none}.rd-body>.rd-deed .rd-band{padding-block:4px}
+  .rd-dock{flex-flow:row wrap;align-content:flex-start;gap:8px 10px}.rd-look{min-height:70px}.rd-dock>:is(.btn-big,.btn-chalk){min-height:50px}.rd-in .rd-tabs button:not([aria-pressed=true]){background:rgba(6,14,18,.8)}
+  .rd-body .big-msg{font-size:1.35rem}.rd-dock>.rd-deed:not(:has(.rd-open)){gap:4px;padding-bottom:8px}.rd-dock>.rd-deed:not(:has(.rd-open)) .rd-note,.rd-lead:has(+.rd-deed){display:none}.rd-dock>.rd-deed .rd-band{padding-block:4px}
   .rd-step button{min-height:46px}.rd-picks{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.rd-picks button{flex-direction:column;align-items:flex-start;gap:4px;border-left-width:0;border-top:10px solid var(--h)}.rd-picks span{flex:none}
   .rd-roll{min-height:120px}.rd-body .rd-mini{max-width:none;height:calc(100dvh - 150px);width:auto;margin-inline:auto}
 }

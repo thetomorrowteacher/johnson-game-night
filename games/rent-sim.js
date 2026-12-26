@@ -10,7 +10,7 @@ window.GN_RENTSIM=(function(){
 "use strict";
 const R=window.GN_RENT,N=28;
 const START=900,HOME=200,BAIL=50,FRESH=400,MAXBID=9999;
-const T={news:4200,roll:26000,toss:1500,pick:11000,hop:230,buy:16000,bid:15000,sold:2600,card:3800,owe:30000,next:1300,away:3500};
+const T={news:4200,roll:26000,toss:1500,pick:11000,hop:460,buy:16000,bid:15000,sold:2600,card:3800,owe:30000,next:1300,away:3500};
 const rule=x=>R.BY[x.b].rule.id,where=(x,d)=>x.map.indexOf(d);
 const hoodOf=R.hood,sum=a=>a.reduce((p,q)=>p+q,0);
 let rnd=Math.random;const pick=a=>a[Math.floor(rnd()*a.length)],die=()=>1+Math.floor(rnd()*6);

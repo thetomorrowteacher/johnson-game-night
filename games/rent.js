@@ -1,4 +1,4 @@
-/* Rent's Due (id "rent"): buy streets, build on them, collect rent, make deals. The board is on the TV in 3D (games/rent3d.js); every phone is a
+/* Rent's Due (id "rent"): buy streets, build on them, collect rent, make deals. The town is 3D and seen from the street (games/rent3d.js): the TV through the mover's eyes, each phone through its own player's; every phone is also a
    wallet that can roll, bid, build and trade at any time, also when it is somebody else's turn, so nobody sits and waits.
    The rules are in games/rent-sim.js and the twelve boards in games/rent-boards.js. This file runs the table on the TV and draws both screens.
    Going broke costs one of three chances, and the bank fronts a fresh start. The richest player after the last round wins. */
@@ -75,7 +75,7 @@ function cpu(pid){
 }
 /* what every phone gets: the table without anybody's secret bid */
 function pub(){
-  const x=X();if(!x||!x.u)return null;const s=x.step,o=Object.assign({},x);["fx","deck","t","lost","ch","lastNews"].forEach(k=>delete o[k]);
+  const x=X();if(!x||!x.u)return null;const s=x.step,o=Object.assign({},x);["deck","t","lost","ch","lastNews"].forEach(k=>delete o[k]);o.fx=x.fx.slice(-8);
   o.log=x.log.slice(0,4);o.offers=x.offers.map(q=>Object.assign({},q,{until:0}));o.step=Object.assign({},s,{left:Math.max(0,s.until-now()),all:s.until-s.at});if(s.bids)o.step.bids=Object.fromEntries(Object.keys(s.bids).map(k=>[k,1]));
   return o;
 }
@@ -94,11 +94,11 @@ function why(x,i,d){
   const m=R.mates(d).filter(q=>q!==d),n=m.filter(q=>x.own[q]===i).length;if(d>17)return n?"That makes "+(n+1)+" docks. The more docks, the more each one charges.":"Docks charge more when you own more of them.";
   return n===2?"This finishes your neighborhood! Triple rent, and you can build all the way up.":n===1?"You own one here already. Two is double rent, and you can start building.":"Get two in this neighborhood to double the rent and build.";
 }
-function mini(x,me){
-  const el=K.el,g=el("div",{class:"rd-mini",role:"img","aria-label":"The board"});
+function mini(x,me,go){
+  const el=K.el,g=el("div",{class:"rd-mini",role:go?"group":"img","aria-label":"The town from above"});
   for(let i=0;i<28;i++){const [c,r]=i<=8?[i,6]:i<=14?[8,14-i]:i<=22?[22-i,0]:[0,i-22],d=x.map[i],num=typeof d==="number",h=num?R.hood(d):-1,e=el("i",{class:num?"":"c",text:num?h>=0?R.MARK[h]:"🚀":{porch:"🏠",sit:"🪑",cookout:"🍖",mama:"📞",card:"?"}[d]});e.style.gridArea=(r+1)+"/"+(c+1);if(h>=0)e.style.setProperty("--h",R.COLOR[h]);
     if(num&&x.own[d]!=null)e.style.setProperty("--o",COLORS[x.own[d]]);if(num&&x.lv[d])e.append(el("em",{text:"▴".repeat(x.lv[d])}));
-    const t=x.u.map((u,j)=>j).filter(j=>x.u[j].pos===i);if(t.length)e.append(el("span",null,...t.map(j=>{const q=el("b",{class:j===me?"me":""});q.style.background=COLORS[j];return q})));if(x.drag===i)e.append(el("u",{text:"🐉"}));g.append(e)}
+    const t=x.u.map((u,j)=>j).filter(j=>x.u[j].pos===i);if(t.length)e.append(el("span",null,...t.map(j=>{const q=el("b",{class:j===me?"me":""});q.style.background=COLORS[j];return q})));if(x.drag===i)e.append(el("u",{text:"🐉"}));if(go){e.setAttribute("role","button");e.tabIndex=0;e.setAttribute("aria-label","Go look at "+spaceName(x,d));e.onclick=()=>go(i);e.onkeydown=q=>{if(q.key==="Enter")go(i)}}g.append(e)}
   return g;
 }
 
@@ -108,9 +108,10 @@ function stage(x){
   if(!V&&!flat&&!asked){asked=1;if(!window.GN_RENT3D)flat=true;else GN_RENT3D.load().then(v=>{V=v;flat=!v;if(V)V.on.step=()=>K.FX.play("tap");if(K.H&&K.H.game===ID)K.renderHost()})}
   return wrap;
 }
-function feed3d(x){
-  const key=K.H.code+"|"+K.H.round+"|"+x.b,first=seenKey!==key;if(first){seenKey=key;seen=x.fn}
-  V.sync(x,{key,units:x.u.map((u,i)=>{const p=K.nameOf,a=K.avOf(u.pids[x.step&&x.step.u===i&&x.step.who?Math.max(0,u.pids.indexOf(x.step.who)):0]);return {av:window.GN_AV.norm?GN_AV.norm(a.av,a.name):a.av,name:uname(x,i,p),color:COLORS[i]}})},COLORS,S.rent,S.cost);
+/* the town as this screen sees it. me: whose eyes, or null on the TV */
+function feed3d(x,me,key,avOf,nm){
+  const first=seenKey!==key;if(first){seenKey=key;seen=x.fn}
+  V.sync(x,{key,me,units:x.u.map((u,i)=>{const a=avOf(u.pids[x.step&&x.step.u===i&&x.step.who?Math.max(0,u.pids.indexOf(x.step.who)):0])||{};return {av:window.GN_AV.norm?GN_AV.norm(a.av,a.name):a.av,name:uname(x,i,nm),color:COLORS[i]}})},COLORS,S.rent,S.cost);
   x.fx.filter(f=>f.n>seen).forEach(f=>{V.play(f,x)});V.wake();
 }
 const SOUND={dice:"dribble",home:"record",pot:"solve",pay:"record",buy:"solve",build:"pop",broke:"lose",sit:"reject",auction:"swoosh",trade:"solve",stomp:"whoosh",party:"solve",card:"flip",swap:"zap",news:"swoosh",flood:"whoosh",herd:"swoosh",owe:"buzzer",parade:"solve"};
@@ -141,14 +142,14 @@ function renderHost(main,side){
   const x=X(),el=K.el,ph=K.H.phase;if(!x||!x.u)return;if(ph==="result")return renderEnd(main,side,x);
   const w=stage(x),b=board(x),rk=S.rank(x),l=x.log[0],half=Math.ceil(x.u.length/2),s=x.step,rolling=s.k==="roll"||s.k==="toss"||s.k==="walk"||s.k==="next";
   const tag=x.flood>=0?"High water: "+b.hood[x.flood]:x.herd>=0?"The herd: "+b.hood[x.herd]:x.hot>=0?"Double rent: "+b.hood[x.hot]:x.off>=0?"Gone quiet: "+b.hood[x.off]:x.news==="sale"?"Everything open is a quarter off":x.news==="docks"?"Docks charge double":x.news==="build"?"Building is half price":"";
-  const top=el("div",{class:"rpg-top rd-top"},el("p",{class:"eyebrow",text:b.name+" · Round "+Math.min(x.round,x.rounds)+" of "+x.rounds}),tag?el("span",{class:"rd-tagline",text:tag}):null),
+  const eyes=s.u!=null?s.u:null,top=el("div",{class:"rpg-top rd-top"},!flat&&eyes!=null?el("span",{class:"rd-eye",text:"👁 "+uname(x,eyes,K.nameOf)}):null,el("p",{class:"eyebrow",text:b.name+" · Round "+Math.min(x.round,x.rounds)+" of "+x.rounds}),tag?el("span",{class:"rd-tagline",text:tag}):null),
     left=el("div",{class:"rd-side l"},...x.u.map((u,i)=>i).slice(0,half).map(i=>player(x,i,rk))),right=el("div",{class:"rd-side r"},...x.u.map((u,i)=>i).slice(half).map(i=>player(x,i,rk))),
     say=s.k==="roll"?uname(x,s.u,K.nameOf)+"'s turn. Roll!"+(x.u[s.u].pids.length>1&&s.who?" ("+K.nameOf(s.who)+" has the dice)":""):l?words(x,l,K.nameOf)+(/[.!?]$/.test(l.t)?"":"."):b.say,
     low=el("div",{class:"rpg-low"},el("div",{class:"rpg-foot"},el("p",{class:"rpg-cap"},s.u!=null?K.pic(x.u[s.u].pids[0],l&&l.k==="bad"?"shock":l&&l.k==="good"&&!rolling?"win":"idle","sm"):null,el("span",{text:say})),el("span",{class:"rd-pot",text:"🍖 "+$(x.pot)}),el("button",{class:"btn-chalk btn-small",text:"End the game",onclick:()=>{const q=X();if(q&&!q.done){S.close(q,now());changed(q)}}})));
   const m=middle(x);
   if(flat)w.replaceChildren(top,el("div",{class:"rd-flat"},left,el("div",{class:"rd-fb"},mini(x),m),right),low);
-  else{[...w.children].forEach(c=>{if(!V||c!==V.el)c.remove()});if(V&&V.el.parentNode!==w)w.prepend(V.el);if(!V)w.append(el("p",{class:"big-msg",text:"Building "+b.name+"…"}));w.append(top,left,right,m||"",low)}
-  main.append(w);if(V&&!flat){feed3d(x)}noise(x);
+  else{[...w.children].forEach(c=>{if(!V||c!==V.el)c.remove()});if(V&&V.el.parentNode!==w)w.prepend(V.el);if(!V)w.append(el("p",{class:"big-msg",text:"Building "+b.name+"…"}));w.append(top,left,right,m||"",el("div",{class:"rd-map"},mini(x)),low)}
+  main.append(w);if(V&&!flat)feed3d(x,null,K.H.code+"|"+K.H.round+"|"+x.b,K.avOf,K.nameOf);noise(x);
 }
 function renderEnd(main,side,x){
   const el=K.el,n=K.nameOf,w=x.win||[],b=board(x),out=x.ch&&GN_LIVES.out(x.ch).length?GN_LIVES.said(x.ch)+" ":"";
@@ -159,23 +160,47 @@ function renderEnd(main,side,x){
 }
 
 /* ---------- phones ---------- */
+/* the phone is this player's own eyes: the town is behind everything, and a drag looks around */
+function inside(x,me,s){
+  if(flat)return;if(!V){if(!asked){asked=1;if(!window.GN_RENT3D)flat=true;else GN_RENT3D.load(true).then(v=>{V=v;flat=!v;if(v&&document.querySelector(".rd-ph"))K.renderPlayer()})}return}
+  if(!V.el.isConnected){document.getElementById("world").after(V.el);document.body.classList.add("rd-in")}
+  const list=s.roster||[];feed3d(x,me,"p|"+s.round+"|"+x.b,p=>list.find(r=>r.pid===p),p=>K.rosterName(s,p));seen=x.fn;
+}
+const leave=()=>{if(V&&document.body.classList.contains("rd-in")&&!document.querySelector(".rd-ph")){V.el.remove();document.body.classList.remove("rd-in")}};
+let drag=null;
+document.addEventListener("pointerdown",e=>{if(V&&e.target.classList&&e.target.classList.contains("rd-look"))drag=[e.clientX,e.clientY]});
+document.addEventListener("pointermove",e=>{if(!drag)return;const k=2.2/Math.min(innerWidth,innerHeight);V.turn((e.clientX-drag[0])*k,(e.clientY-drag[1])*k,true);drag=[e.clientX,e.clientY]});
+["pointerup","pointercancel"].forEach(t=>document.addEventListener(t,()=>{if(drag){drag=null;V.turn(0,0,false)}}));
+/* standing in front of a place that isn't yours to be at: what it is, and what you can do about it */
+function visitPage(b,x,me,rn,act,i){
+  const el=K.el,d=x.map[i],num=typeof d==="number",o=num?x.own[d]:null,u=x.u[me];
+  if(!num)b.append(el("p",{class:"big-msg",text:d==="card"?"What Had Happened Was…":spaceName(x,d)}),el("p",{class:"sub",text:d==="card"?"Land here and pick a card.":R.CORNER[d].say+"."}));
+  else{const lv=x.lv[d]||0;b.append(deed(x,d,rn,{note:o==null?"For sale, "+$(S.cost(x,d))+". Land here to buy it.":(o===me?"Yours":uname(x,o,rn)+" has it")+(x.pawn[d]?". Pawned.":". Rent "+$(S.rent(x,d))+".")}));
+    if(S.canBuild(x,me,d))b.append(el("button",{class:"btn-big",text:"Build a "+R.FLOOR[lv+1].toLowerCase()+", "+$(S.floorCost(x,me,d)),onclick:()=>act("build",{d,id:undefined},"pop")}));
+    else if(o!=null&&o!==me&&S.free(x,d))b.append(el("button",{class:"btn-big",text:"Make an offer",onclick:()=>{tr={to:o,give:[],want:[d],cash:Math.min(u.cash,Math.round(R.price(d)*1.2/10)*10)};tab="deal";V.visit(null);K.FX.play("tap");K.renderPlayer()}}))}
+  b.append(el("button",{class:"btn-chalk",text:"Back to me",onclick:()=>{V.visit(null);K.FX.play("tap");K.renderPlayer()}}));
+}
 let tab="play",bid=0,bidKey="",tr={to:null,give:[],want:[],cash:0},lastStep="",openD=null,felt="";
 function renderPlayer(v,s){
   const x=s.ext,el=K.el,P=K.P;if(!x||!x.u)return;const rn=p=>K.rosterName(s,p),me=unitOf(x,P.pid);
-  if(me<0){v.append(el("p",{class:"big-msg",text:"You're in next time"}),el("p",{class:"sub",text:"This game already started. Watch the board on the TV."}),mini(x,-1));return}
+  if(me<0){v.append(el("p",{class:"big-msg",text:"You're in next time"}),el("p",{class:"sub",text:"This game already started. Watch the town on the TV."}),mini(x,-1));return}
   const u=x.u[me],st=x.step,act=(t,d,snd)=>{K.act(t,Object.assign({id:st.id},d||{}));K.FX.play(snd||"tap");K.FX.vibrate(18)};
   if(s.phase==="result"){const w=(x.win||[]).includes(me),pl=(x.place||[]).indexOf(me);v.append(el("p",{class:"verdict "+(w?"win":"lose"),text:w?"You run this town!":"You came in "+["first","second","third","fourth","fifth","sixth","seventh","eighth"][pl]}),el("p",{class:"sub",text:"You ended up worth "+$(S.worth(x,me))+", with "+S.deeds(x,me).length+" streets."}),K.myScore(s));return}
   const mine=st.u===me,need=mine&&["roll","pick","buy","owe"].includes(st.k)||st.k==="bid"&&st.in.includes(me)&&!st.bids[me],key=st.id+st.k;
   /* the phone comes back to the action by itself when it's needed, and buzzes once */
-  if(need&&felt!==key){felt=key;tab="play";K.FX.vibrate([40,40,60])}
+  if(need&&felt!==key){felt=key;tab="play";if(V)V.visit(null);K.FX.vibrate([40,40,60])}
   if(lastStep!==x.b+s.round){lastStep=x.b+s.round;tab="play";tr={to:null,give:[],want:[],cash:0};openD=null}
   const rk=S.rank(x),root=el("div",{class:"rd-ph"});v.append(root);
   const head=el("div",{class:"rd-wallet"},el("div",null,el("small",{text:u.pids.length>1?"Shared with "+u.pids.filter(p=>p!==P.pid).map(rn).join(" & "):"Your wallet"}),el("strong",{text:$(u.cash)})),el("div",{class:"rd-wr"},el("b",{text:"Worth "+$(S.worth(x,me))}),el("small",{text:"#"+(rk.indexOf(me)+1)+" of "+x.u.length+" · Round "+Math.min(x.round,x.rounds)+" of "+x.rounds})));head.style.setProperty("--c",COLORS[me]);
-  const canB=S.deeds(x,me).filter(d=>S.canBuild(x,me,d)).length,tabs=el("div",{class:"rd-tabs",role:"group","aria-label":"Pages"},...[["play","Now"],["mine","Streets"+(canB?" ▴":"")],["deal","Deal"],["map","Board"]].map(([k,t])=>el("button",{type:"button","aria-pressed":String(tab===k),text:t,onclick:()=>{tab=k;K.FX.play("tap");K.renderPlayer()}})));
+  const canB=S.deeds(x,me).filter(d=>S.canBuild(x,me,d)).length,tabs=el("div",{class:"rd-tabs",role:"group","aria-label":"Pages"},...[["play","Now"],["mine","Streets"+(canB?" ▴":"")],["deal","Deal"],["map","Map"]].map(([k,t])=>el("button",{type:"button","aria-pressed":String(tab===k),text:t,onclick:()=>{tab=k;if(V)V.visit(null);K.FX.play("tap");K.renderPlayer()}})));
   const body=el("div",{class:"rd-body"});root.append(head,body,tabs);
   /* a deal somebody sent goes on top of everything */
   const of=x.offers.find(o=>o.b===me);if(of)body.append(offerCard(x,of,me,rn));
-  (tab==="mine"?streets:tab==="deal"?dealPage:tab==="map"?(b=>b.append(mini(x,me),el("p",{class:"sub",text:board(x).rule.name+": "+board(x).rule.say}))):nowPage)(body,x,me,rn,act,of);
+  if(tab==="play"){
+    root.classList.add("see");root.classList.toggle("act",need&&!(V&&V.visiting()!=null));inside(x,me,s);const on=V?V.visiting():null,far=on!=null,look=n=>{K.FX.play("tap");V.visit((far?on:u.pos)+n);K.renderPlayer()};
+    if(V)body.append(el("div",{class:"rd-look"},el("button",{type:"button",text:"‹","aria-label":"Look at the next place",onclick:()=>look(1)}),el("button",{type:"button",text:"›","aria-label":"Look at the place before",onclick:()=>look(-1)})));
+    const dock=el("div",{class:"rd-dock"});body.append(dock);if(far)visitPage(dock,x,me,rn,act,on);else nowPage(dock,x,me,rn,act,of)}
+  else{inside(x,me,s);(tab==="mine"?streets:tab==="deal"?dealPage:b=>b.append(mini(x,me,V?i=>{tab="play";V.visit(i);K.FX.play("tap");K.renderPlayer()}:null),el("p",{class:"sub",text:(V?"Tap a place to go look at it. ":"")+board(x).rule.name+": "+board(x).rule.say})))(body,x,me,rn,act,of)}
 }
 const bar=st=>{const b=K.el("i",{class:"rd-bar"},K.el("u"));b.firstChild.style.animationDuration=Math.max(200,st.all)+"ms";b.firstChild.style.animationDelay=-(st.all-st.left)+"ms";return b};
 function offerCard(x,o,me,rn){
@@ -209,7 +234,7 @@ function nowPage(b,x,me,rn,act,of){
   if(l!=null){const y=Object.assign({},x,{lv:Object.assign({},x.lv,{[l]:(x.lv[l]||0)+1})});b.append(deed(x,l,rn,{note:"Build a "+R.FLOOR[(x.lv[l]||0)+1].toLowerCase()+" and rent goes from "+$(S.rent(x,l))+" to "+$(S.rent(y,l))+"."}),el("button",{class:"btn-big",text:"Build for "+$(S.floorCost(x,me,l)),onclick:()=>act("build",{d:l},"pop")}))}
   else{const near=S.deeds(x,me).flatMap(d=>R.mates(d).filter(m=>x.own[m]!=null&&x.own[m]!==me&&S.free(x,m)).map(m=>[d,m]))[0];
     if(near)b.append(deed(x,near[1],rn,{note:uname(x,x.own[near[1]],rn)+" has it. You own "+S.name(x,near[0])+", so this one would double your rent."}),el("button",{class:"btn-big",text:"Make an offer",onclick:()=>{tr={to:x.own[near[1]],give:[],want:[near[1]],cash:Math.min(u.cash,Math.round(R.price(near[1])*1.2/10)*10)};tab="deal";K.FX.play("tap");K.renderPlayer()}}));
-    else b.append(mini(x,me))}
+    else if(!V)b.append(mini(x,me));else b.append(el("p",{class:"sub",text:"Drag to look around. Use the arrows to walk the block."}))}
 }
 function streets(b,x,me,rn,act){
   const el=K.el,l=S.deeds(x,me),u=x.u[me];if(!l.length){b.append(el("p",{class:"big-msg",text:"No streets yet"}),el("p",{class:"sub",text:"Land on an open one and buy it, or win it in an auction."}));return}
@@ -232,11 +257,11 @@ function dealPage(b,x,me,rn,act){
     el("button",{class:"btn-big",text:"Send the offer",disabled:tr.want.length||tr.give.length?null:"",onclick:()=>{act("offer",{id:undefined,b:tr.to,give:tr.give,want:tr.want,cash:tr.cash},"swoosh")}}));
 }
 
-setInterval(tick,250);
+setInterval(tick,250);setInterval(leave,500);
 window.GN_PLUGINS=window.GN_PLUGINS||{};
 window.GN_PLUGINS[ID]={
   config:{name:"Rent's Due",min:2,local:false,seg:null,timer:0,timerLabel:"",
-    sub:{host:"Open a room. The board is on the TV and your phone is your wallet."},
+    sub:{host:"Open a room. You're inside the town: the TV sees what the mover sees, and your phone is your own eyes and your wallet."},
     rules:["Roll, move, and buy the open street you land on. If you pass on it, everybody gets one secret bid.","Land on somebody's street and you pay rent. Two streets in a neighborhood double your rent, three triple it.","With two in a neighborhood you can build. Do it any time from your phone, even when it's not your turn.","Make deals any time: streets for streets, or streets for cash.","Going broke costs one of your three chances, and the bank fronts you $"+S.FRESH+". Richest after the last round wins."]},
   defaults:{rounds:"auto",wallet:"solo",chances:"on",board:""},
   levels:R.B.map(b=>({id:b.id,name:b.name,say:b.rule.say,where:b.where,min:b.min,set:{board:b.id}})),

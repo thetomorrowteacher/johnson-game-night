@@ -61,8 +61,8 @@ coral:{name:"Coral's birthday adventure",parts:[
 ]}};
 let A=null,on=false,scene=null;
 const id=()=>window.GN_EDITION?GN_EDITION.id():"";
-const who=()=>(/^birthday-([a-z]+?)(-soon)?$/.exec(id())||[])[1]||"";
-const today=()=>!!who()&&!/-soon$/.test(id());
+const who=()=>(/^birthday-([a-z]+?)(-soon)?$/.exec(id())||[])[1]||window.GN_EDITION&&GN_EDITION.coming&&GN_EDITION.coming()||"";
+const today=()=>/^birthday-/.test(id())&&!/-soon$/.test(id());
 const year=()=>new Date().getFullYear();
 const got=w=>{const x=GN_SAVE.get("party",{})[w];return x&&x.y===year()?x.got:{}};
 const keep=(w,i,v)=>GN_SAVE.patch("party",d=>{if(!d[w]||d[w].y!==year())d[w]={y:year(),got:{}};d[w].got[i]=v});

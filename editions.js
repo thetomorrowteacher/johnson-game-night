@@ -29,7 +29,7 @@ const SHIP={"avatars/ship":"core empty rover transport"},SEATS={cockpit:"coral e
    days: from and to, both included, on this screen's own clock. sets: which folder of editions/ has which pictures; the first one that has it wins. */
 const EDS=[
   {id:"christmas",name:"Christmas edition",days:[1201,1225],to:["Christmas",1225,24],film:"intro/adventures-christmas.mp4?v=1",
-    hi:"Merry Christmas, Johnsons!",say:"The Banneker is decorated, the crew got new hats, and the cat has agreed to wear one. Do not mention it to him.",go:"Come see",
+    hi:"Merry Christmas, Johnsons!",say:"The Banneker is decorated, the crew got new hats, and the cat has agreed to wear one. Do not mention it to her.",go:"Come see",
     sets:[["christmas",Object.assign({},POSES,SHIP,SEATS,ROOMS)]]},
   {id:"newyear",name:"New Year's edition",days:[1231,101],to:["New Year's Day",101,6],
     hi:"Happy New Year, Johnsons!",say:"Party hats on, mirror ball up, fireworks in the window. The cat's resolution is to change nothing.",

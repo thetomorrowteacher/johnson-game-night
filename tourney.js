@@ -129,7 +129,7 @@ function settle(){
   if(won===true)r.cleared=(r.cleared||0)+1;
   if(r.ch)LV().lose(r.ch,HANDS[H.game]());
   if(SV()&&H.level)SV().played(H.game,H.level.id,won);
-  const best=top>0?H.roster.filter(p=>gain(p.pid)===top).map(p=>p.pid):[],ranked=UP()?UP().earn(won,best,TW()?TW().xp():1):[];if(GR())GR().round({won,top:best,up:ranked||[]});r.from=Object.assign({},H.scores);
+  const best=top>0?H.roster.filter(p=>gain(p.pid)===top).map(p=>p.pid):[],ranked=UP()?UP().earn(won,best,TW()?TW().xp():1):[];if(GR())GR().round({won,top:best,up:ranked||[]});if(window.GN_SAHAB&&GN_SAHAB.ready())GN_SAHAB.round({won});r.from=Object.assign({},H.scores);
   const t=T();if(!t||t.done||H.game!==t.plan[t.i]||t.stop!=="play")return;
   if(won===false){t.stop=r.hearts>0?"retry":"out";if(t.stop==="out"&&r.cleared)finishStop(true);return}
   if(!stayed(t)&&(won===true?r.hearts>0:r.ch&&!LV().out(r.ch).length)){t.stop="more";return}

@@ -51,7 +51,7 @@ const CINE=window.GN_CINE||{play(){return 0},stop(){},playing(){return false}};
 const SCORE=window.GN_SCORE||{go(){},cue(){return 0},stop(){},has(){return false},unlock(){},volume(){}};
 const AV=window.GN_AV||null;
 const MISSION=window.GN_MISSION||null;
-const TW=window.GN_TWISTS||null,BEATS=window.GN_BEATS||null,TOUR=window.GN_TOUR||null,CPU=window.GN_CPU||null,GO=window.GN_GO||null,SAGA=window.GN_SAGA||null,SAVE=window.GN_SAVE||null,KEEP=window.GN_KEEP||null,UP=window.GN_UP||null,MINI=window.GN_MINI||null,SIDE=window.GN_SIDE||null,GEAR=window.GN_GEAR||null;
+const TW=window.GN_TWISTS||null,BEATS=window.GN_BEATS||null,TOUR=window.GN_TOUR||null,CPU=window.GN_CPU||null,GO=window.GN_GO||null,SAGA=window.GN_SAGA||null,SAVE=window.GN_SAVE||null,KEEP=window.GN_KEEP||null,UP=window.GN_UP||null,MINI=window.GN_MINI||null,SIDE=window.GN_SIDE||null,GEAR=window.GN_GEAR||null,CAT=window.GN_SAHAB||null;
 const TUT=window.GN_TUT||{play(){},stop(){},has(){return false},playing(){return false}};
 /* everybody tries the controls on their own phone before the first round of a game (walk.js) */
 const WALK=window.GN_WALK||{init(){},gate(){return false},act(){},pub(){return null},stop(){},phone(){},open(){},close(){},has(){return false},playing(){return false}};
@@ -936,6 +936,7 @@ function freshRound(){
 const EV={
   mini(p){if(H&&MINI&&people().some(q=>q.pid===p.pid))MINI.act(p)},   // a tap in a mini game (side.js)
   up(p){if(H&&UP&&(H.phase==="lobby"||H.phase==="result"))UP.take(p)},   // picked an upgrade
+  sahab(p){if(H&&CAT)CAT.take(p)},   // took care of the cat, or trained her (sahab.js)
   gear(p){if(H&&GEAR)GEAR.take(p)},   // carries something else, or opened a new piece (gear.js)
   /* a phone hands back its copy of the family's progress, for a TV that has none */
   progress(p){if(H&&SAVE&&SAVE.empty()&&people().some(q=>q.pid===p.pid&&isFamily(q.av))&&SAVE.adopt(p.x)){broadcast();renderHost()}},
@@ -1126,7 +1127,7 @@ function publicState(){
     reveal:H.phase==="result"?H.reveal:null,
     ext:PLUG[H.game]&&PLUG[H.game].pub?PLUG[H.game].pub():null,
     night:H.phase==="lobby"||H.phase==="result"?nightRows():null,cup:H.phase==="lobby"||H.phase==="result"?cupPublic():undefined,
-    tour:TOUR?TOUR.pub():null,keep:H.phase==="lobby"&&SAVE&&SAVE.empty()?1:undefined,up:UP&&(H.phase==="lobby"||H.phase==="result")?UP.pub():undefined,gear:GEAR?GEAR.pub():undefined,gearNow:GEAR?GEAR.now():undefined,go:GO?GO.pub():null,mini:MINI?MINI.pub():null,walk:WALK.pub(),saga:SAGA&&SAGA.pub&&seasonOn()?SAGA.pub():null,
+    tour:TOUR?TOUR.pub():null,keep:H.phase==="lobby"&&SAVE&&SAVE.empty()?1:undefined,up:UP&&(H.phase==="lobby"||H.phase==="result")?UP.pub():undefined,gear:GEAR?GEAR.pub():undefined,gearNow:GEAR?GEAR.now():undefined,sahab:CAT?CAT.pub():undefined,go:GO?GO.pub():null,mini:MINI?MINI.pub():null,walk:WALK.pub(),saga:SAGA&&SAGA.pub&&seasonOn()?SAGA.pub():null,
     scores:H.roster.map(r=>[r.pid,H.scores[r.pid]||0])};
 }
 function broadcast(){if(ch&&H)ch.send({type:"broadcast",event:"state",payload:publicState()}).catch(()=>{})}
@@ -1395,7 +1396,7 @@ function renderHostInner(){
       TUT.has(H.game)?el("button",{class:"btn-chalk btn-small",text:"Watch how to play",onclick:()=>watchTut(H.game)}):null,WALK.has(H.game)&&people().length?el("button",{class:"btn-chalk btn-small",text:"Practice on the phones",onclick:()=>WALK.gate(null,true)}):null,
       el("button",{class:"btn-chalk btn-small",text:"Game settings",onclick:()=>{openSetup()}}),
       el("button",{class:"btn-chalk btn-small",text:"Close room",onclick:closeRoom})));
-    add(side,joinCard(),partyRow(),epCard(H.game),cupPanel(cupPublic(),{max:8}),nightPanel(nightRows(),{max:8}),el("div",{class:"row"},el("button",{class:"btn-chalk btn-small",text:"All-time leaderboard",onclick:()=>openBoard("all")}),GEAR?el("button",{class:"btn-chalk btn-small",text:"Legacy Vault",onclick:GEAR.vault}):null,el("button",{class:"btn-chalk btn-small",text:"Tournament",onclick:openCup})));return;
+    add(side,joinCard(),partyRow(),epCard(H.game),cupPanel(cupPublic(),{max:8}),nightPanel(nightRows(),{max:8}),el("div",{class:"row"},el("button",{class:"btn-chalk btn-small",text:"All-time leaderboard",onclick:()=>openBoard("all")}),GEAR?el("button",{class:"btn-chalk btn-small",text:"Legacy Vault",onclick:GEAR.vault}):null,CAT?el("button",{class:"btn-chalk btn-small",text:"Raise Sahab",onclick:CAT.open}):null,el("button",{class:"btn-chalk btn-small",text:"Tournament",onclick:openCup})));return;
   }
   if(PLUG[H.game])return PLUG[H.game].renderHost(main,side);
   if(H.game==="flaugin")return renderHostFlaugin(main,side);
@@ -1816,7 +1817,7 @@ function onState(s){
   const prev=P.state;
   if(prev&&s.epoch<prev.epoch)return;
   if(prev&&(prev.round!==s.round||prev.game!==s.game)){P.first=null;P.final=null;P.myGuesses=[];P.vote=null}
-  paintGo(s.go);paintMini(s.mini);WALK.phone(s.walk||null,P.pid,d=>{if(ch&&P)ch.send({type:"broadcast",event:"walk",payload:Object.assign({},d,{pid:P.pid})}).catch(()=>{})});if(SAGA&&SAGA.phone)SAGA.phone(s.saga||null,d=>ch&&ch.send({type:"broadcast",event:"saga",payload:Object.assign({},d,{pid:P.pid})}).catch(()=>{}),P.pid);
+  paintGo(s.go);paintMini(s.mini);if(CAT&&s.walk)CAT.away();WALK.phone(s.walk||null,P.pid,d=>{if(ch&&P)ch.send({type:"broadcast",event:"walk",payload:Object.assign({},d,{pid:P.pid})}).catch(()=>{})});if(SAGA&&SAGA.phone)SAGA.phone(s.saga||null,d=>ch&&ch.send({type:"broadcast",event:"saga",payload:Object.assign({},d,{pid:P.pid})}).catch(()=>{}),P.pid);
   if(s.keep&&SAVE&&!P.gave&&isFamily(myAv(P.name))&&SAVE.copy()){P.gave=true;ch.send({type:"broadcast",event:"progress",payload:{pid:P.pid,x:SAVE.copy()}}).catch(()=>{})}
   P.state=s;P.slow=false;if(s.cup&&!(CUP&&CUP.play&&CUP.code!==s.cup.code))keepCup(s.cup);
   if(GAMES[s.game])setTag((notYet(s)?"The family trip":GAMES[s.game].name)+" · Room "+P.pin);
@@ -1901,6 +1902,7 @@ function renderPlayer(){
   if(TOUR&&P.state&&!P.closed)TOUR.phone($("vPlayer"),P.state,P.name);
   if(UP&&P.state&&!P.closed)UP.phone($("vPlayer"),P.state,P.pid,d=>ch.send({type:"broadcast",event:"up",payload:{pid:P.pid,id:d.id}}).catch(()=>{}));
   if(GEAR&&P.state&&!P.closed)GEAR.phone($("vPlayer"),P.state,P.pid,d=>ch.send({type:"broadcast",event:"gear",payload:Object.assign({pid:P.pid},d)}).catch(()=>{}));
+  if(CAT&&P.state&&!P.closed)CAT.phone($("vPlayer"),P.state,P.pid,d=>ch.send({type:"broadcast",event:"sahab",payload:Object.assign({},d,{pid:P.pid})}).catch(()=>{}));
   if(P.state&&P.state.phase==="result"&&GAMES[P.state.game])$("vPlayer").append(ratingWidget(P.state.game,true));
   const s=P.state;const key=s?[s.phase,s.round,s.game,s.epoch].join("|"):(P.closed?"closed":"wait");
   if(key!==lastPlayerKey){lastPlayerKey=key;animIn($("vPlayer"))}
@@ -2334,6 +2336,7 @@ if(CPU)CPU.init({get H(){return H},get mode(){return mode},GAMES,PLUG,AV,FX,EV,e
   pack:()=>PACKS[H.packId]||{words:[]},rulePool:k=>C.rules[k],finishGuess:hit=>{if(H.phase==="guess")hostFinish(hit?"stole":"caught")},
   busy:()=>$("vHost").hidden||dealing||!!(GO&&GO.voting())||H.revealing||CINE.playing()||TUT.playing()||WALK.playing()||!!(LEAGUE&&LEAGUE.playing())||!!document.querySelector("dialog[open]")});
 if(UP)UP.init({get H(){return H},PLUG,AV,FX,el,shuffle,whoKey,avOf,people,phones,broadcast,renderHost});
+if(CAT)CAT.init({get H(){return H},FX,people,broadcast,busy:()=>CINE.playing()||TUT.playing()||WALK.playing()||!!(LEAGUE&&LEAGUE.playing())||!!document.querySelector(".cine,.mg,.trip")});
 if(GEAR)GEAR.init({get H(){return H},PLUG,GAMES,AV,FX,el,whoKey,avOf,people,broadcast,renderHost,trip:()=>!!(TOUR&&TOUR.on()),cup:cupOn,busy:()=>CINE.playing()||TUT.playing()||WALK.playing()||!!(LEAGUE&&LEAGUE.playing())||!!document.querySelector(".cine")});
 {const MA={launch:launchTrip,get H(){return H},get mode(){return mode},humans:people,phones,AV,FX,CINE,shuffle,whoKey,broadcast,renderHost,music:()=>Music.sync(),tell:m=>{if(ch)ch.send({type:"broadcast",event:"mini",payload:{m}}).catch(()=>{})}};if(MINI)MINI.init(MA);if(window.GN_PARTY)GN_PARTY.init(MA)}
 if(KEEP)KEEP.init({people:()=>H?people():[],AV,FX,quiet:()=>Music.sync(),send:(event,payload)=>{if(ch&&mode==="host")ch.send({type:"broadcast",event,payload}).catch(()=>{})}});

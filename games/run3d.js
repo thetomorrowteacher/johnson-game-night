@@ -13,11 +13,14 @@ const rnd=i=>{const s=Math.sin(i*127.1+311.7)*43758.5453;return s-Math.floor(s)}
 function make(){
   const box=document.createElement("div");box.className="rpg-3d rb-view";const tags=document.createElement("div");tags.className="rpg-labels";
   const R=new T.WebGLRenderer({antialias:true,powerPreference:"high-performance"});let ratio=Math.min(1.5,window.devicePixelRatio||1);R.setPixelRatio(ratio);R.domElement.setAttribute("aria-hidden","true");box.append(R.domElement,tags);
+  /* the glow comes from games/look3d.js. It leaves the drawings exactly as Dot coloured them; only what is brighter than white shines */
+  const L3=window.GN_LOOK3D?GN_LOOK3D(T,R,{flat:true,vignette:.26}):null,hot=(c,k)=>L3?new T.Color(c).multiplyScalar(k):c;
   const scene=new T.Scene();scene.fog=new T.Fog("#1a1040",60,220);
   const cam=new T.PerspectiveCamera(40,16/9,1,400);
   const hemi=new T.HemisphereLight(0xffffff,0x444444,2);scene.add(hemi);const sun=new T.DirectionalLight(0xffffff,1.9);sun.position.set(-6,14,10);scene.add(sun);
-  const mats={},geos={},mat=c=>mats[c]||(mats[c]=new T.MeshLambertMaterial({color:c,flatShading:true})),glow=c=>mats["g"+c]||(mats["g"+c]=new T.MeshBasicMaterial({color:c,fog:false}));
-  const G=(t,...a)=>geos[t+a]||(geos[t+a]=new T[t+"Geometry"](...a)),grp=(p,x,y,z)=>{const g=new T.Group();g.position.set(x||0,y||0,z||0);p.add(g);return g};
+  const dark=c=>{const q=new T.Color(c);return q.r+q.g+q.b<.5||c==="#ffffff"||c==="#fff"};
+  const mats={},geos={},mat=c=>mats[c]||(mats[c]=new T.MeshStandardMaterial({color:c,roughness:.6,metalness:.1})),glow=c=>mats["g"+c]||(mats["g"+c]=new T.MeshBasicMaterial({color:hot(c,dark(c)?1:1.4),fog:false}));
+  const ROUND={Cylinder:[3,24],Sphere:[1,24],Cone:[2,20]},G=(t,...a)=>{const k=t+a;if(geos[k])return geos[k];/* round things are round, gems stay cut */const q=ROUND[t];if(q&&a[q[0]]>6)a[q[0]]=Math.max(q[1],a[q[0]]);if(t==="Sphere")a[2]=Math.max(16,a[2]||0);let g=new T[t+"Geometry"](...a);if(q&&a[q[0]]<7&&g.index){g=g.toNonIndexed();g.computeVertexNormals()}return geos[k]=g},grp=(p,x,y,z)=>{const g=new T.Group();g.position.set(x||0,y||0,z||0);p.add(g);return g};
   const put=(p,geo,m,x,y,z,r,s)=>{const q=new T.Mesh(geo,typeof m==="string"?mat(m):m);q.position.set(x||0,y||0,z||0);if(r)q.rotation.set(...r);if(s)Array.isArray(s)?q.scale.set(...s):q.scale.setScalar(s);p.add(q);return q};
   const cube=(p,w,h,d,m,x,y,z,r)=>put(p,G("Box",1,1,1),m,x,y,z,r,[w,h,d]);
   const canvasTex=(w,h,fn)=>{const c=document.createElement("canvas");c.width=w;c.height=h;fn(c.getContext("2d"),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t};
@@ -32,9 +35,14 @@ function make(){
     const H=13,g=keep(new T.BoxGeometry(s.w,H,d,1,4,1)),n=g.attributes.position,uv=g.attributes.uv,nz=g.attributes.normal,col=[],a=new T.Color(face),b=new T.Color(look.sky[2]);
     for(let i=0;i<n.count;i++){const y=H/2-n.getY(i),k=clamp((y-2.5)/8,0,1),c=a.clone().lerp(b,k*k*(3-2*k));if(!nz.getZ(i))c.multiplyScalar(mix(.84,1,k));col.push(c.r,c.g,c.b);uv.setXY(i,(s.x+n.getX(i))/4,-y/4)}
     g.setAttribute("color",new T.Float32BufferAttribute(col,3));const m=new T.Mesh(g,live1.face);m.position.set(s.x+s.w/2,s.y-H/2-.14,0);world.add(m);
-    cube(world,s.w,.34,d+.12,live1.basic(top),s.x+s.w/2,s.y-.17,0);cube(world,s.w,.13,.06,live1.basic(edge),s.x+s.w/2,s.y-.07,d/2+.08);
+    plane(world,s.w,1.1,under(),s.x+s.w/2,s.y-.88,d/2+.02);cube(world,s.w,.05,.05,live1.basic("#120c1e"),s.x+s.w/2,s.y-.36,d/2+.07);cube(world,s.w,.34,d+.12,live1.basic(top),s.x+s.w/2,s.y-.17,0);cube(world,s.w,.13,.06,live1.basic(edge),s.x+s.w/2,s.y-.07,d/2+.08);
   }
+  /* the shade under the lip of every floor */
+  let shadeU=null;const under=()=>shadeU||(shadeU=new T.MeshBasicMaterial({map:canvasTex(4,64,g=>{const q=g.createLinearGradient(0,0,0,64);q.addColorStop(0,"rgba(10,4,24,.62)");q.addColorStop(.35,"rgba(10,4,24,.3)");q.addColorStop(1,"rgba(10,4,24,0)");g.fillStyle=q;g.fillRect(0,0,4,64)}),transparent:true,depthWrite:false}));
   const live2={thin:[],movers:[],belts:[],jets:[],springs:[],winds:[],bars:[]},gates=[];
+  /* the painted sky (worlds/skies), once it has loaded. It sinks into the stage's haze the same way */
+  function paintSky(stage,id,W){const i=new Image(),mine=sky;i.onload=()=>{if(sky!==mine)return;const c=mine.image,g=c.getContext("2d"),w=c.width,h=c.height;g.drawImage(i,0,0,w,h*.94);
+    const f=g.createLinearGradient(0,h*.4,0,h*.74);f.addColorStop(0,W.sky[2]+"00");f.addColorStop(.55,W.sky[2]+"88");f.addColorStop(1,W.sky[2]);g.fillStyle=f;g.fillRect(0,h*.4,w,h);mine.needsUpdate=true};i.src="worlds/skies/"+id+".webp"}
   function build(S){
     const L=S.L,id=S.stage.side||S.stage.id,W=look=WD.get(S.stage.id);built=S.stage.id;
     world.clear();trash.forEach(o=>o.dispose());trash=[];Object.keys(live2).forEach(k=>{live2[k]=[]});gates.length=0;
@@ -42,7 +50,7 @@ function make(){
     sky=keep(canvasTex(2048,1024,(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h*.62);W.sky.forEach((c,i)=>q.addColorStop(i/2,c));g.fillStyle=q;g.fillRect(0,0,w,h);W.land(g);
       /* the landmark sinks into the haze instead of ending on a line */
       const f=g.createLinearGradient(0,h*.42,0,h*.56);f.addColorStop(0,W.sky[2]+"00");f.addColorStop(1,W.sky[2]);g.fillStyle=f;g.fillRect(0,h*.42,w,h)}));
-    sky.repeat.x=.8;scene.background=sky;scene.fog.color.set(W.sky[2]);hemi.color.set(W.light[0]);hemi.groundColor.set(W.light[1]);sun.color.set(W.light[2]);
+    paintSky(S.stage.id,id,W);sky.repeat.x=.8;scene.background=sky;scene.fog.color.set(W.sky[2]);hemi.color.set(W.light[0]);hemi.groundColor.set(W.light[1]);sun.color.set(W.light[2]);
     /* a layer is one colour that fades into the haze, cut out by a painted shape */
     const layer=(fn,c,z,wide,high,y)=>{const t=keep(canvasTex(1024,256,(g,w,h)=>{g.fillStyle="#000";g.fillRect(0,0,w,h);g.fillStyle=g.strokeStyle="#fff";fn(g,h)}));t.colorSpace=T.NoColorSpace;t.wrapS=T.RepeatWrapping;t.repeat.x=1200/wide;
       const q=keep(new T.PlaneGeometry(1200,high,1,4)),n=q.attributes.position,col=[],a=new T.Color(c),b=new T.Color(W.sky[2]);for(let i=0;i<n.count;i++){const f=a.clone().lerp(b,clamp((.5-n.getY(i)/high-.35)/.65,0,1));col.push(f.r,f.g,f.b)}q.setAttribute("color",new T.Float32BufferAttribute(col,3));
@@ -227,8 +235,8 @@ function make(){
     if(k==="scrap"){const r=grp(g,0,.5,0);drawn(r,p,i,size,foot);g.userData.roll=r}else g.userData.pic=drawn(g,p,i,size,foot)}});
   const live=new Map();let frameNo=0;
   function thing(o,make1){let g=live.get(o);if(!g){g=grp(scene);make1(g);live.set(o,g)}g.userData.f=frameNo;return g}
-  function sweep(){live.forEach((g,o)=>{if(g.userData.f!==frameNo){scene.remove(g);live.delete(o);if(g.userData.own)g.traverse(q=>{if(q.material&&!q.material.isMeshLambertMaterial&&q.material.transparent){if(q.material.map)q.material.map.dispose();q.material.dispose()}})}})}
-  const recG=(()=>{const N=140,a=new T.InstancedMesh(G("Cylinder",.3,.3,.08,20),new T.MeshLambertMaterial({color:"#ffcf4a",emissive:"#a87418"}),N),b=new T.InstancedMesh(G("Cylinder",.12,.12,.1,14),new T.MeshBasicMaterial({color:"#3a2a20",fog:false}),N);[a,b].forEach(m=>{m.frustumCulled=false;scene.add(m)});return [a,b]})();
+  function sweep(){live.forEach((g,o)=>{if(g.userData.f!==frameNo){scene.remove(g);live.delete(o);if(g.userData.own)g.traverse(q=>{if(q.material&&!q.material.isMeshStandardMaterial&&q.material.transparent){if(q.material.map)q.material.map.dispose();q.material.dispose()}})}})}
+  const recG=(()=>{const N=140,a=new T.InstancedMesh(G("Cylinder",.3,.3,.08,20),new T.MeshStandardMaterial({color:"#ffcf4a",emissive:"#c88a1c",emissiveIntensity:.9,roughness:.25,metalness:.5}),N),b=new T.InstancedMesh(G("Cylinder",.12,.12,.1,14),new T.MeshBasicMaterial({color:"#3a2a20",fog:false}),N);[a,b].forEach(m=>{m.frustumCulled=false;scene.add(m)});return [a,b]})();
   const Q2=new T.Quaternion(),tip=new T.Quaternion().setFromEuler(new T.Euler(Math.PI/2,0,0)),none=V3(0,0,0),one=V3(1,1,1);
   function records(S){S.recs.forEach((r,i)=>{Q.setFromEuler(E3.set(0,S.t*1.500+i*.2,0));Q2.copy(Q).multiply(tip);const s=r.by?none:one,p=V3(r.x,r.y,0);M4.compose(p,Q2,s);recG[0].setMatrixAt(i,M4);recG[1].setMatrixAt(i,M4)});recG.forEach(m=>{m.count=S.recs.length;m.instanceMatrix.needsUpdate=true})}
 
@@ -324,11 +332,11 @@ function make(){
     const fp=focus&&S.players[focus];near2+=((fp?1:0)-near2)*Math.min(1,dt*(fp?9:3.500));if(fp)foc.set(fp.x,fp.y,0);if(near2>.002&&!reduce){pB.set(foc.x-1,foc.y+2.800,8.500);lB.set(foc.x+.4,foc.y+1.500,0);pA.lerp(pB,near2*.75);lA.lerp(lB,near2*.75)}
     if(!reduce){if(ride>.002){pB.set(S.cat.x-9.500,S.cat.y+5,11.500);lB.set(S.cat.x+4.500,S.cat.y+1.600,0);pA.lerp(pB,ride);lA.lerp(lB,ride)}if(swing>.002){pB.set(S.A.mid-7,S.A.y+3,10.500);lB.set(S.A.mid+4,S.A.y+2.600,-1);pA.lerp(pB,swing);lA.lerp(lB,swing)}
       if(S.shake>0){pA.x+=Math.sin(S.t*41)*S.shake*.3;pA.y+=Math.sin(S.t*53)*S.shake*.3}}
-    cam.position.copy(pA);cam.lookAt(lA);cam.updateMatrixWorld();if(sky){sky.offset.x=clamp(.02+c.x*.00045+(ride+swing)*.05,0,.2);sky.repeat.y=Math.min(1,1.6/cam.aspect);sky.offset.y=1-sky.repeat.y}R.render(scene,cam);
+    cam.position.copy(pA);cam.lookAt(lA);cam.updateMatrixWorld();if(sky){sky.offset.x=clamp(.02+c.x*.00045+(ride+swing)*.05,0,.2);sky.repeat.y=Math.min(1,1.6/cam.aspect);sky.offset.y=1-sky.repeat.y}if(L3)L3.render(scene,cam);else R.render(scene,cam);
 /* names step up out of each other's way when the crew bunches up */
     const put1=[],TG=Math.max(30,w*.026);S.order.map(p=>[men[p],S.players[p]]).filter(([q,m])=>q&&m.st!=="bench").sort((a,b)=>b[1].x-a[1].x).forEach(([q,m])=>{pB.set(m.x,m.y+2.900,q.z).project(cam);const x=(pB.x+1)/2*w,wide=q.wide||(q.wide=q.tag.offsetWidth||70);let y=Math.max(TG+4,(1-pB.y)/2*h),up=0;const full=u=>put1.some(o=>Math.abs(o[0]-x)<(o[2]+wide)/2&&Math.abs(o[1]-y+u*TG)<TG-1);while(full(up)&&y-(up+1)*TG>=TG+4)up++;if(full(up)){up=-1;while(up>-9&&full(up))up--}put1.push([x,y-up*TG,wide]);q.lift=mix(q.lift||0,up*TG,Math.min(1,dt*10));q.tag.hidden=x<-40||x>w+40;q.tag.style.transform=`translate(${x.toFixed(1)}px,${Math.max(TG+4,y-q.lift).toFixed(1)}px) translate(-50%,-100%)`});
-    /* a slow TV gets fewer dots instead of a slow game */
-    if(performance.now()-t0>24){if(++slow>40&&ratio>.6){ratio=Math.max(.6,ratio*.8);R.setPixelRatio(ratio);w=0;slow=0}}else slow=Math.max(0,slow-1);
+    /* a slow TV loses the glow first, then gets fewer dots instead of a slow game */
+    if(performance.now()-t0>24){if(++slow>40&&L3&&L3.level()<3){L3.step();slow=0}else if(slow>40&&ratio>.6){ratio=Math.max(.6,ratio*.8);R.setPixelRatio(ratio);w=0;slow=0}}else slow=Math.max(0,slow-1);
   }
   return {el:box,start,draw,burst,focus(p){focus=p},info:()=>Object.assign({ratio},R.info.render)};
 }

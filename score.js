@@ -329,10 +329,8 @@ const BED=["main","suspicion","peak"],LAP=1.5;
 function lap(b,end){const sr=b.sampleRate,L=Math.round(end*sr),n=Math.min(Math.round(LAP*sr),b.length-L);if(n<sr*.2)return;for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++){const k=i/n*Math.PI/2;d[i]=d[i]*Math.sin(k)+d[L+i]*Math.cos(k)}}}
 /* files that were replaced get a new number here */
 const V={sort:3,court:3,heist:3,chairs:3,ride:3};
-/* Square Up borrows the song of the loud story bosses until it gets one of its own */
-const SAME={brawl:"loud"};
-/* A game without a song of its own borrows one: Same Page has the Chair's, the one that grows with every round */
-const SAME={page:"showdown"};
+/* A game without a song of its own borrows one: Square Up has the song of the loud story bosses, and Same Page has the Chair's, the one that grows with every round */
+const SAME={brawl:"loud",page:"showdown"};
 function load(id,name){const k=id+"-"+name;if(!bufs[k]){const e=bufs[k]={b:null};e.p=fetch("music/games/"+(SAME[id]||id)+"-"+name+".mp3?v="+(V[id]||2)).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>C.decodeAudioData(b)).then(b=>{if(BED.includes(name))lap(b,FILES[id][name]);return e.b=b}).catch(()=>null)}return bufs[k].p}
 /* fetch a game's other recordings one by one while people are joining, and let go of the last game's */
 async function stock(id){Object.keys(bufs).forEach(k=>{if(!["story",id,ask&&real(ask[0]),held&&held[0]].includes(k.split("-")[0]))delete bufs[k]});for(const n of Object.keys(FILES[id]||{})){if(!cur||cur.id!==id)return;await load(id,n)}}

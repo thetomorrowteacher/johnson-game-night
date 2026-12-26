@@ -8,8 +8,8 @@
 <meta name="description" content="Practice Square Up by yourself against the computer. No room, no PIN, one screen.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="story.css?v=202612312600">
-<link rel="stylesheet" href="games/brawl.css?v=202612312600">
+<link rel="stylesheet" href="story.css?v=202612314100">
+<link rel="stylesheet" href="games/brawl.css?v=202612314100">
 <style>
 :root{--display:"Bowlby One","Arial Black",Impact,sans-serif;--sky:#ffd23a;--r:16px}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%}body{background:linear-gradient(#2c1050,#0c0420) fixed #0c0420;color:#fff;font:600 1.05rem/1.45 Figtree,system-ui,sans-serif}
@@ -61,8 +61,8 @@ body:not(.touch) #pad :is(.rb-zone,.rb-btns){display:none}body:not(.touch) #pad 
 <button id="exit" hidden>Leave</button>
 <script src="fx.js?v=202612312400"></script>
 <script src="haptics.js?v=202612312400"></script>
-<script src="sfx.js?v=202612312600"></script>
-<script src="editions.js?v=202612312700"></script>
+<script src="sfx.js?v=202612314100"></script>
+<script src="editions.js?v=202612314100"></script>
 <script src="avatars.js?v=202612311300"></script>
 <script src="games/run-stages.js?v=202612312200"></script>
 <script src="games/run-more.js?v=202612312400"></script>
@@ -70,16 +70,16 @@ body:not(.touch) #pad :is(.rb-zone,.rb-btns){display:none}body:not(.touch) #pad 
 <script src="games/run-sim.js?v=202612312400"></script>
 <script src="games/run-worlds.js?v=202612312400"></script>
 <script src="games/run-show.js?v=202612312400"></script>
-<script src="games/run3d.js?v=202612312600"></script>
-<script src="games/brawl-stages.js?v=202612312600"></script>
-<script src="games/brawl-sim.js?v=202612312600"></script>
-<script src="games/brawl-cpu.js?v=202612312600"></script>
-<script src="games/brawl-show.js?v=202612312600"></script>
+<script src="games/run3d.js?v=202612314100"></script>
+<script src="games/brawl-stages.js?v=202612314100"></script>
+<script src="games/brawl-sim.js?v=202612314100"></script>
+<script src="games/brawl-cpu.js?v=202612314100"></script>
+<script src="games/brawl-show.js?v=202612314100"></script>
 <script>
 /* the TV and the phone are the same page here, so the line between them is a function call */
 window.GN_LINK=(function(){let tv=null,ph=null;return {can:true,host:(send,on)=>{tv=on;return {signal(){},drop(){},up:()=>true,post(p,t){if(ph)ph(t);return true},stop(){}}},phone:(send,on)=>{ph=on;return {start(){},signal(){},up:true,post(t){if(tv)tv("me",t);return true},stop(){ph=null}}}}})();
 </script>
-<script src="games/brawl.js?v=202612312600"></script>
+<script src="games/brawl.js?v=202612314100"></script>
 <script>
 (function(){
 "use strict";

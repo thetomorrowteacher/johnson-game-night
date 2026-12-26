@@ -29,6 +29,8 @@ const LOOK={loop:{w:["#8a6ad0","#4f8fb8","#c9764a","#5aa07a"],tree:"fern",park:"
 function make(phone){
   const box=document.createElement("div");box.className=phone?"rd-eyes":"rpg-3d rd-view";const tags=document.createElement("div");tags.className="rpg-labels";const lid=document.createElement("div");lid.className="rd-blink";
   const G3=new T.WebGLRenderer({antialias:!phone,powerPreference:"high-performance"});let ratio=Math.min(phone?1.6:1.5,window.devicePixelRatio||1);G3.setPixelRatio(ratio);G3.domElement.setAttribute("aria-hidden","true");box.append(G3.domElement,tags,lid);
+  /* the glow (games/look3d.js) is for the TV: phones stay light */
+  const L3=!phone&&window.GN_LOOK3D?GN_LOOK3D(T,G3,{flat:true,vignette:.18}):null;
   const scene=new T.Scene(),cam=new T.PerspectiveCamera(56,16/9,.15,420);cam.rotation.order="YXZ";
   const hemi=new T.HemisphereLight("#ffffff","#50406a",1.6),sun=new T.DirectionalLight("#fff2dc",2);scene.add(hemi,sun);
   if(!phone){G3.shadowMap.enabled=true;sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);sun.shadow.bias=-.0006;sun.shadow.normalBias=.05;Object.assign(sun.shadow.camera,{left:-38,right:38,top:38,bottom:-38,near:1,far:150})}
@@ -36,6 +38,16 @@ function make(phone){
   /* the prism is mirrored by its scale, so its faces are turned back round */
   {const p=GEO.roof.index;for(let i=0;i<p.count;i+=3){const a=p.getX(i);p.setX(i,p.getX(i+1));p.setX(i+1,a)}GEO.roof.computeVertexNormals()}
   const LIT=new T.MeshLambertMaterial({flatShading:true}),GLOW=new T.MeshBasicMaterial();
+  /* on the TV every wall and road gets a painted grain, a little soot near the ground and light near the top, and lit windows glow */
+  if(L3){GLOW.color.multiplyScalar(1.45);const brick=new T.TextureLoader().load("worlds/ground/bluff.webp");brick.wrapS=brick.wrapT=T.MirroredRepeatWrapping;brick.anisotropy=8;LIT.onBeforeCompile=q=>{q.uniforms.rdT={value:brick};
+    q.vertexShader=q.vertexShader.replace("#include <common>","#include <common>\nvarying vec3 rdW;varying float rdB;").replace("#include <project_vertex>","#include <project_vertex>\nvec4 rdP=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nrdP=instanceMatrix*rdP;rdB=step(2.4,min(length(instanceMatrix[0].xyz),length(instanceMatrix[2].xyz)))*step(2.4,length(instanceMatrix[1].xyz));\n#else\nrdB=0.;\n#endif\nrdW=(modelMatrix*rdP).xyz;");
+    q.fragmentShader=q.fragmentShader.replace("#include <common>",`#include <common>
+varying vec3 rdW;varying float rdB;uniform sampler2D rdT;
+float rdH(vec3 p){p=fract(p*.3183099+vec3(.1,.17,.13));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float rdN(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(rdH(i),rdH(i+vec3(1,0,0)),f.x),mix(rdH(i+vec3(0,1,0)),rdH(i+vec3(1,1,0)),f.x),f.y),mix(mix(rdH(i+vec3(0,0,1)),rdH(i+vec3(1,0,1)),f.x),mix(rdH(i+vec3(0,1,1)),rdH(i+vec3(1,1,1)),f.x),f.y),f.z);}`)
+      .replace("#include <color_fragment>",`#include <color_fragment>
+{float n=rdN(rdW*vec3(.9,.5,.9))*.6+rdN(rdW*vec3(5.,2.4,5.))*.4;diffuseColor.rgb*=.82+n*.36;if(rdW.y>.16)diffuseColor.rgb*=mix(.7,1.06,smoothstep(.1,3.2,rdW.y));
+  vec3 k=normalize(cross(dFdx(rdW),dFdy(rdW)));if(rdB>.5&&abs(k.y)<.3){vec2 u=vec2(abs(k.x)>abs(k.z)?rdW.z:rdW.x,rdW.y)*.21;float b=dot(texture2D(rdT,u).rgb,vec3(.3,.5,.2));diffuseColor.rgb*=mix(1.,b*1.5,.6);}}`)}}
   const world=new T.Group(),city=new T.Group(),actors=new T.Group(),sparks=new T.Group();scene.add(world,city,actors,sparks);
   let trash=[];const keep=o=>{trash.push(o);return o};
   let B=null,L=null,key="",lots=[],toks=[],bits=[],w=0,h=0,time=0,last=0,shake=0,dragon=null,herd=null,water=null,beams=[],ways=[],sky=null,spin=[],colors=[],me=null;
@@ -124,6 +136,12 @@ function make(phone){
     g.font="800 40px Figtree,sans-serif";const tw=Math.min(W-40,g.measureText(t).width+46);g.fillStyle=dead?"#4a4458":own!=null?colors[own]:num?"#1f1530":c;g.beginPath();g.roundRect(W/2-tw/2,H-68,tw,50,25);g.fill();g.fillStyle="#fff";g.fillText(t,W/2,H-42,tw-20);q.tex.needsUpdate=true;
   }
 
+  /* the painted sky (worlds/skies) goes over the drawn one, in the town's own colours */
+  const SKY={loop:"yard",memphis:"bluff",nassau:"cay",express:"train",market:"polly",savanna:"cloud",desert:"kesh",dragon:"cloud",harlem:"juke",glitch:"console",partners:"sugar"};
+  function paintSky(id,t){const i=new Image();i.onload=()=>{if(!sky||sky.material.map!==t)return;const src=t.image,W=2048,H=1024,p=keep(paint(W,H,g=>{g.drawImage(src,0,0,W,H);
+      const c=document.createElement("canvas");c.width=W/2;c.height=H*.54;const q=c.getContext("2d");q.drawImage(i,0,0,c.width,c.height);q.globalCompositeOperation="destination-in";const m=q.createLinearGradient(0,0,0,c.height);m.addColorStop(0,"rgba(0,0,0,0)");m.addColorStop(.16,"#000");m.addColorStop(.8,"#000");m.addColorStop(1,"rgba(0,0,0,0)");q.fillStyle=m;q.fillRect(0,0,c.width,c.height);
+      const lay=(op,a)=>{g.globalCompositeOperation=op;g.globalAlpha=a;for(const k of [0,1]){g.save();if(k){g.translate(W,0);g.scale(-1,1)}g.drawImage(c,0,H*.02);g.restore()}};lay("luminosity",.5);lay("source-over",.5)}));
+    sky.material.map=p;sky.material.needsUpdate=true};if(SKY[id])i.src="worlds/skies/"+SKY[id]+".webp"}
   /* ---------- the town ---------- */
   function build(b){
     B=b;L=LOOK[b.id]||LOOK.loop;[world,city,sparks].forEach(g=>{g.traverse(o=>{if(o.isInstancedMesh)o.dispose()});g.clear()});bits=[];trash.forEach(o=>o.dispose());trash=[];lots=[];spin=[];dragon=herd=null;
@@ -133,7 +151,7 @@ function make(phone){
     const st=keep(paint(1024,512,(g,W,H)=>{const k=g.createLinearGradient(0,0,0,H);k.addColorStop(0,b.sky[0]);k.addColorStop(.2,b.sky[0]);k.addColorStop(.5,b.sky[1]);k.addColorStop(1,b.sky[1]);g.fillStyle=k;g.fillRect(0,0,W,H);
       if(dark)for(let i=0;i<420;i++){g.globalAlpha=.3+rnd(i)*.7;g.fillStyle="#fff";g.fillRect(rnd(i+1)*W,rnd(i+2)*H*.46,1+rnd(i+3)*1.4,1+rnd(i+3)*1.4)}else for(let i=0;i<34;i++){g.globalAlpha=.16;g.fillStyle="#fff";g.beginPath();g.ellipse(rnd(i)*W,H*(.22+rnd(i+5)*.2),30+rnd(i+6)*50,5+rnd(i+7)*7,0,0,7);g.fill()}
       g.globalAlpha=1;const mx=W*.62,my=H*.27;if(b.id==="moon"){g.fillStyle="#3a7ad8";g.beginPath();g.arc(mx,my,34,0,7);g.fill();g.fillStyle="#5ac088";g.beginPath();g.ellipse(mx-9,my-6,15,10,.4,0,7);g.ellipse(mx+14,my+13,9,7,0,0,7);g.fill()}else{const s=g.createRadialGradient(mx,my,4,mx,my,70);s.addColorStop(0,b.glow);s.addColorStop(.28,b.glow);s.addColorStop(.32,"rgba(255,255,255,.22)");s.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=s;g.fillRect(mx-80,my-80,160,160)}}));
-    sky=new T.Mesh(keep(new T.SphereGeometry(300,32,18)),keep(new T.MeshBasicMaterial({map:st,side:T.BackSide,fog:false,depthWrite:false})));world.add(sky);
+    sky=new T.Mesh(keep(new T.SphereGeometry(300,32,18)),keep(new T.MeshBasicMaterial({map:st,side:T.BackSide,fog:false,depthWrite:false})));world.add(sky);if(!phone)paintSky(b.id,st);
     const g0=new T.Mesh(GEO.plane,keep(new T.MeshLambertMaterial({color:b.ground})));g0.rotation.x=-PI/2;g0.scale.set(700,700,1);g0.position.y=-.06;g0.receiveShadow=!phone;world.add(g0);
     /* road, curbs and sidewalks */
     q.free(0,0,0);[[0,HZ,1],[0,-HZ,1],[HX,0,0],[-HX,0,0]].forEach(([x,z,a],i)=>{const len=a?HX*2+8:HZ*2-8,o=x?Math.sign(x):0,p=z?Math.sign(z):0;q.box(road,a?len:8,.05,a?8:len,x,-.04,z);q.box(walk,a?len+6:3.4,.16,a?3.4:len+14.8,x+o*5.7,-.02,z+p*5.7);q.box(walk,a?len-16:2.4,.16,a?2.4:len-4.8,x-o*5.2,-.02,z-p*5.2)});
@@ -296,8 +314,8 @@ function make(phone){
     if(dice.on){const k=still?1:clamp((time-dice.t)/1.05,0,1),b=still?0:Math.abs(Math.cos(k*PI*2.5))*(1-k)*6;dice.g.visible=true;if(dice.on===2){const s=dice.g.scale.x-dt*4;if(s<=0||still){dice.on=0;dice.g.visible=false}else dice.g.scale.setScalar(s)}else dice.g.scale.setScalar(1);
       dice.d.forEach((q,i)=>{const r=TURN[i?dice.b:dice.a],s=(1-k)*(1-k)*9;q.parent.position.set((i?1:-1)*(.95+(1-k)*.8),1.45+b,mix(5,0,k)+(i?.2:-.1));/* the winning face leans toward whoever threw */q.parent.rotation.set(1.12*k,(i?-.2:.2)*k,0);q.scale.setScalar(1.15);q.rotation.set(r[0]+s*(i?1:1.3),r[1]+s*.7,r[2]+s*(i?-1:.8))})}
     bits=bits.filter(c=>{c.t+=dt;if(c.v){c.v[1]-=15*dt;c.p=c.p.map((q,i)=>q+c.v[i]*dt);c.m.position.set(...c.p);c.m.rotation.x+=dt*7;c.m.scale.setScalar(Math.max(.01,.28*(1-c.t/1.5)))}else{const k=clamp(c.t/.8,0,1);c.m.visible=c.t>0;c.m.position.set(mix(c.from[0],c.to[0],k)+c.x*(1-k),mix(c.from[1],c.to[1],k)+Math.sin(k*PI)*1.2,mix(c.from[2],c.to[2],k));c.m.rotation.x=1.2;c.m.rotation.z+=dt*9}const over=c.v?c.t>1.5:c.t>.8;if(over){sparks.remove(c.m);c.m.material.dispose()}return !over});
-    G3.render(scene,cam);
-    if(performance.now()-t0>26){if(++slow>40&&ratio>.6){ratio=Math.max(.6,ratio*.8);G3.setPixelRatio(ratio);w=0;slow=0}}else slow=Math.max(0,slow-1);
+    if(L3)L3.render(scene,cam);else G3.render(scene,cam);
+    if(performance.now()-t0>26){if(++slow>40&&L3&&L3.level()<3){L3.step();slow=0}else if(slow>40&&ratio>.6){ratio=Math.max(.6,ratio*.8);G3.setPixelRatio(ratio);w=0;slow=0}}else slow=Math.max(0,slow-1);
   }
   const on={step:null};let raf=0,prev=0;
   /* a phone draws at half speed when nothing moves, to save its battery */

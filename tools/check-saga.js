@@ -1,5 +1,5 @@
 /* node tools/check-saga.js: is the season complete, does the long story hang together, and does every line fit its place on the TV? */
-global.window=global;["episodes","scenes","talk","branches","more","places","road","ways","shots"].forEach(f=>require("../saga-"+f+".js"));
+global.window=global;["episodes","scenes","talk","branches","more","places","road","ways","recap","shots"].forEach(f=>require("../saga-"+f+".js"));
 const S=window.GN_SAGA_EPISODES,C=window.GN_SAGA_SCENES,R=window.GN_SAGA_ROAD,Y=window.GN_SAGA_WAYS,bad=[];
 const t=(ok,m)=>{if(!ok)bad.push(m)},TR=/^[hnbk][+-]?$/;
 const ask=(c,w)=>{t(c.length===7,w+": 7 parts");t(TR.test(c[3])&&TR.test(c[6]),w+": trait");t(c[1].length<=40&&c[4].length<=40,w+": button too long");t(c[0].length<=110&&c[2].length<=130&&c[5].length<=130,w+": line too long")};
@@ -21,6 +21,8 @@ t(Object.keys(R.END).length===12,"12 endings");Object.entries(R.END).forEach(([k
 Object.keys(R.OPT).forEach(k=>t(R.END[k]&&R.OPT[k][0].length<=40,"last vote "+k));
 const TAG=["move","brain","talk","nerve","team"];R.NEW.forEach(x=>{const w="new "+x[2];t(["game","mini","boss"].includes(x[1])&&TAG.includes(x[6]),w+": kind or tag");long(x[4][1],w);long(x[5],w,130);if(x[1]!=="game"){long(x[7],w);long(x[8],w)}});
 t(new Set(R.NEW.map(x=>x[2])).size===R.NEW.length,"the same new thing twice");
+/* last time on: a question for every night, that fits in the time it's on */
+const Q=window.GN_SAGA_RECAP;for(let n=1;n<=60;n++)(n>53&&n<58?["pull","seat","table"]:["pull"]).forEach(k=>{const h=Q.hook(n,k);t(h&&h.length<=140&&/[?!.]$/.test(h),"recap question "+n+" "+k+" ("+(h||"").length+")")});
 /* ways in, chances */
 Object.keys(Y.MIDDLE).forEach(n=>{long(Y.MIDDLE[n][0],"middle "+n);t(+n<=52&&Y.MIDDLE[n].length===3,"middle "+n)});
 ["quiet","loud","odd"].forEach(w=>{t(Y.SAY[w].length>=5&&Y.SAY[w].every(x=>x.length<=40),"way "+w);Y.WAY[w].won.concat(Y.WAY[w].lost).forEach(x=>long(x,"way "+w))});

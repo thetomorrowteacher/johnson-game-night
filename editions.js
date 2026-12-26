@@ -92,7 +92,8 @@ function played(){
 function goBack(m){back=m;dress();home();if(m)greet(true)}
 /* the buttons for the home screen: the look itself, today's candle, and one backstory at a time */
 function buttons(){
-  if(led!==undefined)return [];const l=[],e=now||due(new Date()),kz=moment(),m=missed()[0];
+  if(led!==undefined)return [];const l=[],e=now||due(new Date()),kz=moment(),m=missed()[0],p=window.GN_PARTY&&GN_PARTY.door();
+  if(p&&now)l.push([p.label,p.run,"go"]);
   if(back)l.push(["Back to today",()=>goBack(null)]);else if(e)l.push([now?"Normal look":words(e).name,()=>off(!!now)]);
   if(kz)l.push([kz.label,()=>openDay(kz)]);
   if(m&&!back)l.push(["Backstory: "+find(m.id).name.replace(" edition",""),()=>goBack(m)]);
@@ -126,7 +127,7 @@ const guest=()=>now&&HATS[now.look]||"";
 /* ---------- the cockpit ---------- */
 function trim(box){
   box.querySelectorAll(".ed").forEach(e=>e.remove());const old=box.querySelector(".ed-bar"),l=buttons();if(old)old.remove();
-  if(l.length){const bar=mk("div","ed-bar");l.forEach(([t,f])=>{const b=mk("button","ed-switch");b.type="button";b.textContent=t;b.onclick=f;bar.append(b)});box.querySelector(".cpit-desk").before(bar)}
+  if(l.length){const bar=mk("div","ed-bar");l.forEach(([t,f,c])=>{const b=mk("button","ed-switch"+(c?" "+c:""));b.type="button";b.textContent=t;b.onclick=f;bar.append(b)});box.querySelector(".cpit-desk").before(bar)}
   if(!now)return;const L=now.look;
   const pic=(f,c)=>{const i=mk("img","ed "+c);i.src="editions/"+L+"/cockpit/"+f+".webp";i.alt="";i.setAttribute("aria-hidden","true");return i};
   const orb=box.querySelector(".cpit-orb");
@@ -162,7 +163,7 @@ const id=()=>now?now.id+(early(now)?"-soon":""):"";
 /* phones and small windows: one line at the top of the list of games */
 function home(){
   const v=document.getElementById("vHome");if(!v)return;const o=v.querySelector(".ed-line");if(o)o.remove();
-  const l=buttons();if(!l.length)return;
+  const l=buttons().filter(b=>!b[2]);if(!l.length)return;   /* a phone joins the party, it does not open one */
   const p=mk("p","ed-line");if(now)p.append(mk("b","",words(now).name));l.forEach(([t,f])=>{const b=mk("button","btn-chalk btn-small");b.type="button";b.textContent=t;b.onclick=f;p.append(b)});v.querySelector(".hero").append(p);
 }
 /* ---------- the first time it comes up: once per edition, on the home screen ---------- */

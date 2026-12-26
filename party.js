@@ -1,6 +1,7 @@
 /* Birthday adventures: a small story of its own for the days before somebody's birthday, and the party on the day.
    It has nothing to do with the season: no episode number, nobody from its story, and nothing in the season's drawer.
      GN_PARTY.offer()     the buttons for the lobby and for the first screen, or [] when nobody's birthday is near: [{label, sub, run}]
+     GN_PARTY.door()      the same first button for the home screen, which opens the room: {label, run} or null
      GN_PARTY.play(i)     part i. The last part is the party, and it waits for the day itself
      GN_PARTY.busy()      true from the first scene to the last
      GN_PARTY.come()      the room is opened for a birthday, so the lobby doesn't start explaining a game: came() says so, once
@@ -146,5 +147,7 @@ function offer(){
 /* is there a party for this person that nobody has played yet? */
 const left=w=>{const S=STORIES[w];return !!S&&!got(w)[S.parts.length-1]};
 let from=false;
-return {init(a){A=a},left,come(){from=true},came(){const f=from;from=false;return f},offer,play,busy:()=>on,stop:()=>{if(scene)scene.end()},_:{STORIES,got,who,today}};
+/* the button on the home screen: it opens the room, and the parts wait in the lobby until somebody has joined */
+const door=()=>{const o=A?offer()[0]:null;return o&&{label:o.label,run(){from=true;A.launch(null)}}};
+return {init(a){A=a},left,door,come(){from=true},came(){const f=from;from=false;return f},offer,play,busy:()=>on,stop:()=>{if(scene)scene.end()},_:{STORIES,got,who,today}};
 })();

@@ -4,7 +4,8 @@
      GN_SAHAB.open()          her room on this screen
      GN_SAHAB.tag(button)     the name plate on the cockpit's cat, and how big she sits there
      GN_SAHAB.round({won})    after every game the family plays (tourney.js): treats, energy and something learned
-     GN_SAHAB.take(msg)       a phone did something: {pid, do:"care"|"start"|"done"|"quit"|"power"|"nap", id, s} */
+     GN_SAHAB.take(msg)       a phone did something: {pid, do:"care"|"start"|"done"|"quit"|"power"|"nap"|"gift"|"box"|"open"|"visit"|"toy", id, s}
+   Timed rewards are under "Gifts": one gift a day for the family, a box that opens after 1, 4 or 12 hours, and visits on holidays and birthdays. */
 window.GN_SAHAB=(function(){
 "use strict";
 const K=window.GN_SAHAB_SIM,S=()=>window.GN_SAVE,DRAWER="sahab";
@@ -28,19 +29,23 @@ const SAY={
   try:["She meant to do that.","She says the floor moved.","That was a warm-up. Obviously."],
   power:["Her collar hums, and something new wakes up.","The tail lights up. So does everybody else."],
   pet:["Purr. That's all you get.","Right behind the ear. Correct.","She'll let you know when that's enough.","She leaned in. Don't mention it.","Slow blink. You're family."],
+  gift:["She sat in the box first. The gift can wait.","She opened it with her teeth. Very elegant.","She knew what it was. She's been sniffing it since last night."],
+  box:["She's sitting on the lid. Nobody's getting in early.","She pushed it into the corner and lay down in front of it."],
+  open:["Worth it. She's acting like she packed it herself.","She put her whole head in there."],
   low:{food:"She's sitting next to her bowl. Loudly.",fun:"She's bored. Something's about to get knocked over.",coat:"There's a knot in her coat, and she blames you."},
   fine:["She's in a good mood. Nobody say it out loud.","Nothing's broken. Yet.","She's watching the stars go by like she ordered them."]
 };
 const POWER_ICON={zoom:"➤",lives:"9",nose:"◆",dream:"☾",time:"⧗",star:"★"};
-const lineOf=e=>e.k==="care"?pick(SAY[e.id]):e.k==="full"?pick(SAY.full):e.k==="poor"?SAY.poor[0]:e.k==="train"?pick(e.good?SAY.good:SAY.try):e.k==="power"?pick(SAY.power):e.k==="round"?"She watched the whole game from under the couch, and she took notes.":e.k==="nap"?(e.tr?"While you were gone she went looking for treats.":"While you were gone she dreamed about everything she's learned."):"";
-const POSE={food:"win",fun:"leap",coat:"talk",full:"think",poor:"think",good:"win",try:"lose",power:"power",round:"point",nap:"nap"};
+const lineOf=e=>e.k==="care"?pick(SAY[e.id]):e.k==="full"?pick(SAY.full):e.k==="poor"?SAY.poor[0]:e.k==="train"?pick(e.good?SAY.good:SAY.try):e.k==="power"?pick(SAY.power):e.k==="round"?"She watched the whole game from under the couch, and she took notes.":e.k==="visit"?VISIT[e.id.split("-")[0]]||"Somebody docked, and left something for her.":SAY[e.k]&&e.k!=="low"?pick(SAY[e.k]):e.k==="nap"?(e.tr?"While you were gone she went looking for treats.":"While you were gone she dreamed about everything she's learned."):"";
+const VISIT={christmas:"A sleigh docked for about four seconds. It left a bell.",newyear:"The countdown crew came by. She slept through the loud part.",kwanzaa:"A candle for the kinara. Light it together tonight.",mlk:"A letter with a promise in it: help somebody today.",valentine:"Somebody left her a paper heart. She's sitting on it.",bhm:"A book for the ship's library. Read her a page tonight.",birthday:"The birthday crew saved her a ribbon, and a seat by the cake.",anniversary:"She got one rose out of the bouquet. She asked nicely."};
+const POSE={gift:"win",box:"guard",open:"leap",visit:"talk",food:"win",fun:"leap",coat:"talk",full:"think",poor:"think",good:"win",try:"lose",power:"power",round:"point",nap:"nap"};
 const poseOf=e=>e.up?"power":e.k==="care"?POSE[e.id]:e.k==="train"?POSE[e.good?"good":"try"]:POSE[e.k]||"idle";
-const gains=e=>[e.xp?"+"+e.xp+" XP":"",e.tr?"+"+many(e.tr,"treat"):"",e.better?K.DRILLS[e.id].skill+" is now "+e.better:""].filter(Boolean).join(" · ");
+const gains=e=>[e.xp?"+"+e.xp+" XP":"",e.tr?"+"+many(e.tr,"treat"):"",e.en&&e.k!=="round"?"+"+e.en+" energy":"",e.spa?"Fed, brushed and happy":"",e.toy?K.thing(e.toy).name:"",e.better?K.DRILLS[e.id].skill+" is now "+e.better:""].filter(Boolean).join(" · ");
 
 /* ---------- on the TV: she really changes here ---------- */
 function happen(s,e,m){
   keep(s);if(!e)return tell();const who=m&&m.pid!=="tv"&&A&&A.people().find(p=>p.pid===m.pid);
-  ev=Object.assign({},e,{i:++evN,pid:m?m.pid:"",by:who?who.name:""});tell();if(e.up)cheer(e);
+  ev=Object.assign({},e,{i:++evN,pid:m?m.pid:"",by:who?who.name:""});tell();if(e.up||e.toy)cheer(e);
 }
 function tell(){if(A&&A.H)A.broadcast();cockpit();if(den&&den.home)draw()}
 function take(m){
@@ -51,6 +56,11 @@ function take(m){
   if(m.do==="care")e=K.care(s,id);
   else if(m.do==="power")e=K.power(s,id);
   else if(m.do==="nap"){if(id!=="dream"&&id!=="hunt")return;s.nap=id}
+  else if(m.do==="gift")e=K.gift(s,today(),Math.random());
+  else if(m.do==="box")e=K.start(s,id,now);
+  else if(m.do==="open")e=K.unbox(s,now,Math.random());
+  else if(m.do==="visit")e=K.visit(s,callers(s).find(v=>v.id===id));
+  else if(m.do==="toy"){if(!Object.prototype.hasOwnProperty.call(s.toys,id))return;s.out=s.out===id?"":id}
   /* the energy is taken at the start; two phones that press at the same moment both get their turn */
   else if(m.do==="start"){if(!K.DRILLS[id]||s.en<1&&now-lastStart>4000)return;if(!pend[m.pid])s.en=Math.max(0,s.en-1);lastStart=now;pend[m.pid]=id}
   else if(m.do==="quit"){if(!pend[m.pid])return;delete pend[m.pid];s.en=Math.min(K.ENERGY,s.en+1)}
@@ -61,14 +71,21 @@ function take(m){
 function round(o){
   const n=A&&A.H?A.H.roster.filter(p=>!p.cpu).length:0;if(!n)return;const s=load();K.wake(s,Date.now());happen(s,K.round(s,!!(o&&o.won)));
 }
-/* everything a screen needs to show her */
-function view(s){s=s||fresh();const fav=Object.entries(s.by).sort((a,b)=>b[1]-a[1])[0];return {l:s.lv,x:s.xp,t:s.tr,e:s.en,n:{food:Math.round(s.need.food),fun:Math.round(s.need.fun),coat:Math.round(s.need.coat)},s:s.sk,p:s.pw,z:s.nap,f:fav&&fav[1]>2?fav[0]:"",ev}}
+/* the day on the TV's own clock, and who came to see her and hasn't been let in yet */
+const today=()=>{const d=new Date();return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()};
+const callers=s=>(window.GN_EDITION&&GN_EDITION.visits?GN_EDITION.visits():[]).filter(v=>!s.met.includes(v.key));
+/* everything a screen needs to show her. c: the box and the minutes it still needs, so a phone's own clock doesn't matter */
+function view(s){s=s||fresh();const fav=Object.entries(s.by).sort((a,b)=>b[1]-a[1])[0];return {l:s.lv,x:s.xp,t:s.tr,e:s.en,n:{food:Math.round(s.need.food),fun:Math.round(s.need.fun),coat:Math.round(s.need.coat)},s:s.sk,p:s.pw,z:s.nap,f:fav&&fav[1]>2?fav[0]:"",g:K.giftNo(s),gr:K.giftReady(s,today())?1:0,c:s.box?{k:s.box.k,m:Math.max(0,Math.ceil((s.box.at-Date.now())/6e4))}:null,o:s.toys,w:s.out,v:callers(s).map(v=>({id:v.id,n:v.name,a:v.who})),ev}}
+/* something to open: she says so on the dash, on the tab and on the phones */
+const waiting=x=>x.v.length?"somebody's here":x.gr?"a gift":x.c&&left(x)<=0?"box is ready":"";
+let cSeen="",cAt=0;
+function left(x){if(!x.c)return 0;const k=x.c.k+x.c.m;if(k!==cSeen){cSeen=k;cAt=Date.now()}return Math.max(0,x.c.m-Math.floor((Date.now()-cAt)/6e4))}
 function pub(){const H=A.H;return H&&(H.phase==="lobby"||H.phase==="result")?view():undefined}
 /* she went up a level while her room was closed: one card on the TV, once whatever is playing is over */
 let toastT=0;
 function cheer(e){
   if(den||!A||!A.H)return;clearTimeout(toastT);if(A.busy()||document.querySelector(".gr-toast,.up-toast,.sh-toast"))return void(toastT=setTimeout(()=>cheer(e),1200));
-  const c=mk("div","sh-toast"),i=mk("img"),t=mk("p");i.src=pose("face-win");i.alt="";c.setAttribute("role","status");t.append(mk("b","",e.grew?"Sahab grew! "+e.grew:"Sahab is level "+e.up),document.createTextNode(e.grew?"Go see how big she is.":"Everybody who took care of her did that."));c.append(i,t);document.body.append(c);(A.FX.moment||A.FX.play)("upgrade");
+  const c=mk("div","sh-toast"),i=mk("img"),t=mk("p");i.src=pose("face-win");i.alt="";c.setAttribute("role","status");t.append(mk("b","",e.grew?"Sahab grew! "+e.grew:e.up?"Sahab is level "+e.up:"Sahab got the "+K.thing(e.toy).name),document.createTextNode(!e.up?"It's on the floor in her room.":e.grew?"Go see how big she is.":"Everybody who took care of her did that."));c.append(i,t);document.body.append(c);(A.FX.moment||A.FX.play)("upgrade");
   setTimeout(()=>c.classList.add("out"),4200);setTimeout(()=>c.remove(),4700);
 }
 
@@ -77,7 +94,7 @@ let plate=null;
 function tag(b){if(b)plate=b;cockpit()}
 function cockpit(){
   if(!plate)return;const l=plate.querySelector(".cpit-cat");if(!met()){plate.style.removeProperty("--grow");l.textContent="Raise Sahab";plate.classList.remove("wants");plate.setAttribute("aria-label","Raise Sahab");return}
-  const s=fresh(),w=K.low(s);plate.style.setProperty("--grow",K.stage(s.lv).size);l.textContent="Level "+s.lv+(w?" · "+{food:"hungry",fun:"bored",coat:"needs a brush"}[w]:"");plate.classList.toggle("wants",!!w);plate.setAttribute("aria-label","Sahab, "+l.textContent+". Go to her room");
+  const s=fresh(),w=K.low(s),g=waiting(view(s));plate.style.setProperty("--grow",K.stage(s.lv).size);l.textContent="Level "+s.lv+(g?" · "+g:w?" · "+{food:"hungry",fun:"bored",coat:"needs a brush"}[w]:"");plate.classList.toggle("wants",!!(w||g));plate.setAttribute("aria-label","Sahab, "+l.textContent+". Go to her room");
 }
 
 /* ---------- her room ---------- */
@@ -89,11 +106,11 @@ function show(o){
   d.style.setProperty("--room",`url("${art("worlds/rooms/quarters.jpg")}")`);d.style.setProperty("--gym",`url("${art("worlds/rooms/chamber.jpg")}")`);
   const top=mk("header"),who=mk("div","sh-who"),st=mk("div","sh-stage"),cat=btn("sh-cat",null,pet),img=mk("img"),say=mk("p","sh-say"),side=mk("div","sh-side"),tabs=mk("div","sh-tabs"),main=mk("div","sh-main");
   who.append(mk("h2"),mk("p","sh-lv"));top.append(who,mk("p","sh-purse"),btn("btn-small sh-done",den.send?"Done":"Close",()=>d.close()));
-  cat.setAttribute("aria-label","Pet Sahab");img.alt="";img.draggable=false;cat.append(img);say.setAttribute("aria-live","polite");st.append(mk("i","sh-ring"),cat,mk("p","sh-gain"),say);
+  cat.setAttribute("aria-label","Pet Sahab");img.alt="";img.draggable=false;cat.append(img);say.setAttribute("aria-live","polite");const toy=mk("i","sh-toy");toy.setAttribute("aria-hidden","true");st.append(mk("i","sh-ring"),cat,toy,mk("p","sh-gain"),say);
   tabs.setAttribute("role","group");tabs.setAttribute("aria-label","What to do");
-  [["care","Care"],["train","Train"],["power","Powers"]].forEach(([k,n])=>{const b=btn("",n,()=>{tab=k;snd("tap");draw()});b.dataset.f="tab-"+k;b.dataset.k=k;tabs.append(b)});
-  side.append(tabs,main);d.append(top,st,side);Object.assign(den,{top,st,cat,img,say,tabs,main,gain:st.querySelector(".sh-gain")});if(!den.send)tabs.hidden=true;
-  d.addEventListener("cancel",e=>{if(drill){e.preventDefault();stop(true)}});d.addEventListener("close",()=>{stop(true);clearTimeout(poseT);clearTimeout(sayT);d.remove();den=null;cockpit();if(o.after)o.after()});d.addEventListener("keydown",keys);
+  [["care","Care"],["train","Train"],["power","Powers"],["gift","Gifts"]].forEach(([k,n])=>{const b=btn("",n,()=>{tab=k;snd("tap");draw()});b.dataset.f="tab-"+k;b.dataset.k=k;tabs.append(b)});
+  side.append(tabs,main);d.append(top,st,side);Object.assign(den,{toy,tick:setInterval(()=>{if(den&&!drill)draw()},15000),top,st,cat,img,say,tabs,main,gain:st.querySelector(".sh-gain")});if(!den.send)tabs.hidden=true;
+  d.addEventListener("cancel",e=>{if(drill){e.preventDefault();stop(true)}});d.addEventListener("close",()=>{stop(true);clearTimeout(poseT);clearTimeout(sayT);clearInterval(den.tick);d.remove();den=null;cockpit();if(o.after)o.after()});d.addEventListener("keydown",keys);
   document.body.append(d);d.showModal();rest();draw();if(o.hello)react(o.hello);(d.querySelector(den.send?"[data-f=care-food]":".sh-done")||d).focus({preventScroll:true});
 }
 /* on the TV or laptop. The first time, one line says why she's small */
@@ -109,23 +126,28 @@ function says(t,ms){if(!den)return;den.say.textContent=t;den.say.classList.toggl
 const bounce=()=>{if(!den||reduce)return;den.cat.classList.remove("hop");void den.cat.offsetWidth;den.cat.classList.add("hop")};
 function pet(){setPose("talk",2200);says(pick(SAY.pet),4000);bounce();snd("pop");buzz([18,40,18,40,18])}
 function react(e){
-  if(!den||!e)return;setPose(e.pose||poseOf(e),e.up?4200:2600);says((e.by&&e.pid!==den.pid?e.by+(e.k==="care"?" took care of her. ":e.k==="train"?" trained her. ":e.k==="power"?" picked "+K.POWERS[e.id].name+". ":" stopped by. "):"")+(e.line||lineOf(e)),e.line?12000:0);bounce();
+  if(!den||!e)return;setPose(e.pose||poseOf(e),e.up?4200:2600);says((e.by&&e.pid!==den.pid?e.by+(e.k==="care"?" took care of her. ":e.k==="train"?" trained her. ":e.k==="power"?" picked "+K.POWERS[e.id].name+". ":e.k==="gift"?" opened today's gift. ":e.k==="box"?" gave her a box to guard. ":e.k==="open"?" opened the box. ":e.k==="visit"?" got the door. ":" stopped by. "):"")+(e.line||lineOf(e)),e.line?12000:0);bounce();
   if(e.k)snd(e.k==="poor"||e.k==="full"?"tick":e.k==="power"?"power":"pop");const g=e.k?gains(e):"";den.gain.textContent=g;den.gain.classList.remove("go");if(g){void den.gain.offsetWidth;den.gain.classList.add("go")}
 }
 function level(e){
   if(!den)return;const c=mk("div","sh-up");c.setAttribute("role","status");c.append(mk("b","",e.grew?"She grew!":"Level "+e.up),mk("span","",e.grew?e.grew:"3 treats for the party"));
   const p=Object.values(K.POWERS).find(x=>x.lv===e.up);if(p)c.append(mk("small","","New power to open: "+p.name));den.d.append(c);(A&&A.FX.moment||snd)("upgrade");buzz([40,60,40,60,120]);if(A&&A.FX.confetti&&!reduce&&e.grew)try{A.FX.confetti()}catch(x){}setTimeout(()=>c.classList.add("out"),2700);setTimeout(()=>c.remove(),3200);
 }
+/* a toy or a keepsake */
+function prize(e){
+  if(!den)return;const t=K.thing(e.toy),c=mk("div","sh-up"),i=mk("i","sh-prize",t.icon);c.setAttribute("role","status");i.setAttribute("aria-hidden","true");c.append(i,mk("b","",t.name),mk("span","","It's hers now"));den.d.append(c);(A&&A.FX.moment||snd)("upgrade");buzz([40,60,120]);setTimeout(()=>c.classList.add("out"),2700);setTimeout(()=>c.remove(),3200);
+}
+const cards=e=>{if(e.toy)prize(e);if(e.up)setTimeout(()=>level(e),e.toy?3300:0)};
 /* the numbers changed, here or on somebody's phone */
 function draw(){
   if(!den)return;if(den.home)V=view();const e=V.ev;
-  if(e&&e.i>heard){heard=e.i;if(drill&&drill.wait&&e.pid===den.pid&&e.k==="train")result(e);if(!drill){react(e);if(e.up)level(e)}else if(e.up&&e.pid===den.pid)level(e)}
-  const key=JSON.stringify([V,tab]);if(key===seen)return;seen=key;const st=K.stage(V.l),max=V.l>=K.MAX,[h,lv]=den.top.firstChild.children,purse=den.top.children[1];
+  if(e&&e.i>heard){heard=e.i;if(drill&&drill.wait&&e.pid===den.pid&&e.k==="train")result(e);if(!drill){react(e);cards(e)}else if(e.up&&e.pid===den.pid)level(e)}
+  const wait=waiting(V),key=JSON.stringify([V,tab,wait,left(V)]);if(key===seen)return;seen=key;const st=K.stage(V.l),max=V.l>=K.MAX,[h,lv]=den.top.firstChild.children,purse=den.top.children[1];
   h.textContent=st.name;lv.textContent="";const bar=mk("i","sh-bar"),f=mk("i");f.style.width=(max?100:V.x/K.need(V.l)*100)+"%";bar.append(f);lv.append(mk("b","","Level "+V.l),bar,mk("small","",max?"All grown up":V.x+" of "+K.need(V.l)+" XP"));
   purse.textContent="";const en=mk("span","sh-en");en.setAttribute("role","img");en.setAttribute("aria-label",V.e+" of "+K.ENERGY+" energy");for(let i=0;i<K.ENERGY;i++)en.append(mk("i",i<V.e?"on":"","⚡"));purse.append(mk("span","sh-tr",many(V.t,"treat")),en);
-  den.st.style.setProperty("--size",st.size);den.st.classList.toggle("queen",max);if(!den.send){if(!den.main.childElementCount)den.main.append(mk("p","sh-note","Everybody in the family raises the same Sahab. What you do on your phone, the TV sees."));return}
-  [...den.tabs.children].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.k===tab)));
-  const a=document.activeElement,was=a&&den.d.contains(a)?a.dataset.f:"",y=den.main.scrollTop;den.main.textContent="";({care,train,power:powers})[tab](den.main);den.main.scrollTop=y;
+  den.st.style.setProperty("--size",st.size);den.st.classList.toggle("queen",max);den.toy.textContent=V.w?K.thing(V.w).icon:"";if(!den.send){if(!den.main.childElementCount)den.main.append(mk("p","sh-note","Everybody in the family raises the same Sahab. What you do on your phone, the TV sees."));return}
+  [...den.tabs.children].forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.k===tab));if(b.dataset.k==="gift"){b.classList.toggle("new",!!wait);b.setAttribute("aria-label",wait?"Gifts, something to open":"Gifts")}});
+  const a=document.activeElement,was=a&&den.d.contains(a)?a.dataset.f:"",y=den.main.scrollTop;den.main.textContent="";({care,train,power:powers,gift:gifts})[tab](den.main);den.main.scrollTop=y;
   if(was&&a!==document.activeElement&&!drill){const b=den.d.querySelector(`[data-f="${was}"]`);if(b)b.focus({preventScroll:true})}
 }
 const act=(f,b,m)=>{b.dataset.f=f;b.onclick=()=>{buzz(20);den.send(m)};return b};
@@ -145,6 +167,18 @@ function powers(box){
   Object.entries(K.POWERS).forEach(([k,x])=>{const l=V.p[k]||0,c=K.COST[l],shut=V.l<x.lv,full=l>=K.COST.length,o=mk("article",shut?"shut":""),d=mk("div"),h=mk("p"),i=mk("i","sh-icon",POWER_ICON[k]),b=act("power-"+k,mk("button","sh-do",full?"Full power":shut?"Level "+x.lv:(l?"Upgrade: ":"Open: ")+many(c,"treat")),{do:"power",id:k});b.type="button";b.disabled=shut||full||V.t<c;i.setAttribute("aria-hidden","true");
     h.append(mk("b","",x.name+(l?" "+l:"")),mk("small","",x.say));d.append(h);o.append(i,d,b);box.append(o)});
   box.append(mk("p","sh-note","Her powers are for raising her. They don't change the other games, so everybody still starts even."));
+}
+
+const span=m=>m<60?m+" min":(m/60|0)+" h"+(m%60?" "+m%60+" min":"");
+function gifts(box){
+  const go=(f,t,m,off)=>{const b=act(f,mk("button","sh-do",t),m);b.type="button";b.disabled=!!off;return b},row=(...l)=>{const o=mk("article");o.append(...l);box.append(o);return o},words=(t,s)=>{const d=mk("div"),h=mk("p");h.append(mk("b","",t),mk("small","",s));d.append(h);return d};
+  V.v.forEach(v=>{const i=mk("i","sh-icon"),who=["coral","eden","ennis","essence"].includes(v.a);if(who){const f=mk("img");f.src=art("avatars/"+v.a+"/face-win.webp");f.alt="";i.classList.add("face");i.append(f)}else i.textContent=K.thing(v.id).icon;row(i,words("Somebody's at the airlock",v.n+" only"),go("visit-"+v.id,"Let them in",{do:"visit",id:v.id})).classList.add("rare")});
+  const d=words("Today's gift",V.gr?(V.g===7?"This is the big one.":"One a day for the whole family."):"Opened. The next one comes tomorrow."),w=mk("div","sh-week"),done=V.g-1;w.setAttribute("role","img");w.setAttribute("aria-label",(done||(V.gr?0:7))+" of 7 opened");
+  for(let i=1;i<=7;i++)w.append(mk("i",(i<V.g||!done&&!V.gr?"on":i===V.g&&V.gr?"now":"")+(i===7?" big":""),i===7?"🎁":String(i)));d.append(w,mk("small","","Missed a day? You keep your place."));row(d,go("gift",V.gr?"Open it":"Tomorrow",{do:"gift"},!V.gr));
+  if(V.c){const b=K.BOXES[V.c.k],m=left(V),x=words(b.name,m?"She's guarding it. Opens in "+span(m)+".":"It's ready.");x.append(Object.assign(meter(Math.round(100-m/(b.hours*60)*100),"Time"),{className:"sh-bar"}));row(x,go("box",m?"Locked":"Open it",{do:"open"},m>0))}
+  else{const o=row(words("Give her a box to guard","One at a time. The longer the wait, the better what's inside.")),r=mk("div","sh-two");o.classList.add("sh-nap");Object.entries(K.BOXES).forEach(([k,b])=>{const e=act("box-"+k,mk("button"),{do:"box",id:k});e.type="button";e.append(mk("b","",b.name),mk("small","",b.hours+(b.hours===1?" hour":" hours")));r.append(e)});o.append(r)}
+  const l=Object.keys(V.o),t=words("Her toys",l.length?"Pick one to put on her floor.":"Day 7 and the treasure chest have toys in them. Holidays and birthdays leave something rare."),s=mk("div","sh-shelfs");
+  l.forEach(id=>{const x=K.thing(id),b=act("toy-"+id,mk("button","",x.icon),{do:"toy",id});b.type="button";b.title=x.name;b.setAttribute("aria-label",x.name);b.setAttribute("aria-pressed",String(V.w===id));s.append(b)});if(l.length)t.append(s);if(l.length&&V.w)t.append(mk("small","","On her floor: "+K.thing(V.w).name));row(t);
 }
 
 /* ---------- training ---------- */
@@ -202,12 +236,13 @@ function keys(e){
 /* a game or its practice round needs the whole phone */
 function away(){if(den&&!den.home)den.d.close()}
 function phone(v,s,pid,send){
-  const old=v.querySelector(".sh-panel");if(old)old.remove();const x=s.sahab;
-  if(!x)return away();
+  const old=v.querySelector(".sh-panel"),x=s.sahab;
+  if(!x){if(old)old.remove();return away()}
   if(den&&!den.home){V=x;draw()}
   const box=mk("div","panel sh-panel"),i=mk("img"),t=mk("div"),w=Object.keys(K.NEEDS).filter(k=>x.n[k]<40).sort((a,b)=>x.n[a]-x.n[b])[0],e=x.ev;i.src=pose(w?"face-think":"face-idle");i.alt="";
-  t.append(mk("h3","","Sahab, level "+x.l),mk("p","sub",s.phase==="result"&&e&&e.k==="round"?"She got "+many(e.tr,"treat")+" out of that game.":w?SAY.low[w]:x.e?"She's ready to train.":"She's in a good mood. Nobody say it out loud."));
-  const b=btn("btn-felt","Take care of her",()=>show({v:x,pid,send}));box.append(i,t,b);v.append(box);
+  t.append(mk("h3","","Sahab, level "+x.l),mk("p","sub",s.phase==="result"&&e&&e.k==="round"?"She got "+many(e.tr,"treat")+" out of that game.":waiting(x)?{v:"Somebody came to see her.",g:"There's a gift to open.",b:"Her box is ready to open."}[x.v.length?"v":x.gr?"g":"b"]:w?SAY.low[w]:x.e?"She's ready to train.":"She's in a good mood. Nobody say it out loud."));
+  const b=btn("btn-felt","Take care of her",()=>show({v:x,pid,send}));box.append(i,t,b);if(old)old.replaceWith(box);else v.append(box);
 }
+setInterval(()=>{if(plate&&!den)cockpit()},60000);
 return {init(a){A=a;const b=document.getElementById("sahabBtn");if(b)b.onclick=open},open,tag,round,take,pub,phone,away,ready:()=>!!A,_:{load,keep,view,show,drill:()=>drill,den:()=>den}};
 })();

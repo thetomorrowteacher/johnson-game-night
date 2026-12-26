@@ -1840,7 +1840,7 @@ function onState(s){
     const PG=PLUG[s.game];
     if(PG&&PG.update&&inRound&&prev&&prev.game===s.game&&prev.round===s.round&&prev.phase===s.phase&&prev.epoch===s.epoch&&PG.update(s,prev))return;
     renderPlayer();
-  }
+  }else if(JSON.stringify(s.sahab)!==JSON.stringify(prev.sahab))paintCat();   // somebody took care of the cat; nothing else on the phone moved
 }
 function phoneScored(s){
   if(s.game==="flaugin"){const fib=s.fib||[];const am=fib.includes(P.pid);return s.outcome==="clowned"?(am||s.votedOut===P.pid):s.outcome==="escaped"?am:s.outcome==="stole"?s.votedOut===P.pid:!am}
@@ -1896,13 +1896,14 @@ function sendVote(){if(ch&&P.vote)ch.send({type:"broadcast",event:"vote",payload
 function sendPick(kind,o){if(ch&&P.state)ch.send({type:"broadcast",event:"pick",payload:{pid:P.pid,round:P.state.round,kind,option:o,r:P.state.voteRound}}).catch(()=>{})}
 function rosterName(s,pid){const r=(s.roster||[]).find(x=>x.pid===pid);return r?r.name:"Someone"}
 let lastPlayerKey="";
+function paintCat(){if(CAT&&P.state&&!P.closed)CAT.phone($("vPlayer"),P.state,P.pid,d=>ch.send({type:"broadcast",event:"sahab",payload:Object.assign({},d,{pid:P.pid})}).catch(()=>{}))}
 function renderPlayer(){
   saveBtn();if(!P||mode!=="player")return;
   renderPlayerInner();
   if(TOUR&&P.state&&!P.closed)TOUR.phone($("vPlayer"),P.state,P.name);
   if(UP&&P.state&&!P.closed)UP.phone($("vPlayer"),P.state,P.pid,d=>ch.send({type:"broadcast",event:"up",payload:{pid:P.pid,id:d.id}}).catch(()=>{}));
   if(GEAR&&P.state&&!P.closed)GEAR.phone($("vPlayer"),P.state,P.pid,d=>ch.send({type:"broadcast",event:"gear",payload:Object.assign({pid:P.pid},d)}).catch(()=>{}));
-  if(CAT&&P.state&&!P.closed)CAT.phone($("vPlayer"),P.state,P.pid,d=>ch.send({type:"broadcast",event:"sahab",payload:Object.assign({},d,{pid:P.pid})}).catch(()=>{}));
+  paintCat();
   if(P.state&&P.state.phase==="result"&&GAMES[P.state.game])$("vPlayer").append(ratingWidget(P.state.game,true));
   const s=P.state;const key=s?[s.phase,s.round,s.game,s.epoch].join("|"):(P.closed?"closed":"wait");
   if(key!==lastPlayerKey){lastPlayerKey=key;animIn($("vPlayer"))}

@@ -8,6 +8,7 @@
      GN_EDITION.off(true)   somebody asked for the normal look; it holds until the next edition
      GN_EDITION.count()     the countdown on the home screen: "6 days to New Year's Day", the nearest first, two at most
      GN_EDITION.coming()    whose birthday is on its way while a holiday has the ship ("coral"), or ""
+     GN_EDITION.visits()    who comes to see Sahab today: [{id, key, name, who}] (sahab.js)
      GN_EDITION.played()    the TV says so when a round ends: the family has played this edition. A birthday with a story counts once its party was played.
    An edition whose days went by without a single round on the TV isn't lost. It waits on the home screen as a "backstory", and one tap takes the ship
    back to it, until it has been played. That is kept in the family's save (GN_SAVE, drawer "editions"), so every TV and phone knows.
@@ -175,6 +176,13 @@ function dress(){
 }
 function off(v){asked="";if(back)return goBack(null);const e=due(new Date());write({off:v&&e?season(e):""});dress()}
 function follow(x){x=typeof x==="string"&&/^[a-z-]{0,24}$/.test(x)?x:"";if(led===x)return;led=x;dress()}
+/* who comes to see Sahab (sahab.js): every edition whose day it is, or the backstory the ship flew back to. Never one that is only on its way:
+   that would give a birthday away. key is once a year. A preview (?edition=) counts, so it can be tried */
+function visits(){
+  const d=new Date(),key=e=>e.id+"-"+(d.getFullYear()-(e.days&&(([a,b])=>a>b&&day(d)<=b)(span(e,d.getFullYear()))?1:0)),b=bday.on===stamp(d)?bday.who:[];
+  const l=asked?EDS.filter(e=>e.id===asked):EDS.filter(e=>e.who?b.includes(e.who):inDays(e,d));
+  return l.map(e=>({id:e.id,key:key(e),name:e.name,who:e.who||""})).concat(back&&now?[{id:now.id,key:back.key,name:now.name,who:now.who||""}]:[]).filter((v,i,a)=>a.findIndex(x=>x.key===v.key)===i);
+}
 const id=()=>now?now.id+(early(now)?"-soon":""):"";
 /* phones and small windows: one line at the top of the list of games */
 function home(){
@@ -206,5 +214,5 @@ const playing=()=>{const v=document.getElementById("vHome");return !v||v.hidden}
 function start(){dress();home();setTimeout(()=>greet(),1400);document.addEventListener("gn:aboard",()=>setTimeout(()=>greet(),1100));birthday();setInterval(()=>{birthday();if(!playing()){dress();greet()}},60000)}
 now=pick();worn=now?now.id+early(now)+today()+(back?"b":""):"";wear();
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
-return {id,count,coming,look:()=>now&&!early(now)?now.look:"",art,guest,trim,off,follow,played,film:p=>now&&now.film||p,_:{due,greet,EDS,birthday,missed}};
+return {id,count,coming,visits,look:()=>now&&!early(now)?now.look:"",art,guest,trim,off,follow,played,film:p=>now&&now.film||p,_:{due,greet,EDS,birthday,missed}};
 })();

@@ -155,7 +155,7 @@ function scene(shots,o){
   o=o||{};shots=shots.filter(Boolean);if(!shots.length||!A.H)return Promise.resolve();
   if(!o.room&&!o.recap&&G()&&!G().did.scare){const l=FE.scare(shots);if(l){shots=l;G().did.scare=1}}
   if(SH.ready)shots.forEach(s=>{if(s.who2||s.row||s.k==="scare")SH.ready(crew().map(p=>A.AV.norm(p.av,p.name)),s.k==="scare"?"surprise":s.feel||FEELING[s.mood])});
-  if(REC())REC().keep();o=Object.assign({bg:one("bg",BG.ship)},o);if(!o.recap)KP("scene",G(),shots,o);else if(A.FX.isOn())shots.forEach(s=>(s.say||[]).forEach(x=>{const u=spoken(lineId("recap",x));if(u)new Audio(u).preload="auto"}));
+  if(REC())REC().keep();o=Object.assign({bg:one("bg",BG.ship)},o);if(!o.recap)KP("scene",G(),shots,o);else if(A.FX.isOn())shots.forEach(s=>(s.say||[]).forEach(x=>{const u=spoken(lineId("recap",x));if(u)fetch(u).catch(()=>{})}));
   return new Promise(done=>{
     const box=draw(o),set=box.querySelector(".saga-set"),words=box.querySelector(".saga-box"),fx0=o.fx||(o.room?"":chan().id==="home"||o.place?"dust":chan().id);
     let i=-1,t=0,up=0,off=null,voice=null,over=false;const sides={};let nextSide=0;const h=A.H;
@@ -175,13 +175,13 @@ function scene(shots,o){
       box.classList.remove("hold");if(boo)held=false;let pup=null;
       /* a cut to somewhere else, in the middle of a scene */
       if(s.at){L.far.textContent="";backdrop(L.far,Object.assign({},s.at.game||s.at.room?{}:{bg:one("bg",BG.ship)},s.at))}if(o.recap)box.classList.toggle("dash",!!s.dash);
+      /* a recap has a narrator of its own: s.say is what they say, in one or more clips; the words on the screen can be others, and s.hold gives people time to read those */
+      const told=(s.say||[]).map(x=>spoken(lineId("recap",x))).filter(Boolean),src=s.clip||told.shift()||spoken(lineId(s.k==="say"?s.who:"narrator",s.text||s.title));
       /* the strings climb with the scene; the ship's song steps back to let them */
       if(o.song&&!boo)setHush(src&&A.FX.isOn()?.3:landed||s.k==="title"?.8:.5);else if(!o.room&&s.k==="title"){ST.under(null);setHush(.7)}   // a title belongs to the story's own song
       else if(!o.room&&!boo){ST.under(tone,s.feel);ST.level(landed?1:.15+.7*at);setHush(landed||["win","reveal","intro"].includes(s.cue)?.7:.42-.2*at,tone,s.feel)}
       if(landed){ST.hit(tone);if(FE.mode==="full")FILM.shake(L,1.3)}else if(shots[i-1]&&shots[i-1].k==="scare")ST.back();
       words.textContent="";words.className="saga-box "+s.k;ST.paint(box,s.fx||s.act||fx0);
-      /* a recap has a narrator of its own: s.say is what they say, in one or more clips; the words on the screen can be others, and s.hold gives people time to read those */
-      const told=(s.say||[]).map(x=>spoken(lineId("recap",x))).filter(Boolean),src=s.clip||told.shift()||spoken(lineId(s.k==="say"?s.who:"narrator",s.text||s.title));
       if(boo){
         set.textContent="";const f=face(s.who,false,0,"shock");f.classList.add("tight","pop");set.append(f);pup=FE.alive(f,{act:"surprise"});
         words.style.setProperty("--c",COLOR[s.who]);words.append(mk("p","",s.text==="…"?"(stares)":s.text));ST.play("sting");ms=1700;

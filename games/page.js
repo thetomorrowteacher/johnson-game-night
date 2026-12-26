@@ -125,7 +125,7 @@ function pub(){const x=X();if(!x)return null;const end=K.H.phase==="result";retu
 const hearts=(n,m)=>"\u2665".repeat(Math.max(0,n))+"\u2661".repeat(Math.max(0,m-Math.max(0,n)));
 function hud(){
   if(!ui||!ui.ink||!ui.ink.isConnected||!S)return;const r=S.R(),h=[S.hint(0),S.hint(1)];ui.stage.classList.toggle("one",r.shared);
-  [0,1].forEach(c=>{const s=ui.say[c],t=h[c]||"";if(s.t!==t){s.t=t;s.p.textContent=t;s.box.classList.toggle("on",!!t)}const n=S.ch.stories[S.story(c)].name;if(s.n!==n){s.n=n;s.w.textContent=n}});
+  [0,1].forEach(c=>{const s=ui.say[c],t=h[c]||"";if(s.t!==t){s.t=t;s.p.textContent=t;s.box.classList.toggle("on",!!t)}const n=r.shared?"":S.ch.stories[S.story(c)].name;if(s.n!==n){s.n=n;s.w.textContent=n}});
   const k=S.ink+"/"+S.inkMax;if(ui.k!==k){ui.k=k;ui.fill.style.width=S.ink/S.inkMax*100+"%";ui.bar.setAttribute("aria-label",S.ink+" of "+S.inkMax+" drops of ink");ui.bar.classList.toggle("low",S.ink<4)}
   if(ui.lv!==S.lives){ui.lv=S.lives;ui.lives.textContent=hearts(S.lives,S.max);ui.lives.setAttribute("aria-label",S.lives+" chances left")}const top=document.getElementById("tourHud");ui.lives.hidden=!!(top&&top.offsetParent);
   if(ui.w!==S.words){ui.w=S.words;ui.words.textContent=S.words+" words"}const pr=Math.round(S.room/(S.L.rooms.length-1)*100);if(ui.pr!==pr){ui.pr=pr;ui.prog.style.width=pr+"%"}

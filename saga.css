@@ -216,3 +216,14 @@ body:has(.saga-rec.on) .cine-skip{visibility:hidden}
 @keyframes sgBob{50%{transform:translateY(-1.4vh) rotate(1.2deg)}}@keyframes sgGlow{50%{opacity:.35}}@keyframes sgRoom{from{transform:scale(1.02)}to{transform:scale(1.12) translate(-1.5%,0)}}
 @keyframes sgAct{from{scale:1 1}to{scale:1.004 1.014}}
 @keyframes sgPhoto{from{transform:scale(1.02)}to{transform:scale(1.16)}}
+
+/* ---------- last time on (saga-recap.js) ----------
+   Older film: a little warm and washed out. Lines rush in from the edges when something hits; they turn slowly and never blink. */
+.saga-scene.recap .film-cam{filter:saturate(.72) sepia(.22) contrast(1.06)}
+.saga-dash{position:absolute;inset:-30%;opacity:0;transition:opacity .18s;pointer-events:none;background:repeating-conic-gradient(from 0deg at 50% 46%,rgba(255,244,214,.5) 0 .5deg,transparent .9deg 3.1deg,rgba(255,244,214,.28) 3.4deg 3.7deg,transparent 4deg 7.3deg);-webkit-mask:radial-gradient(ellipse at 50% 46%,transparent 24%,#000 62%);mask:radial-gradient(ellipse at 50% 46%,transparent 24%,#000 62%)}
+.saga-scene.recap.dash .saga-dash{opacity:1}
+.saga-bug{position:absolute;right:3vw;top:3vh;z-index:3;margin:0;padding:.7vh 1.4vw;font-family:var(--display);font-size:clamp(.95rem,2.5vh,1.7rem);line-height:1.1;color:#1a0f06;background:#ffc62e;transform:rotate(2deg)}
+.saga-scene.recap:has(.saga-box.title) .saga-bug{visibility:hidden}
+.saga-scene.recap .saga-box.cap p:not(.eyebrow){font-family:var(--display);font-weight:400;letter-spacing:.005em}
+@media (prefers-reduced-motion:no-preference){.saga-scene.recap.dash .saga-dash{animation:sgDash 14s linear infinite}@keyframes sgDash{to{transform:rotate(24deg)}}
+ .saga-scene.recap .saga-box.cap{animation:sgCut .22s cubic-bezier(.1,.8,.2,1) both}@keyframes sgCut{from{transform:translateY(3vh);opacity:0}}}

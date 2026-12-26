@@ -1,0 +1,34 @@
+/* The finish on everything flat: panels, buttons, cards and the card table, on the TV and on phones.
+   Loaded last, but written with low weight, so a game's own style for the same thing still wins. */
+/* panels catch a little light at the top */
+.panel,.tv-prompt,.join-card,.esc-card{background-image:linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,0) 84px)}
+.staged #vHost :is(.panel,.tv-prompt,.join-card,.esc-card){background-image:linear-gradient(rgba(255,255,255,.1),rgba(255,255,255,0) 70px)}
+/* buttons have a lit top edge and a thick bottom in their own colour, so they look like something to press */
+.btn-big,.btn-felt{box-shadow:inset 0 2px 0 rgba(255,255,255,.42),inset 0 -14px 18px -10px rgba(0,0,0,.22),0 4px 0 color-mix(in srgb,var(--sky) 42%,#000),0 9px 18px rgba(0,0,0,.32)}
+.btn-felt{box-shadow:inset 0 2px 0 rgba(255,255,255,.2),inset 0 -12px 16px -10px rgba(0,0,0,.4),0 3px 0 rgba(0,0,0,.5),0 7px 14px rgba(0,0,0,.25)}
+.btn-big:active,.btn-felt:active{box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 1px 0 rgba(0,0,0,.5)}
+/* the lobby and the title scenes: the painting is the first thing to see, with shade only behind the words */
+body:not(.staged) #world.painted::after{background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.3) 34%,rgba(0,0,0,.3) 70%,rgba(0,0,0,.45))}
+/* small words that sit straight on a painting get their own soft shade */
+.in-world :is(.sub,.eyebrow,.big-msg,.hot-name,h2,footer,.wave-ends,.your-turn){text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 10px rgba(0,0,0,.6)}
+.in-world :is(.panel,.tv-prompt,.join-card,.esc-card,.vote-grid,dialog,.secret,.role-card) :is(.sub,.eyebrow,.big-msg,.hot-name,h2){text-shadow:none}
+@media (min-width:900px){body.tv:not(.staged) #world.painted::after{background:linear-gradient(90deg,rgba(0,0,0,.3),rgba(0,0,0,.1) 55%,rgba(0,0,0,.06)),linear-gradient(rgba(0,0,0,.42),transparent 34%,transparent 74%,rgba(0,0,0,.36))}}
+.cine-world::after{background:radial-gradient(ellipse 60% 46% at 50% 55%,rgba(0,0,0,.5),rgba(0,0,0,.14) 78%),linear-gradient(rgba(0,0,0,.3),transparent 30% 70%,rgba(0,0,0,.35))}
+/* the card table: woven felt with a lamp over it, in a walnut rail */
+.spades-table{--rail:11px;width:calc(100% - 22px);isolation:isolate;background:none;box-shadow:0 22px 40px rgba(0,0,0,.45)}
+body.tv .spades-table{--rail:18px}
+.spades-table::before,.spades-table::after{content:"";position:absolute;border-radius:inherit}
+.spades-table::before{inset:calc(var(--rail)*-1);z-index:-2;background:linear-gradient(rgba(255,214,160,.42),rgba(0,0,0,0) 30%,rgba(0,0,0,.45)),url(worlds/ground/walnut.webp) center/cover;box-shadow:inset 0 0 0 2px #1c0d05,inset 0 3px 0 2px rgba(255,220,170,.35),0 .5em 0 #1c0d05}
+.spades-table::after{inset:0;z-index:-1;background:radial-gradient(ellipse 62% 58% at 50% 42%,rgba(255,240,190,.36),rgba(255,240,190,0) 72%),radial-gradient(ellipse at center,rgba(0,0,0,0) 56%,rgba(0,12,4,.6)),url(worlds/ground/felt.webp) center/cover;box-shadow:inset 0 5px 16px rgba(0,0,0,.75),0 0 0 2px #1c0d05}
+/* playing cards */
+.pc{background-image:linear-gradient(155deg,rgba(255,255,255,.9),rgba(255,255,255,0) 46%,rgba(120,90,40,.12));box-shadow:0 1px 0 #cfc4a6,0 3px 0 rgba(0,0,0,.4),0 7px 12px rgba(0,0,0,.28),inset 0 0 0 1.5px rgba(0,0,0,.14)}
+.pc.back,.books i{background:radial-gradient(circle at 50% 50%,#ffd98a 0 9%,transparent 10%),radial-gradient(circle at 50% 50%,transparent 0 17%,#ffd98a 18% 21%,transparent 22%),repeating-conic-gradient(from 45deg,#8d1420 0 25%,#b3202b 0 50%) 0 0/12px 12px;box-shadow:inset 0 0 0 4px #fff6e2,inset 0 0 0 5.5px #6d0c16,0 3px 0 rgba(0,0,0,.4),0 7px 12px rgba(0,0,0,.28)}
+.books i{box-shadow:inset 0 0 0 1.5px #fff6e2,0 1px 0 rgba(0,0,0,.4)}
+.pc.sel{box-shadow:0 0 0 3px var(--sky),0 12px 18px rgba(0,0,0,.45)}
+/* Stack's cards: a printed shine and a real edge */
+.uc{background-image:linear-gradient(150deg,rgba(255,255,255,.3),rgba(255,255,255,0) 42%,rgba(0,0,0,.2));box-shadow:0 1px 0 #d8d0bd,0 4px 0 rgba(0,0,0,.42),0 9px 14px rgba(0,0,0,.3),inset 0 0 0 3px #fffaee}
+/* The Smallest Heist: painted floor and brick walls */
+.hs-board{background:linear-gradient(rgba(6,16,10,.66),rgba(6,16,10,.78)),url(worlds/ground/yard.webp) center/26%}
+.hs-c{background:rgba(255,255,255,.035)}.hs-c.odd{background:rgba(0,0,0,.26)}
+.hs-c.lit{background:rgba(236,214,160,.92)}.hs-c.lit.odd{background:rgba(222,198,140,.92)}
+.hs-wall{background:linear-gradient(rgba(255,214,170,.28),rgba(60,14,0,.18)),url(worlds/ground/bluff.webp) center/130%;background-color:#7c3f22;background-blend-mode:normal,multiply;box-shadow:inset 0 0 0 2px #2d1409,inset 0 5px 0 rgba(255,255,255,.2),0 5px 8px rgba(0,0,0,.5)}

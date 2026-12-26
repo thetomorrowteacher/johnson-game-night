@@ -62,7 +62,7 @@ function make(){
     const gi=new Image();gi.onload=()=>{if(live1.face!==face)return;const p=keep(new T.Texture(gi));p.colorSpace=T.SRGBColorSpace;p.wrapS=p.wrapT=T.MirroredRepeatWrapping;p.repeat.set(.8,.8);p.anisotropy=8;p.needsUpdate=true;face.map=p;face.needsUpdate=true};gi.src="worlds/ground/"+(GROUND[id]||id)+".webp";
     L.solids.forEach(s=>{
       if(s.k==="belt"){
-        cube(world,s.w,1,3.6,live1.basic("#3a3a4e"),s.x+s.w/2,s.y-.5,0);const t=keep(canvasTex(64,32,g=>{g.fillStyle="#55556e";g.fillRect(0,0,64,32);g.fillStyle="#ffb84a";const d=s.v>0?1:-1;g.beginPath();[[32-d*10,3],[32+d*4,16],[32-d*10,29],[32-d*2,29],[32+d*12,16],[32-d*2,3]].forEach((q,i)=>g[i?"lineTo":"moveTo"](...q));g.fill()}));t.wrapS=T.RepeatWrapping;t.repeat.x=s.w/1.6;
+        cube(world,s.w,1,3.6,live1.basic("#3a3a4e"),s.x+s.w/2,s.y-.56,0);const t=keep(canvasTex(64,32,g=>{g.fillStyle="#55556e";g.fillRect(0,0,64,32);g.fillStyle="#ffb84a";const d=s.v>0?1:-1;g.beginPath();[[32-d*10,3],[32+d*4,16],[32-d*10,29],[32-d*2,29],[32+d*12,16],[32-d*2,3]].forEach((q,i)=>g[i?"lineTo":"moveTo"](...q));g.fill()}));t.wrapS=T.RepeatWrapping;t.repeat.x=s.w/1.6;
         const m=keep(new T.MeshBasicMaterial({map:t}));plane(world,s.w,.8,m,s.x+s.w/2,s.y-.42,1.83);cube(world,s.w,.1,3.7,live1.basic("#ffd98a"),s.x+s.w/2,s.y-.05,0);live2.belts.push([t,s]);
       }else block(s,s.ice?"#f2fcff":W.top,s.ice?tint(W.face,"#bfeaff",.45):W.face,s.ice?"#8fe6ff":W.edge);
     });
@@ -144,9 +144,9 @@ function make(){
   /* Dot's moving pictures are frames side by side. Each plane shows one frame, or the whole picture when f is null. They are all drawn
      facing right (-r) and facing left (-l), so nobody in the family is ever mirrored.
        walk 6 (walk, walk-l) · run 6 · jump 5: take off, going up, coming down, ready to land, landed
-       stop 3: braking, settling, standing · dash 5: two of the dash, then slide down, sliding, up again
+       stop 3: braking, settling, standing · special 3: wind up, the move, after · dash 5: two of the dash, then slide down, sliding, up again
        hit 4: knocked back, down, getting up, and the step in the middle of a turn · use 4: platform, shield, slam, bounce (the four powers) */
-  const CELL=2.3,FEET=.05,FRAMES={run:6,jump:5,stop:3,dash:5,hit:4,use:4,walk:6},USE={build:0,shield:1,smash:2,ball:3};
+  const CELL=2.3,FEET=.05,FRAMES={run:6,jump:5,stop:3,dash:5,hit:4,use:4,walk:6,special:3},USE={build:0,shield:1,smash:2,ball:3};
   /* what a member of the family looks like right now: [picture, frame]. q keeps the small clocks: how long since the last turn, stop, dash, knock and power */
   function act(q,p,S,dt,run,air,fly){
     const way=p.face<0?"-l":"-r",st=p.st,go=!!p.in&&!!p.on&&Math.abs(p.in.x)>.15,sp=Math.abs(p.vx),dash=p.smash>0&&!p.slam,c=q.c||(q.c={face:p.face,turn:9,stop:9,slide:9,hit:9,up:9,st,skin:p.skin,top:0});
@@ -155,7 +155,7 @@ function make(){
     if(c.dash&&!dash&&!air)c.slide=0;c.dash=dash;
     if(st==="bub"&&c.st!=="bub"||p.skin<c.skin)c.hit=0;if(st==="on"&&c.st==="bub")c.up=0;c.st=st;c.skin=p.skin;
     if(run&&go){c.top=Math.max(sp,c.top*.96);c.stop=9}else if(!air&&!go&&c.top>2.6&&c.stop>8){c.stop=0;c.top=0}
-    if(p.show>0)return ["surge",null];
+    if(p.show>0)return ["special"+way,p.show>.72?0:p.show>.16?1:2];
     if(st==="bub")return c.hit<.45?["hit"+way,0]:["shock",null];
     if(dash)return ["dash"+way,p.smash>.24?0:1];
     if(p.slam&&air)return ["use"+way,2];
@@ -199,20 +199,23 @@ function make(){
   const WEAR=Object.fromEntries(Object.keys(SHOW.WEAR).map(k=>{const g=grp(cat);g.visible=false;return [k,{g,tick:SHOW.WEAR[k](showKit,g)}]}));
   const deckG=grp(scene);cube(deckG,1,.22,2.600,"#2a2348",0,-.14,0);cube(deckG,1,.08,.06,glow("#43e0ff"),0,-.1,1.320);cube(deckG,1,.08,.06,glow("#c06aff"),0,-.24,1.320);
   const zz=plane(cat,1.400,.7,text("Z z z",2,1,"#ffffff"),.7,1.500,.1);
+  const FORM={big:"big",magnet:"magnet",lives:"nine",copy:"copycat"};
   function drawCat(S){
     const c=S.cat,pad=c.mode==="pad"&&c.set&&!c.nap,moving=Math.abs(c.x-(cat.lx||0))>.004;cat.lx=c.x;
     /* running and jumping, right or left, as Dot drew them */
     const quick=c.mode==="board"&&c.go||moving&&(c.mode==="fetch"||S.on().some(p=>Math.abs(p.vx)>4)&&c.mode==="follow"),dy=c.y-(cat.ly==null?c.y:cat.ly),way=c.face<0?"-l":"-r";cat.ly=c.y;cat.air=c.deck?0:Math.abs(dy)>.03?.12:Math.max(0,(cat.air||0)-1/60);
     /* a short stop after a run, and a step to turn round */
     const dt=1/60;if(c.face!==cat.face){cat.face=c.face;cat.tn=moving?.14:0}cat.tn=Math.max(0,(cat.tn||0)-dt);if(quick&&!c.deck)cat.st=.4;else if(moving)cat.st=Math.min(cat.st||0,.4);else cat.st=Math.max(0,(cat.st||0)-dt);
-    const m=c.nap&&c.set?"nap":cat.air>0&&moving?"jump"+way:cat.tn>0?"hit"+way:quick?(c.mode==="fetch"?"dash":"run")+way:moving?c.face<0?"walk-l":"walk":c.spring>0?"win":cat.st>0&&!pad||c.face<0&&!pad?"stop"+way:"idle",p=pic("sahab",m),
-      n=FRAMES[m.split("-")[0]]||1,cell=n>1&&m.slice(0,4)!=="walk",h=cell?CELL:m==="nap"?.75:1.150;
+    /* standing still in a form, she is Dot's drawing of that form. On the move she runs as always, with the form's colour and kit on */
+    const still=c.form&&FORM[c.form]&&!moving&&!pad&&!c.nap&&!(cat.air>0)&&pic("sahab","form-"+FORM[c.form]+way),posed=!!(still&&still.ok);
+    const m=c.nap&&c.set?"nap":posed?"form-"+FORM[c.form]+way:cat.air>0&&moving?"jump"+way:cat.tn>0?"hit"+way:quick?(c.mode==="fetch"?"dash":"run")+way:moving?c.face<0?"walk-l":"walk":c.spring>0?"win":cat.st>0&&!pad||c.face<0&&!pad?"stop"+way:"idle",p=pic("sahab",m),
+      n=FRAMES[m.split("-")[0]]||1,cell=n>1&&m.slice(0,4)!=="walk",h=cell?CELL:m==="nap"?.75:posed?1.3:1.150;
     if(p.ok){if(catP.material.map!==p.tex){catP.material.map=p.tex;catP.material.needsUpdate=true}
       frame(catP,n===1?null:n===5?dy>0?1:2:n===4?3:n===3?cat.st>.26?0:cat.st>.12?1:2:m.startsWith("dash")?Math.floor(Math.abs(c.x)*.7)%2:Math.floor(c.deck?S.t*9:Math.abs(c.x)*(cell?1.9:2.2))%6,n,p.asp/n);cat.h=h;cat.n=n;cat.cell=cell;cat.asp=p.asp}
     coil.visible=pad;coil.scale.y=pad?(c.spring>0?1.900:1+Math.sin(S.t*6)*.05):1;zz.visible=!!(c.nap&&c.set);zz.position.y=1.300+Math.sin(S.t*2)*.12;
     /* one of that cat's forms: the line round Sahab takes its colour, and what goes with it appears */
     const F=c.form?MV.form(c.form):null,want=F?(c.form==="big"?2.35:1.2):1;cat.k=mix(cat.k||1,want,Math.min(1,.12));catP.material.userData.u.band.value.set(F?F.c:"#ffffff");
-    Object.keys(WEAR).forEach(k=>{WEAR[k].g.visible=c.form===k&&!c.nap});if(WEAR[c.form])WEAR[c.form].tick(S.t,(cat.h||1.150)*(c.form==="big"?.5:.8));cat.scale.setScalar(cat.k);
+    Object.keys(WEAR).forEach(k=>{WEAR[k].g.visible=c.form===k&&!c.nap&&!posed});if(WEAR[c.form])WEAR[c.form].tick(S.t,(cat.h||1.150)*(c.form==="big"?.5:.8));cat.scale.setScalar(cat.k);
     const lift=pad?.76*coil.scale.y:0,H1=cat.h||1.15;catP.scale.set(H1*(cat.asp||1)/(cat.n||1),H1,1);catP.position.set(0,H1/2+lift-(cat.cell?H1*FEET:0),c.deck?-.9:.12);cat.position.set(c.x+(c.deck?c.deck.w*.36:0),c.y,.1);
     deckG.visible=!!c.deck;if(c.deck){deckG.position.set(c.x,c.y,0);deckG.scale.x=c.deck.w}
     /* Copycat: two more of the same cat, running along */
@@ -256,8 +259,8 @@ function make(){
     return m=>e.forEach(o=>{const t=performance.now()/1000;o.x.visible=m==="out";o.p.visible=m!=="out";o.p.position.x=m==="dizzy"?Math.cos(t*7+o.k)*.12*s:-.05*s;o.p.position.y=m==="dizzy"?Math.sin(t*7+o.k)*.14*s:0;o.b.rotation.z=m==="mad"?o.k*.5:m==="dizzy"?-o.k*.35:o.k*.16;o.b.position.y=(m==="mad"?.27:.4)*s});
   }
   const kit={G,put,cube,grp,glow,root:null,A:null,face:null};
-  /* ten bosses as Dot drew them: waiting, attacking and beaten. [how tall, in the game's metres, how much of the 512 canvas the waiting drawing fills] */
-  const DRAWN={clamp:[3,309],feedback:[4.1,429],conch:[3.4,392],frost:[3.5,345],claws:[2.8,281],macaw:[3.4,396],skillet:[3.1,383],cyclone:[4.1,459],lag:[3.9,410],mane:[3.7,325]};
+  /* eleven bosses as Dot drew them: waiting, attacking and beaten. [how tall, in the game's metres, how much of the 512 canvas the waiting drawing fills] */
+  const DRAWN={clamp:[3,309],feedback:[4.1,429],conch:[3.4,392],frost:[3.5,345],claws:[2.8,281],macaw:[3.4,396],skillet:[3.1,383],cyclone:[4.1,459],lag:[3.9,410],mane:[3.7,325],danfo:[3.9,418]};
   const ATTACK=["charge","waves","low","high","roll","heat","pull","gust","dive","slam","rain","digup"];
   function drawnBoss(g,lean,ID,A){
     const [tall,px]=DRAWN[ID],size=tall*512/px,p=artOf("boss-"+ID,3),q=drawn(lean,p,0,size,22/512),cable=ID==="clamp"?cube(g,.14,1,.14,"#2a2440",0,0,-.1):null;let aside=0;

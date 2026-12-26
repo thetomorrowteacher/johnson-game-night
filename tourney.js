@@ -24,20 +24,20 @@ const STAY={3:15,5:12,7:9};
 const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 const FAMILY=["ennis","coral","essence","eden"];
 /* What kind of night each game is, so two alike never sit next to each other. */
-const KIND={flaugin:"talk",copycat:"talk",glitch:"talk",agenda:"talk",mafia:"talk",taboo:"word",wave:"word",rules:"word",ladder:"word",floor:"word",sort:"word",court:"talk",heist:"big",rush:"big",chairs:"word",spades:"table",uno:"table",chess:"table",escape:"big",dnd:"big",buckets:"big",runback:"big",racer:"big",ride:"big"};
+const KIND={flaugin:"talk",copycat:"talk",glitch:"talk",agenda:"talk",mafia:"talk",taboo:"word",wave:"word",rules:"word",ladder:"word",floor:"word",sort:"word",court:"talk",heist:"big",rush:"big",lawn:"big",chairs:"word",spades:"table",rent:"table",uno:"table",chess:"table",escape:"big",dnd:"big",buckets:"big",runback:"big",brawl:"big",page:"big",racer:"big",ride:"big"};
 /* the long ones: one per trip, two on the longest */
-const LONG=["dnd","escape","spades","mafia"];
+const LONG=["dnd","escape","spades","mafia","rent"];
 /* A stop is one sitting, so games that can run all night get a shorter setting. */
 const SET={flaugin:{study:12,turn:0,timer:45},copycat:{study:12,turn:20,timer:45},glitch:{study:20,ask:15,timer:45},agenda:{study:20,turn:20,timer:60},rules:{timer:240},
-  taboo:{laps:1},wave:{laps:1},floor:{duels:8},ladder:{count:3},spades:{to:200},mafia:{day:75},escape:{time:600},chess:{mode:"live",mins:6},buckets:{worlds:2,word:"CAT"}};
+  taboo:{laps:1},wave:{laps:1},floor:{duels:8},ladder:{count:3},spades:{to:200},rent:{rounds:6},mafia:{day:75},escape:{time:600},chess:{mode:"live",mins:6},buckets:{worlds:2,word:"CAT"}};
 /* and a level can't make a stop longer than this */
-const CAP={escape:{time:600},spades:{to:200},chess:{mins:6},buckets:{worlds:3},taboo:{laps:1,turn:60},wave:{laps:1},rules:{timer:240},ladder:{count:4,time:240},uno:{start:7},agenda:{timer:75}};
+const CAP={escape:{time:600},spades:{to:200},rent:{most:8},chess:{mins:6},buckets:{worlds:3},taboo:{laps:1,turn:60},wave:{laps:1},rules:{timer:240},ladder:{count:4,time:240},uno:{start:7},agenda:{timer:75}};
 const el=(...a)=>A.el(...a);
 const T=()=>A.H&&A.H.tour||null;
 const on=()=>!!T()&&!T().done;
 const G=id=>A.GAMES[id];
 let gl;function has3d(){if(gl==null){try{const c=document.createElement("canvas");gl=!!(c.getContext("webgl2")||c.getContext("webgl"))}catch(e){gl=false}}return gl}
-const NEEDS3D=["buckets","runback","racer"];
+const NEEDS3D=["buckets","runback","brawl","page","racer"];
 /* a game that the story hasn't reached yet stays out of a season trip (saga.js); free play has them all */
 const hid=g=>!!(G(g)&&G(g).story&&!(window.GN_SAGA&&GN_SAGA.found(g)));
 const fits=(g,n,story)=>!!G(g)&&!((story==null?on()&&T().season:story)&&hid(g))&&G(g).min<=n&&(has3d()||!NEEDS3D.includes(g));
@@ -129,7 +129,7 @@ function settle(){
   if(won===true)r.cleared=(r.cleared||0)+1;
   if(r.ch)LV().lose(r.ch,HANDS[H.game]());
   if(SV()&&H.level)SV().played(H.game,H.level.id,won);
-  const best=top>0?H.roster.filter(p=>gain(p.pid)===top).map(p=>p.pid):[],ranked=UP()?UP().earn(won,best,TW()?TW().xp():1):[];if(GR())GR().round({won,top:best,up:ranked||[]});r.from=Object.assign({},H.scores);
+  const best=top>0?H.roster.filter(p=>gain(p.pid)===top).map(p=>p.pid):[],ranked=UP()?UP().earn(won,best,TW()?TW().xp():1):[];if(GR())GR().round({won,top:best,up:ranked||[]});if(window.GN_SAHAB&&GN_SAHAB.ready())GN_SAHAB.round({won});r.from=Object.assign({},H.scores);
   const t=T();if(!t||t.done||H.game!==t.plan[t.i]||t.stop!=="play")return;
   if(won===false){t.stop=r.hearts>0?"retry":"out";if(t.stop==="out"&&r.cleared)finishStop(true);return}
   if(!stayed(t)&&(won===true?r.hearts>0:r.ch&&!LV().out(r.ch).length)){t.stop="more";return}

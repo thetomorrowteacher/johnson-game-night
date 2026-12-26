@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1c1a3a">
+<title>Get Off My Lawn | Johnson Family Game Night</title>
+<meta name="description" content="Practice Get Off My Lawn by yourself. No room, no PIN, one screen.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="story.css?v=202612312800">
+<link rel="stylesheet" href="games/lawn.css?v=202612312800">
+<style>
+:root{--display:"Bowlby One","Arial Black",Impact,sans-serif;--sky:#ffd23a;--r:16px}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}body{background:linear-gradient(#3a3a78,#1a1638) fixed #1a1638;color:#fff;font:600 1.05rem/1.45 Figtree,system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+h1,h2{font-family:var(--display);font-weight:400;line-height:1.05;margin:0}h1{font-size:clamp(2.5rem,10.5vw,4.6rem);color:#ffd23a;text-shadow:0 5px 0 #15130e}h2{font-size:1.4rem;margin:26px 0 10px}
+p{margin:.5em 0;text-wrap:pretty;max-width:62ch}a{color:#ffd23a}
+button{cursor:pointer;font:inherit;border:0;color:#fff;touch-action:manipulation}button:focus-visible,a:focus-visible{outline:4px solid #35f0ff;outline-offset:3px}
+.go{display:block;width:100%;min-height:64px;margin:16px 0 8px;padding:14px 18px;border-radius:18px;background:#ffd23a;color:#241038;font:400 1.35rem/1.1 var(--display);box-shadow:0 6px 0 #15130e}.go.alt{background:none;color:#fff;box-shadow:inset 0 0 0 3px #fff;font:800 1.05rem/1.2 Figtree,sans-serif}
+.pick{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.pick button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:56px;padding:10px 12px;border-radius:14px;text-align:left;background:#40407e;box-shadow:inset 0 0 0 2px rgba(255,255,255,.2)}.pick b{font:400 1.05rem/1.15 var(--display)}.pick small{font-size:.92rem;line-height:1.3;color:#e2e0fa}
+.pick button[aria-pressed=true]{background:#ffd23a;color:#241038}.pick button[aria-pressed=true] small{color:#4a2a10}
+#who button{flex-direction:row;align-items:center;gap:10px}#who .av{width:48px;height:52px}
+.keys{display:none}@media (hover:hover) and (pointer:fine){.keys{display:block}.thumbs{display:none}}kbd{display:inline-block;min-width:1.7em;padding:1px 7px;border-radius:6px;background:#fff;color:#241038;font:800 .95em/1.4 Figtree,sans-serif;text-align:center}
+#exit{position:fixed;z-index:60;top:max(8px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));min-height:40px;padding:6px 16px;border-radius:99px;background:rgba(10,8,30,.78);font-weight:800;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body data-game="lawn">
+<main id="menu">
+  <h1>Get Off My Lawn</h1>
+  <p>The whole street is sleepwalking, and they all want to turn off your porch light. Stand in the yard, grow something loud, and wake them up. This is practice for one. For the whole family, open Get Off My Lawn on the TV and use your phones.</p>
+  <button class="go" id="start">Step outside</button>
+  <h2 id="wh">Who are you?</h2><div class="pick" id="who" role="group" aria-labelledby="wh"></div>
+  <h2 id="ah">Whose yard?</h2><div class="pick" id="where" role="group" aria-labelledby="ah"></div>
+  <h2 id="qh">Questions?</h2><div class="pick" id="quiz" role="group" aria-labelledby="qh"></div>
+  <h2 id="th">What about?</h2><div class="pick" id="topic" role="group" aria-labelledby="th"></div>
+  <h2 id="fh">How deep are they sleeping?</h2><div class="pick" id="feel" role="group" aria-labelledby="fh"></div>
+  <h2>The controls</h2>
+  <p class="keys">Drag to look around. <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or the arrows walk. Click a Nodder to throw your slipper, or press <kbd>Space</kbd> for the closest one. <kbd>1</kbd> to <kbd>5</kbd> pick a plant, then click the grass. <kbd>Q</kbd> opens a question. <kbd>M</kbd> is the map.</p>
+  <p class="thumbs">Drag to look around. The round pad walks. Tap a Nodder to throw your slipper. Pick a plant at the bottom, then tap the grass. The question button gets you juice.</p>
+  <p><a href="./">Back to Game Night</a></p>
+</main>
+<main id="end" hidden>
+  <h1 id="endT" tabindex="-1"></h1><p id="endP"></p>
+  <button class="go" id="again">Run that back</button><button class="go alt" id="next">Next yard</button><button class="go alt" id="back">Change something</button>
+</main>
+<div id="yard" hidden></div><button id="exit" hidden>Leave</button>
+<script src="fx.js?v=202612312400"></script>
+<script src="haptics.js?v=202612312400"></script>
+<script src="sfx.js?v=202612312800"></script>
+<script src="editions.js?v=202612312500"></script>
+<script src="avatars.js?v=202612311300"></script>
+<script src="games/floor-trivia.js?v=202612311300"></script>
+<script src="games/floor.js?v=202612312800"></script>
+<script src="games/lawn-stages.js?v=202612312800"></script>
+<script src="games/lawn-sim.js?v=202612312800"></script>
+<script src="games/lawn-art.js?v=202612312800"></script>
+<script src="games/lawn3d.js?v=202612312800"></script>
+<script src="games/lawn-seat.js?v=202612312800"></script>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id),AV=GN_AV,FX=GN_FX,LW=GN_LAWN,SIM=GN_LAWNSIM,SEAT=GN_LAWNSEAT,KEY="flaudjer:lw:pick";
+let c={who:"ennis",yard:"block",quiz:"on",topic:"mix",feel:"easy"};try{Object.assign(c,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+if(!AV.LIST.some(a=>a.id===c.who))c.who=AV.LIST[0].id;if(!LW.LIST.some(s=>s.id===c.yard))c.yard="block";
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(c))}catch(e){}};
+function el(t,a,...k){const e=document.createElement(t);for(const q in a||{}){if(q==="text")e.textContent=a[q];else if(q.startsWith("on"))e[q]=a[q];else e.setAttribute(q,a[q])}k.forEach(x=>x&&e.append(x));return e}
+function group(id,list,key){$(id).replaceChildren(...list.map(([v,t,s,pic])=>{const tx=el("span",null,el("b",{text:t}),s?el("small",{text:s}):null);[...tx.children].forEach(x=>x.style.display="block");const b=el("button",{type:"button","aria-pressed":String(c[key]===v),onclick:()=>{c[key]=v;save();[...$(id).children].forEach(x=>x.setAttribute("aria-pressed",String(x===b)));FX.play("pop");$("th").hidden=$("topic").hidden=c.quiz==="off"}},pic||null,tx);return b}))}
+group("who",AV.LIST.map(a=>[a.id,a.name,"",AV.el(a.id,"idle")]),"who");
+group("where",LW.LIST.map(s=>[s.id,s.name,s.where]),"yard");
+group("quiz",[["on","On","Right answers give juice. So do the glowing drops."],["off","Off","Only the drops, and more of them."]],"quiz");
+group("topic",SEAT.TOPICS,"topic");
+group("feel",[["easy","Drowsy","They wake up quick."],["normal","Sleepy","A fair fight."],["hard","Out cold","Good luck by yourself."]],"feel");$("th").hidden=$("topic").hidden=c.quiz==="off";
+const BUZZ={right:[20,30,40],wrong:[70],throw:12,plant:[14,20,14],grab:16,nap:[90,50,140],light:[160,60,160],call:[60,40,60],no:40,tap:8},SND={right:"accept",wrong:"reject",throw:"swoosh",plant:"pop",grab:"record",nap:"ouch",light:"slam",call:"whistle",no:"reject",tap:"tap"};
+const fx=k=>{if(BUZZ[k])FX.vibrate(BUZZ[k]);if(SND[k])FX.play(SND[k])};
+let S=null,seat=null,raf=0,last=0,post=0,endAt=0,call=null,busy=false,tT=0;
+let lock=null;function awake(){if(navigator.wakeLock&&!lock)navigator.wakeLock.request("screen").then(l=>{lock=l;l.addEventListener("release",()=>{lock=null})}).catch(()=>{})}
+async function start(){
+  if(busy)return;busy=true;FX.unlock();awake();const a=AV.LIST.find(q=>q.id===c.who),av=AV.norm(a.id,a.name);$("menu").hidden=$("end").hidden=true;$("yard").hidden=$("exit").hidden=false;scrollTo(0,0);
+  S=SIM.make({order:["me"],stage:c.yard,chances:3,quiz:c.quiz!=="off",feel:c.feel,kit:{},crew:{}});const ask=SEAT.quizzer(c.topic);call=null;endAt=0;
+  seat=SEAT.seat({post:m=>SEAT.hear(S,"me",JSON.parse(JSON.stringify(m))),fx,skin:a.skin,color:AV.color(av),quiz:c.quiz!=="off",topic:c.topic,most:3,flat:new URLSearchParams(location.search).has("map"),callQ:()=>call});$("yard").append(seat.box);
+  await seat.open();seat.load(c.yard,[{av,name:a.name,color:AV.color(av)}],0);S.ask=ask;busy=false;seat.start();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);window.__lawn={get S(){return S},seat,step,news};
+}
+function step(dt){S.step(dt);S.ev.splice(0).forEach(([k,a,b,x,d,e])=>{const v=seat.view;
+  if(k==="yawn"){const q=c.quiz!=="off"?S.ask():null;call=q?{id:a,p:q.p,big:q.big,o:q.o,a:q.a}:{id:a}}
+  else if(k==="called"){call=null;seat.say(a?"EVERYBODY'S UP!":"The garden's still asleep",1800);FX.play(a?"solve":"reject")}
+  else if(k==="cat"){seat.say("Sahab said NOT TODAY!",1900);FX.play("boing")}
+  else if(k==="crowd"){seat.say("A whole crowd on one side!",1900);FX.play("whistle")}
+  else if(k==="warn"){seat.tip(a,3200);FX.play("tick")}
+  else if(k==="woke"){const t=performance.now();if(t-tT>150){tT=t;FX.play("popb")}}
+  else if(k==="wave"||k==="boss")FX.play(k==="boss"?"drum":"whoosh");
+  else if(k==="fire"){if(v){v.fire(a);v.shake(.4)}FX.play("whoosh")}
+  else if(k==="splat"&&v)v.burst(b,a,["#ff9a2e","#ffd870"],12,2.6,.5);
+  else if(k==="spray"&&v){for(let i=0;i<3;i++)v.burst(Math.floor(a/8),a%8+1+i,["#8fe0ff","#fff"],6,2,.6)}
+  else if(k==="bass"&&v)v.burst(Math.floor(a/8),a%8+.5,["#ff5ab0","#ffe04a"],8,3.4,.3);
+  else if(k==="got"&&v)v.pop("+"+b,d,x,"#ffd23a",.9);
+  else if(k==="twist"&&a==="bus"&&v)v.shake(.7);
+})}
+const news=()=>seat.news(SIM.read(JSON.parse(JSON.stringify(S.snap()))),S.mine("me"),0);
+function loop(now){raf=requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1000);last=now;if(document.hidden)return;step(dt);if(now-post>110){post=now;news()}if(S.done||S.over){if(!endAt)endAt=now+2600;else if(now>endAt)finish()}}
+function off(){cancelAnimationFrame(raf);if(seat)seat.close();seat=null;$("yard").hidden=$("exit").hidden=true;$("yard").textContent=""}
+function finish(){const won=S.done&&!S.over,u=S.d.ppl.me;off();$("end").hidden=false;$("endT").textContent=won?"The light's still on!":"The porch went dark";$("endP").textContent="You woke up "+u.woke+(u.woke===1?" neighbor":" neighbors")+(c.quiz!=="off"?" and got "+u.right+" of "+u.asked+" questions right":"")+" at "+LW.get(c.yard).name+".";FX.play(won?"win":"lose");$("endT").focus()}
+$("start").onclick=$("again").onclick=start;$("next").onclick=()=>{const l=LW.LIST.map(s=>s.id);c.yard=l[(l.indexOf(c.yard)+1)%l.length];save();group("where",LW.LIST.map(s=>[s.id,s.name,s.where]),"yard");start()};$("back").onclick=()=>{$("end").hidden=true;$("menu").hidden=false};
+$("exit").onclick=()=>{off();$("menu").hidden=false};document.addEventListener("visibilitychange",()=>{if(!document.hidden&&seat)awake()});
+})();
+</script>
+</body>
+</html>

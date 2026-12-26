@@ -132,6 +132,8 @@ const SUITES={
     k:"x...x...x...x...",s:"....x.......x...",h:"..x...x...x...x.",x:["cow","x..x..x..x..x.x."]},
   sort:{bpm:108.1,root:48,scale:MINOR,prog:[0,5,3,6],motif:[[0,0,3],[3,2,3],[6,4,2],[8,7,4],[12,4,4]],lead:"vibes",chord:"strings",bass:"808",swing:.05,air:"hum",spark:"chime",
     k:"x.....x.x.......",s:"....x.......x...",h:"x.x.x.x.x.x.x.x.",x:["tick8","x...x...x...x..."]},
+  lawn:{bpm:88,root:50,scale:MINOR,prog:[0,5,3,4],motif:[[0,0,1],[2,2,1],[3,4,2],[6,3,1],[8,2,2],[12,4,1],[14,0,2]],lead:"clav",chord:"keys",bass:"upright",swing:.2,air:"night",spark:"chime",
+    k:"x..x....x.x.....",s:"....x.......x...",h:"x.xxx.x.x.xxx.x.",x:["bongo","..x...x...x...x."]},
   court:{bpm:77.1,root:43,scale:MINOR,prog:[0,3,4,0],motif:[[0,0,3],[3,4,3],[6,3,2],[8,2,4],[12,0,4]],lead:"brass",chord:"trem",bass:"upright",swing:.12,air:"hum",spark:"gong",
     k:"x.......x..x....",s:"....x.......x...",h:"x.x.x.x.x.x.x.x.",x:["tom","x.......x.x....."]},
   heist:{bpm:92,root:48,scale:MINOR,prog:[0,0,3,4],motif:[[0,0,1],[2,2,1],[4,3,1],[6,4,2],[10,3,1],[12,2,3]],lead:"clav",chord:"stab",bass:"upright",swing:.16,air:"night",spark:"creak",

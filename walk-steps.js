@@ -121,6 +121,13 @@ ride:[
   {t:"Zap the bugs",s:"Put the circle on a bug, then tap before it reaches the couch.",seq:{rows:[["tile",["👾"]]],go:["👾"],set:[{"👾":"💥"}]},ok:"Zapped."},
   {t:"Do what the TV says",s:"Lean, hands up, look down: do it with your phone, all together. Half the couch has to move or it costs a chance.",seq:{rows:[["card",["LEAN LEFT!"]],["pick",["Lean left","Lean right"]]],go:["Lean left"]},ok:"The whole couch made it.",no:"The other left."}
 ],
+lawn:[
+  {t:"Look around and walk",s:"Your phone is your eyes. In the yard, drag to look, and use the round pad to walk. Try sliding over to the street.",slide:{ends:["Porch","Street"],to:80,look:"run"},ok:"There they are. Don't wave."},
+  {t:"Get some juice",s:"Juice grows everything. Tap the question button and answer right, or walk up and tap the glowing drops.",seq:{rows:[["big",["? Get juice"]],["pick",["Memphis","Nashville","Knoxville"]]],go:["? Get juice","Memphis"]},ok:"+50 juice. (Beale Street is in Memphis.)",no:"Open the question first. Which city has Beale Street?"},
+  {t:"Grow something loud",s:"Pick a plant at the bottom, then tap a square in the yard. Put poppers near the porch, so they have room to work.",seq:{rows:[["card",[["Okra Popper","100 juice"],["Collard Wall","50 juice"]]],["tile",["Square by the porch"]]],go:[["Okra Popper","Collard Wall"],"Square by the porch"]},ok:"It's growing. It already has an attitude.",no:"Pick the plant first, then the square."},
+  {t:"Throw your slipper",s:"Tap a Nodder, or hit Throw for the closest one. Enough hits and they wake up, say sorry and go home.",seq:{rows:[["big",["Throw"]]],go:["Throw","Throw"]},ok:"“My bad!” And they're gone."},
+  {t:"Answer the Wake-up Call",s:"The Big Yawn puts the whole garden to sleep. Everybody gets the same question, and half of you have to get it right.",seq:{rows:[["pick",["Mars","A sandwich","Tuesday"]]],go:["Mars"]},ok:"EVERYBODY'S UP!",no:"Which one is a planet?"}
+],
 court:[
   {t:"Two sides and a jury",s:"Somebody did something silly. If you're on a side, pick an exhibit on your phone, show it, and argue it out loud.",seq:{rows:[["pick",["The spoon","A blurry photo","One sock"]],["big",["Show it to the court"]]],go:[["The spoon","A blurry photo","One sock"],"Show it to the court"]},ok:"Now sell it!",no:"Pick an exhibit first, then show it."},
   {t:"Sounds made up? Object",s:"Some exhibits are shaky. If the other side's story sounds made up, hit it. Be sure: a wrong one costs the judge's patience.",seq:{rows:[["card",["“The goat saw it.”"]],["bad",["OBJECTION!"]]],go:["OBJECTION!"]},ok:"Thrown out!",no:"Hit the red button."},

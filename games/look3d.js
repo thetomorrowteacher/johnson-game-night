@@ -67,7 +67,7 @@ return function(T,R,o){
     float m=smoothstep(r,r*.965,a);if(m>0.){vec3 s=(d-o)/r;float cr=gnF(s*2.6+o*5.);float lit=mix(1.9,(.55+cr*.75)*(.72+.5*dot(s,normalize(vec3(-.5,.7,0.)))),night);col=mix(col,c*lit,m);}return col;}
   void main(){
 #include <clipping_planes_fragment>
-    vec3 d=normalize(vD);float y=d.y;vec3 col=y>.42?mix(cB,cA,clamp((y-.42)/.5,0.,1.)):y>.06?mix(cC,cB,(y-.06)/.36):mix(cF,cC,smoothstep(0.,.06,y));
+    vec3 d=normalize(vD);float y=d.y;vec3 col=y>.42?mix(cB,cA,clamp((y-.42)/.5,0.,1.)):y>.1?mix(cC,cB,(y-.1)/.32):mix(mix(cF,cSun,pow(max(dot(d,dOrb),0.),7.)*.5),cC,smoothstep(0.,.1,y));
     float night=uK.x;
     if(uK.y>0.){vec3 q=floor(d*190.);float s=gnH(q);vec3 f=fract(d*190.)-.5;float tw=.6+.4*sin(uTime*2.+s*400.);col+=vec3(.9,.95,1.)*smoothstep(1.-uK.y,1.,s)*smoothstep(.42,.0,length(f))*3.*tw*smoothstep(.02,.3,y);
       float n=gnF(d*3.2+2.)*gnF(d*6.+9.);col+=mix(cC,cB,.4)*n*.55*smoothstep(0.,.4,y);}

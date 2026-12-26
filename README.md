@@ -178,6 +178,21 @@ Everybody carries one thing for each kind of game: action (Run It Back), puzzles
 - Saved on the TV in the drawer `gear` (`save.js`). Pictures are Dot's: `tools/gear-art.py` makes `gear/*.webp`. Never flip or redraw them.
 - `node tools/run-check.js <stage> 1,2,4 - gear` plays Run It Back with tools in every hand. Leave off `gear` to compare.
 
+## Raising Sahab (sahab.js, sahab-sim.js)
+
+Sahab the cat fell asleep on the time engine and woke up small. The family raises her again, together. Open her room by tapping her on the cockpit's dash ("Raise Sahab"), from the home screen on a phone-sized window, or from the lobby. In a room, every phone gets a "Take care of her" card in the lobby and after a round. Sahab is a girl: she and her, everywhere.
+
+- **One Sahab for the family.** She lives on the TV in the drawer `sahab` (`save.js`). Phones send what they do (the `sahab` broadcast, `GN_SAHAB.take`) and get her back in the public state (`pub`). A phone that isn't in a room only visits.
+- **Care**: belly, fun and coat. They sink slowly and never hurt her. When she's in a good mood she learns faster.
+- **Train**: Catch the Dot (paws), Don't Knock It Over (poise), Copy the Cat (wits). Each takes 1 of her 5 energy, which comes back 1 every 20 minutes and 1 after every family game. Stopping early gives it back.
+- **Levels and powers**: 20 levels, six looks from Pocket Sahab to Queen of the Banneker, six powers that open with treats. A power only helps with raising her. Nothing here changes another game, nothing is sold, and she can't get sick, leave or lose a level.
+- **When everybody leaves** she naps and learns, or looks for treats, for up to 8 hours.
+- **Gifts** (her fourth tab): one gift a day for the whole family, by the TV's own date, and every seventh is a big one with a toy. A missed day doesn't start the count again. One box at a time to guard, for 1, 4 or 12 hours; a longer wait holds more, and a box that's ready waits. The minutes left come from the TV, so a phone's clock doesn't matter.
+- **Visits**: on the days of a holiday edition or a birthday, somebody docks with a rare keepsake, once a year each (`GN_EDITION.visits()`). A missed edition that is played as a backstory brings its visitor too. A birthday that is only on its way never shows here, so no date is given away. New editions work by themselves; give them a keepsake in `KEEPSAKES`. Try one with `?edition=christmas` or `?edition=birthday-coral`, but not on the family's own TV: it counts as the real visit.
+- Family games feed it too: `GN_SAHAB.round({won})` after every round, called in `tourney.js`.
+- A game, or the practice before one, closes her room on the phones (`GN_SAHAB.away`).
+- The rules are all in `sahab-sim.js`. `node tools/sahab-check.js` plays months of them for four kinds of families and prints how fast she grows. Run it after any change to the numbers.
+
 ## Season mode: a tournament is an episode
 
 `saga.js` (`GN_SAGA`) puts a story over a trip: cold open, decisions, time trips, side quests, reality splits, an ending and credits. Free play never uses it. `tourney.js` calls `begin`, `between` and `finale` and waits for their promises.

@@ -126,7 +126,7 @@ function build(){
   box.innerHTML=`${SHELL}<div class="cpit-badge">${TT}</div><div class="cpit-year"><div><time></time><span aria-hidden="true"><small>Year</small><b></b></span></div><p class="cpit-count"></p></div><img class="cpit-logo" src="logo.png" alt="Adventures with the Johnsons">
 <div class="cpit-msgs"></div>
 <div class="cpit-hud" aria-live="polite"><p class="cpit-eye"></p><h1 class="cpit-name"></h1><p class="cpit-place"></p><p class="cpit-desc"></p><p class="cpit-seats"></p></div>
-<div class="cpit-sahab" aria-hidden="true"><img src="${GN_EDITION.art("cockpit/sahab-loaf.webp")}" alt=""></div>
+<button class="cpit-sahab" type="button"><img src="${GN_EDITION.art("cockpit/sahab-loaf.webp")}" alt=""><span class="cpit-cat">Raise Sahab</span></button>
 <div class="cpit-orb" aria-hidden="true"><i></i><i></i><i></i><b></b></div><p class="cpit-say" aria-live="off"></p>
 ${seat("ennis","l in")}${seat("coral","r in")}${seat("essence","l out")}${seat("eden","r out")}
 <div class="cpit-desk"><div class="cpit-ways" role="group" aria-label="How do you want to play?"><button class="way story" type="button"><b>Story Mode</b><span></span></button><button class="way free" type="button"><b>Free Play</b><span>Pick any game and just play.</span></button></div><div class="cpit-reel"><button class="cpit-arrow" type="button" aria-label="Previous game">‹</button><div class="cpit-strip" role="listbox" aria-label="Games"></div><button class="cpit-arrow" type="button" aria-label="Next game">›</button></div>
@@ -139,6 +139,7 @@ ${seat("ennis","l in")}${seat("coral","r in")}${seat("essence","l out")}${seat("
   list.forEach((d,i)=>{const b=mk("button","cpit-card"+(d.sim?" sim":""));b.type="button";b.setAttribute("role","option");b.innerHTML=`<img src="tiles/${d.id}.jpg" alt="" decoding="async"><span></span>`;b.lastChild.textContent=d.name;b.onclick=()=>i===at?launch():choose(i,true);ui.reel.append(b)});
   const [p,n]=box.querySelectorAll(".cpit-arrow");p.onclick=()=>choose(at-1,true);n.onclick=()=>choose(at+1,true);
   ui.go.onclick=()=>launch();ui.one.onclick=()=>launch(true);
+  {const c=ui.cat.parentNode;if(window.GN_SAHAB){c.onclick=()=>GN_SAHAB.open();GN_SAHAB.tag(c)}else c.disabled=true}
   {const [s,f]=box.querySelectorAll(".way");s.onclick=()=>HOME().story();f.onclick=()=>HOME().set("free",true)}
   {const b=mk("button","free-only");b.type="button";b.textContent="Story or free play";b.onclick=()=>HOME().set("",true);$(".cpit-links",box).append(b)}
   [["tripBtn","3, 5 or 7 in a row"],["goJoin","Join with a PIN"],["boardBtn","Leaderboard"],["cupBtn","Long tournament"],["vaultBtn","Legacy Vault"],["leagueBtn","How it started"]].forEach(([id,s])=>{const o=document.getElementById(id);if(!o)return;const b=mk("button",id==="tripBtn"?"trip-link free-only":id==="leagueBtn"?"ways-only":"");b.type="button";b.textContent=s;b.onclick=()=>o.click();$(".cpit-links",box).append(b)});
@@ -201,7 +202,7 @@ function layout(){
 }
 function view(id){screen=id;layout();run(playing||!document.body.classList.contains("in-world"));still()}
 new MutationObserver(()=>{if(screen)run(playing||!document.body.classList.contains("in-world"))}).observe(document.body,{attributes:true,attributeFilter:["class"]});
-function sync(){if(!box||!wide())return;if(HOME())$(".way.story span",box).textContent=HOME().line();const m=[...document.querySelectorAll("#vHome .resume")];ui.msgs.querySelectorAll(".resume").forEach(e=>{if(m.length)e.remove()});m.forEach(e=>ui.msgs.append(e));
+function sync(){if(!box||!wide())return;if(window.GN_SAHAB)GN_SAHAB.tag(ui.cat.parentNode);if(HOME())$(".way.story span",box).textContent=HOME().line();const m=[...document.querySelectorAll("#vHome .resume")];ui.msgs.querySelectorAll(".resume").forEach(e=>{if(m.length)e.remove()});m.forEach(e=>ui.msgs.append(e));
   const n=document.getElementById("homeNote"),o=$(".cpit-note",ui.msgs);if(o)o.remove();if(n&&n.textContent)ui.msgs.append(mk("p","resume cpit-note",n.textContent))}
 /* ---------- the title film: intro/adventures.mp4, drawn by tools/intro ---------- */
 const FILM="intro/adventures.mp4?v=2",SAID=[[.9,6.2,"In a universe right next door to ours… one family never, ever, misses game night."],[36.1,39.2,"Strap in, y'all. And somebody hold the cat."]];

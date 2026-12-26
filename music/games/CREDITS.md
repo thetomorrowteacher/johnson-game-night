@@ -42,7 +42,7 @@ Twenty more were made on December 24, 2026 and cut the same way. Two takes of ea
 | Destination vote | Choosing where the ship goes next | `decision-*` |
 | End credits | The credits of an episode | `credits-main` |
 | The Static | The Chair's room, and the endings that belong to the Static | `static-*` |
-| The Chair | The last boss fight; it grows with every round | `showdown-*` |
+| The Chair | The last boss fight; it grows with every round. Same Page uses it too | `showdown-*` |
 | Loud bosses | The Feedback, The Switchboard, The Yes Men, The Old Argument | `loud-*` |
 | Quiet bosses | The Long Hallway, Lullaby, The House That Won't Let Go | `lull-*` |
 | Order in the Court | Order in the Court | `court-*` |

@@ -344,14 +344,14 @@ async function wrongTurn(o){
 /* ---------- which game comes next ----------
    The last thing the family chose opens the doors: two worlds that follow from it, and one other way out. On the night a new game first shows up, it's one of them.
    Then they pick one of three ways in. Each is a level of that game, and each sends the story down its own branch when they come back (saga-ways.js). */
-const FITS={h:["taboo","wave","spades","copycat","dnd","sort","rush","chairs"],n:["runback","racer","buckets","floor","mafia","dnd","rush","heist"],b:["glitch","rules","ladder","chess","escape","sort","chairs","court"],k:["agenda","flaugin","spades","uno","mafia","racer","court","heist"]};
+const FITS={h:["taboo","wave","spades","copycat","dnd","sort","rush","chairs"],n:["runback","racer","buckets","floor","mafia","dnd","rush","heist"],b:["page","glitch","rules","ladder","chess","escape","sort","chairs","court"],k:["agenda","flaugin","spades","uno","mafia","racer","court","heist"]};
 /* what the family chose last decides which doors there are */
 const cause=()=>{const l=G().picks.filter(p=>p.tr&&FITS[p.tr]);return l[l.length-1]||null};
 const LONG=["dnd","escape","spades","mafia"],SIDE={h:"the ones with heart",n:"the ones with nerve",b:"the thinkers",k:"the hustlers"};
 let gl;const has3d=()=>{if(gl==null)try{gl=!!document.createElement("canvas").getContext("webgl2")}catch(e){gl=false}return gl};
 function doors(i){
   const t=T(),n=Math.max(2,A.phones().length),used=t.plan.slice(0,i);
-  const ok=x=>opened(x)&&TK.PLACE[x]&&A.GAMES[x].min<=n&&!used.includes(x)&&!(["buckets","runback","racer"].includes(x)&&!has3d())&&!(LONG.includes(x)&&used.some(u=>LONG.includes(u))&&t.n<7)&&!(i===0&&LONG.includes(x));
+  const ok=x=>opened(x)&&TK.PLACE[x]&&A.GAMES[x].min<=n&&!used.includes(x)&&!(["buckets","runback","page","racer"].includes(x)&&!has3d())&&!(LONG.includes(x)&&used.some(u=>LONG.includes(u))&&t.n<7)&&!(i===0&&LONG.includes(x));
   const all=A.shuffle(Object.keys(A.GAMES).filter(ok)),was=A.store.get("tour:seen",[]).slice(-8),fresh=x=>(was.includes(x)&&x!==t.plan[i]?1:0);
   const by=(a,b)=>fresh(a)-fresh(b),k=(cause()||{tr:lead()}).tr;
   const nw=NEW(G().n,"game").map(x=>x[2]).find(x=>A.GAMES[x]&&TK.PLACE[x]&&A.GAMES[x].min<=n&&!used.includes(x));if(nw)find(nw);

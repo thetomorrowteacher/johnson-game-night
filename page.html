@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#241a4a">
+<title>Same Page | Johnson Family Game Night</title>
+<meta name="description" content="Practice Same Page with a computer partner. No room, no PIN, one screen.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="story.css?v=202612312600">
+<link rel="stylesheet" href="games/page.css?v=202612312700">
+<style>
+:root{--display:"Bowlby One","Arial Black",Impact,sans-serif;--sky:#ffd23a;--r:16px}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}body{background:linear-gradient(#2a2160,#0c0a1e) fixed #0c0a1e;color:#fff;font:600 1.05rem/1.45 Figtree,system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+h1,h2{font-family:var(--display);font-weight:400;line-height:1.05;margin:0}h1{font-size:clamp(2.6rem,11vw,4.6rem);color:#ffd23a;text-shadow:0 5px 0 #d8282f}h2{font-size:1.4rem;margin:26px 0 10px}
+p{margin:.5em 0;text-wrap:pretty;max-width:62ch}a{color:#ffd23a}.quiet{color:#dccbf0}
+button{cursor:pointer;font:inherit;border:0;color:#fff;touch-action:manipulation}button:focus-visible,a:focus-visible{outline:4px solid #35f0ff;outline-offset:3px}
+.go{display:block;width:100%;min-height:64px;margin:16px 0 8px;padding:14px 18px;border-radius:18px;background:#ffd23a;color:#241038;font:400 1.35rem/1.1 var(--display);box-shadow:0 6px 0 #a5701a}.go.alt{background:none;color:#fff;box-shadow:inset 0 0 0 3px #fff;font:800 1.05rem/1.2 inherit}
+.pick{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.pick button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:56px;padding:10px 12px;border-radius:14px;text-align:left;background:#3a1f66;box-shadow:inset 0 0 0 2px rgba(255,255,255,.16)}.pick :is(b,small){display:block}.pick b{font:400 1.05rem/1.15 var(--display)}.pick small{font-size:.92rem;line-height:1.3;color:#e6d8f6}
+.pick button[aria-pressed=true]{background:#ffd23a;color:#241038}.pick button[aria-pressed=true] small{color:#4a2a10}
+#who button{flex-direction:row;align-items:center;gap:10px}#who .av{width:48px;height:52px}
+#yours{margin:12px 0 0;padding:12px 16px;border-radius:14px;background:rgba(0,0,0,.35)}#yours p{margin:.2em 0}
+.keys{display:none}@media (hover:hover) and (pointer:fine){.keys{display:block}.thumbs{display:none}}kbd{display:inline-block;min-width:1.7em;padding:1px 7px;border-radius:6px;background:#fff;color:#241038;font:800 .95em/1.4 Figtree,sans-serif;text-align:center}
+#exit{position:fixed;z-index:60;top:max(10px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));min-height:44px;padding:8px 18px;border-radius:99px;background:rgba(7,4,20,.78);font-weight:800;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}
+[hidden]{display:none!important}
+/* the book and the pad share one screen here */
+#ring .rpg-stage.sp{position:fixed;inset:0;height:100%;min-height:0;display:flex;flex-direction:column;padding:0;gap:0;background:#0c0a14;color:#fff}#ring .rpg-foot{display:none}#ring .sp-top{top:max(8px,env(safe-area-inset-top))}
+#pad .rb-pad{background:none;pointer-events:none}#pad .rb-pad button,#pad .rb-zone{pointer-events:auto}#pad .rb-top,#pad .sp-eye{display:none}#pad .rb-zone{background:none}
+body:not(.touch) #pad .rb-pad :is(.rb-zone,.rb-btns){display:none}body:not(.touch) #pad .sp-map{position:fixed;right:16px;top:90px;width:230px}
+#keys{position:fixed;z-index:30;left:0;right:0;bottom:120px;text-align:center;pointer-events:none;font-weight:800}#keys span{padding:7px 16px;border-radius:99px;background:rgba(7,4,20,.8)}body.touch #keys{display:none}
+body.touch #ring .sp-top{padding:5px 12px 7px;gap:4px 8px}body.touch #ring .sp-ink{flex-basis:100px}body.touch #ring .rb-lives{font-size:1.1rem}body.touch #ring .sp-top small{display:none}body.touch #ring .sp-note{top:62px;max-width:46%;padding:6px 12px}body.touch #ring .sp-note b{font-size:1rem}
+@media (orientation:portrait){body.touch #ring .rpg-stage.sp{bottom:auto;height:58%}body.touch #pad .rb-pad{top:58%;background:linear-gradient(#1c1450,#080418);grid-template:minmax(0,1fr)/1fr 1.15fr}body.touch #pad :is(.rb-zone,.rb-btns){grid-row:1}body.touch #pad .sp-map{position:fixed;left:12px;right:12px;bottom:calc(42% + 8px);opacity:.95}body.touch #pad .sp-btns{padding-bottom:10px;max-height:none}body.touch #pad .sp-zone{padding-bottom:5vh}
+  body.touch #ring .sp-say{bottom:8px}body.touch #ring .sp-say span{display:none}body.touch #ring .sp-say b{font-size:1rem;padding:5px 10px 8px}}
+@media (orientation:landscape){body.touch #pad .sp-pad{grid-template:minmax(0,1fr)/1fr 1.1fr}body.touch #pad :is(.rb-zone,.rb-btns){grid-row:1!important}body.touch #pad .sp-btns{height:46vh;padding-bottom:6px;width:min(100%,300px);justify-self:end}body.touch #pad .sp-btns button{opacity:.78}body.touch #ring .sp-say{bottom:auto;top:56px}body.touch #ring .sp-say b{font-size:1rem;padding:5px 12px}body.touch #ring .sp-say span{display:none}body.touch #ring .sp-note{top:110px}body.touch #pad .sp-map{position:fixed;left:50%;transform:translateX(-50%);bottom:8px;width:220px}}
+</style>
+</head>
+<body data-game="page">
+<main id="menu">
+  <h1>Same Page</h1>
+  <p>Two stories got stuck together. You're in one, your computer partner's in the other, and neither of you can finish alone. This is practice. For the whole family, open Same Page on the TV and use your phones.</p>
+  <button class="go" id="start">Open the book</button>
+  <h2 id="ah">Which chapter?</h2><div class="pick" id="where" role="group" aria-labelledby="ah"></div>
+  <h2 id="wh">Who are you?</h2><div class="pick" id="who" role="group" aria-labelledby="wh"></div>
+  <h2 id="fh">Which page?</h2><div class="pick" id="side" role="group" aria-labelledby="fh"></div>
+  <h2 id="th">How tough?</h2><div class="pick" id="tough" role="group" aria-labelledby="th"></div>
+  <h2>The controls</h2>
+  <p class="keys">Arrow keys or <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move. <kbd>Space</kbd> jumps, and again in the air for that page's trick. <kbd>J</kbd> is Power.</p>
+  <p class="thumbs">Your left thumb slides to move. Your right thumb has Jump and Power. Tap Jump again in the air for that page's trick. Turn your phone sideways to see the pages side by side.</p>
+  <p id="err" role="alert" hidden></p>
+  <p><a href="./">Back to Game Night</a></p>
+</main>
+<main id="end" hidden>
+  <h1 id="endT" tabindex="-1"></h1><p id="endP"></p>
+  <button class="go" id="next">Next chapter</button><button class="go alt" id="again">Read that one again</button><button class="go alt" id="back">Change something</button>
+</main>
+<div id="ring" hidden></div><div id="pad" hidden></div><p id="keys" hidden><span>Arrows move &nbsp; Space jump &nbsp; J power</span></p>
+<button id="exit" hidden>Leave</button>
+<script src="fx.js?v=202612312400"></script>
+<script src="haptics.js?v=202612312400"></script>
+<script src="sfx.js?v=202612312700"></script>
+<script src="editions.js?v=202612312500"></script>
+<script src="avatars.js?v=202612311300"></script>
+<script src="games/page-sim.js?v=202612312700"></script>
+<script src="games/page-chapters.js?v=202612312700"></script>
+<script src="games/page-cpu.js?v=202612312700"></script>
+<script src="games/page-worlds.js?v=202612312700"></script>
+<script src="games/page3d.js?v=202612312700"></script>
+<script>
+/* the TV and the phone are the same page here, so the line between them is a function call */
+window.GN_LINK=(function(){let tv=null,ph=null;return {can:true,host:(send,on)=>{tv=on;return {signal(){},drop(){},up:()=>true,post(p,t){if(ph)ph(t);return true},stop(){}}},phone:(send,on)=>{ph=on;return {start(){},signal(){},up:true,post(t){if(tv)tv("me",t);return true},stop(){ph=null}}}}})();
+</script>
+<script src="games/page.js?v=202612312700"></script>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id),AV=GN_AV,FX=GN_FX,CH=GN_PAGES,G=GN_PLUGINS.page,KEY="flaudjer:page:pick";
+let c={who:"ennis",ch:"rain",side:"0",tough:"chill"};try{Object.assign(c,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+if(!AV.LIST.some(a=>a.id===c.who))c.who="ennis";c.ch=CH.get(c.ch).id;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(c))}catch(e){}};try{localStorage.setItem("flaudjer:page:eye","0")}catch(e){}
+if(matchMedia("(hover:none),(pointer:coarse)").matches)document.body.classList.add("touch");addEventListener("touchstart",()=>document.body.classList.add("touch"),{passive:true,once:true});
+function el(tag,attrs,...kids){const e=document.createElement(tag);if(attrs)for(const k in attrs){const v=attrs[k];if(v==null)continue;if(k==="class")e.className=v;else if(k==="text")e.textContent=v;else if(k.startsWith("on"))e[k]=v;else e.setAttribute(k,v)}kids.forEach(k=>k!=null&&e.append(k));return e}
+/* the little that games/page.js needs from the big app (app.js, CORE) */
+const H={game:"page",code:"SOLO",round:0,phase:"menu",roster:[],scores:{},ext:null,level:null},P={pid:"me",state:null};
+const me=()=>H.roster[0],K={H,P,el,FX,nameOf:()=>me().name,rosterName:()=>me().name,avOf:()=>me(),phones:()=>H.roster,pic:(p,m,k)=>AV.el(me().av,m,k,me().name),cfg:()=>({tough:c.tough,ch:c.ch}),
+  api:async()=>({round:H.round+1}),shuffle:a=>a.slice(),act(){},tell(){},addScores(){},CINE:{playing:()=>false},Music:{sync(){const p=G.score("play");song(p==="peak"?"peak":"main")}},
+  cue(k){if(k==="win")song("win");return 1},broadcast(){sync()},renderHost(){if(H.phase==="play"){$("ring").textContent="";G.renderHost($("ring"),el("div"))}},setPhase(p){H.phase=p;if(p==="result")finish();else{sync();K.renderHost()}}};
+function sync(){if(H.phase!=="play")return;P.state={game:"page",phase:H.phase,round:H.round,ext:G.pub()};if(!G.live($("pad"),P.state)){$("pad").textContent="";G.renderPlayer($("pad"),P.state)}}
+G.init(K);
+/* the song, from the same files the TV uses */
+const LOOP={main:41.162,peak:41.14},au=new Audio();let part="";au.preload="none";au.volume=.32;
+function song(p){if(part===p||!p&&!part)return;part=p;if(!p||!FX.isOn()){au.pause();return}au.src="music/games/showdown-"+p+".mp3?v=2";au.currentTime=0;au.play().catch(()=>{})}
+au.addEventListener("timeupdate",()=>{if(LOOP[part]&&au.currentTime>LOOP[part])au.currentTime-=LOOP[part]});au.addEventListener("ended",()=>{if(LOOP[part]){au.currentTime=0;au.play().catch(()=>{})}});
+let lock=null;function awake(){if(navigator.wakeLock&&!lock)navigator.wakeLock.request("screen").then(l=>{lock=l;l.addEventListener("release",()=>{lock=null})}).catch(()=>{})}
+function group(id,list,key){$(id).replaceChildren(...list.map(([v,t,s,pic])=>{const tx=el("span",null,el("b",{text:t}),s?el("small",{text:s}):null);const b=el("button",{type:"button","aria-pressed":String(c[key]===v),onclick:()=>{c[key]=v;save();[...$(id).children].forEach(x=>x.setAttribute("aria-pressed",String(x===b)));FX.play("pop");if(key==="ch")sides()}},...(pic?[pic,tx]:tx.childNodes));return b}))}
+const sides=()=>group("side",CH.get(c.ch).stories.map((s,i)=>[String(i),s.name,CH.get(c.ch).hand[i].name+" and "+GN_PAGE.AIR[CH.get(c.ch).air[i]].name.toLowerCase()]),"side");
+group("who",AV.LIST.map(a=>[a.id,a.name,null,AV.el(a.id,"idle")]),"who");
+const chapters=()=>group("where",CH.LIST.map((s,i)=>[s.id,(i+1)+". "+s.name,s.say]),"ch");chapters();sides();
+group("tough",[["chill","Chill","More ink, and The Editor takes its time."],["regular","Regular","Every fall counts."]],"tough");
+let busy=false;
+async function start(){
+  if(busy)return;busy=true;$("err").hidden=true;FX.unlock();awake();song("main");
+  H.roster=[{pid:"me",name:AV.LIST.find(a=>a.id===c.who).name,av:c.who}];H.level={set:{ch:c.ch}};H.phase="crew";await G.deal(["me"]);if(c.side==="1")G.onAct({pid:"me",type:"crew",swap:1});
+  $("menu").hidden=$("end").hidden=true;$("ring").hidden=$("pad").hidden=$("exit").hidden=$("keys").hidden=false;scrollTo(0,0);busy=false;setTimeout(()=>{$("keys").hidden=true},9000);K.setPhase("play");
+}
+function off(){song("");["ring","pad","exit","keys"].forEach(i=>{$(i).hidden=true});$("ring").textContent=$("pad").textContent=""}
+function finish(){const x=H.ext,ch=CH.get(x.chap);off();$("end").hidden=false;$("endT").textContent=x.clear?"That's our story":x.lives<=0?"Out of ink":"To be continued";
+  $("endP").textContent=x.clear?ch.end+" You picked up "+x.words+" words.":"You made it to page "+(x.room+1)+" of "+ch.rooms.length+".";$("next").hidden=!x.clear||ch.d>=CH.LIST.length-1;if(!x.clear)FX.play("lose");$("endT").focus()}
+$("start").onclick=start;$("again").onclick=start;$("next").onclick=()=>{c.ch=CH.LIST[Math.min(CH.LIST.length-1,CH.get(c.ch).d+1)].id;save();chapters();sides();start()};$("back").onclick=()=>{$("end").hidden=true;$("menu").hidden=false};
+$("exit").onclick=()=>{H.phase="menu";H.ext=null;off();$("menu").hidden=false};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)au.pause();else if(part&&!$("ring").hidden){au.play().catch(()=>{});awake()}});
+})();
+</script>
+</body>
+</html>

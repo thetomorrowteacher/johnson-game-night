@@ -111,6 +111,13 @@ runback:[
   {t:"Your special move",s:"This one is all yours. It fills up while you play, faster when you help. When it says Ready, tap it and watch the TV.",seq:{rows:[["power",[["Special move","Ready!"]]]],go:["Special move"]},ok:"That's you!"},
   {t:"In a bubble? Shout",s:"If you get hit, you float in a bubble until somebody touches it. If everybody is in a bubble at once, that costs a chance.",seq:{rows:[["bad",["Pop your teammate"]]],go:["Pop your teammate"]},ok:"They're back."}
 ],
+page:[
+  {t:"Slide your thumb to move",s:"Find yourself on the TV. Your crew has one half, the other crew has the other half.",slide:{ends:["◀","▶"],to:92,look:"run"},ok:"That's you."},
+  {t:"Jump, then jump again",s:"The second tap, up in the air, is your page's trick. It might be a glide, a dash or a bounce. The button says which.",seq:{rows:[["key",["Jump"]],["power",[["Jump again","Dash"]]]],go:["Jump","Jump again"]},ok:"Over the gap.",no:"Jump first, then again in the air."},
+  {t:"Hit your switch",s:"Stand by it and tap the yellow button. It has a different name on every page.",press:"Hack",ok:"Look at their half. You just made them a bridge."},
+  {t:"Be their eyes",s:"Their floor looks solid, but only some of it is. The real way is on your phone. Which one do you call out?",seq:{rows:[["card",[["Middle","is real"]]],["pick",["“Left!”","“Middle!”","“Right!”"]]],go:["“Middle!”"]},ok:"They made it across because of you.",no:"Look at the map on your phone."},
+  {t:"Same time",s:"When both switches light up, both crews hit together. Count it down out loud.",seq:{rows:[["pick",["3","2","1"]],["power",["Hack"]]],go:["3","2","1","Hack"]},ok:"Same page!",no:"Three, two, one, then hit it."}
+],
 racer:[
   {t:"Steer. That's all, at first",s:"Your ship goes on its own. Tilt the phone like a wheel, or slide your thumb if you picked that. Here, slide.",slide:{ends:["Left","Right"],to:80,look:"wheel"},ok:"Nice line."},
   {t:"Hold Slide in a bend",s:"Sliding fills up your boost. Let go when the sparks change color.",press:"Slide",ok:"Boost is filling up."},

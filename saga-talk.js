@@ -154,6 +154,7 @@ const PLACE={
  ladder:["The motherboard","It's a shortcut through Morpheus.","It's one letter wide."],
  buckets:["Four courts, four planets","They play for keeps out there.","Gravity's a suggestion."],
  runback:["The Ring Yard","Earth's lost records are out there.","So is Scrap Daddy."],
+ page:["The Stuck Books","Two stories, one spine.","Bring somebody you can yell at."],
  racer:["The star road","It's the fastest way anywhere.","We won't be the only ones on it."],
  dnd:["The book in the library","It's a whole other world.","The book has teeth. Also, a dragon."],
  chess:["The cracked kingdom","They'll owe us a crown.","Both kings think they're right."],

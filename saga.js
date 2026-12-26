@@ -155,7 +155,7 @@ function scene(shots,o){
   o=o||{};shots=shots.filter(Boolean);if(!shots.length||!A.H)return Promise.resolve();
   if(!o.room&&!o.recap&&G()&&!G().did.scare){const l=FE.scare(shots);if(l){shots=l;G().did.scare=1}}
   if(SH.ready)shots.forEach(s=>{if(s.who2||s.row||s.k==="scare")SH.ready(crew().map(p=>A.AV.norm(p.av,p.name)),s.k==="scare"?"surprise":s.feel||FEELING[s.mood])});
-  if(REC())REC().keep();o=Object.assign({bg:one("bg",BG.ship)},o);if(!o.recap)KP("scene",G(),shots,o);
+  if(REC())REC().keep();o=Object.assign({bg:one("bg",BG.ship)},o);if(!o.recap)KP("scene",G(),shots,o);else if(A.FX.isOn())shots.forEach(s=>(s.say||[]).forEach(x=>{const u=spoken(lineId("recap",x));if(u)new Audio(u).preload="auto"}));
   return new Promise(done=>{
     const box=draw(o),set=box.querySelector(".saga-set"),words=box.querySelector(".saga-box"),fx0=o.fx||(o.room?"":chan().id==="home"||o.place?"dust":chan().id);
     let i=-1,t=0,up=0,off=null,voice=null,over=false;const sides={};let nextSide=0;const h=A.H;
@@ -176,10 +176,12 @@ function scene(shots,o){
       /* a cut to somewhere else, in the middle of a scene */
       if(s.at){L.far.textContent="";backdrop(L.far,Object.assign({},s.at.game||s.at.room?{}:{bg:one("bg",BG.ship)},s.at))}if(o.recap)box.classList.toggle("dash",!!s.dash);
       /* the strings climb with the scene; the ship's song steps back to let them */
-      if(o.song&&!boo)setHush(landed||s.k==="title"?.8:.5);else if(!o.room&&s.k==="title"){ST.under(null);setHush(.7)}   // a title belongs to the story's own song
+      if(o.song&&!boo)setHush(src&&A.FX.isOn()?.3:landed||s.k==="title"?.8:.5);else if(!o.room&&s.k==="title"){ST.under(null);setHush(.7)}   // a title belongs to the story's own song
       else if(!o.room&&!boo){ST.under(tone,s.feel);ST.level(landed?1:.15+.7*at);setHush(landed||["win","reveal","intro"].includes(s.cue)?.7:.42-.2*at,tone,s.feel)}
       if(landed){ST.hit(tone);if(FE.mode==="full")FILM.shake(L,1.3)}else if(shots[i-1]&&shots[i-1].k==="scare")ST.back();
-      words.textContent="";words.className="saga-box "+s.k;ST.paint(box,s.fx||s.act||fx0);const src=s.clip||spoken(lineId(s.k==="say"?s.who:"narrator",s.text||s.title));
+      words.textContent="";words.className="saga-box "+s.k;ST.paint(box,s.fx||s.act||fx0);
+      /* a recap has a narrator of its own: s.say is what they say, in one or more clips; the words on the screen can be others, and s.hold gives people time to read those */
+      const told=(s.say||[]).map(x=>spoken(lineId("recap",x))).filter(Boolean),src=s.clip||told.shift()||spoken(lineId(s.k==="say"?s.who:"narrator",s.text||s.title));
       if(boo){
         set.textContent="";const f=face(s.who,false,0,"shock");f.classList.add("tight","pop");set.append(f);pup=FE.alive(f,{act:"surprise"});
         words.style.setProperty("--c",COLOR[s.who]);words.append(mk("p","",s.text==="…"?"(stares)":s.text));ST.play("sting");ms=1700;
@@ -215,7 +217,7 @@ function scene(shots,o){
       if(landed&&s.k==="title")ms+=500;
       FILM.light(box,tone,!!set.querySelector(".r"));if(!FE.still)FILM.move(L,FILM.moveOf(s,{room:o.room,first:!i,last:i===shots.length-1}),ms);
       if(i+1===big&&!o.room&&ms>1500)up=setTimeout(()=>ST.riser(1.3),ms-1350);
-      if(src&&A.FX.isOn()){voice=new Audio(src);const v=voice;v.onended=()=>{if(v===voice){clearTimeout(t);t=setTimeout(next,350)}};v.onerror=()=>{};v.play().then(()=>{if(v===voice){clearTimeout(t);t=setTimeout(next,20000)}}).catch(()=>{})}
+      if(src&&A.FX.isOn()){const t0=Date.now(),tell=url=>{const v=voice=new Audio(url);v.onended=()=>{if(v!==voice)return;if(told.length)return tell(told.shift());clearTimeout(t);t=setTimeout(next,Math.max(o.recap?250:350,s.hold?t0+ms-Date.now():0))};v.onerror=()=>{};v.play().then(()=>{if(v===voice){clearTimeout(t);t=setTimeout(next,20000)}}).catch(()=>{})};tell(src)}
       t=setTimeout(next,ms);
     };
     const key=e=>{if(e.key==="Enter"||e.key===" "||e.key==="ArrowRight"){e.preventDefault();e.stopPropagation();next()}else if(e.key==="Escape"){e.preventDefault();e.stopPropagation();end()}};
@@ -350,14 +352,14 @@ async function wrongTurn(o){
 /* ---------- which game comes next ----------
    The last thing the family chose opens the doors: two worlds that follow from it, and one other way out. On the night a new game first shows up, it's one of them.
    Then they pick one of three ways in. Each is a level of that game, and each sends the story down its own branch when they come back (saga-ways.js). */
-const FITS={h:["taboo","wave","spades","copycat","dnd","sort","rush","chairs"],n:["runback","racer","buckets","floor","mafia","dnd","rush","heist"],b:["glitch","rules","ladder","chess","escape","sort","chairs","court"],k:["agenda","flaugin","spades","uno","mafia","racer","court","heist"]};
+const FITS={h:["taboo","wave","spades","copycat","dnd","sort","rush","chairs","lawn"],n:["lawn","runback","brawl","racer","buckets","floor","mafia","dnd","rush","heist"],b:["page","glitch","rules","ladder","chess","escape","sort","chairs","court","rent"],k:["agenda","flaugin","spades","uno","mafia","racer","court","heist","rent"]};
 /* what the family chose last decides which doors there are */
 const cause=()=>{const l=G().picks.filter(p=>p.tr&&FITS[p.tr]);return l[l.length-1]||null};
 const LONG=["dnd","escape","spades","mafia"],SIDE={h:"the ones with heart",n:"the ones with nerve",b:"the thinkers",k:"the hustlers"};
 let gl;const has3d=()=>{if(gl==null)try{gl=!!document.createElement("canvas").getContext("webgl2")}catch(e){gl=false}return gl};
 function doors(i){
   const t=T(),n=Math.max(2,A.phones().length),used=t.plan.slice(0,i);
-  const ok=x=>opened(x)&&TK.PLACE[x]&&A.GAMES[x].min<=n&&!used.includes(x)&&!(["buckets","runback","racer"].includes(x)&&!has3d())&&!(LONG.includes(x)&&used.some(u=>LONG.includes(u))&&t.n<7)&&!(i===0&&LONG.includes(x));
+  const ok=x=>opened(x)&&TK.PLACE[x]&&A.GAMES[x].min<=n&&!used.includes(x)&&!(["buckets","runback","brawl","page","racer"].includes(x)&&!has3d())&&!(LONG.includes(x)&&used.some(u=>LONG.includes(u))&&t.n<7)&&!(i===0&&LONG.includes(x));
   const all=A.shuffle(Object.keys(A.GAMES).filter(ok)),was=A.store.get("tour:seen",[]).slice(-8),fresh=x=>(was.includes(x)&&x!==t.plan[i]?1:0);
   const by=(a,b)=>fresh(a)-fresh(b),k=(cause()||{tr:lead()}).tr;
   const nw=NEW(G().n,"game").map(x=>x[2]).find(x=>A.GAMES[x]&&TK.PLACE[x]&&A.GAMES[x].min<=n&&!used.includes(x));if(nw)find(nw);
@@ -635,7 +637,7 @@ function credits(o,e,w){
    Between a game's own rounds: a short scene and a decision, while the countdown to the next round waits.
    During talking and thinking games: one small question at the edge of the screen. Never where the phone is a controller or somebody is on a clock. */
 const BREAK={spades:["handEnd"],floor:["duelEnd"],ladder:["reveal"],taboo:["turnEnd"],wave:["reveal"],buckets:["board"],racer:["between"],mafia:["dawn"],dnd:["level"]};
-const CALM={copycat:["talk"],flaugin:["clues","talk"],agenda:["talk"],glitch:["talk"],rules:["play"],mafia:["day"],spades:["play"],uno:["play"],escape:["solve"],chess:["muster"]};
+const CALM={copycat:["talk"],flaugin:["clues","talk"],agenda:["talk"],glitch:["talk"],rules:["play"],mafia:["day"],spades:["play"],rent:["play"],uno:["play"],escape:["solve"],chess:["muster"]};
 let plan=null,brk=null,ticker=0;
 function phase(game,p,round){
   const t=T();if(!t||t.done)return;const g=open();plan=null;

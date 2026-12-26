@@ -154,13 +154,17 @@ const PLACE={
  ladder:["The motherboard","It's a shortcut through Morpheus.","It's one letter wide."],
  buckets:["Four courts, four planets","They play for keeps out there.","Gravity's a suggestion."],
  runback:["The Ring Yard","Earth's lost records are out there.","So is Scrap Daddy."],
+ brawl:["The top deck","It settles things.","Nobody gets hurt. Feelings, maybe."],
+ page:["The Stuck Books","Two stories, one spine.","Bring somebody you can yell at."],
  racer:["The star road","It's the fastest way anywhere.","We won't be the only ones on it."],
  dnd:["The book in the library","It's a whole other world.","The book has teeth. Also, a dragon."],
  chess:["The cracked kingdom","They'll owe us a crown.","Both kings think they're right."],
  sort:["The Floating Archive","Every word Earth ever wrote down is in there.","Nothing's where it goes, and nothing stays put."],
+ lawn:["Our own front porch","The whole block's walking around asleep.","They're coming for the light. Somebody get a slipper."],
  court:["The Core Hub, courtroom mode","Somebody did something, and it's got to be settled.","The judge is a cat."],
  heist:["The floor of the ship","What we need is under there.","We'd have to be ant sized."],
  rush:["The street before sunrise","Somebody's got to wake the sun up.","It only gets up for a band."],
+ rent:["The town that goes in a circle","Every deed in town just went blank.","Somebody's got to own it. Better us than the Static."],
  chairs:["The long table","There's nine people who need to get home.","Nobody remembers who sat where."]
 };
 const WRONG=[

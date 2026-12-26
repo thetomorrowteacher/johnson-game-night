@@ -35,7 +35,7 @@ const CATS={
  math:{name:"Quick Math",kind:"math"},
  letter:{name:"Missing Letter",kind:"letter",words:"BANANA|PIZZA|SCHOOL|MONKEY|PENCIL|ROCKET|TURTLE|WINDOW|GARDEN|PLANET|DOCTOR|BASKET|COOKIE|DRAGON|TIGER|ZEBRA|PIRATE|CASTLE|SPIDER|JUNGLE|BUTTER|SUMMER|WINTER|ORANGE|PURPLE|YELLOW|SILVER|FAMILY|FRIEND|BREAKFAST|HOLIDAY|BIRTHDAY|MEMPHIS|BAHAMAS|THAILAND|SNACK|CHURCH|COUSIN|GRANDMA|TEACHER"}
 };
-if(window.GN_TRIVIA)Object.assign(CATS,GN_TRIVIA.CATS);
+if(window.GN_TRIVIA){Object.assign(CATS,GN_TRIVIA.CATS);GN_TRIVIA.ALL=CATS} /* games/lawn-seat.js asks from the same list */
 const CAT_IDS=Object.keys(CATS);
 /* the categories of the level being played, or all of them */
 const catsNow=()=>{const l=K.H.level,c=l&&l.cats?l.cats.filter(k=>CATS[k]):[];return c.length?c:CAT_IDS};

@@ -70,7 +70,12 @@ pull:{54:"The wire goes down and down, and something's pulling back! What's hold
 seat:{54:"Gray coats, and they fit! Can we walk in the front door of the Static and still walk out as ourselves?",55:"One bus, one seat, and one word the Static never understood. Can we learn how to say it?",56:"Two promotions, a corner office, and no jokes since Thursday! Is there any Ennis left in there?",57:"Eight people who have never once disagreed! What happens when somebody clears their throat?"},
 table:{54:"Nine cards! Seven strangers! One very large table! Will anybody come to dinner?",55:"A yellow kitchen, a long time ago, and everybody's watching the door. What happened that Sunday?",56:"Three in the morning, and the chicken's frying! Who's paying for all this gas, and can they keep a secret?",57:"There's a storm over that table, and it's made of words! How do you stop an argument that old?"}
 };
-const SAID={on:"Last time on",show:"Adventures with the Johnsons",sub:"Game Night",but:"But then…",one:"It all came down to one question",dark:"And somebody in the dark was listening",now:"And tonight"};
+const SAID={on:"Last time on",show:"Adventures with the Johnsons",sub:"Game Night",but:["But then…","But just when it looked safe…","And then everything changed."],one:["It all came down to one question","One last choice. No take-backs"],dark:["And somebody in the dark was listening","And far away, somebody was watching"],now:["And tonight","And now, tonight"]};
+/* What the narrator says out loud where the words on the screen are different every time: who chose what, who lost the vote. */
+const TELL={title:"Last time, on Adventures with the Johnsons… GAME NIGHT!",pick:["We had a choice to make.","Somebody had to decide, and fast.","There was no easy way out."],
+  rival:["But not everybody agreed!","And somebody did not like it one bit."],stops:["And every stop was ours!","We won some. Some got away.","And not one stop went our way."],scar:"But we paid for it.",
+  won:n=>n.toUpperCase()+". Ours!",lost:n=>n.toUpperCase()+". That one got away!"};
+const at=(l,n)=>l[n%l.length];
 /* the people who lost a vote make the best rivals */
 const RIVAL=["{n} voted the other way, and has not let it go.","{n} said it was a mistake. {n} said it twice.","{n} wanted no part of it, and came along anyway.","{n} would like it on the record that this was not the plan."];
 const hook=(n,road)=>n>53&&n<58?(HOOK[road]||HOOK.pull)[n]:HOOK[n];
@@ -88,22 +93,26 @@ function from(night,e){if(!night)return null;const p=night.log.filter(l=>l.q).ma
 function three(s){if(s.length<4)return s;const i=s.findIndex((x,k)=>k&&k<s.length-1&&!x[1]);return [s[0],s[i>0?i:s.length>>1],s[s.length-1]]}
 function shots(o){
   if(!o.e||!o.log)return [];const e=o.e,l=o.last||{},out=[],add=x=>x&&out.push(x),name="“"+e.t+"”";
-  add({k:"title",eyebrow:SAID.on,title:SAID.show,sub:SAID.sub,cue:"win",tone:"gold",ms:3600,dash:1});
+  add({k:"title",eyebrow:SAID.on,title:SAID.show,sub:SAID.sub,cue:"win",tone:"gold",ms:3600,dash:1,say:[TELL.title]});
   if(!o.short){
-    add({k:"cap",eyebrow:name,text:brief(e.open[0],95),mood:"look",tone:"night",move:"push"});
-    three((l.s||[]).filter(s=>o.games[s[0]])).forEach(([g,won],i,a)=>add({k:"cap",at:{game:g},row:1,mood:won?"win":"lose",tone:won?"gold":"cold",eyebrow:o.games[g].name,text:(o.place[g]||o.games[g].name)+(won?i===a.length-1&&i?". Ours too!":". Ours!":". That one got away."),ms:2300,cue:won?"reward":"lose",dash:won?1:0,move:"crash"}));
-    if(!(l.s||[]).length&&o.log.of)add({k:"cap",row:1,mood:o.log.won*2>o.log.of?"win":"lose",text:o.log.won+" of "+o.log.of+(o.log.won===1?" stops was ours.":" stops were ours."),ms:2600});
-    if(l.p){add({k:"cap",at:{},eyebrow:l.p.q,text:"We said “"+l.p.a.replace(/[.]$/,"")+(/[?!…]$/.test(l.p.a)?"”":".”")+(l.p.t?" "+brief(l.p.t,95):""),mood:"sure",tone:"wonder"});
-      if(l.p.no.length)add({k:"cap",eyebrow:"Not everybody agreed",text:RIVAL[o.n%RIVAL.length].replaceAll("{n}",l.p.no[0]),mood:"worry",face:o.faceOf(l.p.no[0]),tone:"danger",move:"crash",cue:"question",dash:1})}
-    add((l.scar||o.turn)&&{k:"cap",at:{},eyebrow:SAID.but,text:brief(l.scar||o.turn,125),mood:"shock",tone:"danger",cue:"danger",move:"dutch"});
-    if(!o.final)add({k:"cap",at:{},eyebrow:SAID.one,text:e.fin[0]+(o.log.fin!=null?" We said “"+e.fin[o.log.fin?3:1].replace(/[.]$/,"")+".”":""),mood:"worry",tone:"dread",cue:"question",move:"creep"});
+    add({k:"cap",eyebrow:name,text:brief(e.open[0],95),say:[brief(e.open[0],95)],mood:"look",tone:"night",move:"push"});
+    three((l.s||[]).filter(s=>o.games[s[0]])).forEach(([g,won],i,a)=>add({k:"cap",at:{game:g},row:1,mood:won?"win":"lose",tone:won?"gold":"cold",eyebrow:o.games[g].name,text:(o.place[g]||o.games[g].name)+(won?i===a.length-1&&i?". Ours too!":". Ours!":". That one got away."),ms:2300,say:[(won?TELL.won:TELL.lost)(o.games[g].name)],cue:won?"reward":"lose",dash:won?1:0,move:"crash"}));
+    if(!(l.s||[]).length&&o.log.of)add({k:"cap",row:1,mood:o.log.won*2>o.log.of?"win":"lose",text:o.log.won+" of "+o.log.of+(o.log.won===1?" stops was ours.":" stops were ours."),say:[TELL.stops[o.log.won===o.log.of?0:o.log.won?1:2]],hold:1,ms:2600});
+    if(l.p){add({k:"cap",at:{},eyebrow:l.p.q,text:"We said “"+l.p.a.replace(/[.]$/,"")+(/[?!…]$/.test(l.p.a)?"”":".”")+(l.p.t?" "+brief(l.p.t,95):""),mood:"sure",tone:"wonder",say:[at(TELL.pick,o.n)],hold:1});
+      if(l.p.no.length)add({k:"cap",eyebrow:"Not everybody agreed",text:RIVAL[o.n%RIVAL.length].replaceAll("{n}",l.p.no[0]),say:[at(TELL.rival,o.n)],hold:1,mood:"worry",face:o.faceOf(l.p.no[0]),tone:"danger",move:"crash",cue:"question",dash:1})}
+    add((l.scar||o.turn)&&{k:"cap",at:{},eyebrow:at(SAID.but,o.n),text:brief(l.scar||o.turn,125),say:[at(SAID.but,o.n),l.scar?TELL.scar:brief(o.turn,125)],hold:l.scar?1:0,mood:"shock",tone:"danger",cue:"danger",move:"dutch"});
+    if(!o.final)add({k:"cap",at:{},say:[at(SAID.one,o.n)+".",e.fin[0]],hold:1,eyebrow:at(SAID.one,o.n),text:e.fin[0]+(o.log.fin!=null?" We said “"+e.fin[o.log.fin?3:1].replace(/[.]$/,"")+".”":""),mood:"worry",tone:"dread",cue:"question",move:"creep"});
   }
   /* black, quiet, and then how it ended */
-  add(o.end&&{k:"cap",at:{},eyebrow:o.short?name:o.final||"",text:brief(o.end,150),mood:o.good?"win":"think",who2:o.crew,cue:"reveal",beat:!o.short,tone:o.good?"gold":"cold",move:"crane"});
-  if(!o.short){(o.line||[]).forEach(x=>add(Object.assign({at:{},tone:"wonder"},x)));
-    add(o.chair&&{k:"cap",at:{room:"chair"},eyebrow:SAID.dark,text:"“"+o.chair+"”"+(l.owed?" And now we owe it a favor.":""),plain:1,tone:"dread",cue:"watch",move:"creep"})}
-  add({k:"cap",at:{},eyebrow:SAID.now,text:hook(o.n,o.road),mood:"sure",tone:"danger",cue:"reveal",beat:false,dash:1,move:"crash"});
+  add(o.end&&{k:"cap",at:{},eyebrow:o.short?name:o.final||"",text:brief(o.end,150),say:[brief(o.end,150)],mood:o.good?"win":"think",who2:o.crew,cue:"reveal",beat:!o.short,tone:o.good?"gold":"cold",move:"crane"});
+  if(!o.short){(o.line||[]).forEach(x=>add(Object.assign({at:{},tone:"wonder",say:[x.text]},x)));
+    add(o.chair&&{k:"cap",at:{room:"chair"},say:[at(SAID.dark,o.n)+"."],hold:1,eyebrow:at(SAID.dark,o.n),text:"“"+o.chair+"”"+(l.owed?" And now we owe it a favor.":""),plain:1,tone:"dread",cue:"watch",move:"creep"})}
+  add({k:"cap",at:{},eyebrow:at(SAID.now,o.n),text:hook(o.n,o.road),say:(/^But |tonight/i.test(hook(o.n,o.road))?[]:[at(SAID.now,o.n)+"…"]).concat(hook(o.n,o.road)),mood:"sure",tone:"danger",cue:"reveal",beat:false,dash:1,move:"crash"});
   return out;
 }
-return {HOOK,SAID,RIVAL,hook,brief,keep,from,shots};
+/* every line the narrator can say, for the recording: tools/recap-voice.js */
+function lines(all,turn,games,more){const out=new Set([TELL.title,TELL.scar].concat(TELL.pick,TELL.rival,TELL.stops,SAID.but,SAID.one.map(x=>x+"."),SAID.dark.map(x=>x+"."),SAID.now.map(x=>x+"…")));
+  games.forEach(n=>{out.add(TELL.won(n));out.add(TELL.lost(n))});Object.values(HOOK).forEach(x=>typeof x==="string"?out.add(x):Object.values(x).forEach(y=>out.add(y)));
+  all.forEach(e=>{out.add(brief(e.open[0],95));out.add(e.fin[0]);e.ends.forEach(x=>out.add(brief(x,150)));if(turn(e))out.add(brief(turn(e),125))});more.forEach(x=>out.add(x));out.delete("");return [...out]}
+return {HOOK,SAID,TELL,RIVAL,lines,hook,brief,keep,from,shots};
 })();

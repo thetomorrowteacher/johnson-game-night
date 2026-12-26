@@ -118,7 +118,7 @@ const SEAT=`<svg viewBox="0 0 300 330" preserveAspectRatio="none" aria-hidden="t
 let box=null,ui={},at=0,idle=0,talkT=0;
 const shell=()=>!!box&&!box.hidden;
 const LINES={ // Morpheus, by place
-  glitch:"It's raining in Neo Memphis. Somebody's story won't match.",mafia:"Pretty island. Count heads before you go to sleep.",rules:"That gate has one rule. It won't say which.",dnd:"Three worlds need a hero. I packed the dice.",escape:"Five locks between us and the way out.",runback:"Stolen records ahead, one boss each. Bend your knees.",racer:"Three worlds, one road. Sahab wants shotgun.",ride:"Stay on the couch. I'm bringing the ride to you.",sort:"A whole library, and nothing's holding it down.",court:"All rise. The cat's in the big chair again.",heist:"I made you small. Making you quiet is on you.",rush:"The sun's asleep. I can't fix that with a wrench.",chairs:"Somebody set a table for nine. I didn't.",
+  glitch:"It's raining in Neo Memphis. Somebody's story won't match.",mafia:"Pretty island. Count heads before you go to sleep.",rules:"That gate has one rule. It won't say which.",dnd:"Three worlds need a hero. I packed the dice.",escape:"Five locks between us and the way out.",runback:"Stolen records ahead, one boss each. Bend your knees.",page:"Two books, stuck shut. Your people are in both of them.",brawl:"One good seat, and all of you want it. Take it to the top deck.",racer:"Three worlds, one road. Sahab wants shotgun.",ride:"Stay on the couch. I'm bringing the ride to you.",sort:"A whole library, and nothing's holding it down.",court:"All rise. The cat's in the big chair again.",rent:"A whole town, and every deed's blank. Bring cash.",heist:"I made you small. Making you quiet is on you.",lawn:"Whole street's asleep and walking. Grab a slipper.",rush:"The sun's asleep. I can't fix that with a wrench.",chairs:"Somebody set a table for nine. I didn't.",
   flaugin:"Red alert in the lounge. One of you is lying to me.",agenda:"Crew meeting. Everybody says it's about dinner. It isn't.",chess:"I can build a battlefield. You bring the nerve.",spades:"The grill's already lit on the Moon.",uno:"I found an old arcade cabinet. It bites.",copycat:"Planet Polly. Watch who repeats you.",taboo:"Say less down there. They fine you by the word.",wave:"This one's my own dream. Wipe your feet.",floor:"Forty floors up, and every roof is taken.",ladder:"Straight into the motherboard. One letter at a time.",buckets:"Four worlds, four gravities, one ball."};
 function build(){
   if(box)return;box=mk("div","cpit");box.id="cpit";box.hidden=true;
@@ -126,7 +126,7 @@ function build(){
   box.innerHTML=`${SHELL}<div class="cpit-badge">${TT}</div><div class="cpit-year"><div><time></time><span aria-hidden="true"><small>Year</small><b></b></span></div><p class="cpit-count"></p></div><img class="cpit-logo" src="logo.png" alt="Adventures with the Johnsons">
 <div class="cpit-msgs"></div>
 <div class="cpit-hud" aria-live="polite"><p class="cpit-eye"></p><h1 class="cpit-name"></h1><p class="cpit-place"></p><p class="cpit-desc"></p><p class="cpit-seats"></p></div>
-<div class="cpit-sahab" aria-hidden="true"><img src="${GN_EDITION.art("cockpit/sahab-loaf.webp")}" alt=""></div>
+<button class="cpit-sahab" type="button"><img src="${GN_EDITION.art("cockpit/sahab-loaf.webp")}" alt=""><span class="cpit-cat">Raise Sahab</span></button>
 <div class="cpit-orb" aria-hidden="true"><i></i><i></i><i></i><b></b></div><p class="cpit-say" aria-live="off"></p>
 ${seat("ennis","l in")}${seat("coral","r in")}${seat("essence","l out")}${seat("eden","r out")}
 <div class="cpit-desk"><div class="cpit-ways" role="group" aria-label="How do you want to play?"><button class="way story" type="button"><b>Story Mode</b><span></span></button><button class="way free" type="button"><b>Free Play</b><span>Pick any game and just play.</span></button></div><div class="cpit-reel"><button class="cpit-arrow" type="button" aria-label="Previous game">‹</button><div class="cpit-strip" role="listbox" aria-label="Games"></div><button class="cpit-arrow" type="button" aria-label="Next game">›</button></div>
@@ -139,6 +139,7 @@ ${seat("ennis","l in")}${seat("coral","r in")}${seat("essence","l out")}${seat("
   list.forEach((d,i)=>{const b=mk("button","cpit-card"+(d.sim?" sim":""));b.type="button";b.setAttribute("role","option");b.innerHTML=`<img src="tiles/${d.id}.jpg" alt="" decoding="async"><span></span>`;b.lastChild.textContent=d.name;b.onclick=()=>i===at?launch():choose(i,true);ui.reel.append(b)});
   const [p,n]=box.querySelectorAll(".cpit-arrow");p.onclick=()=>choose(at-1,true);n.onclick=()=>choose(at+1,true);
   ui.go.onclick=()=>launch();ui.one.onclick=()=>launch(true);
+  {const c=ui.cat.parentNode;if(window.GN_SAHAB){c.onclick=()=>GN_SAHAB.open();GN_SAHAB.tag(c)}else c.disabled=true}
   {const [s,f]=box.querySelectorAll(".way");s.onclick=()=>HOME().story();f.onclick=()=>HOME().set("free",true)}
   {const b=mk("button","free-only");b.type="button";b.textContent="Story or free play";b.onclick=()=>HOME().set("",true);$(".cpit-links",box).append(b)}
   [["tripBtn","3, 5 or 7 in a row"],["goJoin","Join with a PIN"],["boardBtn","Leaderboard"],["cupBtn","Long tournament"],["vaultBtn","Legacy Vault"],["leagueBtn","How it started"]].forEach(([id,s])=>{const o=document.getElementById(id);if(!o)return;const b=mk("button",id==="tripBtn"?"trip-link free-only":id==="leagueBtn"?"ways-only":"");b.type="button";b.textContent=s;b.onclick=()=>o.click();$(".cpit-links",box).append(b)});
@@ -201,7 +202,7 @@ function layout(){
 }
 function view(id){screen=id;layout();run(playing||!document.body.classList.contains("in-world"));still()}
 new MutationObserver(()=>{if(screen)run(playing||!document.body.classList.contains("in-world"))}).observe(document.body,{attributes:true,attributeFilter:["class"]});
-function sync(){if(!box||!wide())return;if(HOME())$(".way.story span",box).textContent=HOME().line();const m=[...document.querySelectorAll("#vHome .resume")];ui.msgs.querySelectorAll(".resume").forEach(e=>{if(m.length)e.remove()});m.forEach(e=>ui.msgs.append(e));
+function sync(){if(!box||!wide())return;if(window.GN_SAHAB)GN_SAHAB.tag(ui.cat.parentNode);if(HOME())$(".way.story span",box).textContent=HOME().line();const m=[...document.querySelectorAll("#vHome .resume")];ui.msgs.querySelectorAll(".resume").forEach(e=>{if(m.length)e.remove()});m.forEach(e=>ui.msgs.append(e));
   const n=document.getElementById("homeNote"),o=$(".cpit-note",ui.msgs);if(o)o.remove();if(n&&n.textContent)ui.msgs.append(mk("p","resume cpit-note",n.textContent))}
 /* ---------- the title film: intro/adventures.mp4, drawn by tools/intro ---------- */
 const FILM="intro/adventures.mp4?v=2",SAID=[[.9,6.2,"In a universe right next door to ours… one family never, ever, misses game night."],[36.1,39.2,"Strap in, y'all. And somebody hold the cat."]];

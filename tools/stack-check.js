@@ -12,10 +12,11 @@ G.init(K);
 for(const lv of win.GN_LEVELS.uno){if(only&&only!==lv.id)continue;const r={};
  for(const n of [2,3,4,6,10]){if(lv.min>n)continue;let T=[],stuck=0;
   for(let g=0;g<N;g++){cfg=Object.assign({},G.defaults,lv.set);const ids=[...Array(n)].map((_,i)=>'p'+i);H={roster:ids.map(p=>({pid:p})),phase:'play',code:'x'};await G.deal(ids);
-   const x=H.ext;let base=0;let acts=0,turns=0,lt=-1,idle=0;const tot=()=>x.mode?0:x.draw.length+x.discard.length+x.order.reduce((s,p)=>s+x.hands[p].length,0);
-   while(H.phase==='play'&&acts<1500){acts++;now+=1000;let did=false;const n0=x.n;for(const p of ids){if(H.phase!=='play')break;const a=G.cpu(p);if(a){G.onAct(Object.assign({},a,{pid:p}));did=true}}
+   const x=H.ext;let base=0;let acts=0,turns=0,lt=-1,idle=0;const tot=()=>x.mode?0:x.draw.length+x.discard.length+(x.pile?x.pile.cards.length:0)+x.order.reduce((s,p)=>s+x.hands[p].length,0);
+   while(H.phase==='play'&&acts<1500){if(ids.some(p=>x.hands[p].length>150))break; /* a hand that keeps growing counts as stuck */
+     acts++;now+=1000;let did=false;const n0=x.n;for(const p of ids){if(H.phase!=='play')break;const a=G.cpu(p);if(a){G.onAct(Object.assign({},a,{pid:p}));did=true}}
      if(x.turn!==lt){lt=x.turn;turns++}
-     const all=[].concat(x.draw,x.discard,...Object.values(x.hands),...(x.stash?Object.values(x.stash):[]),...(x.side?[].concat(...Object.values(x.side)):[]),...(x.build?x.build.map(b=>b.cards):[]),...(x.table?x.table.map(b=>b.cards):[]));
+     const all=[].concat(x.draw,x.discard,x.pile?x.pile.cards:[],...Object.values(x.hands),...(x.stash?Object.values(x.stash):[]),...(x.side?[].concat(...Object.values(x.side)):[]),...(x.build?x.build.map(b=>b.cards):[]),...(x.table?x.table.map(b=>b.cards):[]));
      if(all.some(c=>typeof c!=='string'))throw Error('bad card '+lv.id);if(new Set(all).size!==all.length)throw Error('dup '+lv.id+' '+x.last);
      if(x.k===(x._k||x.k)&&base&&all.length!==base)throw Error('lost cards '+lv.id+' '+x.last);if(x.k!==x._k){x._k=x.k}base=all.length;idle=x.n===n0?idle+1:0;if(idle>50){break}}
    if(H.phase!=='result'){stuck++;bad++}T.push(turns);G.handLosers();}

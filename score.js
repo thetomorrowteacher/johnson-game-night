@@ -26,6 +26,8 @@ const FILES={
   chairs:{main:43.894,peak:14.144,intro:3,sting:4,win:.01},
   ladder:{main:43.64,peak:17.455,intro:3,sting:4,win:.01},
   mafia:{main:56.47,peak:22.59,intro:3,sting:4,win:.01},
+  brawl:{main:29.782,peak:22.33,sting:4,win:.01},
+  page:{main:41.162,suspicion:41.146,peak:41.14,sting:4,win:.01},
   racer:{main:64,peak:42.67,intro:7.2,sting:5.42,win:.01},
   ride:{main:39.826,peak:19.518,intro:3,sting:4,win:.01},
   rules:{main:56.89,peak:28.45,intro:3,sting:4,win:.01},
@@ -58,6 +60,8 @@ const BEAT={
   home:{main:60/92.3},
   glitch:{main:60/80.02,suspicion:60/91,peak:60/91},
   chess:{main:60/75.98,peak:60/75.98},
+  brawl:{main:0.46534,peak:0.46521},
+  page:{main:0.85754,suspicion:0.85721,peak:0.85708},
   racer:{main:60/90,peak:60/90},
   ride:{main:0.62228,peak:0.60994},
   spades:{main:60/141.2,peak:60/141.2},
@@ -132,6 +136,8 @@ const SUITES={
     k:"x...x...x...x...",s:"....x.......x...",h:"..x...x...x...x.",x:["cow","x..x..x..x..x.x."]},
   sort:{bpm:108.1,root:48,scale:MINOR,prog:[0,5,3,6],motif:[[0,0,3],[3,2,3],[6,4,2],[8,7,4],[12,4,4]],lead:"vibes",chord:"strings",bass:"808",swing:.05,air:"hum",spark:"chime",
     k:"x.....x.x.......",s:"....x.......x...",h:"x.x.x.x.x.x.x.x.",x:["tick8","x...x...x...x..."]},
+  lawn:{bpm:88,root:50,scale:MINOR,prog:[0,5,3,4],motif:[[0,0,1],[2,2,1],[3,4,2],[6,3,1],[8,2,2],[12,4,1],[14,0,2]],lead:"clav",chord:"keys",bass:"upright",swing:.2,air:"night",spark:"chime",
+    k:"x..x....x.x.....",s:"....x.......x...",h:"x.xxx.x.x.xxx.x.",x:["bongo","..x...x...x...x."]},
   court:{bpm:77.1,root:43,scale:MINOR,prog:[0,3,4,0],motif:[[0,0,3],[3,4,3],[6,3,2],[8,2,4],[12,0,4]],lead:"brass",chord:"trem",bass:"upright",swing:.12,air:"hum",spark:"gong",
     k:"x.......x..x....",s:"....x.......x...",h:"x.x.x.x.x.x.x.x.",x:["tom","x.......x.x....."]},
   heist:{bpm:92,root:48,scale:MINOR,prog:[0,0,3,4],motif:[[0,0,1],[2,2,1],[4,3,1],[6,4,2],[10,3,1],[12,2,3]],lead:"clav",chord:"stab",bass:"upright",swing:.16,air:"night",spark:"creak",
@@ -141,6 +147,8 @@ const SUITES={
     k:"x...x...x...x...",s:"..x...x...x...xx",h:"x.x.x.x.x.x.x.x.",x:["cow","x..x..x.x..x..x."]},
   chairs:{bpm:131.2,root:50,scale:MINOR,prog:[0,3,5,4],motif:[[0,4,4],[4,2,4],[8,1,4],[12,0,4]],lead:"vibes",chord:"strings",bass:"upright",swing:0,air:"hum",spark:"chime",
     k:"x.......x.......",s:"............x...",h:"....x.......x...",x:["clock","x.......o......."]},
+  rent:{bpm:102,root:51,scale:DORIAN,prog:[0,3,0,4],motif:[[0,4,2],[3,5,1],[4,4,2],[7,2,1],[8,3,3],[12,0,2],[14,2,2]],lead:"brass",chord:"keys",bass:"upright",swing:.16,air:"city",spark:"chime",
+    k:"x.....x...x..x..",s:"....x.......x..x",h:"x.x.x.xxx.x.x.x.",x:["cow","..x..x....x..x.."]},
   ladder:{bpm:110,root:53,scale:MAJOR,prog:[0,4,3,0],motif:[[0,0,2],[2,2,2],[4,4,2],[6,6,2],[8,7,4]],lead:"chip",chord:"keys",bass:"synth",swing:.05,air:"grid",spark:"zap",
     k:"x.....x.x.......",s:"....x.......x...",h:"x.x.x.x.x.x.x.xx",x:["tick8","x..x..x.x..x..x."]},
   buckets:{bpm:98.43,root:50,scale:MINOR,prog:[0,0,3,4],motif:[[0,4,2],[3,3,1],[4,4,2],[8,6,2],[10,4,2],[13,2,3]],lead:"brass",chord:"stab",bass:"808",swing:.14,air:"crowd",spark:"horn",
@@ -178,8 +186,12 @@ const SUITES={
     k:"x...x...x...x...",s:"....x.......x...",h:"..x...x...x...x.",x:["line","..x..x..x..x..x."]},
   lull:{bpm:60,root:50,scale:MINOR,prog:[0,5,3,4],motif:[[0,0,4],[4,4,4],[8,2,8]],lead:"vibes",chord:"strings",bass:"upright",swing:0,air:"",spark:"deep",vol:.62,
     k:"................",s:"................",h:"................",x:["vinyl","................"]},
+  page:{bpm:70,root:50,scale:MINOR,prog:[0,5,3,4],motif:[[0,0,2],[2,4,2],[4,7,2],[6,4,2],[8,0,2],[10,4,2],[12,7,4]],lead:"brass",chord:"strings",bass:"808",swing:0,air:"",spark:"deep",vol:.8,
+    k:"x.......x.......",s:"............x...",h:"................",x:["tom","x..............x"]},
   showdown:{bpm:70,root:50,scale:MINOR,prog:[0,5,3,4],motif:[[0,0,4],[4,1,4],[8,4,8]],lead:"brass",chord:"strings",bass:"808",swing:0,air:"",spark:"deep",vol:.8,
     k:"x.......x.......",s:"............x...",h:"................",x:["tom","x..............x"]},
+  brawl:{bpm:129,root:50,scale:MINOR,prog:[0,5,3,6],motif:[[0,0,1],[1,0,1],[2,2,2],[6,4,2],[8,3,1],[10,2,1],[12,0,4]],lead:"brass",chord:"stab",bass:"808",swing:.04,air:"",spark:"zap",
+    k:"x..x..x...x.x...",s:"....x.......x..x",h:"x.xxx.xxx.xxx.xx",x:["tom","..............xx"]},
   racer:{bpm:90,root:45,scale:MINOR,prog:[0,5,6,3],motif:[[0,0,1],[2,3,1],[4,4,2],[7,3,1],[8,7,3],[12,4,2]],lead:"brass",chord:"stab",bass:"synth",swing:.03,air:"grid",spark:"zap",
     k:"x...x...x...x.x.",s:"....x.......x...",h:"xxx.xxx.xxx.xxxx",x:["line","..x..x..x..x..x."]}
 };
@@ -317,7 +329,9 @@ const BED=["main","suspicion","peak"],LAP=1.5;
 function lap(b,end){const sr=b.sampleRate,L=Math.round(end*sr),n=Math.min(Math.round(LAP*sr),b.length-L);if(n<sr*.2)return;for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++){const k=i/n*Math.PI/2;d[i]=d[i]*Math.sin(k)+d[L+i]*Math.cos(k)}}}
 /* files that were replaced get a new number here */
 const V={sort:3,court:3,heist:3,chairs:3,ride:3};
-function load(id,name){const k=id+"-"+name;if(!bufs[k]){const e=bufs[k]={b:null};e.p=fetch("music/games/"+k+".mp3?v="+(V[id]||2)).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>C.decodeAudioData(b)).then(b=>{if(BED.includes(name))lap(b,FILES[id][name]);return e.b=b}).catch(()=>null)}return bufs[k].p}
+/* A game without a song of its own borrows one: Square Up has the song of the loud story bosses, and Same Page has the Chair's, the one that grows with every round */
+const SAME={brawl:"loud",page:"showdown"};
+function load(id,name){const k=id+"-"+name;if(!bufs[k]){const e=bufs[k]={b:null};e.p=fetch("music/games/"+(SAME[id]||id)+"-"+name+".mp3?v="+(V[id]||2)).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>C.decodeAudioData(b)).then(b=>{if(BED.includes(name))lap(b,FILES[id][name]);return e.b=b}).catch(()=>null)}return bufs[k].p}
 /* fetch a game's other recordings one by one while people are joining, and let go of the last game's */
 async function stock(id){Object.keys(bufs).forEach(k=>{if(!["story",id,ask&&real(ask[0]),held&&held[0]].includes(k.split("-")[0]))delete bufs[k]});for(const n of Object.keys(FILES[id]||{})){if(!cur||cur.id!==id)return;await load(id,n)}}
 /* recorded beds: crossfade, and keep the place in the bar when the scene changes */

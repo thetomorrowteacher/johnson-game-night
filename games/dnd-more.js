@@ -132,7 +132,7 @@ S("swamp",{name:"Old Man Moss Won't Move",e:"🌿",blurb:"The river stopped. The
   o("Tickle the soft spot by the mailbox","DEX",12,["He giggles in his sleep, and he's still giggling when he wakes up. It's hard to fight like that.",{weak:.82},"g"],["He's ticklish. He rolled over.",{hp:4},"g"]),
   o("Dig the water out from under him","STR",13,["The river gets a head start, and he's sitting in a cold puddle.",{weak:.85,edge:1},"g"],["He settles in deeper.",{hp:2,ambush:1},"g"]),
   o("Read him his mail","CHA",12,["Sixty years of birthday cards. He sniffs. \"Is that from my sister?\"",{clue:1,heal:8},"g"],["It's all bills.",{ambush:1},"g"])),
- g:fi("swamp","Old Man Moss","Sahab points at his head. Nobody notices.","The hill gets up. Trees slide off. \"WHO'S THERE? I CAN SEE YOU.\" He can't. He's looking at a stump.",[["moss",0,1,1]],"end")}});
+ g:fi("swamp","Old Man Moss","Sahab points at the hill's head. Nobody notices.","The hill gets up. Trees slide off. \"WHO'S THERE? I CAN SEE YOU.\" He can't. He's looking at a stump.",[["moss",0,1,1]],"end")}});
 
 S("nana",{name:"Nana Gold's Lost Recipe",e:"👑",blurb:"The grandmother of all dragons wants her cookbook back, and she thinks y'all have it.",where:["Mount Hot Sauce","It goes off every eleven minutes"],place:"volcano",
  sahab:"Sahab gets the first bite. Nana Gold says so.",

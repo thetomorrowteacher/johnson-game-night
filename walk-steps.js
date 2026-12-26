@@ -111,6 +111,21 @@ runback:[
   {t:"Your special move",s:"This one is all yours. It fills up while you play, faster when you help. When it says Ready, tap it and watch the TV.",seq:{rows:[["power",[["Special move","Ready!"]]]],go:["Special move"]},ok:"That's you!"},
   {t:"In a bubble? Shout",s:"If you get hit, you float in a bubble until somebody touches it. If everybody is in a bubble at once, that costs a chance.",seq:{rows:[["bad",["Pop your teammate"]]],go:["Pop your teammate"]},ok:"They're back."}
 ],
+brawl:[
+  {t:"Slide your thumb to move",s:"Watch your fighter on the TV, not your phone. Your left thumb moves you. Slide down to guard.",slide:{ends:["◀","▶"],to:92,look:"run"},ok:"There you go."},
+  {t:"Tap Hit, and slide while you do",s:"A tap is a quick jab. Slide up, down or sideways while you tap and it's a different hit.",seq:{rows:[["key",["▲","▶","▼"]],["bad",["Hit"]]],go:[["▲","▶","▼"],"Hit"]},ok:"Now you've got four hits, not one.",no:"Pick a direction, then tap Hit."},
+  {t:"Hold Hit for the big one",s:"Stand on the ground and keep it held. Let go when they're close.",press:"Hit",ok:"That one sends people."},
+  {t:"Watch their number",s:"Every hit makes somebody more shook. The higher the number, the farther they fly. Who do you go after?",seq:{rows:[["pick",["12%","118%","40%"]]],go:["118%"]},ok:"One good hit and they're gone.",no:"The highest number flies the farthest."},
+  {t:"Fell off? Get back",s:"Tap Jump again in the air. Still short? Slide up and tap Trick, and you shoot straight up.",seq:{rows:[["key",["▲"]],["power",["Trick"]]],go:["▲","Trick"]},ok:"Back on the deck.",no:"Up first, then Trick."},
+  {t:"Your super",s:"It fills when you hit and when you get hit. When it says Ready, tap it.",seq:{rows:[["power",[["Your super","Ready!"]]]],go:["Your super"]},ok:"That's you!"}
+],
+page:[
+  {t:"Slide your thumb to move",s:"Find yourself on the TV. Your crew has one half, the other crew has the other half.",slide:{ends:["◀","▶"],to:92,look:"run"},ok:"That's you."},
+  {t:"Jump, then jump again",s:"The second tap, up in the air, is your page's trick. It might be a glide, a dash or a bounce. The button says which.",seq:{rows:[["key",["Jump"]],["power",[["Jump again","Dash"]]]],go:["Jump","Jump again"]},ok:"Over the gap.",no:"Jump first, then again in the air."},
+  {t:"Hit your switch",s:"Stand by it and tap the yellow button. It has a different name on every page.",press:"Hack",ok:"Look at their half. You just made them a bridge."},
+  {t:"Be their eyes",s:"Their floor looks solid, but only some of it is. The real way is on your phone. Which one do you call out?",seq:{rows:[["card",[["Middle","is real"]]],["pick",["“Left!”","“Middle!”","“Right!”"]]],go:["“Middle!”"]},ok:"They made it across because of you.",no:"Look at the map on your phone."},
+  {t:"Same time",s:"When both switches light up, both crews hit together. Count it down out loud.",seq:{rows:[["pick",["3","2","1"]],["power",["Hack"]]],go:["3","2","1","Hack"]},ok:"Same page!",no:"Three, two, one, then hit it."}
+],
 racer:[
   {t:"Steer. That's all, at first",s:"Your ship goes on its own. Tilt the phone like a wheel, or slide your thumb if you picked that. Here, slide.",slide:{ends:["Left","Right"],to:80,look:"wheel"},ok:"Nice line."},
   {t:"Hold Slide in a bend",s:"Sliding fills up your boost. Let go when the sparks change color.",press:"Slide",ok:"Boost is filling up."},
@@ -120,6 +135,13 @@ ride:[
   {t:"Stay seated and look around",s:"Point your phone at the TV, the walls, the ceiling, the floor. The ride breaks through all of them.",slide:{ends:["Wall","TV"],to:85,look:"run"},ok:"Look everywhere."},
   {t:"Zap the bugs",s:"Put the circle on a bug, then tap before it reaches the couch.",seq:{rows:[["tile",["👾"]]],go:["👾"],set:[{"👾":"💥"}]},ok:"Zapped."},
   {t:"Do what the TV says",s:"Lean, hands up, look down: do it with your phone, all together. Half the couch has to move or it costs a chance.",seq:{rows:[["card",["LEAN LEFT!"]],["pick",["Lean left","Lean right"]]],go:["Lean left"]},ok:"The whole couch made it.",no:"The other left."}
+],
+lawn:[
+  {t:"Look around and walk",s:"Your phone is your eyes. In the yard, drag to look, and use the round pad to walk. Try sliding over to the street.",slide:{ends:["Porch","Street"],to:80,look:"run"},ok:"There they are. Don't wave."},
+  {t:"Get some juice",s:"Juice grows everything. Tap the question button and answer right, or walk up and tap the glowing drops.",seq:{rows:[["big",["? Get juice"]],["pick",["Memphis","Nashville","Knoxville"]]],go:["? Get juice","Memphis"]},ok:"+50 juice. (Beale Street is in Memphis.)",no:"Open the question first. Which city has Beale Street?"},
+  {t:"Grow something loud",s:"Pick a plant at the bottom, then tap a square in the yard. Put poppers near the porch, so they have room to work.",seq:{rows:[["card",[["Okra Popper","100 juice"],["Collard Wall","50 juice"]]],["tile",["Square by the porch"]]],go:[["Okra Popper","Collard Wall"],"Square by the porch"]},ok:"It's growing. It already has an attitude.",no:"Pick the plant first, then the square."},
+  {t:"Throw your slipper",s:"Tap a Nodder, or hit Throw for the closest one. Enough hits and they wake up, say sorry and go home.",seq:{rows:[["big",["Throw"]]],go:["Throw","Throw"]},ok:"“My bad!” And they're gone."},
+  {t:"Answer the Wake-up Call",s:"The Big Yawn puts the whole garden to sleep. Everybody gets the same question, and half of you have to get it right.",seq:{rows:[["pick",["Mars","A sandwich","Tuesday"]]],go:["Mars"]},ok:"EVERYBODY'S UP!",no:"Which one is a planet?"}
 ],
 court:[
   {t:"Two sides and a jury",s:"Somebody did something silly. If you're on a side, pick an exhibit on your phone, show it, and argue it out loud.",seq:{rows:[["pick",["The spoon","A blurry photo","One sock"]],["big",["Show it to the court"]]],go:[["The spoon","A blurry photo","One sock"],"Show it to the court"]},ok:"Now sell it!",no:"Pick an exhibit first, then show it."},
@@ -135,6 +157,13 @@ rush:[
   {t:"Tap when the note hits the line",s:"You're one part of the band. Notes come down your phone, and each side has its own button. You're the drum here: low, high, low.",seq:{rows:[["big",["Low","High"]]],go:["Low","High","Low"]},ok:"That's the beat. The better you play, the louder you get.",no:"Low, then high, then low."},
   {t:"Hold the long ones",s:"A long note has a tail. Keep your thumb down until the tail is gone.",press:"Blow",ok:"Beautiful."},
   {t:"Call and answer",s:"When it says Listen, wait one bar. Then give it right back. You heard: high, high, low.",seq:{rows:[["big",["Low","High"]]],go:["High","High","Low"]},ok:"Right back at them.",no:"High, high, low."}
+],
+rent:[
+  {t:"Roll, then buy the street",s:"Your phone is your wallet. The board is on the TV. Land on an open street and you can buy it.",seq:{rows:[["big",["🎲 Roll"]],["big",["Buy it for $140"]]],go:["🎲 Roll","Buy it for $140"]},ok:"That's yours. Anybody who lands there pays you.",no:"Roll first, then buy."},
+  {t:"Get two that match",s:"Two streets with the same shape double your rent, and then you can build. Which one goes with your ▲?",seq:{rows:[["pick",["● Fish Fry Row","▲ Peach Court","★ Station Square"]]],go:["▲ Peach Court"]},ok:"Double rent!",no:"Look for the same shape: ▲."},
+  {t:"Build any time",s:"It doesn't have to be your turn. Tap to put up a food truck, and the rent jumps.",seq:{rows:[["card",["Peach Court"]],["pick",["▴ $70"]]],go:["▴ $70"]},ok:"Rent just went way up.",no:"Tap the price to build."},
+  {t:"One secret bid",s:"When somebody passes on a street, everybody bids once. Nobody sees your number until the end.",slide:{ends:["$0","$200"],to:60,look:"bar"},ok:"Bid's in. Keep a straight face."},
+  {t:"Make a deal",s:"Trade streets or cash with anybody, any time. They get it on their phone.",seq:{rows:[["pick",["You want ▲ Peach Court"]],["pick",["You add $150"]],["big",["Send the offer"]]],go:["You want ▲ Peach Court","You add $150","Send the offer"]},ok:"Now watch their face.",no:"Pick what you want, add cash, then send it."}
 ],
 chairs:[
   {t:"Read your clue out loud",s:"Nine people need their own chairs back. Your phone has a clue nobody else can see.",seq:{rows:[["card",["Pearl sits by the window."]],["big",["I read it out"]]],go:["I read it out"]},ok:"Now listen for the others.",no:"Read it to the room, then tap the button."},

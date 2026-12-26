@@ -1,0 +1,39 @@
+/* Square Up. The arena on the TV and the pad on the phone reuse Run It Back's parts (.rb-* in story.css); this is only what's different. */
+.rpg-stage.bw .rb-tag{display:flex;align-items:center;gap:7px;box-shadow:0 0 0 3px #15130e}
+.bw-pc{margin:1px -6px 0 0;padding:0 7px;border-radius:6px;background:#15130e;color:#fff;font-weight:900;font-variant-numeric:tabular-nums}
+.bw-scores{display:flex;align-items:center;justify-content:center;gap:14px;padding:8px 18px;border-radius:var(--r);background:rgba(0,0,0,.6);color:#fff;font-weight:800}
+.bw-score{display:flex;align-items:center;gap:12px;padding:6px 16px;border-radius:10px;background:var(--c);color:var(--t)}.bw-score small{font-size:clamp(.95rem,1.3vw,1.3rem)}.bw-score b,.bw-goal{font-family:var(--display);font-weight:400;font-size:clamp(1.5rem,2.8vw,3rem);line-height:1}
+.bw-score.lead{box-shadow:0 0 0 4px #fff}.bw-goal{min-width:3.6em;text-align:center;font-size:clamp(1.1rem,1.7vw,1.8rem)}.bw-goal.hold{color:var(--sky);font-size:clamp(1.8rem,3.4vw,3.6rem)}
+.bw-chips{flex-wrap:nowrap;gap:10px;justify-content:center;min-width:0}
+.bw-chip{flex:0 1 auto;min-width:0;padding:5px 12px 5px 8px;border-left:0;border-radius:12px;background:rgba(255,255,255,.09);box-shadow:inset 0 -5px 0 var(--tm);position:relative}
+.bw-chip .bw-who{display:flex;flex-direction:column;line-height:1.1;min-width:0}.bw-chip .bw-who>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:7.5em}.bw-hearts{font-style:normal;color:#ff7a8a;letter-spacing:.08em;font-size:.95em;white-space:nowrap}
+.bw-chip .bw-pct{font-family:var(--display);font-weight:400;font-size:clamp(1.2rem,1.9vw,2rem);line-height:1;min-width:2.3em;text-align:right;color:#fff}.bw-chip .rb-meter{width:34px}.bw-chip.gone{opacity:.45}.bw-chip:is(.gone,.bench) :is(.bw-pct,.rb-meter){display:none}
+.bw-chip small{white-space:nowrap}
+.bw-feed{position:absolute;right:20px;top:16px;display:grid;gap:8px;justify-items:end;pointer-events:none}.bw-feed p{margin:0;padding:6px 14px;border-radius:10px;background:rgba(10,4,24,.82);color:#fff;font-weight:700;font-size:clamp(1rem,1.35vw,1.4rem)}.bw-feed b{padding:1px 9px;border-radius:7px;background:var(--c);color:var(--t)}
+/* the arena gets the whole screen. The name of the place says hello and leaves, the team score stays up top in the middle */
+.rpg-stage.bw>.bk-hud{position:absolute;z-index:3;top:86px;left:0;right:0;padding:0 18px;pointer-events:none;justify-content:center}.rpg-stage.bw .bk-title{position:absolute;left:18px;top:0;animation:bwBye .5s 7s forwards}@keyframes bwBye{to{opacity:0;visibility:hidden}}
+/* six or more: the small faces make room for the numbers */
+.bw-chips.many{gap:6px;flex:1}.bw-chips.many .bw-chip{flex:1 1 0;max-width:190px;justify-content:space-between;gap:4px;padding:5px 8px 9px}.bw-chips.many .av{display:none}.bw-chips.many .bw-who{font-size:.86em}.bw-chips.many .bw-pct{min-width:0;font-size:clamp(1.05rem,1.55vw,1.7rem)}.bw-chips.many .rb-meter{position:absolute;left:8px;right:8px;bottom:7px;width:auto;height:4px}
+/* who's fighting */
+.bw-line{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:12px 0}
+.bw-face{flex:0 1 150px;min-width:118px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:10px 10px 12px;border-radius:var(--r);background:rgba(0,0,0,.45);color:#fff;box-shadow:inset 0 -6px 0 var(--p)}.bw-face.on{box-shadow:inset 0 0 0 4px var(--p)}.bw-face b{font-size:1.1rem}.bw-face span{font-weight:700}.bw-face small{opacity:.85;font-size:.92rem}
+.bw-sides{display:grid;grid-template-columns:1fr 1fr;gap:16px}.bw-side{padding:12px;border-radius:var(--r);background:rgba(0,0,0,.3);border-top:8px solid var(--p)}.bw-side h3{margin:0;color:#fff;text-align:center}
+/* the phone */
+.bw-you{display:flex;justify-content:center;height:min(24vh,190px);margin:0 0 10px}.bw-you .av{height:100%!important;width:auto!important;aspect-ratio:1;background:none!important;border:0!important;box-shadow:none!important}
+.bw-styles{margin:14px 0}.bw-styles summary{min-height:48px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;text-decoration:underline;cursor:pointer}
+.bw-pad .rb-top{min-height:52px}.bw-pad .rb-top b{letter-spacing:.06em}.bw-pad .rb-top em{font-size:1.7rem;color:#fff}
+.bw-zone{position:relative;align-items:flex-end;justify-content:center;padding:0 0 12vh}.bw-zone .rb-ring{width:128px;height:128px}.bw-zone.on .rb-ring{box-shadow:inset 0 0 0 4px #fff}
+.bw-zone .bw-hint{position:absolute;left:0;right:0;bottom:14px;padding:0;text-align:center;font-size:1rem;font-weight:700;opacity:.8}
+.bw-pad .bw-btns{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr 1.35fr;gap:14px;align-content:end;padding-bottom:max(3vh,10px)}
+.bw-pad .bw-btns button{min-height:0!important;width:100%;padding:6px;font-size:1.25rem!important}
+.bw-pad .bw-btns .rb-spec{grid-column:1/-1;min-height:64px!important;font-size:1.1rem!important}
+.bw-pad .bw-btns .bw-hit{grid-column:1/-1;background:#ff5a4a;color:#15130e;font-size:2rem!important}.bw-btns .bw-trick{background:#ffd23a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}.bw-pad .bw-btns .bw-trick{padding:6px 2px}.bw-btns .bw-trick span{font-size:.95rem;line-height:1.1}.bw-btns .bw-trick.wait{background:#6b5a2a;color:#fff}
+.bw-dots{display:flex;gap:7px}.bw-dots i{width:15px;height:15px;border-radius:50%;box-shadow:inset 0 0 0 3px currentColor}.bw-dots i.full{background:currentColor}
+.bw-pad:not([data-st=on]) :is(.rb-zone,.rb-btns){opacity:1}.bw-pad:is([data-st=bench],[data-st=gone]) :is(.rb-zone,.rb-btns){opacity:.45}
+@media (orientation:portrait){.bw-pad{grid-template:auto minmax(0,1fr)/1fr 1.3fr}.bw-pad .bw-btns{grid-template-columns:1.25fr 1fr}.bw-pad .bw-btns{max-height:62vh;align-self:end;height:100%}}
+@media (orientation:landscape){
+  .bw-pad{grid-template-columns:1fr 1.2fr;gap:10px}.bw-pad .rb-top{min-height:42px}.bw-zone{padding-bottom:9vh}.bw-zone .rb-ring{width:112px;height:112px}
+  .bw-pad .bw-btns{grid-template-columns:.95fr 1fr 1.25fr;grid-template-rows:auto minmax(0,1fr);gap:12px;align-content:stretch;align-items:stretch}.bw-pad .bw-btns .rb-spec{min-height:50px!important}.bw-pad .bw-btns .bw-hit{grid-column:auto}
+}
+/* on a real TV the team score sits in the empty middle of the top bar, so it never covers a fighter */
+@media (min-width:1180px){.rpg-stage.bw>.bk-hud:has(.bw-scores){z-index:4}.rpg-stage.bw .bw-scores{position:absolute;top:-80px;left:24vw;padding:4px 10px;background:none}.rpg-stage.bw .bw-score{padding:4px 12px}.bw-score b,.bw-goal{font-size:clamp(1.4rem,2.2vw,2.4rem)}.bw-goal.hold{font-size:clamp(1.6rem,2.5vw,2.8rem)}}

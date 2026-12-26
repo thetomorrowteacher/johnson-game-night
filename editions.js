@@ -6,6 +6,8 @@
      GN_EDITION.film(path)  the opening film to play
      GN_EDITION.follow(id)  phones in a room wear what the TV is wearing
      GN_EDITION.off(true)   somebody asked for the normal look; it holds until the next edition
+     GN_EDITION.count()     the countdown on the home screen: "6 days to New Year's Day", the nearest first, two at most
+     GN_EDITION.coming()    whose birthday is on its way while a holiday has the ship ("coral"), or ""
      GN_EDITION.played()    the TV says so when a round ends: the family has played this edition. A birthday with a story counts once its party was played.
    An edition whose days went by without a single round on the TV isn't lost. It waits on the home screen as a "backstory", and one tap takes the ship
    back to it, until it has been played. That is kept in the family's save (GN_SAVE, drawer "editions"), so every TV and phone knows.
@@ -23,21 +25,22 @@ const POSES={"avatars/coral":"champ face-idle face-lose face-point face-shock fa
       "avatars/essence":"champ face-idle face-lose face-point face-shock face-think face-win guard hit idle jump-l jump-r land leap lose point power run run-l run-r shock surge talk think walk win "+MOVES,
       "avatars/sahab":"dash face-idle face-lose face-point face-shock face-think face-win guard idle land leap lose nap point power run shock surge talk think win"};
 const SHIP={"avatars/ship":"core empty rover transport"},SEATS={cockpit:"coral eden ennis essence sahab-loaf sahab-nap sahab-over sahab-sit"},ROOMS={"worlds/rooms":"quarters deck chamber vault"};
-/* days: from and to, both included, on this screen's own clock. sets: which folder of editions/ has which pictures; the first one that has it wins. */
+/* to: what the home screen counts down to, its day, and how many days ahead the counting starts.
+   days: from and to, both included, on this screen's own clock. sets: which folder of editions/ has which pictures; the first one that has it wins. */
 const EDS=[
-  {id:"christmas",name:"Christmas edition",days:[1201,1225],film:"intro/adventures-christmas.mp4?v=1",
+  {id:"christmas",name:"Christmas edition",days:[1201,1225],to:["Christmas",1225,24],film:"intro/adventures-christmas.mp4?v=1",
     hi:"Merry Christmas, Johnsons!",say:"The Banneker is decorated, the crew got new hats, and the cat has agreed to wear one. Do not mention it to him.",go:"Come see",
     sets:[["christmas",Object.assign({},POSES,SHIP,SEATS,ROOMS)]]},
-  {id:"newyear",name:"New Year's edition",days:[1231,101],
+  {id:"newyear",name:"New Year's edition",days:[1231,101],to:["New Year's Day",101,6],
     hi:"Happy New Year, Johnsons!",say:"Party hats on, mirror ball up, fireworks in the window. The cat's resolution is to change nothing.",
     soon:d=>day(d)===1231&&{hi:"It's New Year's Eve, Johnsons!",say:"Party hats on, mirror ball up, fireworks in the window. The cat has asked for quieter fireworks."},go:"Let's party",
     sets:[["newyear",Object.assign({},SHIP,ROOMS)],["party",Object.assign({},POSES,SEATS)]]},
   /* every day has its own principle and candle, on a screen of its own (kwanzaa.js). It stays there on the two days New Year's has the ship. */
   {id:"kwanzaa",name:"Kwanzaa",days:[1226,101],sets:[["kwanzaa",ROOMS]]},
   /* Saturday to Monday, the third Monday of January. A true story each day and a promise to help somebody (today.js). */
-  {id:"mlk",name:"MLK Day",days:y=>{const m=15+(8-new Date(y,0,1).getDay())%7;return [98+m,100+m]},sets:[["mlk",ROOMS]]},
+  {id:"mlk",name:"MLK Day",days:y=>{const m=15+(8-new Date(y,0,1).getDay())%7;return [98+m,100+m]},to:["MLK Day",y=>115+(8-new Date(y,0,1).getDay())%7,7],sets:[["mlk",ROOMS]]},
   /* two days inside Black History Month, whose story of the day stays where it is */
-  {id:"valentine",name:"Valentine's Day",days:[213,214],hi:"Happy Valentine's Day, Johnsons!",say:"Before the first game, everybody says one thing they love about the person on their left. Sahab counts as a person today.",go:"I'll start",sets:[["valentine",ROOMS]]},
+  {id:"valentine",name:"Valentine's Day",days:[213,214],to:["Valentine's Day",214,7],hi:"Happy Valentine's Day, Johnsons!",say:"Before the first game, everybody says one thing they love about the person on their left. Sahab counts as a person today.",go:"I'll start",sets:[["valentine",ROOMS]]},
   /* a real person every day, and the garland changes with the week: the sky, makers, voices, movers (history.js). The 29th is only there in a leap year. */
   {id:"bhm",name:"Black History Month",days:[201,229],sets:[["bhm",ROOMS]]},
   /* birthdays have no date here, on purpose: this page is public. The server only says whose day it is, on the day (see birthday() below). */
@@ -60,18 +63,31 @@ const span=(e,y)=>typeof e.days==="function"?e.days(y):e.days;
 const inDays=(e,d)=>{if(!e.days)return false;const n=day(d),[a,b]=span(e,d.getFullYear());return a<=b?n>=a&&n<=b:n>=a||n<=b};
 /* the birthday itself comes first, then the holidays, then a birthday that is on its way */
 const due=d=>{const b=bday.on===stamp(d)?bday:{who:[],soon:[]},f=l=>EDS.find(e=>e.who&&e.who===l[0]);return f(b.who)||EDS.find(e=>inDays(e,d))||f(b.soon)||null};
+/* the countdown. A birthday is only in it when the server sends its number of days, and today it never does */
+function count(){
+  const d=new Date(),t0=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()),l=[],b=bday.on===stamp(d)?bday:{who:[],left:{}};
+  EDS.forEach(e=>{
+    if(e.who){const n=b.who.includes(e.who)?0:b.left[e.who];if(n>=0)l.push([n,e.who==="anniversary"?"Ennis and Coral's anniversary":e.name]);return}
+    if(!e.to)return;const [name,on,lead]=e.to,at=y=>{const k=typeof on==="function"?on(y):on;return Date.UTC(y,(k/100|0)-1,k%100)},y=d.getFullYear(),n=Math.round(((at(y)<t0?at(y+1):at(y))-t0)/864e5);if(n<=lead)l.push([n,name]);
+  });
+  return l.sort((a,b)=>a[0]-b[0]).slice(0,2).map(([n,w])=>n?n===1&&w==="New Year's Day"?(m=>(m>59?(m/60|0)+(m<120?" hour":" hours"):m+(m===1?" minute":" minutes"))+" to midnight")(Math.max(1,Math.ceil((new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)-d)/6e4))):n===1?"Tomorrow is "+w:n+" days to "+w:"Today is "+w);
+}
+/* a holiday goes first, but the adventure of a birthday that is on its way can still be played */
+const coming=()=>!now||now.who||asked||back||led!==undefined||bday.on!==stamp(new Date())?"":bday.soon.find(w=>w!=="anniversary")||"";
 /* the crown is for the day itself; phones hear it from the TV as "birthday-coral-soon" */
 const words=e=>Object.assign({},e,back?{name:"Backstory: "+e.name,say:"We missed this one, so the Banneker is flying back to it. Everything is up again, just the way it was.",go:"Go back"}:e.soon&&(e.who||!asked)&&e.soon(new Date())||{});
 const early=e=>!!(e&&e.who&&!back&&(led!==undefined?/-soon$/.test(led):asked?/-soon$/.test(asked):!bday.who.includes(e.who)));
 /* an edition is seen once and switched off once: by the year it started in */
 const season=e=>{if(!e)return "";if(back)return back.key;const d=new Date();return e.id+(early(e)?"-soon":"")+"-"+(d.getFullYear()-(e.days&&(([a,b])=>a>b&&day(d)<=b)(span(e,d.getFullYear()))?1:0))};
+/* its card comes up once, but New Year's has one for the evening and one for the morning after */
+const card1=e=>season(e)+(e.id==="newyear"&&!asked&&!back&&day(new Date())===1231?"-eve":"");
 /* ---------- whose birthday is it? ---------- */
 const stamp=d=>d.getFullYear()+"-"+day(d);
-let bday=(b=>b&&typeof b.on==="string"&&Array.isArray(b.who)&&Array.isArray(b.soon)?Object.assign({past:[]},b):{on:"",who:[],soon:[],past:[]})(read().bday),asking=false;
+let bday=(b=>b&&typeof b.on==="string"&&Array.isArray(b.who)&&Array.isArray(b.soon)&&b.left?Object.assign({past:[]},b):{on:"",who:[],soon:[],past:[],left:{}})(read().bday),asking=false;
 async function birthday(){
   const d=new Date(),on=stamp(d);if(!window.GN_FN||asking||bday.on===on)return;asking=true;
   try{const r=await fetch(GN_FN+"gamenight-today",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({offset:-d.getTimezoneOffset()})});
-    if(r.ok){const j=await r.json();const ok=l=>(l||[]).filter(w=>EDS.some(e=>e.who===w));bday={on,who:ok(j.who),soon:ok(j.soon),past:(j.past||[]).filter(k=>EDS.some(e=>e.who===String(k).split("-")[0]))};write({bday});if(!playing()){dress();home();greet()}}}catch(e){}
+    if(r.ok){const j=await r.json();const ok=l=>(l||[]).filter(w=>EDS.some(e=>e.who===w));bday={on,who:ok(j.who),soon:ok(j.soon),left:j.left||{},past:(j.past||[]).filter(k=>EDS.some(e=>e.who===String(k).split("-")[0]))};write({bday});if(window.GN_SHIP&&GN_SHIP.today)GN_SHIP.today();if(!playing()){dress();home();greet()}}}catch(e){}
   asking=false;
 }
 /* ---------- backstories: the ones that went by without being played ---------- */
@@ -113,7 +129,7 @@ const saw=m=>{if(!back)write({day:m.key})},openDay=m=>m.open({all:!!back,closed:
 const busy=()=>!!(window.GN_KWANZAA&&GN_KWANZAA.busy()||window.GN_TODAY&&GN_TODAY.busy());
 function pick(){if(led!==undefined)return find(led.replace(/-soon$/,""));if(asked)return find(asked.replace(/-soon$/,""));if(back)return find(back.id);const e=due(new Date());return e&&read().off===season(e)?null:e}
 /* in a scene of the story everybody wears what they always wear */
-const telling=()=>!!document.querySelector(".saga-scene");
+const telling=()=>!!document.querySelector(".saga-scene")||!!(window.GN_KWANZAA&&GN_KWANZAA.busy());   /* and at the seven candles, where nobody wears a party hat */
 function art(p){
   if(!now)return p;const m=/^(.*)(\.\w+)$/.exec(p),to=m&&(now.crown.has(m[1])&&!early(now)?"editions/crown/"+m[1]:now.has.get(m[1]));
   return !to||p.startsWith("avatars/")&&telling()?p:to+m[2];
@@ -151,7 +167,7 @@ const kwanzaa=()=>window.GN_KWANZAA&&!asked?GN_KWANZAA.day(new Date()):0;
 function today(){return kwanzaa()||window.GN_TODAY&&new Date().getMonth()<2?new Date().getDate():""}
 function dress(){
   if(back&&back.over&&!playing())back=null;
-  const e=pick(),w=e?e.id+early(e)+today()+(back?"b":""):"";if(w===worn&&e===now)return;now=e;worn=w;
+  const e=pick(),w=e?e.id+early(e)+today()+bday.soon+(back?"b":""):"";if(w===worn&&e===now)return;now=e;worn=w;
   wear();
   document.querySelectorAll("img").forEach(i=>{const s=i.getAttribute("src")||"";if(!/^(editions|avatars|cockpit|worlds\/rooms)\//.test(s)||i.classList.contains("ed"))return;const t=art(plain(s));if(t!==s)i.src=t});
   const box=document.getElementById("cpit");if(box)trim(box);home();
@@ -172,10 +188,10 @@ let card=null;
 function greet(again){
   const v=document.getElementById("vHome");
   const free=()=>!card&&!busy()&&now&&led===undefined&&v&&!v.hidden;
-  const kz=moment();if(free()&&kz&&!back&&(!now.hi||read().seen===season(now))&&read().day!==kz.key&&!(document.documentElement.classList.contains("intro-on")||window.GN_SHIP&&(GN_SHIP.playing()||GN_SHIP.filming()))){saw(kz);openDay(kz);return}
+  const kz=moment();if(free()&&kz&&!back&&(!now.hi||read().seen===card1(now))&&read().day!==kz.key&&!(document.documentElement.classList.contains("intro-on")||window.GN_SHIP&&(GN_SHIP.playing()||GN_SHIP.filming()))){saw(kz);openDay(kz);return}
   if(free()&&back&&again&&!now.hi){const m=moment();if(m)openDay(m);return}
-  if(!free()||!now.hi||(back?!again:read().seen===season(now))||document.documentElement.classList.contains("intro-on")||window.GN_SHIP&&(GN_SHIP.playing()||GN_SHIP.filming()))return;
-  if(!back)write({seen:season(now)});
+  if(!free()||!now.hi||(back?!again:read().seen===card1(now))||document.documentElement.classList.contains("intro-on")||window.GN_SHIP&&(GN_SHIP.playing()||GN_SHIP.filming()))return;
+  if(!back)write({seen:card1(now)});
   const e=words(now),was=document.activeElement;card=mk("div","ed-card");card.setAttribute("role","dialog");card.setAttribute("aria-modal","true");card.setAttribute("aria-label",e.name);
   const crew=mk("div","ed-crew");if(window.GN_AV)(e.who==="anniversary"?[["eden","win"],["ennis","hero"],["coral","champ"],["essence","surge"],["sahab","idle"]]:e.who&&!early(now)?(o=>[o[0],["sahab","idle"],[e.who,"champ"],o[1],o[2]])(["coral","ennis","essence","eden"].filter(k=>k!==e.who).map(k=>[k,k==="ennis"?"talk":"win"])):[["coral","win"],["ennis","hero"],["sahab","idle"],["essence","surge"],["eden","win"]]).forEach(([k,m],i)=>{const f=mk("figure");f.style.setProperty("--i",i);f.append(GN_AV.el(k,m,"xl full"));crew.append(f)});
   const bg=mk("img","ed-bg");bg.alt="";bg.src=art("worlds/rooms/quarters.jpg");
@@ -190,5 +206,5 @@ const playing=()=>{const v=document.getElementById("vHome");return !v||v.hidden}
 function start(){dress();home();setTimeout(()=>greet(),1400);document.addEventListener("gn:aboard",()=>setTimeout(()=>greet(),1100));birthday();setInterval(()=>{birthday();if(!playing()){dress();greet()}},60000)}
 now=pick();worn=now?now.id+early(now)+today()+(back?"b":""):"";wear();
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
-return {id,look:()=>now&&!early(now)?now.look:"",art,guest,trim,off,follow,played,film:p=>now&&now.film||p,_:{due,greet,EDS,birthday,missed}};
+return {id,count,coming,look:()=>now&&!early(now)?now.look:"",art,guest,trim,off,follow,played,film:p=>now&&now.film||p,_:{due,greet,EDS,birthday,missed}};
 })();

@@ -123,7 +123,7 @@ const LINES={ // Morpheus, by place
 function build(){
   if(box)return;box=mk("div","cpit");box.id="cpit";box.hidden=true;
   const seat=(who,c)=>`<div class="cpit-seat ${c}"><img src="${GN_EDITION.art("cockpit/"+who+".webp")}" alt="">${SEAT}</div>`;
-  box.innerHTML=`${SHELL}<div class="cpit-badge">${TT}</div><div class="cpit-year"><time></time><span aria-hidden="true"><small>Year</small><b></b></span></div><img class="cpit-logo" src="logo.png" alt="Adventures with the Johnsons">
+  box.innerHTML=`${SHELL}<div class="cpit-badge">${TT}</div><div class="cpit-year"><div><time></time><span aria-hidden="true"><small>Year</small><b></b></span></div><p class="cpit-count"></p></div><img class="cpit-logo" src="logo.png" alt="Adventures with the Johnsons">
 <div class="cpit-msgs"></div>
 <div class="cpit-hud" aria-live="polite"><p class="cpit-eye"></p><h1 class="cpit-name"></h1><p class="cpit-place"></p><p class="cpit-desc"></p><p class="cpit-seats"></p></div>
 <div class="cpit-sahab" aria-hidden="true"><img src="${GN_EDITION.art("cockpit/sahab-loaf.webp")}" alt=""></div>
@@ -152,11 +152,12 @@ ${seat("ennis","l in")}${seat("coral","r in")}${seat("essence","l out")}${seat("
 const HOME=()=>window.GN_HOME,free=()=>!HOME()||HOME().way()==="free";
 function ways(go){if(!box)return;if(HOME())$(".way.story span",box).textContent=HOME().line();if(!dest)return;choose(at,false);if(go)(free()?ui.go:$(".way",box)).focus({preventScroll:true})}
 let yearT=0;
-/* today's date, always there; and next to it the year of the place on the glass, when it has one */
+/* today's date and the countdown, always there; and next to it the year of the place on the glass, when it has one */
 let yearIs="Now",dayT=0;
 function today(){
   const d=new Date(),t=box&&$(".cpit-year time",box),p=document.getElementById("homeDate"),say=o=>d.toLocaleDateString("en-US",Object.assign({day:"numeric",year:"numeric"},o));
   if(t){t.dateTime=d.toLocaleDateString("en-CA");t.textContent=say({weekday:"short",month:"short"})}if(p)p.textContent=say({weekday:"long",month:"long"});
+  const l=window.GN_EDITION&&GN_EDITION.count?GN_EDITION.count():[];[box&&$(".cpit-count",box),document.getElementById("homeCount")].forEach(e=>{if(e){e.textContent=l.join(" · ");e.hidden=!l.length}});
   clearTimeout(dayT);dayT=setTimeout(today,Math.min(6e4,new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)-d+50));
 }
 function year(s){clearInterval(yearT);yearIs=s;ui.year.parentNode.hidden=s==="Now";if(reduce||s==="Now"){ui.year.textContent=s;return}let n=0;yearT=setInterval(()=>{if(++n>13){clearInterval(yearT);ui.year.textContent=s}else ui.year.textContent=String(1700+Math.random()*1500|0)},55)}
@@ -247,5 +248,5 @@ function short(drop){
   let done=false;const end=()=>{if(done)return;done=true;document.body.classList.remove("cpit-hush");b.classList.add("out");want=.05;setTimeout(()=>b.remove(),500)};want=1.6;setTimeout(()=>b.classList.add("open"),60);setTimeout(()=>{want=.05},1500);setTimeout(end,reduce?1400:3200);b.onclick=end;
 }
 today();
-return {view,sync,ways,intro,film,filming:()=>filming,wide,busy:()=>busy||playing,playing:()=>playing,waiting:()=>playing&&!ui.gate.hidden,games:list,_:{state:()=>({at,speed,on,res,busy,zoom})}};
+return {today,view,sync,ways,intro,film,filming:()=>filming,wide,busy:()=>busy||playing,playing:()=>playing,waiting:()=>playing&&!ui.gate.hidden,games:list,_:{state:()=>({at,speed,on,res,busy,zoom})}};
 })();

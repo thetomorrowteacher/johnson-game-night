@@ -219,6 +219,7 @@ A small story of its own around somebody's birthday: three parts for the days be
 On a holiday the game dresses up by itself, and when the days are over it goes back to normal by itself. **Christmas** runs December 1 to 25, **Kwanzaa** December 26 to January 1, **New Year's** December 31 and January 1, and each of the four has a **birthday** edition that starts to go up days ahead.
 - **What changes:** the opening film (`intro/adventures-christmas.mp4`: hats, lights on the ship, a ribbon on the title, snow, sleigh bells), the cockpit, the four rooms of the ship, and everybody's hat, guests and the cat included. The first time an edition comes up on a screen, a greeting says so.
 - **What never changes:** the season. Its scenes, choices, episode number and progress don't know what day it is, and in a story scene everybody wears what they always wear.
+- **The date** is always on the home screen: at the top of the cockpit on a TV (with the year of the place beside it, when that place has one), under the title on a phone. `today()` in `cockpit.js` writes it and changes it at midnight.
 - **The day** is read from the TV's own clock. Phones in the room wear what the TV wears (`ed` in `publicState()`). A screen that stays on changes over at midnight, but only from the home screen, never in a game.
 - **Turning it off:** "Normal look" at the top of the cockpit, or under the logo on a phone. It stays off until the next edition.
 - **Trying one on any day:** add `?edition=christmas` to the address, or `?edition=none`.

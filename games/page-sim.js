@@ -215,10 +215,10 @@ function make(o){
     const w=S.wanted(st)[0];
     if(w)return w.k==="plate"?w.for.some(p=>p.lift)?"Stand on the plate. It lifts them up.":"Stand on the plate so they can cross.":w.for.length?"Hit the switch. It makes their bridge.":S.lit(w.id)?"Go, go, go!":"Hit the switch. It stops their presses.";
     const f=l.reduce((a,b)=>b.s>a.s?b:a);
-    for(const b of bag().boards)if(b.st===st&&o.some(m=>m.s<b.s0+b.rows*3))return "You've got the map. Tell them which way!";else if(b.q===st&&f.s<b.s0+b.rows*3)return "They can see the safe way. Ask them!";
-    for(const n of bag().nodes)if(n.k==="sync"&&n.st===st&&!S.lit(n.id))return "Both of you hit it at the same time. Count it down!";
-    for(const p of bag().plats)if(p.st===st&&p.need!=null&&!S.solid(p)&&f.s<p.s1)return "They have to make your bridge.";
-    for(const p of bag().plats)if(p.st===st&&p.lift&&f.s<p.s1)return "Get on. They'll lift you.";
+    for(const b of bag().boards)if(b.s0<r.e&&b.st===st&&o.some(m=>m.s<b.s0+b.rows*3))return "You've got the map. Tell them which way!";else if(b.s0<r.e&&b.q===st&&f.s<b.s0+b.rows*3)return "They can see the safe way. Ask them!";
+    for(const n of bag().nodes)if(n.s<r.e&&n.k==="sync"&&n.st===st&&!S.lit(n.id))return "Both of you hit it at the same time. Count it down!";
+    for(const p of bag().plats)if(p.s0<r.e&&p.st===st&&p.need!=null&&!S.solid(p)&&f.s<p.s1)return "They have to make your bridge.";
+    for(const p of bag().plats)if(p.s0<r.e&&p.st===st&&p.lift&&f.s<p.s1)return "Get on. They'll lift you.";
     if(r.kind==="press")return "They can stop these for you.";
     if(r.kind==="hop")return AIR[ch.air[st]].say;if(r.kind==="spin")return "Jump the arms.";return ""};
   /* saving and coming back: always at the start of the room */

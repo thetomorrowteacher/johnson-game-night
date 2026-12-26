@@ -146,9 +146,9 @@ function make(){
   /* Dot's moving pictures are frames side by side. Each plane shows one frame, or the whole picture when f is null. They are all drawn
      facing right (-r) and facing left (-l), so nobody in the family is ever mirrored.
        walk 6 (walk, walk-l) · run 6 · jump 5: take off, going up, coming down, ready to land, landed
-       stop 3: braking, settling, standing · special 3: wind up, the move, after · dash 5: two of the dash, then slide down, sliding, up again
+       fight 4 (Square Up): guard, punch, kick, knocked back · stop 3: braking, settling, standing · special 3: wind up, the move, after · dash 5: two of the dash, then slide down, sliding, up again
        hit 4: knocked back, down, getting up, and the step in the middle of a turn · use 4: platform, shield, slam, bounce (the four powers) */
-  const CELL=2.3,FEET=.05,FRAMES={run:6,jump:5,stop:3,dash:5,hit:4,use:4,walk:6,special:3,moves:4},USE={build:0,shield:1,smash:2,ball:3};
+  const CELL=2.3,FEET=.05,FRAMES={run:6,jump:5,stop:3,dash:5,hit:4,use:4,walk:6,special:3,moves:4,fight:4},USE={build:0,shield:1,smash:2,ball:3};
   /* what a member of the family looks like right now: [picture, frame]. q keeps the small clocks: how long since the last turn, stop, dash, knock and power */
   function act(q,p,S,dt,run,air,fly){
     const way=p.face<0?"-l":"-r",st=p.st,go=!!p.in&&!!p.on&&Math.abs(p.in.x)>.15,sp=Math.abs(p.vx),dash=p.smash>0&&!p.slam,c=q.c||(q.c={face:p.face,turn:9,stop:9,slide:9,hit:9,up:9,st,skin:p.skin,top:0});
@@ -177,7 +177,7 @@ function make(){
   /* the guests have four drawings for each way they face (moves-r, moves-l): both feet down, push, stride, jump */
   function guestAct(p,run,air,fly){
     const w=p.pose&&p.pose[0]||"",way="moves"+(p.face<0||w.endsWith("-l")?"-l":"-r"),k=w.split("-")[0],n=p.pose&&p.pose[1];
-    if(w)return [w.endsWith("-r")?"moves-r":way,k==="dash"?2:k==="jump"||k==="use"&&n>1||k==="hit"&&!p.on?3:0];
+    if(w)return [w.endsWith("-r")?"moves-r":way,k==="dash"||k==="fight"&&(n===1||n===2)?2:k==="jump"||k==="use"&&n>1||k==="hit"&&!p.on?3:0];
     if(p.show>0)return [way,p.show>.72?0:p.show>.16?2:0];
     if(p.st==="bub"||p.slam&&air||fly)return [way,3];
     if(p.smash>0)return [way,2];

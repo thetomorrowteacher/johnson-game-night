@@ -243,14 +243,17 @@ function make(o){
     if(p.cast>0||p.show>0)return;
     if(p.stun>0&&!p.on){p.pose=["hit"+w,0];if(Math.hypot(p.vx,p.vy)>13)p.rot=Math.sign(p.vx||1)*-(S.t*11%6.283);return}
     if(p.dance>0){p.pose=["use"+w,Math.floor(S.t*4)%2?1:3];p.rot=Math.sin(S.t*12)*.16;return}
-    if(p.daze>0||p.stick>0){p.pose=["hit"+w,p.daze>0?1:2];p.rot=Math.sin(S.t*6)*.08;return}if(p.stun>0){p.pose=["hit"+w,0];return}
-    if(p.hang){p.pose=["jump"+w,1];return}if(p.shield>0){p.pose=["guard",null];return}
-    if(p.charge>=.2){p.pose=["use"+w,1];p.rot=p.face*(.12+Math.sin(S.t*40)*.02);return}
+    if(p.daze>0||p.stick>0){p.pose=["hit"+w,p.daze>0?1:2];p.rot=Math.sin(S.t*6)*.08;return}if(p.stun>0){p.pose=["fight"+w,3];return}
+    if(p.hang){p.pose=["jump"+w,1];return}if(p.shield>0){p.pose=["fight"+w,0];return}
+    if(p.charge>=.2){p.pose=["fight"+w,0];p.rot=-p.face*(.08+Math.sin(S.t*40)*.02);return}
     if(p.rush){p.pose=p.rush.q.k==="spin"?["use"+(Math.floor(S.t*14)%2?"-l":"-r"),3]:["dash"+w,p.rush.q.low?3:1];p.rot=p.rush.q.k==="spin"?0:-p.face*.2;return}
     if(p.act>0&&!a){p.pose=["use"+w,p.f.trick.k==="pulse"||p.f.trick.k==="trap"?2:3];return}
     if(!a)return;const k=a.k;
-    p.pose=k==="jab2"||k==="up"&&u<.06?["use"+w,1]:k[0]==="j"||k==="big"?["use"+w,3]:k==="side"||k==="low"?["dash"+w,3]:k==="up"||k==="airup"||k==="rise"?["jump"+w,1]:k==="slam"?["use"+w,2]:["dash"+w,1];
-    p.rot=p.face*(k==="up"||k==="airup"||k==="rise"?.1:k==="slam"?0:-(k==="big"?.24:.14));
+    /* the drawn punch and kick (guard, punch, kick, knocked back) already lean by themselves */
+    if(k==="jab1"||k==="jab2"||k==="big"){p.pose=["fight"+w,u<p.at.h.s?0:1];p.rot=k==="jab2"?-p.face*.07:0;return}
+    if(k==="jab3"||k==="side"||k==="air"){p.pose=["fight"+w,u<p.at.h.s?0:2];return}
+    p.pose=k==="up"&&u<.06?["use"+w,1]:k==="low"?["dash"+w,3]:k==="up"||k==="airup"||k==="rise"?["jump"+w,1]:k==="slam"?["use"+w,2]:["dash"+w,1];
+    p.rot=p.face*(k==="up"||k==="airup"||k==="rise"?.1:k==="slam"?0:-.14);
   }
   /* ---------- Sahab lives here too. Naps, brings things, and now and then gets the zoomies ---------- */
   const GIFTS=["tea","shoes","sauce","tea","gold"];let gift=Math.floor((o.seed||0)%GIFTS.length),zoom=20;

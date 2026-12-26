@@ -256,7 +256,7 @@ const orb=b=>{const o=mk("div","leg-orb");o.append(mk("i"),mk("i"),mk("b"));b.ap
 /* one of the painted worlds as the background; as a picture of its own, so its colors never mix with the world behind the scene */
 const where=()=>{const ids=Object.keys(window.GN_PLACES?GN_PLACES.all:{});return ids.length?turnOf("legplace",ids):null};
 let legAt=null;
-function world(b){const id=legAt;if(!id){space(b);return}const i=mk("img","leg-room");i.alt="";i.src="data:image/svg+xml,"+encodeURIComponent(GN_PLACES.art(id));b.prepend(i)}
+function world(b){const id=legAt;if(!id){space(b);return}const i=mk("img","leg-room");i.alt="";i.src=window.GN_PLATES&&GN_PLATES.place(id)||"data:image/svg+xml,"+encodeURIComponent(GN_PLACES.art(id));b.prepend(i)}
 /* Dot's drawn cycles: k is "run" or "jump", going right */
 function dash(b,who,k,o){o=o||{};const id=who.av||who;if(!["ennis","coral","essence","eden","sahab"].includes(id)){return put(b,who,"run",o.x||20,o.h||34,{c:"leg-go",d:o.d,y:o.y})}
   const w=mk("div","leg-dash "+k);w.style.cssText=`bottom:${o.y==null?16:o.y}%;--h:${o.h||40}vh;animation-delay:${o.d||0}s`;const i=mk("i");i.style.backgroundImage=`url(${GN_EDITION.art("avatars/"+id+"/"+k+"-r.webp")})`;w.append(i);b.append(w);return w}

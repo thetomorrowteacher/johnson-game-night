@@ -2,7 +2,7 @@
    GN_WORLD.set(id): the place behind everything (a painted scene plus a few slow moving parts), with its own colors from
    body[data-game] in the page styles. GN_WORLD.set(null) goes back to the regular family background.
    GN_CINE.play(kind, o): a full-screen moment on the TV, in that world: intro, act, reveal, win, lose, power. Tap or press a key to skip.
-   The places are painted in worlds.js. Rooms of the ship drawn by Dot are in worlds/rooms and are used by the games listed in PAINTED. */
+   The places are pictures in worlds/plates (plates.js); worlds.js holds the same places drawn in code, for when a picture is missing. Rooms of the ship drawn by Dot are in worlds/rooms and are used by the games listed in PAINTED. */
 window.GN_WORLD=(function(){
 "use strict";
 const PAINTED={agenda:"worlds/rooms/deck.jpg",flaugin:"worlds/rooms/vault.jpg"};
@@ -17,7 +17,10 @@ const AIR={glitch:"rain",dnd:"ember",chess:"bit",uno:"bit",ladder:"bit",copycat:
 function air(id,v){const k=v&&PL()&&PL().has(v)?PL().air(v):AIR[id];if(!k||reduce)return "";const n=k==="rain"?34:18,sp={rain:[.6,.5],ember:[6,6],bit:[5,5],spore:[9,9],sand:[2.4,2.6],dust:[14,10]}[k];
   return `<div class="w-fx ${k}">${R(n,i=>`<i style="left:${(rnd(i,7)*104-2).toFixed(1)}%;top:${k==="rain"?-14:(rnd(i,6)*100).toFixed(1)}%;animation-delay:-${(rnd(i,8)*(sp[0]+sp[1])).toFixed(2)}s;animation-duration:${(sp[0]+rnd(i,9)*sp[1]).toFixed(2)}s"></i>`)}</div>`}
 const PL=()=>window.GN_PLACES;
-const pic=(id,v)=>!has(id)?"":v&&PL()&&PL().has(v)?PL().art(v):PAINTED[id]?`<img src="${GN_EDITION.art(PAINTED[id])}" alt="">${OVER[id]||""}`:SCENES[id](v);
+const PT=()=>window.GN_PLATES;
+/* a painted picture first (plates.js, or a room of the ship); the scene drawn in code when there is none, or when the picture won't load */
+const drawn=(id,v)=>v&&PL()&&PL().has(v)?PL().art(v,true):SCENES[id]?SCENES[id](v):"";
+const pic=(id,v)=>{if(!has(id))return "";if(v&&PL()&&PL().has(v))return PL().art(v);if(PAINTED[id])return `<img src="${GN_EDITION.art(PAINTED[id])}" alt="">${OVER[id]||""}`;const p=PT()&&PT().src(id,v);return p?PT().html(p):SCENES[id](v)};
 const has=id=>!!(SCENES[id]||PAINTED[id]);
 let box=null,cur=null;
 /* v: which version of the place, when a game has more than one (the room in Locked In, the story in Dungeons & Johnsons) */
@@ -28,7 +31,8 @@ function set(id,v){
   document.body.classList.toggle("in-world",!!id);
   if(!box){box=document.createElement("div");box.id="world";box.setAttribute("aria-hidden","true");document.body.prepend(box)}
   box.textContent="";if(!id)return;
-  box.innerHTML=pic(id,v)+air(id,v);
+  box.innerHTML=pic(id,v)+air(id,v);const im=box.querySelector("img");box.classList.toggle("painted",!!im);
+  if(im&&im.classList.contains("plate")){if(!im.complete){im.classList.add("wait");im.onload=()=>im.classList.remove("wait")}im.onerror=()=>{if(im.isConnected){box.classList.remove("painted");box.innerHTML=drawn(id,v)+air(id,v)}}}
 }
 return {set,get:()=>cur,version:()=>ver,has,art:(id,v)=>pic(id,v===undefined&&id===cur?ver:v),PAINTED};
 })();

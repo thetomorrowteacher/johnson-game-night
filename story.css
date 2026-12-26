@@ -7,6 +7,20 @@
 .in-world #bgfx{display:none}
 #world>svg,#world>img,.cine-world>svg,.cine-world>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #world::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,var(--veil,rgba(0,0,0,.5)),var(--veil2,rgba(0,0,0,.78)))}
+/* painted pictures: they breathe very slowly, light and mist move in front, and the shade over them is lighter because their middle is already calm */
+#world>.plate,.cine-world>.plate{animation:plDrift 46s ease-in-out infinite alternate;transition:opacity .5s}
+#world>.plate.wait{opacity:0}
+#world.painted::after{background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.2) 30%,rgba(0,0,0,.22) 70%,rgba(0,0,0,.5)),radial-gradient(ellipse at 50% 46%,var(--veil,rgba(0,0,0,.4)),rgba(0,0,0,.16) 78%)}
+.pl-lamp,.pl-beam,.pl-mist{position:absolute;pointer-events:none;mix-blend-mode:screen}
+.pl-lamp{translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,var(--c),transparent);opacity:.3;animation:plLamp 5.2s ease-in-out infinite}
+.pl-beam{top:-22%;height:130%;background:linear-gradient(90deg,transparent,var(--c),transparent);-webkit-mask:linear-gradient(#000,transparent 92%);mask:linear-gradient(#000,transparent 92%);animation:plBeam 11s ease-in-out infinite}
+.pl-mist{left:-60%;width:220%;bottom:-8%;height:52%;opacity:.2;background:radial-gradient(ellipse 22% 46% at 18% 62%,var(--c),transparent),radial-gradient(ellipse 26% 38% at 46% 74%,var(--c),transparent),radial-gradient(ellipse 20% 44% at 72% 58%,var(--c),transparent),radial-gradient(ellipse 18% 36% at 92% 72%,var(--c),transparent);animation:plMist 70s linear infinite alternate}
+.pl-mist.b{height:38%;opacity:.16;animation-duration:44s;animation-direction:alternate-reverse}
+@keyframes plDrift{from{transform:scale(1.02)}to{transform:scale(1.075) translate(-.6%,-.7%)}}
+@keyframes plLamp{50%{opacity:.17}}
+@keyframes plBeam{50%{opacity:.45}}
+@keyframes plMist{to{transform:translateX(22%)}}
+@media (prefers-reduced-motion:reduce){#world>.plate,.cine-world>.plate,.pl-lamp,.pl-beam,.pl-mist{animation:none}}
 body[data-game=escape]{--bg:#14171b;--bg2:#08090b;--card:#e9ecef;--line:#c3c9d0;--soft:#d9dee3;--sky:#ff9a2b;--sky-soft:#ffe2c0;--lav:#2f8f5b;--lav-soft:#d2ecdd;--berry:#c22418;--on-bg-dim:#c8cfd7;--display:"Black Ops One","Bowlby One","Arial Black",sans-serif;--r:6px;--veil:rgba(8,9,12,.55);--veil2:rgba(5,6,8,.85)}
 body[data-game=agenda]{--bg:#0a0f2c;--bg2:#04050f;--card:#eef3ff;--ink:#0c1230;--felt:#0c1230;--muted:#4d5880;--line:#c5d1f2;--soft:#dde6fb;--sky:#43e5c8;--sky-soft:#c4f7ec;--lav:#5a4be0;--lav-soft:#dedaff;--berry:#d11e52;--on-bg-dim:#bccbf0;--display:"Orbitron","Bowlby One","Arial Black",sans-serif;--r:16px;--veil:rgba(5,7,26,.5);--veil2:rgba(3,4,14,.84)}
 body[data-game=dnd]{--bg:#1c1030;--bg2:#0a0612;--card:#f5e6c4;--ink:#2a160a;--felt:#2a160a;--muted:#6d4c2c;--line:#d6b984;--soft:#ecd6a6;--sky:#ffb52e;--sky-soft:#ffe5ab;--lav:#6b3fa8;--lav-soft:#e4d5f5;--berry:#b52a1a;--on-bg-dim:#e6d3b8;--display:"Pirata One","Bowlby One",serif;--r:10px;--veil:rgba(14,7,26,.42);--veil2:rgba(8,4,16,.82)}

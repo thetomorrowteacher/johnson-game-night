@@ -1,7 +1,7 @@
 """Brings Dot's December 24 packs into the game: movement, Run It Back bosses and bots, dragons, driving, close-ups and story pictures.
-   python3 -I tools/dot-art.py <folder with the unpacked packs in 09 to 25> [moves bosses dragons drive faces story feelings]
+   python3 -I tools/dot-art.py <folder with the unpacked packs in 09 to 25> [moves bosses dragons drive faces story feelings guests]
    Pack numbers: 11 walk left and stop, 12 dash and slide, 14 turn and hit, 15 the Chair and Blip, 16 powers, 17 close-ups, 18 dragons,
-   19 and 20 bosses and bots, 21 driving, 24 choice plates, 25 big reactions, 26 pairs, 30 feelings in three poses, and photo.png beside them.
+   19 and 20 bosses and bots, 21 driving, 24 choice plates, 25 big reactions, 26 pairs, 30 feelings in three poses, 31 the Run It Back pack of December 25 (guests), and photo.png beside them.
    Nothing is ever mirrored here: left and right are always Dot's own two drawings. Frames keep the place they have on their
    512 canvas, so a strip lines up with run-r and jump-r, and a blink lines up with the open eyes."""
 import glob, os, sys
@@ -110,6 +110,12 @@ if "story" in ONLY:
     im = im.crop(im.getchannel("A").point(lambda v: 255 if v > 24 else 0).getbbox())
     im.thumbnail((760, 760), Image.LANCZOS)
     save(im, "worlds/story/cast/blip-happy.webp")
+
+if "guests" in ONLY:
+    # four frames each way: both feet down, push, stride, jump
+    for who in ("smooth", "auntie", "unc", "puffs", "locs", "fro", "cap", "queen"):
+        for side in ("right", "left"):
+            strip(find(f"31/*/frames/guests/{who}/{who}-run-{side}-*.png") + find(f"31/*/frames/guests/{who}/{who}-jump-{side}-*.png"), f"avatars/{who}/moves-{side[0]}.webp")
 
 if "feelings" in ONLY:
     # Each feeling is three poses: before, the big one, after. Dot drew them in the columns of a sheet, and each column sits a little further to the

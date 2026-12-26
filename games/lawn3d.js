@@ -14,6 +14,8 @@ async function open(o){if(!await load())return null;try{return make(o||{})}catch
 function make(o){
   const phone=!!o.phone,box=document.createElement("div");box.className="lw-view";const tags=document.createElement("div");tags.className="lw-tags";
   const R=new T.WebGLRenderer({antialias:!phone,powerPreference:"high-performance"});let ratio=Math.min(phone?1.6:1.5,window.devicePixelRatio||1);R.setPixelRatio(ratio);R.domElement.setAttribute("aria-hidden","true");box.append(R.domElement,tags);
+  /* the glow (games/look3d.js) is for the TV: phones stay light */
+  const L3=!phone&&window.GN_LOOK3D?GN_LOOK3D(T,R,{flat:true,vignette:.2}):null,bright=(c,k)=>L3?new T.Color(c).multiplyScalar(k):c;
   const scene=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.08,120),world=new T.Group(),live=new T.Group();scene.add(world,live);scene.fog=new T.Fog("#88a",14,60);
   let trash=[],stage="",night=0,TINT=new T.Color("#fff"),dead=false;const keep=q=>{trash.push(q);return q};
   const tex=(c,own)=>{const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return own?keep(t):t};
@@ -41,7 +43,7 @@ function make(o){
     /* what's past the street: the painted world the rest of Game Night uses, wrapped round the far side */
     backM=flat(tw==="dark"?"#5a5a80":tw==="fog"?"#8a9a90":"#ffffff",{fog:false,side:T.BackSide,depthWrite:false});const cyl=keep(new T.CylinderGeometry(46,46,72,40,1,true,Math.PI*.5+.0,Math.PI)),bk=mesh(world,cyl,backM,0,17,0);bk.renderOrder=-5;bk.rotation.y=0;
     backM.map=tex(canvas(8,64,(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h);sky.forEach((c,i)=>q.addColorStop(i/2*.8,c));g.fillStyle=q;g.fillRect(0,0,w,h)}),1);
-    if(window.GN_PLACES&&GN_PLACES.art){const i=new Image(),was=id;i.onload=()=>{if(stage!==was||dead)return;const c=canvas(phone?1200:1600,phone?675:900,(g,w,h)=>{g.save();g.translate(w,0);g.scale(-1,1);g.drawImage(i,0,0,w,h);g.restore()});backM.map=tex(c,1);backM.needsUpdate=true};i.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(GN_PLACES.art(L.place))}
+    if(window.GN_PLACES&&GN_PLACES.art){const i=new Image(),was=id;i.onload=()=>{if(stage!==was||dead)return;const c=canvas(phone?1200:1600,phone?675:900,(g,w,h)=>{g.save();g.translate(w,0);g.scale(-1,1);g.drawImage(i,0,0,w,h);g.restore()});backM.map=tex(c,1);backM.needsUpdate=true};const drawn="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(GN_PLACES.art(L.place,true));i.onerror=()=>{i.onerror=null;i.src=drawn};i.src=window.GN_PLATES&&GN_PLATES.place(L.place)||drawn}
     /* the ground: mown squares you can count, a sidewalk, a street */
     floorFlat(world,flat(tint(ga,.72)),0,-20,120,90,-.03);
     const lawn=canvas(700,1024,(g,w,h)=>{for(let r=0;r<H;r++)for(let c=0;c<W;c++){g.fillStyle=(r+c)%2?ga:gb;g.fillRect(r*w/H,h-(c+1)*h/W,w/H+1,h/W+1);g.fillStyle=(r+c)%2?"rgba(255,255,220,.10)":"rgba(0,20,10,.10)";for(let i=0;i<7;i++){const x=(r+seed(i+c*9+r*31))*w/H,y=h-(c+seed(i*3+c*7+r))*h/W;g.beginPath();g.moveTo(x-5,y);g.lineTo(x-3,y-12);g.lineTo(x,y-2);g.lineTo(x+4,y-14);g.lineTo(x+6,y);g.fill()}}g.strokeStyle="rgba(10,30,14,.32)";g.lineWidth=5;g.strokeRect(2,2,w-4,h-4)});
@@ -50,7 +52,7 @@ function make(o){
     /* fences down both sides, a mailbox, hedges, street lamps */
     const wood=flat(tint("#fff6e6")),side=LANE*H/2+.35;[-1,1].forEach(q=>{for(let i=0;i<10;i++)block(world,wood,q*side,.42,wz(i*.88+.1),.07,.84,.34,.02);block(world,wood,q*side,.62,wz(W/2),.05,.09,DEEP*W,.015);
       for(let i=0;i<4;i++){const s=.7+seed(i+q)*.5;mesh(world,BALL,flat(tint(gb,.62+.1*(i%2))),q*(side+1.1+seed(i)*.6),s*.55,wz(i*2.3+.6),s,s*.9,s)}
-      const lx=q*(side+.6),z=wz(W+1);block(world,flat(tint("#3a3a4a")),lx,1.9,z,.12,3.8,.12,.02);block(world,flat(tint("#3a3a4a")),lx-q*.4,3.8,z,.9,.1,.12,.02);mesh(world,BALL,flat(light,{fog:false}),lx-q*.8,3.68,z,.17,.13,.17);const gl=mesh(world,PLANE,keep(glowM(light)),lx-q*.8,3.6,z+.05,3.6,3.6,1);gl.material.opacity=.35+dark*.5;const pool=floorFlat(world,keep(glowM(light)),lx-q*.8,z,5,3.4,.03);pool.material.opacity=.14+dark*.35});
+      const lx=q*(side+.6),z=wz(W+1);block(world,flat(tint("#3a3a4a")),lx,1.9,z,.12,3.8,.12,.02);block(world,flat(tint("#3a3a4a")),lx-q*.4,3.8,z,.9,.1,.12,.02);mesh(world,BALL,flat(bright(light,1.7),{fog:false}),lx-q*.8,3.68,z,.17,.13,.17);const gl=mesh(world,PLANE,keep(glowM(light)),lx-q*.8,3.6,z+.05,3.6,3.6,1);gl.material.opacity=.35+dark*.5;const pool=floorFlat(world,keep(glowM(light)),lx-q*.8,z,5,3.4,.03);pool.material.opacity=.14+dark*.35});
     block(world,flat(tint("#4a5ad8")),side-.2,.95,wz(W+.25),.34,.3,.5,.03);block(world,flat(tint("#6b4326")),side-.2,.4,wz(W+.25),.1,.8,.1,.02);block(world,flat("#ff5a5a"),side+.02,1.1,wz(W+.2),.04,.24,.12,.015);
     /* the ship's porch */
     const plank=canvas(512,256,(g,w,h)=>{for(let i=0;i<12;i++){g.fillStyle=["#a8693c","#9c5f35","#b07242"][i%3];g.fillRect(i*w/12,0,w/12,h);g.fillStyle="rgba(30,10,10,.45)";g.fillRect(i*w/12,0,3,h)}});
@@ -62,7 +64,7 @@ function make(o){
     if(phone||o.roof){const roof=block(world,flat(tint("#24305e")),0,3.62,2.1,11,.16,4.3,.05);roof.name="roof"}
     [-4.9,4.9].forEach(x=>{block(world,flat(tint("#fff6e6")),x,1.95,.62,.2,3.3,.2,.03);block(world,flat(tint("#fff6e6")),x,1.05,2.3,.08,.1,3.2,.02);for(let i=0;i<6;i++)block(world,flat(tint("#fff6e6")),x,.7,.95+i*.55,.06,.7,.06,.015)});
     /* the three porch lights are the three chances */
-    [-1.75,0,1.75].forEach((x,i)=>{const g=new T.Group();world.add(g);g.position.set(x,2.92,.42);mesh(g,CYL,flat("#2a2634"),0,.42,0,.015,.7,.015);mesh(g,CYL,flat("#2a2634"),0,.17,0,.09,.1,.09);const b=mesh(g,BALL,flat("#ffe9a0",{fog:false}),0,0,0,.17,.2,.17),h=mesh(g,PLANE,keep(glowM("#ffc85a")),0,0,.02,1.9,1.9);bulbs.push({b,h,on:1})});
+    [-1.75,0,1.75].forEach((x,i)=>{const g=new T.Group();world.add(g);g.position.set(x,2.92,.42);mesh(g,CYL,flat("#2a2634"),0,.42,0,.015,.7,.015);mesh(g,CYL,flat("#2a2634"),0,.17,0,.09,.1,.09);const b=mesh(g,BALL,flat(bright("#ffe9a0",1.7),{fog:false}),0,0,0,.17,.2,.17),h=mesh(g,PLANE,keep(glowM("#ffc85a")),0,0,.02,1.9,1.9);bulbs.push({b,h,on:1})});
     for(let r=0;r<H;r++){const g=new T.Group();g.position.set(wx(r)+.5,.13,wz(.12));world.add(g);mesh(g,BALL,flat("#ff6ab0"),0,0,0,.14,.14,.14);[0,1,2].forEach(k=>{const t=mesh(g,RING,flat("#c83a80",{side:T.DoubleSide}),0,0,0,.146,.146,.146);t.rotation.set(k*1.1,k*.8,0)});yarns.push(g);
       const f=flat("#dff6ff",{transparent:true,opacity:0,depthWrite:false});floorFlat(world,f,wx(r),wz(W/2),LANE*.98,DEEP*W,.025);frostM.push(f)}
     waterM=flat("#3ac0e0",{transparent:true,opacity:0,depthWrite:false});floorFlat(world,waterM,0,wz(7.4),60,DEEP*2.9,.05);rushM=flat("#ffd23a",{transparent:true,opacity:0,depthWrite:false});floorFlat(world,rushM,0,wz(W/2),LANE*H,DEEP*W,.03);
@@ -143,12 +145,12 @@ function make(o){
     if(hot){hot.visible=false}if(c.aim!=null&&c.aim>=0){if(!hot){hot=floorFlat(live,new T.MeshBasicMaterial({color:"#fff6a0",transparent:true,opacity:.5,depthWrite:false,fog:false}),0,0,LANE*.94,DEEP*.94,.06)}hot.visible=true;hot.position.set(wx(Math.floor(c.aim/W)),.06,wz(c.aim%W+.5))}
     for(let i=0;i<N;i++){const p=SP[i];if(!p)continue;p.t-=dt;if(p.t<=0){SP[i]=null;sp.setMatrixAt(i,M4.makeScale(0,0,0));continue}p.vy-=dt*6;p.x+=p.vx*dt;p.y=Math.max(.03,p.y+p.vy*dt);p.z+=p.vz*dt;sp.setMatrixAt(i,M4.compose(V.set(p.x,p.y,p.z),Q.identity(),V2.setScalar(p.s*Math.min(1,p.t*4))))}sp.instanceMatrix.needsUpdate=true;
     toss.forEach(q=>{q.t+=dt/.28;const k=Math.min(1,q.t),f=foes[q.f]||null;if(f)q.b=[f.g.position.x,f.h*.62,f.g.position.z];q.m.position.set(mix(q.a[0],q.b[0],k),mix(q.a[1],q.b[1],k)+Math.sin(k*Math.PI)*.45,mix(q.a[2],q.b[2],k));q.m.rotation.set(0,yawTo(q.m.position.x,q.m.position.z),q.t*14);if(k>=1){live.remove(q.m);q.gone=1;burst(q.b[0],q.b[1],q.b[2],q.wet?["#5ac8ff","#fff"]:["#fff","#ffe04a"],q.wet?14:6,2)}});for(let i=toss.length-1;i>=0;i--)if(toss[i].gone)toss.splice(i,1);
-    R.render(scene,cam);lastS=s;lastWave=s.wave;
+    if(L3)L3.render(scene,cam);else R.render(scene,cam);lastS=s;lastWave=s.wave;
     /* names and words over the picture */
     const put=(el,x,y,z)=>{V.set(x,y,z).project(cam);const ok=V.z<1&&Math.abs(V.x)<1.05;el.style.visibility=ok?"":"hidden";if(ok)el.style.transform=`translate(${((V.x+1)/2*size[0]).toFixed(1)}px,${((1-V.y)/2*size[1]).toFixed(1)}px) translate(-50%,-100%)`};
     folk.forEach((q,i)=>{if(i!==me)put(q.tag,q.g.position.x,q.g.position.y+1.8,q.g.position.z)});for(let i=pops.length-1;i>=0;i--){const p=pops[i];p.t+=dt;if(p.t>1.5){p.e.remove();pops.splice(i,1);continue}p.e.style.opacity=Math.min(1,(1.5-p.t)*3);put(p.e,p.x,p.y+p.t*.5,p.z)}
     /* an old phone gets a softer picture instead of a slow one */
-    fps=fps*.95+(1/Math.max(.001,dt))*.05;if(fps<33&&ratio>.75&&++slow>90){slow=0;ratio=Math.max(.75,ratio-.25);R.setPixelRatio(ratio);size=[0,0]}
+    fps=fps*.95+(1/Math.max(.001,dt))*.05;if(fps<33&&(ratio>.75||L3&&L3.level()<3)&&++slow>90){slow=0;if(L3&&L3.level()<3){L3.step();return}ratio=Math.max(.75,ratio-.25);R.setPixelRatio(ratio);size=[0,0]}
   }
   const toss=[];
   function thrown(i,id,wet,own){const f=foes[id],q=folk[i];if(!f)return;const a=own?[cam.position.x+Math.cos(cam.rotation.y)*.28,cam.position.y-.3,cam.position.z-Math.sin(cam.rotation.y)*.28]:q?[q.g.position.x+.3,q.g.position.y+1.2,q.g.position.z]:[0,1.5,1];if(q)q.toss=.3;if(toss.length>24)return;const m=mesh(live,PLANE,sprite(pic(wet?balT:slipT)),...a,wet?.34:.5,wet?.34:.33,1);toss.push({m,a,b:[f.g.position.x,f.h*.62,f.g.position.z],f:id,t:0,wet})}

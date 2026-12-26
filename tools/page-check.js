@@ -8,7 +8,7 @@ const [,,only,size,loud]=process.argv,P=w.GN_PAGE,LIST=w.GN_PAGES.LIST.filter(q=
 for(const ch of LIST)for(const n of size?[+size]:[1,2,4])for(let seed=1;seed<=(loud?1:3);seed++){
   const order=[],crew={};for(let i=0;i<n*2;i++){order.push("p"+i);crew["p"+i]=i%2}
   /* cpu:{} means their falls cost ink, like a person's */
-  const S=P.make({ch,d:ch.d,order,crew,lives:99,seed}),rooms=[];let room=0,t0=0,falls=0,stuck="";const why={};
+  const S=P.make({ch,d:ch.hard,order,crew,lives:99,seed}),rooms=[];let room=0,t0=0,falls=0,stuck="";const why={};
   order.forEach(p=>{S.players[p].cpu=true});
   while(!S.done&&!S.over&&!stuck){for(const p of order)S.input(p,w.GN_PAGECPU.think(S,p));S.step(1/60);
     for(const e of S.ev.splice(0)){if(e[0]==="oops"){falls++;const k=S.R().kind+":"+e[5];why[k]=(why[k]||0)+1}if(e[0]==="room"){rooms.push(S.L.rooms[room].kind+" "+(S.t-t0).toFixed(0)+"s"+(falls?" "+falls+"x":""));room=S.room;t0=S.t;falls=0}}

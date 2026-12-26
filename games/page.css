@@ -9,7 +9,7 @@
 .sp-prog{flex:0 0 100%;height:6px;border-radius:9px;background:rgba(255,255,255,.22);overflow:hidden}.sp-prog u{display:block;height:100%;width:0;background:#ffd23a;transition:width .5s}
 /* what each crew has to do, at the bottom of its own half */
 .sp-say{position:absolute;z-index:2;bottom:16px;left:1.5%;width:47%;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;color:#fff;pointer-events:none}.sp-say+.sp-say{left:51.5%}
-.sp-say span{display:inline-flex;align-items:center;gap:8px;padding:3px 12px;border-radius:99px;background:rgba(12,8,24,.82);font-size:clamp(.95rem,1.15vw,1.2rem);font-weight:700}.sp-say i{font-style:normal;padding:0 9px;margin-left:-8px;border-radius:99px;background:var(--c);color:#15130e;font-weight:800}.sp-say small{font-size:1em}
+.sp-say span:has(small:empty){padding:0;background:none}.sp-say span{display:inline-flex;align-items:center;gap:8px;padding:3px 12px;border-radius:99px;background:rgba(12,8,24,.82);font-size:clamp(.95rem,1.15vw,1.2rem);font-weight:700}.sp-say i{font-style:normal;padding:0 9px;margin-left:-8px;border-radius:99px;background:var(--c);color:#15130e;font-weight:800}.sp-say small{font-size:1em}
 .sp-view.tall .sp-say{left:3%;width:94%}.sp-view.tall:not(.one) .sp-say:not(.sp-say+.sp-say){bottom:calc(50% + 12px)}.sp-view.tall.one .sp-say:not(.sp-say+.sp-say){bottom:104px}
 .sp-say b{max-width:100%;padding:8px 18px;border-radius:14px;background:rgba(12,8,24,.88);font-size:clamp(1.15rem,1.75vw,1.9rem);line-height:1.2;box-shadow:inset 0 -5px 0 var(--c);opacity:0;transition:opacity .2s;text-wrap:balance}.sp-say.on b{opacity:1}
 .sp-big{z-index:3;font-size:clamp(2rem,5.6vw,5.4rem)}.sp-big.same{color:#ffd23a}.sp-big.ed{color:#ff5a4a}

@@ -25,7 +25,8 @@ function think(S,pid){
     if(S.lit(n.id))continue;
     /* a switch with a clock on it waits until they're there to use it */
     const o=S.team(1-m.crew).filter(q=>q.st==="on"),t=n.for[0],h=B.haz.find(q=>q.need===n.id),at=t?t.s0:h?h.s:0;
-    if(Math.hypot(n.ax-m.x,n.as-m.s)<.6||n.far&&Math.hypot(n.x-m.x,n.s-m.s)<12.5){if(!n.t||o.some(q=>q.s>at-9))hit();if(h&&!S.lit(n.id))return i;if(!h)return i}else{go(n.ax,n.as);return around(S,m,i,st,jump)}
+    /* never stop on a bridge that could go away */
+    if(Math.hypot(n.ax-m.x,n.as-m.s)<.6||n.far&&m.g.need==null&&Math.hypot(n.x-m.x,n.s-m.s)<12.5){if(!n.t||o.some(q=>q.s>at-9))hit();if(h&&!S.lit(n.id))return i;if(!h)return i}else{go(n.ax,n.as);return around(S,m,i,st,jump)}
   }
   /* 2. the switch you have to hit together */
   for(const n of B.nodes)if(n.k==="sync"&&n.st===st&&!S.lit(n.id)&&m.s>n.s-6){

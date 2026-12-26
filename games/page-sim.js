@@ -30,6 +30,10 @@ const ROOM={
     B.P(a,0,10);B.P(b,0,12);const n1=B.N(b,"tap",6,{t}),n2=B.N(a,"tap",24,{t});
     B.P(a,10,19,{need:n1,x0:-1.8,x1:1.8,span:1});B.P(b,12,21,{need:n2,x0:-1.8,x1:1.8,span:1});B.P(a,19,34);B.P(b,21,34);B.words(a,0,12,3);B.words(b,0,14,3);
     if(B.d>3)B.H(b,"arm",{s:28,len:3.6,w:1.7});return 34},
+  /* back and forth: every switch only gets the other crew one bridge further */
+  relay(B){const a=B.turn,b=1-a,t=9-Math.min(1.5,B.d*.25);B.P(a,0,10);B.P(b,0,12);const br=(q,x,n)=>B.P(q,x,x+7,{need:n,x0:-1.8,x1:1.8,span:1});
+    const n1=B.N(b,"tap",6,{t}),n2=B.N(a,"tap",22,{t}),n3=B.N(b,"tap",24,{t}),n4=B.N(a,"tap",39,{t});br(a,10,n1);B.P(a,17,27);br(b,12,n2);B.P(b,19,29);br(a,27,n3);B.P(a,34,46);br(b,29,n4);B.P(b,36,46);
+    B.words(a,0,19,3);B.words(b,0,21,2);B.words(a,-1.5,35,2);B.words(b,0,37,3);return 46},
   /* somebody has to stay put */
   hold(B){const a=B.turn,b=1-a;B.P(a,0,10);B.P(b,0,12);const n1=B.N(b,"plate",6),n2=B.N(a,"plate",25);
     B.P(a,10,19,{need:n1,x0:-1.8,x1:1.8,span:1});B.P(b,12,21,{need:n2,x0:-1.8,x1:1.8,span:1});B.P(a,19,34);B.P(b,21,34);B.words(a,0,12,3);B.words(b,0,14,3);return 34},
@@ -54,7 +58,7 @@ const ROOM={
       for(let j=0;j<3;j++)B.L.words.push({st:2,x:lanes[l],s:B.s+s+6+j*2.4,y:1,room:B.i})}
     B.room.ob=o.map(q=>Object.assign(q,{s:q.s+B.s}));B.room.len=len;return len},
   /* the line between the two stories swings, and the floor is only there on its own page */
-  seam(B){const n=6+Math.min(4,B.d),l=6;B.P(2,0,7,{x0:-6,x1:6});for(let i=0;i<n;i++){B.P(i%2,7+i*l,7+i*l+l,{x0:-6,x1:6});if(i%2===0)B.words(i%2,i%4?3.4:-3.4,7+i*l+1.500,2)}B.P(2,7+n*l,7+n*l+4,{x0:-6,x1:6});return 7+n*l+4},
+  seam(B){const n=6+Math.min(4,Math.round(B.d)),l=6;B.P(2,0,7,{x0:-6,x1:6});for(let i=0;i<n;i++){B.P(i%2,7+i*l,7+i*l+l,{x0:-6,x1:6});if(i%2===0)B.words(i%2,i%4?3.4:-3.4,7+i*l+1.500,2)}B.P(2,7+n*l,7+n*l+4,{x0:-6,x1:6});return 7+n*l+4},
   /* The Editor */
   boss(B){B.P(2,0,26,{x0:-8,x1:8});return 26}
 };
@@ -113,7 +117,8 @@ function make(o){
   /* fell, or got hit: fold into a paper plane and fly back to the last safe spot. A computer player never costs any ink */
   function oops(m,k){if(m.st!=="on"||m.inv>0&&k!=="fall")return;fly(m,m.safe,1.25);m.oops++;ev("oops",m,k);if(!m.cpu)spill(1,m)}
   function fly(m,to,t){m.st="fly";m.ft=m.fd=t;m.from={x:m.x,y:Math.max(-4,m.y),s:m.s};m.to=Object.assign({},to);m.vx=m.vs=m.vy=0;m.dash=m.dive=0;m.g=null}
-  S.near=(m,far)=>{const st=S.at(m);let b=null,bd=1e9;for(const n of bag().nodes){if(n.k==="plate"||n.st!==st||S.on[n.id]===Infinity)continue;const q=Math.hypot(n.x-m.x,n.s-m.s);if(Math.abs(n.y-m.y)<(n.far?5:2.6)&&q<(n.far?13:3)&&q<bd){b=n;bd=q}}return b};
+  /* a switch somebody still needs comes before one that did its job */
+  S.near=(m,far)=>{const st=S.at(m);let b=null,bd=1e9;for(const n of bag().nodes){if(n.k==="plate"||n.st!==st||S.on[n.id]===Infinity)continue;const q=Math.hypot(n.x-m.x,n.s-m.s),w=q+(n.k==="sync"||S.needed(n)?0:20);if(Math.abs(n.y-m.y)<(n.far?5:2.6)&&q<(n.far?13:3)&&w<bd){b=n;bd=w}}return b};
   function light(n,m){
     if(n.k==="sync"){S.hit=S.hit||{};S.hit[n.id]=S.t;S.last=m.pid;const w=S.hit[n.twin];ev("tap",m,n.id);if(w!=null&&S.t-w<SYNC){S.on[n.id]=S.on[n.twin]=Infinity;S.hit={};[0,1].forEach(c=>team(c).forEach(q=>{if(q.pid===m.pid||S.t-(q.tapT||-9)<SYNC)q.helps++}));ev("same",m,n.id)}m.tapT=S.t;return}
     const was=S.lit(n.id);S.on[n.id]=n.t?S.t+n.t:Infinity;if(!was)m.helps++;ev("light",m,n.id)}
@@ -212,7 +217,8 @@ function make(o){
     if(r.kind==="boss"){const b=S.boss;return !b?"":b.mode==="open"?b.hit[1-c^r.flip]!=null?"":"Find your mark and hit it together. Say it out loud!":b.mode==="attack"?"Black bars only cover one page. Step over the line!":""}
     if(r.kind==="seam")return "The floor's only there on its own page. Follow the line.";
     if(l.some(S.zone))return o.some(S.zone)?"":"Wait here for the others.";
-    const w=S.wanted(st)[0];
+    /* a switch on the far side of a bridge that isn't up is not the next thing to do */
+    const far=l.reduce((x,q)=>q.s>x.s?q:x).s,gap=bag().plats.find(p=>p.st===st&&p.need!=null&&p.s0<r.e&&!S.solid(p)&&far<p.s0+1),w=S.wanted(st).find(n=>!gap||n.as<gap.s0);
     if(w)return w.k==="plate"?w.for.some(p=>p.lift)?"Stand on the plate. It lifts them up.":"Stand on the plate so they can cross.":w.for.length?"Hit the switch. It makes their bridge.":S.lit(w.id)?"Go, go, go!":"Hit the switch. It stops their presses.";
     const f=l.reduce((a,b)=>b.s>a.s?b:a);
     for(const b of bag().boards)if(b.s0<r.e&&b.st===st&&o.some(m=>m.s<b.s0+b.rows*3))return "You've got the map. Tell them which way!";else if(b.s0<r.e&&b.q===st&&f.s<b.s0+b.rows*3)return "They can see the safe way. Ask them!";

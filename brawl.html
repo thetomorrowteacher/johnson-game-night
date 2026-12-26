@@ -70,16 +70,16 @@ body:not(.touch) #pad :is(.rb-zone,.rb-btns){display:none}body:not(.touch) #pad 
 <script src="games/run-sim.js?v=202612312400"></script>
 <script src="games/run-worlds.js?v=202612312400"></script>
 <script src="games/run-show.js?v=202612312400"></script>
-<script src="games/run3d.js?v=202612314600"></script>
+<script src="games/run3d.js?v=202612314700"></script>
 <script src="games/brawl-stages.js?v=202612314100"></script>
-<script src="games/brawl-sim.js?v=202612314100"></script>
+<script src="games/brawl-sim.js?v=202612314700"></script>
 <script src="games/brawl-cpu.js?v=202612314100"></script>
 <script src="games/brawl-show.js?v=202612314100"></script>
 <script>
 /* the TV and the phone are the same page here, so the line between them is a function call */
 window.GN_LINK=(function(){let tv=null,ph=null;return {can:true,host:(send,on)=>{tv=on;return {signal(){},drop(){},up:()=>true,post(p,t){if(ph)ph(t);return true},stop(){}}},phone:(send,on)=>{ph=on;return {start(){},signal(){},up:true,post(t){if(tv)tv("me",t);return true},stop(){ph=null}}}}})();
 </script>
-<script src="games/brawl.js?v=202612314100"></script>
+<script src="games/brawl.js?v=202612314700"></script>
 <script>
 (function(){
 "use strict";

@@ -70,7 +70,7 @@ function setup(){
   if(back){S.load(back);back=null}goAt=0;acc=0;const inf=infos();S.paint=SHOW.paint(S,inf);
   if(view)view.start(S,inf);cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(loop);
 }
-const infos=()=>Object.fromEntries(X().order.map(p=>{const x=X(),av=avId(p),own=colOf(p),color=teams(x)?TEAM[x.team[p]].c:own;return [p,{av,name:nameOf(p),color,ink:inkOn(color),own,ownInk:inkOn(own),fam:AV.isFamily(av),more:["guard"]}]}));
+const infos=()=>Object.fromEntries(X().order.map(p=>{const x=X(),av=avId(p),own=colOf(p),color=teams(x)?TEAM[x.team[p]].c:own;return [p,{av,name:nameOf(p),color,ink:inkOn(color),own,ownInk:inkOn(own),fam:AV.isFamily(av),more:["fight-r","fight-l"]}]}));
 function stop(){cancelAnimationFrame(raf);raf=0;S=null;simKey="";hush()}
 function big(t,ms){if(!ui||!ui.big)return;ui.big.textContent=t;ui.big.classList.remove("in");void ui.big.offsetWidth;ui.big.classList.add("in");clearTimeout(ui.bt);ui.bt=setTimeout(()=>ui.big.classList.remove("in"),ms||900)}
 /* who did what to whom, down the side of the picture for a few seconds */

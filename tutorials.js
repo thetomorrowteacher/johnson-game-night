@@ -279,7 +279,7 @@ const imgs={};
 function art(src){if(!imgs[src]){const i=new Image();i.src=src;imgs[src]=i}return imgs[src]}
 /* the game's own world, as a picture the canvas can draw */
 let world=null;
-function setPlace(id){world=null;const GW=window.GN_WORLD;if(!GW||!GW.has(id))return;const im=new Image(),a=GW.art(id);im.src=GW.PAINTED[id]||URL.createObjectURL(new Blob([a],{type:"image/svg+xml"}));world=im}
+function setPlace(id){world=null;const GW=window.GN_WORLD;if(!GW||!GW.has(id))return;const im=new Image(),a=GW.art(id);const m=/^<img[^>]*src="([^"]+)"/.exec(a);im.src=GW.PAINTED[id]||m&&m[1]||URL.createObjectURL(new Blob([a],{type:"image/svg+xml"}));world=im}
 function place(dark){const im=world;if(!im||!im.complete||!im.naturalWidth)return false;const z=1.12+Math.sin(U*.12)*.03,r=Math.max(W/im.naturalWidth,H/im.naturalHeight)*z,x=W/2-im.naturalWidth*r/2+Math.sin(U*.21)*26,y=H/2-im.naturalHeight*r/2;
   g.drawImage(im,x,y,im.naturalWidth*r,im.naturalHeight*r);g.fillStyle="rgba(4,3,14,"+dark+")";g.fillRect(-1600,-900,W+3200,H+1800);return true}
 function title(p,k){

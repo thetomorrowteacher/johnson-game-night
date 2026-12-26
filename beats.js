@@ -12,7 +12,7 @@ const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=nu
 /* where an event can happen without cutting anybody off */
 const QUIET={taboo:["ready"],floor:["floor"],spades:["bid"],mafia:["dawn"],wave:["clue"],flaugin:["talk"],copycat:["talk"],glitch:["talk"],agenda:["talk"],ladder:["reveal"]};
 /* games that fill the whole screen or have their own people talking */
-const BUSY=["dnd","runback","racer","ride","sort","court","heist","rush","chairs"];
+const BUSY=["rent","dnd","runback","racer","ride","sort","court","heist","rush","chairs"];
 const LINES={
   idle:["I'm not saying anything. I'm just looking.","Somebody in here is way too quiet.","Y'all hear that? Me neither.","Who touched the thermostat? We're in space.","I had a plan. It was a good plan.","That's not how we practiced it.","Did anybody lock the ship?","I need everybody to be serious for one minute.","My phone's at nine percent. So am I.","Nobody look at me. I'm thinking.","I've seen better. I've also seen worse.","This is why we don't invite company.","Somebody's about to be mad.","Quit breathing so loud.","I can feel the comeback.","Remember when this was a calm evening?","Okay, that was smooth.","Hold on, let me put my drink down.","If we lose this, we don't tell anybody.","One of y'all is lying and I love it."],
   lead:["New leader! Don't get comfortable.","Look who's up top!","Oh, so we're doing THIS now.","The view's nice up here, huh?","Somebody check that score. Check it again."],

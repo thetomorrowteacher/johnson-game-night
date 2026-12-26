@@ -24,14 +24,14 @@ const STAY={3:15,5:12,7:9};
 const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 const FAMILY=["ennis","coral","essence","eden"];
 /* What kind of night each game is, so two alike never sit next to each other. */
-const KIND={flaugin:"talk",copycat:"talk",glitch:"talk",agenda:"talk",mafia:"talk",taboo:"word",wave:"word",rules:"word",ladder:"word",floor:"word",sort:"word",court:"talk",heist:"big",rush:"big",chairs:"word",spades:"table",uno:"table",chess:"table",escape:"big",dnd:"big",buckets:"big",runback:"big",racer:"big",ride:"big"};
+const KIND={flaugin:"talk",copycat:"talk",glitch:"talk",agenda:"talk",mafia:"talk",taboo:"word",wave:"word",rules:"word",ladder:"word",floor:"word",sort:"word",court:"talk",heist:"big",rush:"big",chairs:"word",spades:"table",rent:"table",uno:"table",chess:"table",escape:"big",dnd:"big",buckets:"big",runback:"big",racer:"big",ride:"big"};
 /* the long ones: one per trip, two on the longest */
-const LONG=["dnd","escape","spades","mafia"];
+const LONG=["dnd","escape","spades","mafia","rent"];
 /* A stop is one sitting, so games that can run all night get a shorter setting. */
 const SET={flaugin:{study:12,turn:0,timer:45},copycat:{study:12,turn:20,timer:45},glitch:{study:20,ask:15,timer:45},agenda:{study:20,turn:20,timer:60},rules:{timer:240},
-  taboo:{laps:1},wave:{laps:1},floor:{duels:8},ladder:{count:3},spades:{to:200},mafia:{day:75},escape:{time:600},chess:{mode:"live",mins:6},buckets:{worlds:2,word:"CAT"}};
+  taboo:{laps:1},wave:{laps:1},floor:{duels:8},ladder:{count:3},spades:{to:200},rent:{rounds:6},mafia:{day:75},escape:{time:600},chess:{mode:"live",mins:6},buckets:{worlds:2,word:"CAT"}};
 /* and a level can't make a stop longer than this */
-const CAP={escape:{time:600},spades:{to:200},chess:{mins:6},buckets:{worlds:3},taboo:{laps:1,turn:60},wave:{laps:1},rules:{timer:240},ladder:{count:4,time:240},uno:{start:7},agenda:{timer:75}};
+const CAP={escape:{time:600},spades:{to:200},rent:{most:8},chess:{mins:6},buckets:{worlds:3},taboo:{laps:1,turn:60},wave:{laps:1},rules:{timer:240},ladder:{count:4,time:240},uno:{start:7},agenda:{timer:75}};
 const el=(...a)=>A.el(...a);
 const T=()=>A.H&&A.H.tour||null;
 const on=()=>!!T()&&!T().done;

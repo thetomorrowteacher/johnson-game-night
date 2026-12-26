@@ -95,6 +95,13 @@ uno:()=>{const P=20,b=(x,y,w,h,c)=>`<rect x="${x*P}" y="${y*P}" width="${w*P}" h
   ${R(20,x=>R(Math.floor([5,4,3,2,1,1,0,0,1,0,0,0,1,0,1,2,2,3,4,5][x]),y=>brick(x*4,38-y*3,C[Math.floor(rnd(x*7+y,8)*4)])))}
   ${[[22,8,0,3.2],[34,4,1,4.1],[50,12,2,3.6],[64,2,3,4.6],[12,14,1,5]].map(([x,y,c,d],i)=>`<g class="w-drop" style="animation-duration:${d}s;animation-delay:-${i*.9}s">${brick(x,y,C[c])}</g>`).join("")}
   ${b(0,41,80,4,"#1a0838")}${b(0,41,80,.5,"#35f0ff")}<g font-family="'Press Start 2P',monospace" font-size="26" fill="#fff"><text x="60" y="60">1UP</text><text x="60" y="96" fill="#ffc62e">012450</text><text x="1540" y="60" text-anchor="end">LEVEL 7</text></g><g opacity=".18">${R(45,i=>`<rect y="${i*20}" width="1600" height="6" fill="#000"/>`)}</g>`)},
+/* Rent's Due: a town that goes in a circle, seen from the front porch at supper time */
+rent:()=>{const H=[["#a8431f",190],["#12a594",250],["#d98a2b",170],["#3b6fe0",300],["#b8467e",210],["#7a4a9a",260],["#c3301c",180],["#2f8a5a",280],["#c9772a",200]];
+  return svg(lg("a","#16405a","#ffc98a",1,"#e8785a")+rg("sun","#fff1b0",.95)+rg("glow","#ffcf6a",.7),
+  `${back}<circle cx="800" cy="520" r="360" fill="url(#sun)"/><circle cx="800" cy="520" r="112" fill="#fff0bd"/>
+  ${H.map(([c,h],i)=>{const x=-40+i*190,y=640-h-Math.abs(i-4)*34;return `<g stroke="#0b0a14" stroke-width="7" stroke-linejoin="round"><path d="M${x} 720V${y}H${x+168}V720Z" fill="${c}"/><path d="M${x-12} ${y}H${x+180}V${y-26}H${x-12}Z" fill="#fdf4e1"/></g>${R(Math.floor((700-y)/74),r=>R(3,q=>`<rect${rnd(i*9+r*3+q,4)>.6?' class="w-blip"':""} x="${x+18+q*48}" y="${y+22+r*72}" width="34" height="44" rx="4" fill="${rnd(i*7+r*3+q,2)>.35?"#ffe39a":"#17363a"}" stroke="#0b0a14" stroke-width="5"/>`))}`}).join("")}
+  <path d="M-60 900Q800 520 1660 900Z" fill="#33484a" stroke="#0b0a14" stroke-width="9"/><path d="M60 900Q800 580 1540 900" fill="none" stroke="#fdf4e1" stroke-width="9" stroke-dasharray="52 40"/>
+  ${[[150,"#12a594"],[420,"#e8559a"],[1180,"#f5822a"],[1450,"#3b6fe0"]].map(([x,c],i)=>{const y=[812,742,742,812][i];return `<g transform="translate(${x} ${y})"><circle cx="0" cy="-150" r="120" fill="url(#glow)"/><g stroke="#0b0a14" stroke-width="7" stroke-linejoin="round"><path d="M-7 0V-170H7V0Z" fill="#5a3a20"/><path d="M-92 -196H92V-138H-92Z" fill="${c}"/></g><path d="M-62 -167H62" stroke="#fdf4e1" stroke-width="12" stroke-linecap="round"/></g>`}).join("")}`)},
 /* Switch It: down in the circuits, where every chip holds a letter */
 /* Get It Together: the Floating Archive, a ring of shelves above Earth with the gravity knocked out. Every wing has its own light and its own things adrift */
 sort:v=>{

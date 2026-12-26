@@ -141,6 +141,8 @@ const SUITES={
     k:"x...x...x...x...",s:"..x...x...x...xx",h:"x.x.x.x.x.x.x.x.",x:["cow","x..x..x.x..x..x."]},
   chairs:{bpm:131.2,root:50,scale:MINOR,prog:[0,3,5,4],motif:[[0,4,4],[4,2,4],[8,1,4],[12,0,4]],lead:"vibes",chord:"strings",bass:"upright",swing:0,air:"hum",spark:"chime",
     k:"x.......x.......",s:"............x...",h:"....x.......x...",x:["clock","x.......o......."]},
+  rent:{bpm:102,root:51,scale:DORIAN,prog:[0,3,0,4],motif:[[0,4,2],[3,5,1],[4,4,2],[7,2,1],[8,3,3],[12,0,2],[14,2,2]],lead:"brass",chord:"keys",bass:"upright",swing:.16,air:"city",spark:"chime",
+    k:"x.....x...x..x..",s:"....x.......x..x",h:"x.x.x.xxx.x.x.x.",x:["cow","..x..x....x..x.."]},
   ladder:{bpm:110,root:53,scale:MAJOR,prog:[0,4,3,0],motif:[[0,0,2],[2,2,2],[4,4,2],[6,6,2],[8,7,4]],lead:"chip",chord:"keys",bass:"synth",swing:.05,air:"grid",spark:"zap",
     k:"x.....x.x.......",s:"....x.......x...",h:"x.x.x.x.x.x.x.xx",x:["tick8","x..x..x.x..x..x."]},
   buckets:{bpm:98.43,root:50,scale:MINOR,prog:[0,0,3,4],motif:[[0,4,2],[3,3,1],[4,4,2],[8,6,2],[10,4,2],[13,2,3]],lead:"brass",chord:"stab",bass:"808",swing:.14,air:"crowd",spark:"horn",

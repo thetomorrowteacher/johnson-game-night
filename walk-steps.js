@@ -119,6 +119,13 @@ brawl:[
   {t:"Fell off? Get back",s:"Tap Jump again in the air. Still short? Slide up and tap Trick, and you shoot straight up.",seq:{rows:[["key",["▲"]],["power",["Trick"]]],go:["▲","Trick"]},ok:"Back on the deck.",no:"Up first, then Trick."},
   {t:"Your super",s:"It fills when you hit and when you get hit. When it says Ready, tap it.",seq:{rows:[["power",[["Your super","Ready!"]]]],go:["Your super"]},ok:"That's you!"}
 ],
+page:[
+  {t:"Slide your thumb to move",s:"Find yourself on the TV. Your crew has one half, the other crew has the other half.",slide:{ends:["◀","▶"],to:92,look:"run"},ok:"That's you."},
+  {t:"Jump, then jump again",s:"The second tap, up in the air, is your page's trick. It might be a glide, a dash or a bounce. The button says which.",seq:{rows:[["key",["Jump"]],["power",[["Jump again","Dash"]]]],go:["Jump","Jump again"]},ok:"Over the gap.",no:"Jump first, then again in the air."},
+  {t:"Hit your switch",s:"Stand by it and tap the yellow button. It has a different name on every page.",press:"Hack",ok:"Look at their half. You just made them a bridge."},
+  {t:"Be their eyes",s:"Their floor looks solid, but only some of it is. The real way is on your phone. Which one do you call out?",seq:{rows:[["card",[["Middle","is real"]]],["pick",["“Left!”","“Middle!”","“Right!”"]]],go:["“Middle!”"]},ok:"They made it across because of you.",no:"Look at the map on your phone."},
+  {t:"Same time",s:"When both switches light up, both crews hit together. Count it down out loud.",seq:{rows:[["pick",["3","2","1"]],["power",["Hack"]]],go:["3","2","1","Hack"]},ok:"Same page!",no:"Three, two, one, then hit it."}
+],
 racer:[
   {t:"Steer. That's all, at first",s:"Your ship goes on its own. Tilt the phone like a wheel, or slide your thumb if you picked that. Here, slide.",slide:{ends:["Left","Right"],to:80,look:"wheel"},ok:"Nice line."},
   {t:"Hold Slide in a bend",s:"Sliding fills up your boost. Let go when the sparks change color.",press:"Slide",ok:"Boost is filling up."},

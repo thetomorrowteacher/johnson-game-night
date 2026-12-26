@@ -24,7 +24,7 @@ const STAY={3:15,5:12,7:9};
 const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 const FAMILY=["ennis","coral","essence","eden"];
 /* What kind of night each game is, so two alike never sit next to each other. */
-const KIND={flaugin:"talk",copycat:"talk",glitch:"talk",agenda:"talk",mafia:"talk",taboo:"word",wave:"word",rules:"word",ladder:"word",floor:"word",sort:"word",court:"talk",heist:"big",rush:"big",chairs:"word",spades:"table",uno:"table",chess:"table",escape:"big",dnd:"big",buckets:"big",runback:"big",racer:"big",ride:"big"};
+const KIND={flaugin:"talk",copycat:"talk",glitch:"talk",agenda:"talk",mafia:"talk",taboo:"word",wave:"word",rules:"word",ladder:"word",floor:"word",sort:"word",court:"talk",heist:"big",rush:"big",chairs:"word",spades:"table",uno:"table",chess:"table",escape:"big",dnd:"big",buckets:"big",runback:"big",brawl:"big",racer:"big",ride:"big"};
 /* the long ones: one per trip, two on the longest */
 const LONG=["dnd","escape","spades","mafia"];
 /* A stop is one sitting, so games that can run all night get a shorter setting. */
@@ -37,7 +37,7 @@ const T=()=>A.H&&A.H.tour||null;
 const on=()=>!!T()&&!T().done;
 const G=id=>A.GAMES[id];
 let gl;function has3d(){if(gl==null){try{const c=document.createElement("canvas");gl=!!(c.getContext("webgl2")||c.getContext("webgl"))}catch(e){gl=false}}return gl}
-const NEEDS3D=["buckets","runback","racer"];
+const NEEDS3D=["buckets","runback","brawl","racer"];
 /* a game that the story hasn't reached yet stays out of a season trip (saga.js); free play has them all */
 const hid=g=>!!(G(g)&&G(g).story&&!(window.GN_SAGA&&GN_SAGA.found(g)));
 const fits=(g,n,story)=>!!G(g)&&!((story==null?on()&&T().season:story)&&hid(g))&&G(g).min<=n&&(has3d()||!NEEDS3D.includes(g));

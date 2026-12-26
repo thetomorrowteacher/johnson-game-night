@@ -26,6 +26,7 @@ const FILES={
   chairs:{main:43.894,peak:14.144,intro:3,sting:4,win:.01},
   ladder:{main:43.64,peak:17.455,intro:3,sting:4,win:.01},
   mafia:{main:56.47,peak:22.59,intro:3,sting:4,win:.01},
+  brawl:{main:29.782,peak:22.33,sting:4,win:.01},
   racer:{main:64,peak:42.67,intro:7.2,sting:5.42,win:.01},
   ride:{main:39.826,peak:19.518,intro:3,sting:4,win:.01},
   rules:{main:56.89,peak:28.45,intro:3,sting:4,win:.01},
@@ -58,6 +59,7 @@ const BEAT={
   home:{main:60/92.3},
   glitch:{main:60/80.02,suspicion:60/91,peak:60/91},
   chess:{main:60/75.98,peak:60/75.98},
+  brawl:{main:0.46534,peak:0.46521},
   racer:{main:60/90,peak:60/90},
   ride:{main:0.62228,peak:0.60994},
   spades:{main:60/141.2,peak:60/141.2},
@@ -180,6 +182,8 @@ const SUITES={
     k:"................",s:"................",h:"................",x:["vinyl","................"]},
   showdown:{bpm:70,root:50,scale:MINOR,prog:[0,5,3,4],motif:[[0,0,4],[4,1,4],[8,4,8]],lead:"brass",chord:"strings",bass:"808",swing:0,air:"",spark:"deep",vol:.8,
     k:"x.......x.......",s:"............x...",h:"................",x:["tom","x..............x"]},
+  brawl:{bpm:129,root:50,scale:MINOR,prog:[0,5,3,6],motif:[[0,0,1],[1,0,1],[2,2,2],[6,4,2],[8,3,1],[10,2,1],[12,0,4]],lead:"brass",chord:"stab",bass:"808",swing:.04,air:"",spark:"zap",
+    k:"x..x..x...x.x...",s:"....x.......x..x",h:"x.xxx.xxx.xxx.xx",x:["tom","..............xx"]},
   racer:{bpm:90,root:45,scale:MINOR,prog:[0,5,6,3],motif:[[0,0,1],[2,3,1],[4,4,2],[7,3,1],[8,7,3],[12,4,2]],lead:"brass",chord:"stab",bass:"synth",swing:.03,air:"grid",spark:"zap",
     k:"x...x...x...x.x.",s:"....x.......x...",h:"xxx.xxx.xxx.xxxx",x:["line","..x..x..x..x..x."]}
 };
@@ -317,7 +321,9 @@ const BED=["main","suspicion","peak"],LAP=1.5;
 function lap(b,end){const sr=b.sampleRate,L=Math.round(end*sr),n=Math.min(Math.round(LAP*sr),b.length-L);if(n<sr*.2)return;for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++){const k=i/n*Math.PI/2;d[i]=d[i]*Math.sin(k)+d[L+i]*Math.cos(k)}}}
 /* files that were replaced get a new number here */
 const V={sort:3,court:3,heist:3,chairs:3,ride:3};
-function load(id,name){const k=id+"-"+name;if(!bufs[k]){const e=bufs[k]={b:null};e.p=fetch("music/games/"+k+".mp3?v="+(V[id]||2)).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>C.decodeAudioData(b)).then(b=>{if(BED.includes(name))lap(b,FILES[id][name]);return e.b=b}).catch(()=>null)}return bufs[k].p}
+/* Square Up borrows the song of the loud story bosses until it gets one of its own */
+const SAME={brawl:"loud"};
+function load(id,name){const k=id+"-"+name;if(!bufs[k]){const e=bufs[k]={b:null};e.p=fetch("music/games/"+(SAME[id]||id)+"-"+name+".mp3?v="+(V[id]||2)).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>C.decodeAudioData(b)).then(b=>{if(BED.includes(name))lap(b,FILES[id][name]);return e.b=b}).catch(()=>null)}return bufs[k].p}
 /* fetch a game's other recordings one by one while people are joining, and let go of the last game's */
 async function stock(id){Object.keys(bufs).forEach(k=>{if(!["story",id,ask&&real(ask[0]),held&&held[0]].includes(k.split("-")[0]))delete bufs[k]});for(const n of Object.keys(FILES[id]||{})){if(!cur||cur.id!==id)return;await load(id,n)}}
 /* recorded beds: crossfade, and keep the place in the bar when the scene changes */

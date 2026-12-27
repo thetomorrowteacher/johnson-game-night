@@ -39,6 +39,7 @@
     chess:{intro:[["chess-bell",.6,.45]],transition:[["chess-bell",0,.4,2.5]],hit:[["chess-capture",0,.5],[["crowd-ohhh"],.5,.3]],danger:[["chess-bell",0,.45,2.5]],power:[["magic",0,.4]]},
     racer:{win:HORN,transition:[["rocket-whoosh",0,.4]],intro:[["racer-rev",0,.35,6],["ship-pass-by",2.2,.5]],danger:[["ship-alarm",0,.2,1.9]]},
     brawl:{intro:[["chess-bell",.5,.45,2.5]],danger:[["crowd-gasp",0,.4]],win:[["chess-bell",0,.4,2.5],["crowd-victory",.4,.45]].concat(WIN)},
+    arcade:{win:[["crowd-victory",.2,.4],["win-firework",.5,.35]],lose:[["powerdown",0,.4]],intro:[["tech-power-up",.2,.3]]},
     ride:{transition:[["rocket-whoosh",0,.4]],danger:[["ship-alarm",0,.2,1.9]]},
     page:{intro:[["transition-magic",.2,.35]],danger:[["crowd-gasp",0,.35]],win:[["crowd-victory",.4,.45]].concat(WIN)},
     runback:{lose:[["powerdown",0,.45]],intro:[["tech-power-up",.2,.3]],danger:[["dragon-rumble",0,.35,3],["ship-alarm",.2,.2,1.9]],win:[["dragon-explosion",0,.5]].concat(WIN)},
@@ -54,7 +55,7 @@
     rules:{transition:[["transition-air",0,.35]],intro:[["gong",.3,.4]],caught:[["drum-roll",0,.45,3.4,4.07]]},
     floor:{win:HORN,transition:[["transition-fast",0,.35]],danger:[["ship-alarm",0,.18,1.9]]}
   };
-  const SRC=["sfx/sprite.mp3?v=2","sfx/extra.mp3?v=1","sfx/world.mp3?v=1","sfx/run.mp3?v=1"],bufs=[null,null,null,null],ONLY={3:["runback","brawl","page"]},late={};
+  const SRC=["sfx/sprite.mp3?v=2","sfx/extra.mp3?v=1","sfx/world.mp3?v=1","sfx/run.mp3?v=1"],bufs=[null,null,null,null],ONLY={3:["runback","brawl","page","arcade"]},late={};
   let asked=false,seq=0,game=null;
   function load(){
     if(asked||innerWidth<900)return;asked=true;const b=FX.bus();if(!b){asked=false;return}

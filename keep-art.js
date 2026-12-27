@@ -8,8 +8,8 @@
 window.GN_KEEP_ART=(function(){
 "use strict";
 const INK="#15130e",GOLD="#ffc62e",CREAM="#fff6dc",BODY="'Comic Neue','Figtree',sans-serif",SHOUT="'Bangers','Bowlby One','Arial Black',sans-serif";
-const NAME={ennis:"Ennis",coral:"Coral",essence:"Esse",eden:"Eden",sahab:"Sahab",morpheus:"Morpheus",blip:"Blip",chair:"The Chair"};
-const COLOR={ennis:"#F5C518",coral:"#ff5a4d",essence:"#5fd35f",eden:"#5aaaf0",sahab:"#fff2dc",morpheus:"#43e0ff",blip:"#ff7ac0",chair:"#e9dcc0"};
+const NAME={ennis:"Ennis",coral:"Coral",essence:"Esse",eden:"Eden",sahab:"Sahab",morpheus:"Morpheus",blip:"Blip",chair:"The Chair",mama:"Big Mama",six:"Six O'Clock",weather:"The weather man",odessa:"Miss Odessa",banneker:"Mr. Banneker"};
+const COLOR={ennis:"#F5C518",coral:"#ff5a4d",essence:"#5fd35f",eden:"#5aaaf0",sahab:"#fff2dc",morpheus:"#43e0ff",blip:"#ff7ac0",chair:"#e9dcc0",mama:"#ff9d4d",six:"#e0a848",weather:"#c3c3cf",odessa:"#c99bff",banneker:"#ffd98a"};
 const TONE={night:["#2b2a6b","#6f5bd6"],gold:["#e0762a","#ffd45e"],wonder:["#12707f","#6fe8da"],dream:["#7a2f9c","#ffa6dc"],cold:["#1d4468","#7fb2d6"],dread:["#160f1e","#5a3b52"],danger:["#8f1220","#ff6a3c"]};
 const tone=t=>TONE[t]||TONE.night;
 const ED=p=>window.GN_EDITION?GN_EDITION.art(p):p,SH=()=>window.GN_SAGA_SHOTS,AV=()=>window.GN_AV;
@@ -55,6 +55,7 @@ function bg(name,crowd,n){
   name=name||"";
   if(name==="space")return space();
   if(name==="chair")return load("worlds/story/chair-room.webp");
+  if(name.startsWith("drawn:"))return window.GN_KEEP_PROPS[name.slice(6)]();
   if(name.startsWith("tile:"))return load(ED("tiles/"+name.slice(5)+".jpg"));
   if(name.startsWith("game:")){const id=name.slice(5),W=window.GN_WORLD;if(!W||!W.has(id))return load(ROOM[n%3]);const a=W.art(id),m=/^\s*<img[^>]*src="([^"]+)"/.exec(a);return m?load(m[1].replace(/&amp;/g,"&")):svg(a,1600,900)}
   if(name.startsWith("place:")){let p=null;try{p=JSON.parse(name.slice(6))}catch(e){}const S=window.GN_SAGA_STAGE,d=p&&S?S.place(p):null;
@@ -77,11 +78,14 @@ async function body(p,mood){
 const POSE={h:["win","power","hero","win"],n:["run","leap","surge","run"],b:["think","sleuth","point","think"],k:["point","power","hero","win"],win:["win","power","hero","win"],"":["point","win","talk","think"]};
 const FAMILY=["ennis","coral","essence","eden"];
 const crewOf=c=>c&&c.length?c:FAMILY.map(id=>[NAME[id],id]);
+/* something in the picture, or a few things one in front of the other */
+const prop=async p=>Array.isArray(p)?Promise.all(p.map(prop)):(DRAWN[p.src]||(window.GN_KEEP_PROPS||{})[p.src]||(()=>load(p.src)))();
 async function dress(f,cast,n){
   if(f.A)return f.A;const r=window.GN_KEEP.dice(n+"|"+(f.text||f.q||f.title||f.name||(f.lines?f.lines[0].text:""))),c=crewOf(cast),A={figs:[]},tense=["danger","dread","cold"].includes(f.tone);
   /* a panel of the story says itself who is in it */
+  if(f.book&&f.pic&&f.k==="talk")A.pic=await prop(f.pic);
   if(f.book&&f.k==="cap"){if(f.crew)A.figs=[{who:"all",group:1,img:await load(SH().src(SH().GROUP[f.crew]))}].filter(x=>x.img);else if(f.who)A.figs=[await close(f.who[0],f.who[1]||"look",r)].filter(Boolean);
-    if(f.pic)A.pic=DRAWN[f.pic.src]?DRAWN[f.pic.src]():await load(f.pic.src);A.bg=await bg(f.bg,false,n);A.r=r();f.A=A;return A}
+    if(f.pic)A.pic=await prop(f.pic);A.bg=await bg(f.bg,false,n);A.r=r();f.A=A;return A}
   if(f.k==="talk")A.figs=(await Promise.all(f.lines.map(l=>close(l.who,f.mood||(tense?/!/.test(l.text)?"shock":"worry":/!/.test(l.text)?"smile":/\?/.test(l.text)?"think":"look"),r)))).filter(Boolean);
   else if(f.k==="cap"&&f.bg!=="chair"){
     const kin=c.filter(p=>FAMILY.includes(AV().norm(p[1],p[0])));

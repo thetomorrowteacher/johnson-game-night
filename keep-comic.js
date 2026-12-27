@@ -39,7 +39,10 @@ async function panel(g,b,c,q,style,S){
   const o={max:S,min:S*.62},n=A.figs.length,todo=[];
   /* a page of the story (saga-book.js) can put its words at the bottom, and a thing in the picture */
   const cap=(t,x,y,cw,ch,q2)=>{if(f.low){const m=K.caption(g,t,x,y,cw,ch,Object.assign({},q2,{dry:1}));y=B-m.h}return K.caption(g,t,x,y,cw,ch,q2)};
-  if(A.pic){const p=f.pic,pw=W*p.w,ph=pw*(A.pic.naturalHeight||A.pic.height)/(A.pic.naturalWidth||A.pic.width),k=Math.min(1,H*.86/ph);g.save();g.translate(x0+W*p.x,y0+H*p.y);g.rotate(p.tilt||0);g.shadowColor="rgba(8,4,20,.5)";g.shadowBlur=S;g.drawImage(A.pic,-pw*k/2,-ph*k/2,pw*k,ph*k);g.restore()}
+  if(A.pic)[].concat(f.pic).forEach((p,i)=>{const im=[].concat(A.pic)[i];if(!im)return;const pw=W*p.w,ph=pw*(im.naturalHeight||im.height)/(im.naturalWidth||im.width);
+    /* rain and snow fill the panel, everything else fits in it */
+    if(p.x==null)return K.cover(g,im,x0,y0,W,H,.5,.5,1);
+    const k=p.w>1?1:Math.min(1,H*.86/ph);g.save();g.translate(x0+W*p.x,y0+H*p.y);g.rotate(p.tilt||0);g.shadowColor="rgba(8,4,20,.5)";g.shadowBlur=S;g.drawImage(im,-pw*k/2,-ph*k/2,pw*k,ph*k);g.restore()});
   if(f.k==="cap"){
     const dark=f.bg==="chair";
     if(!n)todo.push(()=>{const m=cap(f.text,L,T,Math.min(w,Math.max(w*.7,S*15)),h*.7,Object.assign({dark,eyebrow:f.eyebrow},o));return m});
@@ -51,7 +54,10 @@ async function panel(g,b,c,q,style,S){
       todo.push(()=>cap(f.text,L,T,cw,side?h:h*.36,Object.assign({eyebrow:f.eyebrow,dark},o)));
     }else if(side){const right=f.i%2>0;K.fig(g,A.figs[0],right?R-w*.2:L+w*.2,y1+S*.3,H*.98,w*.5);todo.push(()=>cap(f.text,right?L:L+w*.42,T,w*.58,h,Object.assign({eyebrow:f.eyebrow,right:!right,dark},o)))}
     else{const m0=K.caption(g,f.text,L,T,w,h*.52,Object.assign({eyebrow:f.eyebrow,dry:1},o));K.fig(g,A.figs[0],L+w*(f.i%2?.6:.4),y1+S*.4,Math.max(H*.4,Math.min(H*.72,(y1-m0.y-m0.h)*1.1)),W*1.06);todo.push(()=>cap(f.text,L,T,w,h*.52,Object.assign({eyebrow:f.eyebrow,dark},o)))}
-    if(f.sfx&&f.book&&!n)todo.push(m=>{const t=f.low?T:m.y+m.h+S*.6,e=f.low?m.y-S*.6:B;K.letters(g,f.sfx,x0+W/2,(t+e)/2,{w:w*.9,h:e-t,max:S*4.6,min:S,fill:SFX[f.tone]||SFX.gold,rot:-.07});return m});
+    const thing=f.book&&!n&&[].concat(f.pic||[]).find(p=>p.x!=null&&p.src!=="sound");
+    /* the lettering goes beside a thing in the picture, not over it */
+    if(f.sfx&&thing)todo.push(m=>{const r=thing.x>.5;K.letters(g,f.sfx,x0+W*(r?.24:.77),B-H*.2,{w:W*.4,h:H*.3,max:S*3.4,min:S,fill:SFX[f.tone]||SFX.gold,rot:-.09});return m});
+    else if(f.sfx&&f.book&&!n)todo.push(m=>{const t=f.low?T:m.y+m.h+S*.6,e=f.low?m.y-S*.6:B;K.letters(g,f.sfx,x0+W/2,(t+e)/2,{w:w*.9,h:e-t,max:S*4.6,min:S,fill:SFX[f.tone]||SFX.gold,rot:-.07});return m});
     else if(f.sfx){todo.push(m=>K.letters(g,f.sfx,side&&n?m.x>L+S?m.x+m.w-w*.18:L+w*.18:R-w*.26,B-S*1.6,{w:w*.36,h:S*4,max:S*2.6,min:S,fill:SFX[f.tone]||SFX.gold,rot:-.1+r()*.05}))}
   }else if(f.k==="talk"){
     const two=f.lines.length>1&&f.lines[0].who!=="chair",ch=f.bg==="chair";
@@ -60,9 +66,9 @@ async function panel(g,b,c,q,style,S){
     }else{const l=f.lines[0],who=l.who;
       if(who==="chair"||ch&&!n){const o2=Object.assign({dark:1,color:K.COLOR.chair},o),bw=side?w*.62:w-S*.8,hs=f.lines.map((q2,i)=>K.balloon(g,q2.text,0,0,bw,h*.3,null,Object.assign({name:i?"":"The Chair",dry:1},o2)).h);let y=B-hs.reduce((a,z)=>a+z,0)-S*.35*f.lines.length;
         f.lines.forEach((q2,i)=>{const at=y+(i?0:S*.55),z=i;todo.push(()=>K.balloon(g,q2.text,L+S*.4+z*(w-bw-S*.6)*.4,at,bw,h*.3,z?null:{x:x0+W*.5,y:y0+H*.3},Object.assign({name:z?"":"The Chair"},o2)));y+=hs[i]+S*.35})}
-      else{const right=f.i%2>0,p=A.figs[0];
-        if(side){const m=p?K.fig(g,p,right?R-w*.21:L+w*.21,y1+S*.3,H*.98,w*.52):null;todo.push(()=>K.balloon(g,l.text,right?L:L+w*.44,T+S*.7,w*.56,h*.8,m,Object.assign({name:K.NAME[who]+(l.later?", later":""),color:K.COLOR[who],right:!right},o)))}
-        else{const m0=K.balloon(g,l.text,L,T+S*.7,w,h*.42,null,Object.assign({name:"x",dry:1},o)),m=p?K.fig(g,p,L+w*.5,y1+S*.4,Math.max(H*.4,Math.min(H*.74,(y1-m0.y-m0.h)*1.08)),W*1.05):null;if(m&&f.book)m.y=m0.y+m0.h+(m.y-m0.y-m0.h)*.3;/* the tail points at the head, not across the face */todo.push(()=>K.balloon(g,l.text,L,T+S*.7,w,h*.42,m,Object.assign({name:K.NAME[who]+(l.later?", later":""),color:K.COLOR[who],right},o)))}}}
+      else{const right=f.i%2>0,p=A.figs[0],t1=f.book&&!p&&[].concat(f.pic||[])[0],near=t1?{x:x0+W*t1.x,y:y0+H*(t1.y-.16)}:null;/* somebody we only see a little of */
+        if(side){const m=p?K.fig(g,p,right?R-w*.21:L+w*.21,y1+S*.3,H*.98,w*.52):null;todo.push(()=>K.balloon(g,l.text,right?L:L+w*.44,T+S*.7,w*.56,h*.8,m||near,Object.assign({name:K.NAME[who]+(l.later?", later":""),color:K.COLOR[who],right:!right},o)))}
+        else{const m0=K.balloon(g,l.text,L,T+S*.7,w,h*.42,null,Object.assign({name:"x",dry:1},o)),m=p?K.fig(g,p,L+w*.5,y1+S*.4,Math.max(H*.4,Math.min(H*.74,(y1-m0.y-m0.h)*1.08)),W*1.05):null;if(m&&f.book)m.y=m0.y+m0.h+(m.y-m0.y-m0.h)*.3;/* the tail points at the head, not across the face */todo.push(()=>K.balloon(g,l.text,L,T+S*.7,w,h*.42,m||near,Object.assign({name:K.NAME[who]+(l.later?", later":""),color:K.COLOR[who],right},o)))}}}
   }else if(f.k==="pick"){
     const p=A.figs[0],right=f.i%2>0,cw=side?w*.6:w,cx=side&&!right?R-cw:L;if(p)K.fig(g,p,side?(right?R-w*.19:L+w*.19):L+w*.72,y1+S*.3,H*(side?.96:.42),w*(side?.46:.6));
     todo.push(()=>{const m=K.caption(g,f.q,cx,T,cw,h*.34,Object.assign({dark:1,eyebrow:f.eyebrow||"The family decides"},o,{max:S*1.08})),k=f.opts.length,foot=f.by==="static"?"Nobody picked. The Static did.":f.by==="wheel"?"It was a tie. The wheel decided.":f.no.length?"Outvoted: "+f.no.slice(0,3).join(", "):"";

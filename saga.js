@@ -275,10 +275,12 @@ function novel(pages){
 async function turning(i,id){
   const g=G(),b=chapter(),f=i>1?b.fork[g.fork||0]:null,x=f?f:{ask:b.ask[i],who:b.who[i],a:b.a[i]},q=ep().q[i],l=x.opts?[[x.opts[0],"",x.opts[1]],[x.opts[2],"",x.opts[3]]]:answers(q);
   const r=await ask({id,q:x.ask,solo:x.who,novel:1,opts:l.map(x=>({label:x[0],sub:""})),secs:24,size:"big",say:true});if(!r||!G())return null;
-  const a=l[r.pick],pages=x.a[r.pick];count(f&&f.opts?x.ask:q[0],a[0],a[2],r,true);g.picks[g.picks.length-1].t=a[1]||pages[0][0][1].t;if(i===1)g.fork=r.pick;await novel(pages);return r;
+  const a=l[r.pick],pages=x.a[r.pick];count(f&&f.opts?x.ask:q[0],a[0],a[2],r,true);g.picks[g.picks.length-1].t=a[1]||pages.flat(2).map(p=>p.t).filter(Boolean).pop();if(i===1)g.fork=r.pick;await novel(pages);return r;
 }
+/* a line of the chapter that needs no picture of its own is only its words; one that has a picture says so. x: what it looks like otherwise */
+const drawn=(l,x)=>Object.assign({},x,typeof l==="string"?{t:l}:Object.assign({who:null},l));
 /* the page that says how a stop went */
-const wentPage=(x,i,n,text,who)=>[[[{stop:{game:x.game,name:A.GAMES[x.game].name,place:(TK.PLACE[x.game]||[""])[0],i0:i,n,won:x.won!==false},hold:1500,u:1.2,cue:x.won!==false?"reward":"lose"},{t:text,bg:"worlds/story/cast/bg-over.webp",who,tone:x.won!==false?"gold":"cold",u:1.7}]]];
+const wentPage=(x,i,n,text,who)=>[[[{stop:{game:x.game,name:A.GAMES[x.game].name,place:(TK.PLACE[x.game]||[""])[0],i0:i,n,won:x.won!==false},hold:1500,u:1.2,cue:x.won!==false?"reward":"lose"},drawn(text||"",{bg:"worlds/story/cast/bg-over.webp",who,tone:x.won!==false?"gold":"cold",u:1.7})]]];
 
 /* ---------- a decision ----------
    o: {id,q,opts:[{label,sub}],secs,size:"big"|"strip",say:true lets phones add a voice, fair:true ignores the rule of the reality we're in}.
@@ -658,7 +660,7 @@ async function finale(o){
   if(g.n===EP.L.length)return lastNight(o,w,good);
   await once("fin",async()=>{const f=e.fin,r=await ask({id:"fin",feel:"stress",weighs:1,novel:b?1:0,q:b?b.last:f[0],opts:[{label:f[1]},{label:f[3]}],secs:28,size:"big",say:true,eyebrow:b?"":"The last decision"});if(!r)return;g.fin=r.pick;count(f[0],f[r.pick?3:1],f[r.pick?4:2],r,true);if(!b)await scene(clips(r.key))});
   if(!T())return;const a=g.fin||0,first=g.picks.find(p=>!p.go&&p.q===e.q[0][0]),old=e.m&&s.log[e.m[0]],mem=old&&(c.id==="other"?1-(old.fin||0):old.fin||0);
-  if(b)await once("told",()=>novel(b.ends[a*2+(good?0:1)].concat([[[{t:b.late[g.q0===1?1:0],bg:"worlds/rooms/quarters-back.webp",who:["blip","smile"],tone:"wonder",u:1.5},{t:b.fork[g.fork||0].echo,bg:"worlds/rooms/quarters-side.webp",tone:"night",pic:{src:g.fork?"socks":"hand",x:.6,y:.62,w:g.fork?.7:.3}}]]])));
+  if(b)await once("told",()=>novel(b.ends[a*2+(good?0:1)].concat([[[drawn(b.late[g.q0===1?1:0],{bg:"worlds/rooms/quarters-back.webp",who:["blip","smile"],tone:"wonder",u:1.5}),drawn(b.fork[g.fork||0].echo,{bg:"worlds/rooms/quarters-side.webp",tone:"night"})]]])));
   await once("ending",()=>scene([
     !b&&{k:"cap",photo:e.photo&&!a&&good,eyebrow:calm()?"We picked “"+e.fin[a?3:1].replace(/[.]$/,"")+"”":"",text:e.ends[a*2+(good?0:1)],cue:good?"win":"reveal",ms:readMs(e.ends[a*2+(good?0:1)])+1800,who2:crew().length?crew():null,mood:good?"win":"think"},
     calm()&&!b&&{k:"cap",eyebrow:"What we did tonight",text:plain(g.n)[2+a],act:"h"},

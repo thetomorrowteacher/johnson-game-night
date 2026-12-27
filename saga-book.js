@@ -7,11 +7,12 @@
                 the episode's own third question, a, echo: what is left of it at the end}
        trail    the page before "where to first" · more: the pages before the second decision · won[i], lost[i] after stop 1 and after the last stop before the end · clue, turn pages in between
        call[0]  most stops won, call[1] not: the way to the last decision · ends[0..3] like the episode's own ends · late[0..1] what the first decision led to
+       won, lost, late and echo are only words, or a panel when they have a picture of their own
        coda     what happens far away · next: what the narrator says about the next episode
      GO[game]   one line for every place we can fly to · FIRST pages before the very first episode
    A page is a list of rows, a row is a list of panels. A panel:
      t text of the story · q, w something said, and by whom · say what the narrator reads, when it isn't t. A line of somebody's always needs one: “…,” says Eden.
-     art a whole picture as it is · bg a place, with who:[somebody, mood] or crew:"gasp" (laugh, gasp, argue, hug) in front · pic:{src,x,y,w} something in it (sound, hand, socks, folded and button are drawn by keep-art.js)
+     art a whole picture as it is · bg a place, with who:[somebody, mood] or crew:"gasp" (laugh, gasp, argue, hug) in front · pic:{src,x,y,w} something in it, or a list of them (sound, hand, socks, folded and button are drawn by keep-art.js, more by keep-props.js; w:1 fills the panel)
      u how wide it is in its row · tone the light · sfx big lettering · cue a sound · low: the words at the bottom
    Rules for a new chapter. Every scene starts where the one before it stopped: "then", "but", "so", never "meanwhile" twice. Present tense, "we", said the way
    somebody tells it on a porch. A panel holds one moment and takes under 12 seconds to say. What the family wants tonight is said on the page before the
@@ -63,7 +64,7 @@ const L={1:{
         {t:"It says Eden's first. Eden is going to be impossible about this.",bg:HALL,who:["eden","smile"],tone:"gold",u:1.5}]]],
       [[[{t:"So Eden changes the password, and every door on the ship locks.",bg:HALL,tone:"danger",sfx:"Clunk",u:1.4},
         {t:"That includes the bathroom. Ennis is in the bathroom.",bg:DOOR,who:["ennis","shock"],tone:"cold",u:1.4}]]]],
-   echo:"And there's still a hand on Esse's window. Nobody wipes it off."},
+   echo:{t:"And there's still a hand on Esse's window. Nobody wipes it off.",bg:BEDS,pic:{src:"hand",x:.6,y:.62,w:.3},tone:"night"}},
   {more:[[[{t:"So we follow Esse's trace to the laundry room. And behind the dryer, there's a closet that isn't on any map.",bg:HALL,who:["essence","think"],tone:"cold",u:1.7},
         {t:"It's full of socks. Every sock we ever lost.",bg:DOOR,pic:{src:"socks",x:.5,y:.66,w:.8},tone:"wonder",u:1.4}],
        [{q:"I blamed that dryer for years.",w:"coral",m:"shock",say:"“I blamed that dryer for years,” says Coral.",bg:HALL,tone:"gold"}]]],
@@ -72,7 +73,7 @@ const L={1:{
         {t:"By morning the sandwich is gone. And the socks are folded.",bg:DOOR,pic:{src:"folded",x:.5,y:.66,w:.8},tone:"wonder",u:1.4,cue:"reward"}]]],
       [[[{t:"Coral takes back every single sock.",bg:HALL,who:["coral","sure"],tone:"gold",u:1.4},
         {t:"That night the dryer turns on all by itself. And it sounds like it's crying.",bg:DOOR,tone:"cold",sfx:"Waaah",u:1.4}]]]],
-   echo:"And we never lose another sock. We don't ask."}],
+   echo:{t:"And we never lose another sock. We don't ask.",bg:BEDS,pic:{src:"socks",x:.6,y:.62,w:.7},tone:"night"}}],
  trail:[[[{t:"So that's tonight. We follow the knock, and we find out who's knocking.",art:W+"choice-anomaly.webp",u:1.8,low:1},
    {t:"Every game we win, Morpheus hears it a little clearer.",bg:C+"bg-over.webp",who:["morpheus"],low:1,u:1.2}],
   [{t:"And the trail goes three ways.",art:W+"doors.webp"}]]],

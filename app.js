@@ -500,7 +500,7 @@ async function goHome(){
     if(mode!=="host")return;if(inPlay()){if(H.err){leaveAt=Date.now();homeAsk("Couldn't save. Leave anyway?",6000)}return}homeAsk("Home",0)}
   else if(mode==="host"&&inPlay())dropAuto();
   if(mode==="local"&&game&&["vPass","vClues","vVote","vGuess"].some(id=>!$(id).hidden)){saveLocal("exitBtn");if(game)return}
-  if(window.GN_HOME)GN_HOME.set("");
+  if(window.GN_HOME)GN_HOME.home();
   if(mode==="player")leaveLive();       // their seat is remembered; home shows a Rejoin button
   // The TV's room stays open in the background, so everyone stays joined while you pick the next game.
   mode="home";setTag("");document.body.classList.remove("tv");renderHome();show("vHome");
@@ -508,7 +508,16 @@ async function goHome(){
 $("homeLink").onclick=$("exitBtn").onclick=goHome;
 let leaveArmed=0;
 function confirmLeave(){const now=Date.now();if(now-leaveArmed<3000)return true;leaveArmed=now;setTag("Tap again to leave the game");homeAsk("Tap again",3000);return false}
-document.querySelectorAll("[data-host]").forEach(b=>b.onclick=()=>{setGame(b.dataset.host);mode="host";setTag(GAMES[curGame].name);if(H){if(TOUR)TOUR.park();toLobby(curGame);broadcast()}openSetup()});
+/* Straight to the lobby of a game: the room that is already open, or a new one. Settings wait in the lobby, so there is one screen before a round, not two. */
+function hostGame(g){
+  setGame(g);mode="host";setTag(GAMES[g].name);if(!H)return openRoom();
+  document.body.classList.add("tv");if(TOUR)TOUR.park();toLobby(g);setTag(GAMES[g].name+" · Room "+H.code);broadcast();show("vHost");renderHost();Music.sync();setTimeout(()=>watchTut(g,true),900);
+}
+document.querySelectorAll("[data-host]").forEach(b=>b.onclick=()=>hostGame(b.dataset.host));
+/* the picker (pick.js), from the home screen and from the lobby */
+const PICK=window.GN_PICK||{init(){},open(){},close(){},goal(){return ""},on(){return false}};
+function pickHome(){PICK.open({now:curGame,act:"Play on the TV",go:g=>window.GN_SHIP?GN_SHIP.fly(g):hostGame(g),one:g=>document.querySelector('[data-local="'+g+'"]').click()})}
+function pickRoom(){PICK.open({now:H.game,act:"Play this one",go:switchGame})}
 document.querySelectorAll("[data-local]").forEach(b=>b.onclick=()=>{setGame(b.dataset.local);mode="local";setTag(GAMES[curGame].name);openSetup()});
 /* ---------- leaderboards ----------
    Tonight: kept on the TV for as long as the room is open, and sent to the phones.
@@ -577,7 +586,7 @@ function cupPanel(c,o){
   if(!c)return null;const over=c.over;
   return el("div",{class:"panel lb-panel"},el("h3",{text:c.name+" · "+cupWhen(c)}),over?null:cupRoad(c),c.rows&&c.rows.length?leaderList(c.rows,o):el("p",{class:"sub",text:"The first finished round puts everybody on the board."}));
 }
-function cupPlay(g){setGame(g);mode="host";setTag(GAMES[g].name);if(H){toLobby(g);broadcast();show("vHost");renderHost()}else openSetup()}
+function cupPlay(g){setGame(g);mode="host";setTag(GAMES[g].name);if(H){toLobby(g);broadcast();show("vHost");renderHost()}else openRoom()}
 function openCup(){const at=VIEWS.find(v=>v!=="vCup"&&!$(v).hidden);if(at)cupFrom=at;cupErr="";show("vCup");paintCup();if(CUP)loadCup()}
 function startCup(){
   if(cupBusy)return;const d=cupDraft;cupBusy=true;cupErr="";paintCup();
@@ -686,10 +695,10 @@ function openSetup(){
   $("hintRow").hidden=curGame!=="flaugin";
   $("timerRow").hidden=true;$("segRow").hidden=true;$("fibNote").hidden=true;$("kindRow").hidden=true;
   renderCfg();
-  $("setupTitle").textContent=local?"Who's at the table?":"Set up the big screen";
-  $("setupSub").textContent=local?G.sub.local:G.sub.host;
+  $("setupTitle").textContent=local?"Who's playing?":"Game settings";$("setupErr").textContent="";
+  $("setupSub").textContent=local?G.sub.local:"Changes are saved right away, for every time you play "+G.name+".";
   const ol=$("rulesList");ol.textContent="";G.rules.forEach(r=>ol.append(el("li",{text:r})));
-  $("startBtn").textContent=local?"Deal the cards":(H?"Back to the room":"Open the room");
+  $("startBtn").disabled=false;$("startBtn").textContent=local?"Start the game":H?"Done":"Try again";
   renderPlayers();renderPacks();renderFibs();renderKind();savedLocal();show("vSetup");
 }
 function renderPlayers(){
@@ -919,14 +928,17 @@ function setConn(on){$("conn").hidden=false;$("conn").classList.toggle("on",on);
    HOST / BIG SCREEN
    ===================================================================== */
 let H=null,hostBeat=0,hostTick=0,hostKeep=0;
+let opening=false;
 async function openRoom(){
-  if(!sb){$("fibNote").className="status err";$("fibNote").textContent="The game server didn't load. Refresh and try again.";return}
-  $("startBtn").disabled=true;$("startBtn").textContent="Opening a room…";
+  if(opening)return;opening=true;$("startBtn").disabled=true;setTag("Opening a room…");
   try{
+    if(!sb)throw new Error("The game server didn't load. Refresh and try again.");
     const r=await api({action:"create"});
     const h={code:r.code,hostToken:r.hostToken,at:Date.now(),scores:{},names:{},round:0,srv:SRV};
+    if(mode!=="host")return;   // they went home while the room was opening
     store.set("host",h);resumeRoom(h);
-  }catch(e){$("fibNote").className="status err";$("fibNote").textContent=e.message;$("startBtn").disabled=false;$("startBtn").textContent="Open the room"}
+  }catch(e){if(mode!=="host")return;setTag(GAMES[curGame].name);openSetup();$("setupTitle").textContent="The room didn't open";$("setupSub").textContent="Check the internet, then try again. Nothing is lost.";$("setupErr").textContent=e.message}
+  finally{opening=false;$("startBtn").disabled=false}
 }
 function freshRound(){
   Object.assign(H,{ready:{},votes:{},voted:null,outcome:"",tally:null,tie:false,showWord:false,endsAt:0,word:"",fib:[],clown:null,hasClown:false,ext:null,
@@ -1315,12 +1327,29 @@ function watchTut(g,first){
   /* Once a game night: a night runs until six in the morning. */
   const night=new Date(Date.now()-216e5).toDateString(),seen=store.get("tutSeen",{});if(first&&seen[g]===night)return;seen[g]=night;store.set("tutSeen",seen);
   window.__gnAnnTalking=true;Music.sync();
-  TUT.play(g,{code:H.code,sound:FX.isOn(),fx:n=>FX.play(n),onEnd:()=>{window.__gnAnnTalking=false;Music.sync()}});
+  TUT.play(g,{story:!!first&&WALK.has(g),code:H.code,sound:FX.isOn(),fx:n=>FX.play(n),onEnd:()=>{window.__gnAnnTalking=false;Music.sync()}});
 }
-function gameSwitcher(){
-  const row=el("div",{class:"switcher",role:"group","aria-label":"Choose a game"});
-  Object.keys(GAMES).filter(shown).forEach(g=>row.append(el("button",{type:"button","aria-pressed":String(H.game===g),text:GAMES[g].name,onclick:()=>{if(H.game!==g)Trans.play(GAMES[g].name,"Up next");setGame(g);toLobby(g);setTag(GAMES[g].name+" · Room "+H.code);broadcast();renderHost();Music.sync();setTimeout(()=>watchTut(g,true),1700)}})));
-  return row;
+function switchGame(g){if(H.game!==g)Trans.play(GAMES[g].name,"Up next");setGame(g);toLobby(g);setTag(GAMES[g].name+" · Room "+H.code);broadcast();renderHost();Music.sync();setTimeout(()=>watchTut(g,true),1700)}
+/* What the settings say now, read from the settings screen itself, so every game has it: the first three, then "and 2 more". */
+function setSummary(){
+  setGame(H.game);renderCfg();const rows=[...$("cfgRows").querySelectorAll(".cfg-row")].map(r=>[r.querySelector(".cfg-label"),r.querySelector("[aria-pressed=true]")]).filter(r=>r[0]&&r[1]);if(!rows.length)return null;
+  const d=el("dl",{class:"lob-list"});rows.slice(0,3).forEach(([a,b])=>d.append(el("dt",{text:a.textContent}),el("dd",{text:b.textContent})));
+  if(rows.length>3)d.append(el("dt",{text:"and "+(rows.length-3)+" more"}),el("dd"));return d;
+}
+/* The lobby outside a trip: what the game is, who's in, one Start button. Everything else is beside it, and the rare things are under More. */
+let lobMore=false;
+function renderLobby(main,side,ph){
+  const G=GAMES[H.game],need=G.min-ph.length,small=(t,f)=>el("button",{class:"btn-chalk btn-small",type:"button",text:t,onclick:f}),felt=(t,f)=>el("button",{class:"btn-felt btn-small",type:"button",text:t,onclick:f}),on=people().length>0;
+  add(main,el("div",{class:"lob-head"},el("p",{class:"eyebrow",text:"Up next"}),el("p",{class:"big-msg",text:G.name}),PICK.goal(H.game)?el("p",{class:"lob-goal",text:PICK.goal(H.game)}):null),
+    H.savedNote?el("p",{class:"status on-felt saved-note",role:"status",text:H.savedNote}):null,savedPanel(),castPanel(ph));
+  const go=el("button",{class:"btn-big lob-go",type:"button",text:dealing?"Starting…":"Start the game",onclick:hostDeal});go.disabled=need>0||dealing;
+  main.append(go,need>0?el("p",{class:"lob-why",text:"Need "+need+" more "+(need===1?"player":"players")+" to start. Join with the PIN."}):el("p",{class:"lob-why",text:"Anybody can start it from their phone, too."}),errLine());
+  const more=el("details",{class:"lob-more",ontoggle:()=>{lobMore=more.open}},el("summary",{text:"More"}),el("div",{class:"row"},
+    SIDE&&on?small("Play five mini games",()=>SIDE.mix(5)):null,window.GN_BOSS&&on&&GN_BOSS.open().length?small("Boss rematch",()=>GN_BOSS.rematch()):null,
+    small("All-time leaderboard",()=>openBoard("all")),small("Tournament",openCup),GEAR?small("Legacy Vault",GEAR.vault):null,CAT?small("Raise Sahab",CAT.open):null,small("Close room",closeRoom)));more.open=lobMore;
+  add(side,joinCard(),el("div",{class:"panel lob-set"},el("h3",{text:"This game"}),levelRow(H.game),setSummary(),el("div",{class:"row"},felt("Change settings",()=>openSetup()),
+      WALK.has(H.game)&&on?felt("Practice first",()=>WALK.gate(null,true)):null,TUT.has(H.game)?felt("Watch how to play",()=>watchTut(H.game)):null)),
+    el("button",{class:"btn-felt lob-pick",type:"button",text:"Change game",onclick:pickRoom}),partyRow(),cupPanel(cupPublic(),{max:4}),nightPanel(nightRows(),{max:4}),more);
 }
 function scoreboard(){
   const body=el("tbody");renderScoreTable(body,H.roster.map(r=>[r.name,H.scores[r.pid]||0]),true);
@@ -1346,7 +1375,7 @@ function resultFooter(main){
   const nx=el("button",{class:"btn-big",text:dealing?"Dealing…":ph.length>=G.min?"Next round":"Need "+G.min+" phones for the next round",onclick:hostDeal});nx.disabled=ph.length<G.min||dealing;
   const cn=cupOn()&&cupNext(CUP);
   add(main,cn&&cn!==H.game?el("button",{class:"btn-big",text:"Next in the tournament: "+GAMES[cn].name,onclick:()=>cupPlay(cn)}):null);
-  main.append(nx,errLine(),el("div",{class:"row"},el("button",{class:"btn-chalk btn-small",text:"Pick another game",onclick:()=>{setPhase("lobby")}}),el("button",{class:"btn-chalk btn-small",text:"Close room",onclick:closeRoom})));
+  main.append(nx,errLine(),el("div",{class:"row"},el("button",{class:"btn-chalk btn-small",text:"Pick another game",onclick:()=>{setPhase("lobby");pickRoom()}}),el("button",{class:"btn-chalk btn-small",text:"Close room",onclick:closeRoom})));
 }
 function promptCard(eyebrow,title,scene){
   return el("div",{class:"tv-prompt"},el("p",{class:"eyebrow",text:eyebrow}),el("p",{class:"prompt",text:title}),scene?el("p",{class:"scene",text:scene}):null);
@@ -1371,7 +1400,7 @@ function castPanel(ph){
 const CAST=window.GN_CAST||null;
 let lastHostEpoch=0;
 function renderHost(){
-  saveBtn();if(!H||mode!=="host")return;
+  saveBtn();if(!H||mode!=="host")return;if(PICK.on()&&H.phase!=="lobby")PICK.close(true);   /* somebody started from a phone */
   const fresh=H.epoch!==lastHostEpoch;lastHostEpoch=H.epoch;
   renderHostInner();if(CPU){const l=(H.phase==="talk"||H.phase==="clues"||H.phase==="vote"||H.phase==="final"||H.phase==="day")&&CPU.log();if(l)$("hostSide").prepend(l)}if(TOUR)TOUR.paintHud();if(CAST)CAST.update(H,clockSeg(H.clock));
   if(fresh){animIn($("hostMain"));animIn($("hostSide"))}
@@ -1386,17 +1415,12 @@ function renderHostInner(){
   if(H.phase==="lobby"){
     const trip=TOUR&&H.tour;
     if(trip&&TOUR.lobbyTop(main)){add(side,joinCard(),nightPanel(nightRows(),{max:8}));return}
-    if(!trip)main.append(el("p",{class:"eyebrow",text:G.name}),el("p",{class:"big-msg",text:"Grab your phones!"}));
-    main.append(el("p",{class:"sub",text:trip?"We take off by ourselves once the whole crew is in. Computer players sit in any seat that's still empty.":G.min+" to 30 players. Late arrivals join the next round."}));
+    if(!trip)return renderLobby(main,side,ph);
+    main.append(el("p",{class:"sub",text:"We take off by ourselves once the whole crew is in. Computer players sit in any seat that's still empty."}));
     if(H.savedNote)main.append(el("p",{class:"status on-felt saved-note",role:"status",text:H.savedNote}));
     add(main,savedPanel());main.append(castPanel(ph));
-    const go=el("button",{class:"btn-big deal-go",text:dealing?"Dealing…":ph.length<G.min?"Need "+(G.min-ph.length)+" more to start":trip?"Start now with "+ph.length:(H.game==="rules"?"Open the gate":"Deal the cards"),onclick:trip?TOUR.takeOff:hostDeal});go.disabled=ph.length<G.min||dealing;
-    if(trip){main.append(go,errLine(),TOUR.tripPanel(),el("div",{class:"row"},TUT.has(H.game)?el("button",{class:"btn-chalk btn-small",text:"Watch how to play",onclick:()=>watchTut(H.game)}):null,WALK.has(H.game)&&people().length&&!TOUR.open()?el("button",{class:"btn-chalk btn-small",text:"Practice on the phones",onclick:()=>WALK.gate(null,true)}):null,el("button",{class:"btn-chalk btn-small",text:"End the trip",onclick:TOUR.end}),el("button",{class:"btn-chalk btn-small",text:"Close room",onclick:closeRoom})));add(side,joinCard(),TOUR.open()?tripCard():epCard(H.game));return}
-    main.append(go,errLine());add(main,levelRow(H.game));if(SIDE&&people().length)main.append(el("div",{class:"row"},el("button",{class:"btn-felt",type:"button",text:"Play five mini games",onclick:()=>SIDE.mix(5)}),window.GN_BOSS&&GN_BOSS.open().length?el("button",{class:"btn-felt",type:"button",text:"Boss rematch",onclick:()=>GN_BOSS.rematch()}):null));main.append(el("p",{class:"sub",text:"Game"}),gameSwitcher(),el("div",{class:"row"},
-      TUT.has(H.game)?el("button",{class:"btn-chalk btn-small",text:"Watch how to play",onclick:()=>watchTut(H.game)}):null,WALK.has(H.game)&&people().length?el("button",{class:"btn-chalk btn-small",text:"Practice on the phones",onclick:()=>WALK.gate(null,true)}):null,
-      el("button",{class:"btn-chalk btn-small",text:"Game settings",onclick:()=>{openSetup()}}),
-      el("button",{class:"btn-chalk btn-small",text:"Close room",onclick:closeRoom})));
-    add(side,joinCard(),partyRow(),epCard(H.game),cupPanel(cupPublic(),{max:8}),nightPanel(nightRows(),{max:8}),el("div",{class:"row"},el("button",{class:"btn-chalk btn-small",text:"All-time leaderboard",onclick:()=>openBoard("all")}),GEAR?el("button",{class:"btn-chalk btn-small",text:"Legacy Vault",onclick:GEAR.vault}):null,CAT?el("button",{class:"btn-chalk btn-small",text:"Raise Sahab",onclick:CAT.open}):null,el("button",{class:"btn-chalk btn-small",text:"Tournament",onclick:openCup})));return;
+    const go=el("button",{class:"btn-big deal-go",text:dealing?"Dealing…":ph.length<G.min?"Need "+(G.min-ph.length)+" more to start":"Start now with "+ph.length,onclick:TOUR.takeOff});go.disabled=ph.length<G.min||dealing;
+    main.append(go,errLine(),TOUR.tripPanel(),el("div",{class:"row"},TUT.has(H.game)?el("button",{class:"btn-chalk btn-small",text:"Watch how to play",onclick:()=>watchTut(H.game)}):null,WALK.has(H.game)&&people().length&&!TOUR.open()?el("button",{class:"btn-chalk btn-small",text:"Practice on the phones",onclick:()=>WALK.gate(null,true)}):null,el("button",{class:"btn-chalk btn-small",text:"End the trip",onclick:TOUR.end}),el("button",{class:"btn-chalk btn-small",text:"Close room",onclick:closeRoom})));add(side,joinCard(),TOUR.open()?tripCard():epCard(H.game));return;
   }
   if(PLUG[H.game])return PLUG[H.game].renderHost(main,side);
   if(H.game==="flaugin")return renderHostFlaugin(main,side);
@@ -2349,7 +2373,8 @@ if(TOUR)TOUR.init({people,CPU,cfg,get H(){return H},get mode(){return mode},GAME
   /* pick the interrupted round back up when enough of its people are here: a function, or null */
   lost(g){const s=lostRound(g);return s&&Object.keys(matchSave(s)).length>=GAMES[g].min?()=>continueGame(g):null},watch(g){watchTut(g,true);return TUT.playing()},goLobby(g){setGame(g);toLobby(g);H.err="";setTag(GAMES[g].name+" · Room "+H.code);broadcast();saveHost();renderHost();Music.sync();setTimeout(()=>watchTut(g,true),900)}});
 if($("tripBtn"))$("tripBtn").onclick=()=>TOUR&&TOUR.showPick("free");
-if(window.GN_HOME)GN_HOME.init({FX,pick:m=>TOUR&&TOUR.showPick(m),save:()=>{if(H&&mode!=="player"){autoAt=0;autoSave();saveHost()}},
+PICK.init({FX,name:g=>GAMES[g]?GAMES[g].name:"",rating:g=>ratingWidget(g,false)});
+if(window.GN_HOME)GN_HOME.init({FX,free:pickHome,pick:m=>TOUR&&TOUR.showPick(m),save:()=>{if(H&&mode!=="player"){autoAt=0;autoSave();saveHost()}},
   /* nothing on this screen that a notice would get in the way of */
   quiet:()=>mode==="player"?!P||!P.state||P.closed||P.state.phase==="lobby":!$("vHome").hidden||mode==="host"&&!!H&&H.phase==="lobby"&&!(TOUR&&(TOUR.on()||TOUR.moving()))});
 const moment=n=>FX.moment?FX.moment(n):FX.play("pop");

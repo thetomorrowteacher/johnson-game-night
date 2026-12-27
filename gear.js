@@ -50,7 +50,8 @@ const FINDS={
   "crystalline-seed":{name:"Crystalline Seed",how:"Win a story in Dungeons & Johnsons."},
   "star-chart-tablet":{name:"Star Chart",how:"Finish a race in Space Racer, or bring the couch home in Ride Out."},
   "sustainable-habitat-terrarium":{name:"Living Terrarium",how:"Beat levels in five different games."},
-  "banneker-keepsake":{name:"The Banneker, in Small",how:"Finish a trip or an episode together."}
+  "banneker-keepsake":{name:"The Banneker, in Small",how:"Finish a trip or an episode together."},
+  "birthday-candle":{name:"The Candle That Stayed Lit",how:"Be there for a birthday party on the Banneker."}
 };
 const CAT=[{id:"sahab-collar",name:"Cyber Collar",say:"Hears trouble before anybody else does."},{id:"sahab-cyber-tail",name:"Cyber Tail",say:"Good for tracking. Better for knocking things over."}];
 
@@ -97,6 +98,8 @@ function trip(season){
   tellAll("episode-completion-medallion",people.map(p=>p.name),"And a research token each. Open something new on your phone.");
   find(d,"banneker-keepsake",season?"The first episode the family finished.":"The first trip the family finished.",people);S().set("gear",d);show();
 }
+/* something the family brings home from outside a game, like a birthday party (party.js) */
+function bring(id,why){const people=A?A.people():[];if(!people.length||!FINDS[id])return;const d=all();fresh={};find(d,id,why,people);S().set("gear",d);show()}
 /* a mini game or a dare went well (upgrades.js) */
 function side(pid){const p=A.people().find(q=>q.pid===pid);if(!p)return;const d=all();got(d,p,"skill-badge","You came through on a side quest.");S().set("gear",d)}
 
@@ -137,7 +140,7 @@ function say(pid,slot,text){const g=at(pid,slot);if(used)used.remove();const c=u
 function chip(w,slot){const g=at(w,slot),s=mk("span","gr-chip");if(g.img)s.append(pic(g.img));s.append(mk("small","",g.name));return s}
 
 const row=(id,x,n,has)=>{const l=mk("li",has?"":"no"),t=mk("span");t.append(mk("b","",x.name),mk("small","",x.how));l.append(pic(src("r-"+id)),t);if(n!=null)l.append(mk("em","",n?"×"+n:"0"));return l};
-function finds(a){const u=mk("ul","vt-finds");Object.entries(FINDS).forEach(([id,x])=>{u.append(row(id,{name:x.name,how:a[id]||x.how},null,!!a[id]))});return u}
+function finds(a){const u=mk("ul","vt-finds");Object.entries(FINDS).forEach(([id,x])=>{u.append(row(id,{name:x.name,how:(a[id]&&a[id].why||a[id])||x.how},null,!!a[id]))});return u}
 /* The Legacy Vault: what the family found, and who carries what */
 function vault(){
   if(document.querySelector(".vt"))return;const d=all(),n=Object.keys(d.a).length,box=mk("dialog","vt"),x=mk("button","btn-small","Close"),h=mk("h2","","The Legacy Vault"),mid=mk("div","vt-mid"),l=mk("section"),r=mk("section"),top=mk("header");x.type="button";x.onclick=()=>box.close();h.id="vtName";box.setAttribute("aria-labelledby","vtName");
@@ -230,5 +233,5 @@ function run(st,k,id,go){
   if(k==="handling"){mv(o.me,[t(0),t(W*.25,-46),t(W*.5,-10),t(W*.62)],1300);note("Round the bend without touching the wall",900)}
   if(k==="dock"){o.it.firstChild.src=src("eden-smart-basketball");mv(o.it,[t(0),t(W*.24-16,-70),t(W*.44-34,-46),t(W*.44-32,40)],900);note("A little too hard, about 8%",900)}
 }
-return {init(a){A=a;const b=document.getElementById("vaultBtn");if(b)b.onclick=vault},SLOTS,TOOLS,PIECES,at,tool,now,even,chip,say,round,trip,side,take,pub,phone,vault,ready:()=>!!A,_:{line,all}};
+return {init(a){A=a;const b=document.getElementById("vaultBtn");if(b)b.onclick=vault},SLOTS,TOOLS,PIECES,at,tool,now,even,chip,say,round,trip,bring,side,take,pub,phone,vault,ready:()=>!!A,_:{line,all}};
 })();

@@ -95,6 +95,11 @@ uno:()=>{const P=20,b=(x,y,w,h,c)=>`<rect x="${x*P}" y="${y*P}" width="${w*P}" h
   ${R(20,x=>R(Math.floor([5,4,3,2,1,1,0,0,1,0,0,0,1,0,1,2,2,3,4,5][x]),y=>brick(x*4,38-y*3,C[Math.floor(rnd(x*7+y,8)*4)])))}
   ${[[22,8,0,3.2],[34,4,1,4.1],[50,12,2,3.6],[64,2,3,4.6],[12,14,1,5]].map(([x,y,c,d],i)=>`<g class="w-drop" style="animation-duration:${d}s;animation-delay:-${i*.9}s">${brick(x,y,C[c])}</g>`).join("")}
   ${b(0,41,80,4,"#1a0838")}${b(0,41,80,.5,"#35f0ff")}<g font-family="'Press Start 2P',monospace" font-size="26" fill="#fff"><text x="60" y="60">1UP</text><text x="60" y="96" fill="#ffc62e">012450</text><text x="1540" y="60" text-anchor="end">LEVEL 7</text></g><g opacity=".18">${R(45,i=>`<rect y="${i*20}" width="1600" height="6" fill="#000"/>`)}</g>`)},
+/* Says Who?: a game show from 1976, still on the air, out by a planet with a ring */
+says:()=>svg(lg("a","#170a2a","#7a3416",1,"#3a1420")+rg("sun","#ffd98a",.8)+lg("fl","#b5622a","#4a1f0c"),
+  `${back}${R(60,i=>`<circle cx="${rnd(i,1)*1600}" cy="${rnd(i,2)*420}" r="${rnd(i,3)*2+1}" fill="#fff" opacity=".7"/>`)}<circle cx="800" cy="330" r="420" fill="url(#sun)"/><circle cx="800" cy="300" r="120" fill="#e8924a" stroke="#0b0a14" stroke-width="8"/><ellipse cx="800" cy="300" rx="215" ry="40" fill="none" stroke="#ffe2a0" stroke-width="16"/>
+  ${["#b8321d","#e8742a","#ffc24a","#fff3dc","#2fb5a8"].map((c,i)=>`<path d="M${120+i*52} 760V${470-i*0}A${680-i*52} ${440-i*46} 0 0 1 ${1480-i*52} 470V760" fill="none" stroke="${c}" stroke-width="44"/>`).join("")}
+  <path d="M0 700H1600V900H0Z" fill="url(#fl)" stroke="#0b0a14" stroke-width="8"/><ellipse cx="800" cy="790" rx="560" ry="72" fill="#d98a3a" stroke="#0b0a14" stroke-width="8"/>${[[330,"#b8321d"],[1270,"#1f7a4a"]].map(([x,c])=>`<path d="M${x-120} 600H${x+120}L${x+96} 800H${x-96}Z" fill="${c}" stroke="#0b0a14" stroke-width="9" stroke-linejoin="round"/><path d="M${x-134} 572H${x+134}V608H${x-134}Z" fill="#fff3dc" stroke="#0b0a14" stroke-width="8"/>`).join("")}`),
 /* Rent's Due: a town that goes in a circle, seen from the front porch at supper time */
 rent:()=>{const H=[["#a8431f",190],["#12a594",250],["#d98a2b",170],["#3b6fe0",300],["#b8467e",210],["#7a4a9a",260],["#c3301c",180],["#2f8a5a",280],["#c9772a",200]];
   return svg(lg("a","#16405a","#ffc98a",1,"#e8785a")+rg("sun","#fff1b0",.95)+rg("glow","#ffcf6a",.7),

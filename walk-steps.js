@@ -1,4 +1,6 @@
 /* What the walkthroughs teach (walk.js plays them). One list per game, three to six steps, each one thing to DO on the phone.
+   Before a first round people get three steps at most: all of them, or the ones named in GN_WALK_FIRST at the bottom. The "?" on a phone has every step.
+   The line that says what to press ("Tap KITCHEN") is made from the control, so `s` only has to say why.
    {t: title, s: what to know, <one control to try>, ok: said when it's done, no: said on a wrong tap}
    The controls:
      seq:{rows:[[look,[item,...]],...],go:[...]}  press the items named in `go`, in order. An entry that is a list takes any of them.
@@ -171,3 +173,5 @@ chairs:[
   {t:"Everybody sitting? Check the table",s:"A wrong check burns the candles down, so agree first. If they go out, that costs one of three chances.",seq:{rows:[["big",["Check the table"]]],go:["Check the table"]},ok:"Supper's served."}
 ]
 };
+/* games with more than three steps: the three to learn before a first round */
+window.GN_WALK_FIRST={chess:[0,1,5],brawl:[0,1,4],runback:[0,1,4],page:[0,1,2],lawn:[1,2,3],rent:[0,1,2],flaugin:[0,1,3],glitch:[0,2,3],uno:[0,1,3],spades:[0,1,2]};

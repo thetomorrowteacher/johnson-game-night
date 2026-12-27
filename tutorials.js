@@ -405,20 +405,20 @@ function frame(id,t,cv,u,rest,n){
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
 function stop(){if(!cur)return;const c=cur;cur=null;cancelAnimationFrame(c.raf);clearTimeout(c.guard);if(c.off)c.off();if(c.audio){c.audio.pause();c.audio.src=""}document.removeEventListener("keydown",c.key,true);document.body.classList.remove("tut-on");c.box.remove();if(c.back&&c.back.isConnected)c.back.focus({preventScroll:true});if(c.o.onEnd)c.o.onEnd()}
 function play(id,o){
-  const p=T[id];if(!p)return false;stop();o=o||{};vary();const r=reel(id),L=r.L,hasStory=!!r.e;setPlace(id);p.veil=id==="glitch"||id==="escape"?.78:0;if(id==="runback"||id==="brawl"||id==="page")CAST.forEach((c,i)=>["idle","power","win","point","shock"].forEach(m=>body(i,0,0,1,m,0,0)));EP=p;warm(id);CAST.concat("sahab").forEach(c=>{toon(c);if(c!=="sahab")["shock","lose","point","think","win","power"].forEach(m=>toon(c,m))});
+  const p=T[id];if(!p)return false;stop();o=o||{};vary();const r=reel(id),L=r.L,hasStory=!!r.e,only=!!o.story&&hasStory;   /* only: just the story, because the phones teach the rest (walk.js) */setPlace(id);p.veil=id==="glitch"||id==="escape"?.78:0;if(id==="runback"||id==="brawl"||id==="page")CAST.forEach((c,i)=>["idle","power","win","point","shock"].forEach(m=>body(i,0,0,1,m,0,0)));EP=p;warm(id);CAST.concat("sahab").forEach(c=>{toon(c);if(c!=="sahab")["shock","lose","point","think","win","power"].forEach(m=>toon(c,m))});
   /* the game's own lettering and colors, when its room is already open */
   if(document.body.dataset.game===id){const c=getComputedStyle(document.body),v=n=>c.getPropertyValue(n).trim();FACE=v("--display")||FACE;p.hi=v("--sky")||p.hi;p.bg=[v("--bg")||p.bg[0],v("--bg2")||p.bg[1]]}
   const box=el("div","tut");box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");box.setAttribute("aria-label","How to play "+p.name);
   const cv=document.createElement("canvas");cv.setAttribute("aria-hidden","true");
   const foot=el("div","tut-foot"),cap=el("p","tut-cap"),bar=el("div","tut-dots");cap.setAttribute("aria-live","polite");
-  const dots=r.cut.map(()=>{const d=el("i");d.append(el("b"));bar.append(d);return d.firstChild});
+  const dots=r.cut.slice(0,only?1:r.cut.length).map(()=>{const d=el("i");d.append(el("b"));bar.append(d);return d.firstChild});
   const skip=el("button","btn-big tut-skip",hasStory?"Skip the story":"Skip");skip.type="button";
   foot.append(cap,bar);box.append(cv,foot,skip);
   if(o.code){const pin=el("div","tut-pin");pin.append(el("span",null,"Join with PIN"),el("b",null,o.code));box.append(pin)}
   document.body.append(box);document.body.classList.add("tut-on");
   const c=cur={id,o,box,back:document.activeElement,raf:0,t0:performance.now(),audio:null,scene:-1};
   /* first press: past the story, to how you play. Second press, or Escape: out. */
-  const next=()=>{if(c.seg===0){part(1);skip.blur();skip.focus({preventScroll:true})}else stop()};skip.onclick=next;
+  const next=()=>{if(c.seg===0&&!only){part(1);skip.blur();skip.focus({preventScroll:true})}else stop()};skip.onclick=next;
   const goBtn=t=>{if(c.off)c.off();if(window.GN_GO)c.off=GN_GO.add({label:t,run:next})};
   c.key=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();stop()}else if(e.key===" "||e.key==="Enter"){e.preventDefault();e.stopPropagation();if(!e.repeat)next()}else if(e.key==="Tab"){e.preventDefault();skip.focus()}};document.addEventListener("keydown",c.key,true);skip.focus({preventScroll:true});
   function size(){const d=Math.min(1.5,window.devicePixelRatio||1),w=Math.round(box.clientWidth*d),h=Math.round(box.clientHeight*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}}
@@ -439,10 +439,10 @@ function play(id,o){
     else if(a&&a.currentTime===0&&wall>=1.5&&!c.mute){c.mute=true;a.pause();c.audio=null;c.t0=now;t=0}
     t+=c.from;
     /* the end of a scene: the voice rests, the picture holds, then the next one sweeps in */
-    const n=ends.findIndex(e=>last<e-.001&&t>=e-.1);if(n>=0){if(a)a.pause();last=ends[n];rest={n,at:now};c.raf=requestAnimationFrame(loop);return}
+    const n=ends.findIndex(e=>last<e-.001&&t>=e-.1);if(n>=0){if(only&&n===1)return stop();if(a)a.pause();last=ends[n];rest={n,at:now};c.raf=requestAnimationFrame(loop);return}
     last=t;size();
     const i=frame(id,t,cv,u);if(i!==c.scene){c.scene=i;cap.textContent=r.say[i];if(o.fx)o.fx(i?"swoosh":"whoosh")}
-    r.cut.forEach((e,n)=>{const s=n?r.cut[n-1]:0;dots[n].style.transform="scaleX("+cl((t-s)/(e-s))+")"});
+    dots.forEach((d,n)=>{const e=r.cut[n],s=n?r.cut[n-1]:0;d.style.transform="scaleX("+cl((t-s)/(e-s))+")"});
     if(t>=end+2)return stop();c.raf=requestAnimationFrame(loop)};
   c.raf=requestAnimationFrame(loop);
   return true;

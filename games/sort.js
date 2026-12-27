@@ -410,6 +410,7 @@ window.GN_PLUGINS[ID]={
   get levels(){return cardNight()?CARDS.levels:WINGS},
   /* the "how to play" film is about the shelves */
   film:()=>!cardNight(),
+  goal:()=>cardNight()?"Sort stacks of word cards into topics before the moves run out.":"",
   hud:"own",upgrades:[
     {id:"sort-label",icon:"🏷",name:"Label Maker",say:"One more shelf name stays up in every wing. With cards, one more drawer starts open",max:2},
     {id:"sort-hands",icon:"🧤",name:"Steady Hands",say:"A wrong shelf costs 4 seconds less. With cards, one wrong guess is free",max:2},

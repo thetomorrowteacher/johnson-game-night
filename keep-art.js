@@ -43,7 +43,7 @@ const rig=f=>{const R=window.GN_PUPPET&&GN_PUPPET.RIG||{},k=String(f).replace("!
 /* somebody's face. mood: think look worry shock sure smile */
 async function close(who,mood,r){
   if(who==="chair"||who==="morpheus")return {who};
-  if(who==="blip")return {who,img:await load("worlds/story/cast/blip-happy.webp"),rig:[50,80,0,0,0,0,0,50,52,60]};
+  if(who==="blip")return {who,img:await load("worlds/story/cast/blip-"+({worry:"scared",shock:"shouting",think:"proud"}[mood]||"happy")+".webp"),rig:[50,80,0,0,0,0,0,50,52,60]};
   const l=SH()&&SH().SHOT[who];if(!l)return null;const a=(l[mood]||l.look).filter(f=>!f.endsWith("!")),f=a[r()*a.length|0];return {who,img:await load(SH().src(f)),rig:rig(f)};
 }
 /* the whole body, also for a guest */

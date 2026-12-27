@@ -79,11 +79,13 @@
 .saga-room{position:absolute;inset:0;background:#0a0508;overflow:hidden}
 .dark .saga-shade{background:linear-gradient(transparent 55%,#070318 88%)}
 .saga-room{background:#0a0508 url(worlds/story/chair-room.webp) 50% 30%/cover}
+.saga-room.empty{background-image:url(worlds/story/chair-empty.webp)}.saga-room.council{background:#0a0508 url(worlds/story/chair-council.webp) 50% 40%/cover}
+.saga-coats{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;gap:7vw}.saga-coats img{height:66vh;margin-bottom:15vh;filter:drop-shadow(0 0 4vh rgba(255,214,160,.35)) drop-shadow(0 1vh 1vh rgba(0,0,0,.6))}
 .saga-room i{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 2px,transparent 2px 5px)}
 /* The Chair on a screen: the same picture, a little closer, with lines across it */
 .saga-tv{position:relative;width:64vh;height:42vh;border-radius:4vh;background:url(worlds/story/chair-room.webp) 50% 30%/118%;box-shadow:inset 0 0 0 1.2vh #2b2150,inset 0 0 8vh #0a0508,0 0 7vh rgba(233,220,192,.4);overflow:hidden}.saga-tv i{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.24) 0 2px,transparent 2px 5px)}
-.saga-blip{position:relative;height:56vh;aspect-ratio:602/760}.saga-face .saga-blip img{height:100%;transform:none}
-.saga-blip i{position:absolute;left:23%;top:34%;width:49%;height:39%;border-radius:12%;background:radial-gradient(circle,rgba(67,224,255,.5),rgba(255,122,192,.12) 70%,transparent);mix-blend-mode:screen}
+.saga-blip{position:relative;height:56vh;aspect-ratio:378/456}.saga-face .saga-blip img{height:100%;transform:none}
+.saga-blip i{position:absolute;left:24%;top:40%;width:55%;height:35%;border-radius:12%;background:radial-gradient(circle,rgba(67,224,255,.5),rgba(255,122,192,.12) 70%,transparent);mix-blend-mode:screen}
 /* a close face is cut off at the shoulders, so its lower edge melts into the dark */
 .saga-face.near :is(img,canvas),.saga-shot :is(img[src*="-close-"],canvas.low){-webkit-mask:linear-gradient(#000 82%,transparent 99%);mask:linear-gradient(#000 82%,transparent 99%)}
 .saga-shot.all :is(img,canvas){height:104%}

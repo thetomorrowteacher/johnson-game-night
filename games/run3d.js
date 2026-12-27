@@ -102,7 +102,7 @@ function make(){
   const img=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
   /* until a guest's moves have loaded: the bust, with a jumpsuit in that guest's own colour underneath */
   async function guest(a,m){
-    if(m.startsWith("moves-"))return img("avatars/"+a.id+"/"+m+".webp");
+    if(/^(moves|fight|stand)-/.test(m))return img("avatars/"+a.id+"/"+m+".webp");
     const s=AV.el(a.id,m).innerHTML.replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" width="464" height="496" '),i=await img("data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s));
     const c=document.createElement("canvas");c.width=300;c.height=470;const g=c.getContext("2d"),INK="#15130e";g.lineWidth=8;g.strokeStyle=INK;g.lineJoin="round";
     [[92,-1],[158,1]].forEach(([x])=>{g.fillStyle=a.c;g.beginPath();g.roundRect(x,318,50,112,10);g.fill();g.stroke();g.fillStyle="#2a2440";g.beginPath();g.roundRect(x-8,418,66,38,14);g.fill();g.stroke();g.fillStyle="#43e0ff";g.fillRect(x+2,440,46,6)});
@@ -148,7 +148,7 @@ function make(){
        walk 6 (walk, walk-l) · run 6 · jump 5: take off, going up, coming down, ready to land, landed
        fight 4 (Square Up): guard, punch, kick, knocked back · stop 3: braking, settling, standing · special 3: wind up, the move, after · dash 5: two of the dash, then slide down, sliding, up again
        hit 4: knocked back, down, getting up, and the step in the middle of a turn · use 4: platform, shield, slam, bounce (the four powers) */
-  const CELL=2.3,FEET=.05,FRAMES={run:6,jump:5,stop:3,dash:5,hit:4,use:4,walk:6,special:3,moves:4,fight:4},USE={build:0,shield:1,smash:2,ball:3};
+  const CELL=2.3,FEET=.05,FRAMES={run:6,jump:5,stop:3,dash:5,hit:4,use:4,walk:6,special:3,moves:4,fight:4,stand:2},USE={build:0,shield:1,smash:2,ball:3};
   /* what a member of the family looks like right now: [picture, frame]. q keeps the small clocks: how long since the last turn, stop, dash, knock and power */
   function act(q,p,S,dt,run,air,fly){
     const way=p.face<0?"-l":"-r",st=p.st,go=!!p.in&&!!p.on&&Math.abs(p.in.x)>.15,sp=Math.abs(p.vx),dash=p.smash>0&&!p.slam,c=q.c||(q.c={face:p.face,turn:9,stop:9,slide:9,hit:9,up:9,st,skin:p.skin,top:0});
@@ -174,13 +174,17 @@ function make(){
     if(run&&go||run&&c.stop>.5){const quick=sp>(q.fast?3:4.2);q.fast=quick;return quick?["run"+way,Math.floor(p.run/3.8*6)%6]:[p.face<0?"walk-l":"walk",Math.floor(p.run*2.2)%6]}
     q.fast=false;return ["stop"+way,c.stop<.13?0:c.stop<.26?1:2];
   }
-  /* the guests have four drawings for each way they face (moves-r, moves-l): both feet down, push, stride, jump */
-  function guestAct(p,run,air,fly){
-    const w=p.pose&&p.pose[0]||"",way="moves"+(p.face<0||w.endsWith("-l")?"-l":"-r"),k=w.split("-")[0],n=p.pose&&p.pose[1];
-    if(w)return [w.endsWith("-r")?"moves-r":way,k==="dash"||k==="fight"&&(n===1||n===2)?2:k==="jump"||k==="use"&&n>1||k==="hit"&&!p.on?3:0];
+  /* the guests have these drawings for each way they face: moves 4 (both feet down, push, stride, jump), fight 4 (as the family's)
+     and stand 2 (breathing in and out) */
+  function guestAct(q,p,run,air,fly,t){
+    const w=p.pose&&p.pose[0]||"",side=w.endsWith("-r")?"-r":p.face<0||w.endsWith("-l")?"-l":"-r",way="moves"+side,k=w.split("-")[0],n=p.pose&&p.pose[1];
+    if(k==="fight"&&pic(q.info.av,w).ok)return p.pose;
+    if(w&&k==="hit"&&p.on&&pic(q.info.av,"fight"+side).ok)return ["fight"+side,3];
+    if(w)return [way,k==="dash"||k==="fight"&&(n===1||n===2)?2:k==="jump"||k==="use"&&n>1||k==="hit"&&!p.on?3:0];
     if(p.show>0)return [way,p.show>.72?0:p.show>.16?2:0];
     if(p.st==="bub"||p.slam&&air||fly)return [way,3];
     if(p.smash>0)return [way,2];
+    if(!run&&pic(q.info.av,"stand"+side).ok)return ["stand"+side,!reduce&&(t*.55+q.z*3)%1>.5?1:0];
     return [way,run?Math.floor(p.run/3.8*5)%3:0];
   }
   /* asp is how wide one frame is next to its height. The plane is a little bigger than the drawing, so the line round it has room */
@@ -190,7 +194,7 @@ function make(){
   function pose(q,p,S,dt,ground){
     const t=S.t,st=p.st;q.g.visible=q.dot.visible=st!=="bench";q.ring.visible=false;q.tag.hidden=st==="bench";if(st==="bench")return;dress(q);
     const run=st==="on"&&p.on&&Math.abs(p.vx)>.8,air=st==="on"&&!p.on;q.fly=air?(q.fly||0)+dt:0;const fly=q.fly>.05||air&&Math.abs(p.vy)>3,fam=q.info.fam;
-    const [mood,fr]=fam?act(q,p,S,dt,run,air,fly):guestAct(p,run,air,fly);
+    const [mood,fr]=fam?act(q,p,S,dt,run,air,fly):guestAct(q,p,run,air,fly,t);
     const pc=mood&&pic(q.info.av,mood),useFull=!!(pc&&pc.ok);q.full.visible=useFull;q.doll.visible=!useFull;
     if(useFull){if(q.mood!==mood){q.mood=mood;q.full.material.map=pc.tex;q.full.material.needsUpdate=true}
       const n=fr==null?1:FRAMES[mood.split("-")[0]],cell=n>1&&mood.slice(0,4)!=="walk",h=cell?CELL:H;frame(q.full,fr,n,pc.asp/n);
@@ -252,8 +256,10 @@ function make(){
     scrap(g){const r=grp(g,0,.5,0);put(r,G("Icosahedron",.5,0),"#8a7a9a",0,0,0);for(let i=0;i<6;i++)cube(r,.3,.3,.3,["#c98c54","#5a6a9a","#c04a4a"][i%3],Math.cos(i)*.42,Math.sin(i*1.700)*.42,Math.sin(i)*.3,[i,i,0]);put(r,G("Torus",.52,.05,5,14),glow("#ff5a5a"),0,0,0);g.userData.roll=r}
   };
   /* the drawing when it has loaded, the shape until then. The spiky one stays a shape: it has to look like something nobody should land on */
-  Object.keys(BOTS).forEach(k=>{const shape=MAKE[k],[i,size,foot]=BOTS[k];artOf("bots",4);MAKE[k]=g=>{const p=artOf("bots",4);if(!p.ok)return shape(g);
-    if(k==="scrap"){const r=grp(g,0,.5,0);drawn(r,p,i,size,foot);g.userData.roll=r}else g.userData.pic=drawn(g,p,i,size,foot)}});
+  Object.keys(BOTS).forEach(k=>{const shape=MAKE[k],[i,size,foot]=BOTS[k];artOf("bots",4);artOf("bots-r",4);MAKE[k]=g=>{const p=artOf("bots",4);if(!p.ok)return shape(g);g.userData.ways=[p,artOf("bots-r",4)];
+    if(k==="scrap"){const r=grp(g,0,.5,0);g.userData.ball=drawn(r,p,i,size,foot);g.userData.roll=r}else g.userData.pic=drawn(g,p,i,size,foot)}});
+  /* one drawing for each way it faces. Until the one that faces right has loaded, the other is turned round */
+  function faceWay(q,ways,right,size){const r=ways[1].ok&&right,p=ways[r?1:0];if(q.material.map!==p.tex){q.material.map=p.tex;q.material.needsUpdate=true}q.scale.x=right&&!r?-size:size}
   const live=new Map();let frameNo=0;
   function thing(o,make1){let g=live.get(o);if(!g){g=grp(scene);make1(g);live.set(o,g)}g.userData.f=frameNo;return g}
   function sweep(){live.forEach((g,o)=>{if(g.userData.f!==frameNo){scene.remove(g);live.delete(o);if(g.userData.own)g.traverse(q=>{if(q.material&&!q.material.isMeshStandardMaterial&&q.material.transparent){if(q.material.map)q.material.map.dispose();q.material.dispose()}})}})}
@@ -274,14 +280,14 @@ function make(){
     return m=>e.forEach(o=>{const t=performance.now()/1000;o.x.visible=m==="out";o.p.visible=m!=="out";o.p.position.x=m==="dizzy"?Math.cos(t*7+o.k)*.12*s:-.05*s;o.p.position.y=m==="dizzy"?Math.sin(t*7+o.k)*.14*s:0;o.b.rotation.z=m==="mad"?o.k*.5:m==="dizzy"?-o.k*.35:o.k*.16;o.b.position.y=(m==="mad"?.27:.4)*s});
   }
   const kit={G,put,cube,grp,glow,root:null,A:null,face:null};
-  /* eleven bosses as Dot drew them: waiting, attacking and beaten. [how tall, in the game's metres, how much of the 512 canvas the waiting drawing fills] */
+  /* eleven bosses as Dot drew them: waiting, attacking and beaten, facing left and (-r) facing right. [how tall, in the game's metres, how much of the 512 canvas the waiting drawing fills] */
   const DRAWN={clamp:[3,309],feedback:[4.1,429],conch:[3.4,392],frost:[3.5,345],claws:[2.8,281],macaw:[3.4,396],skillet:[3.1,383],cyclone:[4.1,459],lag:[3.9,410],mane:[3.7,325],danfo:[3.9,418]};
   const ATTACK=["charge","waves","low","high","roll","heat","pull","gust","dive","slam","rain","digup"];
   function drawnBoss(g,lean,ID,A){
-    const [tall,px]=DRAWN[ID],size=tall*512/px,p=artOf("boss-"+ID,3),q=drawn(lean,p,0,size,22/512),cable=ID==="clamp"?cube(g,.14,1,.14,"#2a2440",0,0,-.1):null;let aside=0;
+    const [tall,px]=DRAWN[ID],size=tall*512/px,p=artOf("boss-"+ID,3),ways=[p,ID==="danfo"?{}:artOf("boss-"+ID+"-r",3)],q=drawn(lean,p,0,size,22/512),cable=ID==="clamp"?cube(g,.14,1,.14,"#2a2440",0,0,-.1):null;let aside=0;
     return {g,lean,fs:[],yaw:0,tick(b,S,dt){
       const m=b.mode,down=m==="dead"||m==="stuck"||m==="hot";frame(q,down?2:ATTACK.includes(m)&&b.t>.12||(m==="aim"||m==="hop")&&b.k?1:0,3);
-      g.rotation.y=0;lean.rotation.z=down?0:lean.rotation.z*.6;q.scale.x=size*(b.side<0?-1:1);if(m==="dead")q.material.opacity=clamp(3.4-b.t,0,1);
+      g.rotation.y=0;lean.rotation.z=down?0:lean.rotation.z*.6;faceWay(q,ways,b.side<0,size);if(m==="dead")q.material.opacity=clamp(3.4-b.t,0,1);
       /* Big Clamp hangs from the crane, and climbs down to the junk pile to pull and to throw. That is also where he can be hit when he's worn out */
       if(cable){aside=mix(aside,m==="hot"||m==="pull"||m==="roll"?1:0,Math.min(1,dt*6));g.position.x=mix(g.position.x,A.b-2.2,aside);g.position.y=mix(g.position.y,A.y,aside);cable.visible=m!=="dead";const h=Math.max(.1,A.y+14-g.position.y-2);cable.scale.y=h;cable.position.set(size*.12,2+h/2,-.1)}
     }};
@@ -327,7 +333,7 @@ function make(){
   function start(S,infos){
     build(S);
     Object.values(men).forEach(q=>{actors.remove(q.g,q.dot,q.ring);q.tag.remove()});men={};
-    S.order.forEach((p,i)=>{men[p]=man(S.players[p],infos[p],i);(infos[p].fam?["idle","win","shock",...(infos[p].more||[]),"surge","walk","walk-l",...["run","jump","stop","dash","hit","use"].flatMap(m=>[m+"-r",m+"-l"])]:["idle","moves-r","moves-l"]).forEach(m=>pic(infos[p].av,m))});["idle","walk","walk-l","run-r","run-l","jump-r","jump-l","stop-r","stop-l","hit-r","hit-l","dash-r","dash-l","win","nap","surge","power"].forEach(m=>pic("sahab",m));
+    S.order.forEach((p,i)=>{men[p]=man(S.players[p],infos[p],i);(infos[p].fam?["idle","win","shock",...(infos[p].more||[]),"surge","walk","walk-l",...["run","jump","stop","dash","hit","use"].flatMap(m=>[m+"-r",m+"-l"])]:["idle","moves-r","moves-l","stand-r","stand-l",...(infos[p].more||[])]).forEach(m=>pic(infos[p].av,m))});["idle","walk","walk-l","run-r","run-l","jump-r","jump-l","stop-r","stop-l","hit-r","hit-l","dash-r","dash-l","win","nap","surge","power"].forEach(m=>pic("sahab",m));
     swing=ride=near2=0;focus=null;
   }
   function size(){const a=box.clientWidth,b=box.clientHeight;if(!a||!b)return false;if(a!==w||b!==h){w=a;h=b;R.setSize(a,b,false);cam.aspect=a/b;cam.updateProjectionMatrix()}return true}
@@ -338,7 +344,7 @@ function make(){
     const ground=(x,y)=>{let v=null;for(const s of fl)if(x>s.x&&x<s.x+s.w&&s.y<=y+.3&&(v==null||s.y>v))v=s.y;return v};
     S.order.forEach(p=>{const q=men[p];if(q)pose(q,S.players[p],S,dt,ground)});drawCat(S);records(S);
     moveStage(S,dt);
-    S.bots.forEach(b=>{const near=Math.abs(b.x-S.cam.x)<30;if(!near)return;const g=thing(b,MAKE[b.k]),u=g.userData;g.position.set(b.x,b.y,0);if(u.pic){u.pic.scale.x=Math.abs(u.pic.scale.y)*(b.v>0?-1:1);if(!reduce&&b.k!=="hop")u.pic.rotation.z=S.calm>0?0:Math.sin(S.t*(b.k==="fly"?5:11)+b.x*2)*.05;u.pic.material.color.set(S.calm>0?"#7fb8ff":"#ffffff")}else g.rotation.y=b.k==="crawl"||b.k==="spike"?(b.v<0?-.5:.5):b.k==="hop"?(b.v<0?-.35:.35):0;if(u.spin)u.spin.rotation.y=S.t*22;if(u.roll)u.roll.rotation.z-=b.v*dt*2;if(b.k==="hop")g.scale.y=b.y>b.y0+.05?1.100:.92+.08*Math.sin(b.t*8)});
+    S.bots.forEach(b=>{const near=Math.abs(b.x-S.cam.x)<30;if(!near)return;const g=thing(b,MAKE[b.k]),u=g.userData;g.position.set(b.x,b.y,0);if(u.ball)faceWay(u.ball,u.ways,b.v>0,u.ball.scale.y);if(u.pic){faceWay(u.pic,u.ways,b.v>0,u.pic.scale.y);if(!reduce&&b.k!=="hop")u.pic.rotation.z=S.calm>0?0:Math.sin(S.t*(b.k==="fly"?5:11)+b.x*2)*.05;u.pic.material.color.set(S.calm>0?"#7fb8ff":"#ffffff")}else g.rotation.y=b.k==="crawl"||b.k==="spike"?(b.v<0?-.5:.5):b.k==="hop"?(b.v<0?-.35:.35):0;if(u.spin)u.spin.rotation.y=S.t*22;if(u.roll)u.roll.rotation.z-=b.v*dt*2;if(b.k==="hop")g.scale.y=b.y>b.y0+.05?1.100:.92+.08*Math.sin(b.t*8)});
     S.balls.forEach(b=>{if(b.big){const g=thing(b,g=>(SHOW.BIG[b.prop]||SHOW.BIG.ball)(showKit,g));g.position.set(b.x,b.y,.2);g.scale.x=b.vx<0?-1:1;if(g.userData.roll)g.userData.roll.rotation.z-=dt*9;return}const g=thing(b,g=>{put(g,G("Sphere",.27,14,10),"#5ab8ff",0,0,0);put(g,G("Torus",.27,.025,5,18),glow("#0b1a3a"),0,0,0);put(g,G("Torus",.27,.025,5,18),glow("#0b1a3a"),0,0,0,[0,Math.PI/2,0])});g.position.set(b.x,b.y,0);g.rotation.z-=dt*12});
     /* what a special move brings with it */
     S.fx.forEach(f=>{const c=men[f.pid]?men[f.pid].info.color:"#ffd23a",g=thing(f,g=>{g.userData.own=1;g.userData.tick=(SHOW.PROP[f.k]||SHOW.PROP.ball)(showKit,g,c);g.userData.ring=put(g,G("Ring",.86,1,48),showKit.see(c,.9),0,.12,0,[-Math.PI/2,0,0])}),u=Math.min(1,f.t/SHOW.secs);g.position.set(f.x,f.y,0);g.scale.x=f.face<0&&f.k==="grid"?-1:1;g.userData.tick(u);const r=g.userData.ring;r.scale.setScalar(1+u*13);r.material.opacity=.9*(1-u)});

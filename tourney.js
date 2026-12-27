@@ -394,13 +394,13 @@ function showPick(want){
   pick=mk("div","trip");pick.setAttribute("role","dialog");pick.setAttribute("aria-modal","true");pick.setAttribute("aria-label","Pick how many stops");
   const bg=mk("img","trip-bg");bg.src=GN_EDITION.art("worlds/rooms/deck.jpg");bg.alt="";
   const crew=mk("div","trip-crew");[["coral","point"],["ennis","hero"],["essence","surge"],["eden","ball"]].forEach(([id,m],i)=>{const f=mk("figure");f.style.setProperty("--i",i);f.append(A.AV.el(id,m,"xl full"),mk("figcaption","",A.AV.LIST.find(a=>a.id===id).name));crew.append(f)});
-  const box=mk("div","trip-box");box.append(mk("p","eyebrow",want==="season"?"Story Mode":"Free Play"),mk("h2","trip-title","How far are we going tonight?"));
+  const box=mk("div","trip-box");box.append(mk("p","eyebrow",want==="season"?"Story Mode":"Game Run"),mk("h2","trip-title",want==="season"?"How far are we going tonight?":"How many games tonight?"));
   /* season: tonight is an episode of the story. free: the same trips without the story, or any one game. */
   const hasS=!!(S()&&S().begin),slot=mk("div","trip-slot"),note=mk("p","trip-note","");
   const setMode=m=>{pick.dataset.mode=m;
     slot.textContent="";if(m==="season"&&S().card)slot.append(S().card());note.textContent=m==="season"?"Tonight is an episode. What the family picks changes the story.":"A new game at every stop. Three chances at each one."};
   const row=mk("div","trip-row");[[3,"The quick trip"],[5,"The family night"],[7,"The long way home"]].forEach(([n,s])=>{const b=mk("button","trip-n");b.type="button";b.append(mk("b","",String(n)),mk("span","","stops"),mk("small","",s));b.onclick=()=>start(n,pick.dataset.mode==="season");row.append(b)});
-  const one=mk("button","trip-one",want==="season"?"Back to the home screen":"Pick one game instead");one.type="button";one.onclick=hidePick;
+  const one=mk("button","trip-one",want==="season"?"Back to the home screen":"Pick one game instead");one.type="button";one.onclick=()=>{hidePick();if(want!=="season"&&window.GN_HOME)GN_HOME.free()};
   /* somebody's birthday is near: their adventure waits in the lobby, once people have joined */
   const party=window.GN_PARTY?GN_PARTY.offer()[0]:null;if(party){const b=mk("button","trip-on trip-party");b.type="button";b.append(mk("b","",party.label),mk("span","",party.sub));b.onclick=()=>{hidePick();GN_PARTY.come();A.launch(null)};box.append(b)}
   /* a trip from before, and everything the family has done so far */

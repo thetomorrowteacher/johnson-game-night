@@ -134,6 +134,7 @@ async function play(i){
     const w2=await game(p.m2);if(!ok())return false;wins+=w2;keep(w,i,[a,b,wins]);left=false;if(p.day&&window.GN_EDITION)GN_EDITION.played();
     const n=S.parts[i+1];
     await show(p,[p.end[w2?0:1],p.day?{title:"Happy birthday, "+NAME[w]+"!",eyebrow:"From the whole crew",win:true}:{title:n&&n.day?"See you at the party":"To be continued",eyebrow:p.t,sub:n&&!n.day?"Next: "+n.t:"The last part opens on the day.",win:true}],p.day?1:0,"win");
+    if(p.day&&window.GN_GEAR)setTimeout(()=>GN_GEAR.bring("birthday-candle","From "+NAME[w]+"'s birthday party. It never went out."),600);
     return true;
   }finally{on=false;if(ok()&&A.H){A.renderHost();A.broadcast()}if(left)A.FX.play("tap")}
 }

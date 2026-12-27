@@ -271,6 +271,7 @@ const levelsOf=g=>(PLUG[g]&&PLUG[g].levels)||(window.GN_LEVELS||{})[g]||[];
 function pickLevel(g,n){
   const all=levelsOf(g);if(!all.length)return null;const asked=H&&H.nextLevel&&all.find(l=>l.id===H.nextLevel);if(H)H.nextLevel=null;if(asked&&!(asked.min>n))return asked;const want=TOUR&&TOUR.on()?"":store.get("lvpick:"+g,"");
   const one=all.find(l=>l.id===want);if(one&&!(one.min>n))return one;
+  if(PLUG[g]&&PLUG[g].votes&&!(TOUR&&TOUR.on()))return null;   // this game asks the family itself (`votes:true` in games/*.js)
   const list=all.filter(l=>!(l.min>n));if(GAMES[g].ladder&&list.length)return ladder(g,list)[0];const seen=store.get("lv:"+g,[]);let pool=list.filter(l=>!seen.includes(l.id));
   if(!pool.length){store.set("lv:"+g,seen.slice(-1));pool=list.filter(l=>l.id!==seen[seen.length-1]);if(!pool.length)pool=list}
   return pool[rnd(pool.length)];
@@ -283,7 +284,7 @@ function ladder(g,list){
 function markLevel(g,l){if(l)store.set("lv:"+g,store.get("lv:"+g,[]).filter(x=>x!==l.id).concat(l.id))}
 function levelRow(g){
   const all=levelsOf(g);if(all.length<2)return null;const cur=all.some(l=>l.id===store.get("lvpick:"+g,""))?store.get("lvpick:"+g,""):"",seen=store.get("lv:"+g,[]),did=l=>{const b=SAVE&&SAVE.beat(g,l.id);return b?b.w?" ✓":" (played)":seen.includes(l.id)?" (played)":""},n=SAVE?SAVE.count(g,all):null;
-  const s=el("select",{"aria-label":"Level",onchange:()=>{store.set("lvpick:"+g,s.value);FX.play("pop");renderHost()}},el("option",{value:"",text:"Surprise us, a new one every round"}),...all.map(l=>el("option",{value:l.id,text:l.name+did(l)})));s.value=cur;
+  const s=el("select",{"aria-label":"Level",onchange:()=>{store.set("lvpick:"+g,s.value);FX.play("pop");renderHost()}},el("option",{value:"",text:PLUG[g]&&PLUG[g].votes?"Everybody votes on their phone":"Surprise us, a new one every round"}),...all.map(l=>el("option",{value:l.id,text:l.name+did(l)})));s.value=cur;
   const l=all.find(x=>x.id===cur);return el("div",{class:"level-row"},el("label",null,el("b",{text:"Level"}),s),l||n&&n[0]?el("p",{class:"sub",text:l?l.say:n[0]+" of "+n[1]+" levels beaten"}):null);
 }
 function setCfg(g,k,v){const c=store.get("cfg:"+g,{});c[k]=v;store.set("cfg:"+g,c)}

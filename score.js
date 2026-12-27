@@ -30,6 +30,7 @@ const FILES={
   page:{main:41.162,suspicion:41.146,peak:41.14,sting:4,win:.01},
   racer:{main:64,peak:42.67,intro:7.2,sting:5.42,win:.01},
   ride:{main:39.826,peak:19.518,intro:3,sting:4,win:.01},
+  park:{main:39.826,peak:19.518,intro:3,sting:4,win:.01},
   rules:{main:56.89,peak:28.45,intro:3,sting:4,win:.01},
   spades:{main:40.79,peak:27.19,intro:7.9,sting:5.42,win:.01},
   taboo:{main:46.08,peak:46.08,intro:3,sting:4,win:.01},
@@ -64,6 +65,7 @@ const BEAT={
   page:{main:0.85754,suspicion:0.85721,peak:0.85708},
   racer:{main:60/90,peak:60/90},
   ride:{main:0.62228,peak:0.60994},
+  park:{main:0.62228,peak:0.60994},
   spades:{main:60/141.2,peak:60/141.2},
   dnd:{main:60/96,peak:60/96},
   runback:{main:60/90,peak:60/90},
@@ -156,6 +158,8 @@ const SUITES={
   runback:{bpm:90,root:41,scale:MINOR,prog:[0,5,3,6],motif:[[0,0,2],[2,2,1],[3,4,3],[8,6,2],[10,4,2],[12,7,4]],lead:"brass",chord:"stab",bass:"synth",swing:.06,air:"",spark:"zap",
     k:"x...x..xx...x...",s:"....x.......x..x",h:"x.xxx.xxx.xxx.xx",x:["cow","..x...x...x..x.."]},
   ride:{bpm:97.2,root:47,scale:MINOR,prog:[0,3,4,0],motif:[[0,0,2],[3,2,1],[4,4,2],[8,5,1],[10,4,2],[12,7,4]],lead:"brass",chord:"stab",bass:"synth",swing:.05,air:"grid",spark:"zap",
+    k:"x..x..x.x..x....",s:"....x.......x...",h:"x.xxx.xxx.xxx.xx",x:["line","..x...x...x..x.."]},
+  park:{bpm:97.2,root:47,scale:MINOR,prog:[0,3,4,0],motif:[[0,0,2],[3,2,1],[4,4,2],[8,5,1],[10,4,2],[12,7,4]],lead:"brass",chord:"stab",bass:"synth",swing:.05,air:"grid",spark:"zap",
     k:"x..x..x.x..x....",s:"....x.......x...",h:"x.xxx.xxx.xxx.xx",x:["line","..x...x...x..x.."]},
   /* The holidays. While one of them has the ship, its song takes the place of the ship's own (see holiday) */
   kwanzaa:{bpm:84.5,root:50,scale:MINOR,prog:[0,5,2,6],motif:[[0,0,3],[3,2,3],[6,4,4],[12,0,4]],lead:"flute",chord:"strings",bass:"upright",swing:0,air:"hum",spark:"chime",
@@ -328,9 +332,9 @@ const BED=["main","suspicion","peak"],LAP=1.5;
 /* close the loop: the bars after the loop point are laid over the opening bars, so the repeat can't be heard */
 function lap(b,end){const sr=b.sampleRate,L=Math.round(end*sr),n=Math.min(Math.round(LAP*sr),b.length-L);if(n<sr*.2)return;for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++){const k=i/n*Math.PI/2;d[i]=d[i]*Math.sin(k)+d[L+i]*Math.cos(k)}}}
 /* files that were replaced get a new number here */
-const V={sort:3,court:3,heist:3,chairs:3,ride:3};
-/* A game without a song of its own borrows one: Square Up has the song of the loud story bosses, and Same Page has the Chair's, the one that grows with every round */
-const SAME={brawl:"loud",page:"showdown"};
+const V={sort:3,court:3,heist:3,chairs:3,ride:3,park:3};
+/* A game without a song of its own borrows one: Square Up has the song of the loud story bosses, and Same Page has the Chair's, the one that grows with every round. Front Seat has Ride Out's */
+const SAME={brawl:"loud",page:"showdown",park:"ride"};
 function load(id,name){const k=id+"-"+name;if(!bufs[k]){const e=bufs[k]={b:null};e.p=fetch("music/games/"+(SAME[id]||id)+"-"+name+".mp3?v="+(V[id]||2)).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>C.decodeAudioData(b)).then(b=>{if(BED.includes(name))lap(b,FILES[id][name]);return e.b=b}).catch(()=>null)}return bufs[k].p}
 /* fetch a game's other recordings one by one while people are joining, and let go of the last game's */
 async function stock(id){Object.keys(bufs).forEach(k=>{if(!["story",id,ask&&real(ask[0]),held&&held[0]].includes(k.split("-")[0]))delete bufs[k]});for(const n of Object.keys(FILES[id]||{})){if(!cur||cur.id!==id)return;await load(id,n)}}

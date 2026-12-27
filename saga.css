@@ -1,6 +1,7 @@
 /* Season mode: the story over every game. See saga.js and saga-rec.js. */
 .saga-scene,.saga-ask.big,.saga-credits{position:fixed;inset:0;z-index:88;overflow:hidden;background:#070318;color:#fff8e6;cursor:pointer}
 .saga-ask.big{cursor:default;z-index:93;display:flex;align-items:flex-end;justify-content:center}
+.saga-veil{position:fixed;inset:0;z-index:59;background:#070318}
 .saga-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .saga-world{position:absolute;inset:0}.saga-world>svg,.saga-world>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .saga-shade{position:absolute;inset:0;background:linear-gradient(rgba(7,3,24,.25),rgba(7,3,24,.1) 40%,rgba(7,3,24,.9) 78%,#070318)}
@@ -229,3 +230,10 @@ body:has(.saga-rec.on) .cine-skip{visibility:hidden}
 .saga-scene.recap .saga-box.cap p:not(.eyebrow){font-family:var(--display);font-weight:400;letter-spacing:.005em}
 @media (prefers-reduced-motion:no-preference){.saga-scene.recap.dash .saga-dash{animation:sgDash 14s linear infinite}@keyframes sgDash{to{transform:rotate(24deg)}}
  .saga-scene.recap .saga-box.cap{animation:sgCut .22s cubic-bezier(.1,.8,.2,1) both}@keyframes sgCut{from{transform:translateY(3vh);opacity:0}}}
+/* ---------- the calm story ---------- */
+.saga-box.say b small{font-family:var(--body,inherit);font-weight:700;font-size:.72em;color:#fff8e6}
+.saga-box .saga-plain{font-weight:600;font-size:clamp(1rem,min(3vh,2.6vw),2.1rem);color:#8df0ff}
+.saga-set2{flex-basis:100%}
+.saga-far{flex-basis:100%;max-height:46vh;overflow:auto;text-align:left}
+.saga-far h4{margin:1.2vh 0 .4vh;font-family:var(--display);font-weight:400;font-size:1.15rem;color:#8df0ff}
+.saga-far ul{margin:0;padding-left:1.2em}.saga-far li{margin:.3vh 0;font-weight:600;line-height:1.35;max-width:46em}

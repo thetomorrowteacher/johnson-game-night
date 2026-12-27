@@ -1,5 +1,5 @@
 /* node tools/check-saga.js: is the season complete, does the long story hang together, and does every line fit its place on the TV? */
-global.window=global;["episodes","scenes","talk","branches","more","places","road","ways","recap","shots"].forEach(f=>require("../saga-"+f+".js"));
+global.window=global;["episodes","scenes","talk","branches","more","places","road","ways","recap","plain","shots"].forEach(f=>require("../saga-"+f+".js"));
 const S=window.GN_SAGA_EPISODES,C=window.GN_SAGA_SCENES,R=window.GN_SAGA_ROAD,Y=window.GN_SAGA_WAYS,bad=[];
 const t=(ok,m)=>{if(!ok)bad.push(m)},TR=/^[hnbk][+-]?$/;
 const ask=(c,w)=>{t(c.length===7,w+": 7 parts");t(TR.test(c[3])&&TR.test(c[6]),w+": trait");t(c[1].length<=40&&c[4].length<=40,w+": button too long");t(c[0].length<=110&&c[2].length<=130&&c[5].length<=130,w+": line too long")};
@@ -23,6 +23,10 @@ const TAG=["move","brain","talk","nerve","team"];R.NEW.forEach(x=>{const w="new 
 t(new Set(R.NEW.map(x=>x[2])).size===R.NEW.length,"the same new thing twice");
 /* last time on: a question for every night, that fits in the time it's on */
 const Q=window.GN_SAGA_RECAP;for(let n=1;n<=60;n++)(n>53&&n<58?["pull","seat","table"]:["pull"]).forEach(k=>{const h=Q.hook(n,k);t(h&&h.length<=140&&/[?!.]$/.test(h),"recap question "+n+" "+k+" ("+(h||"").length+")")});
+/* the calm story: a plain goal, a reason to play and a plain ending for every night, on every road */
+const P=window.GN_SAGA_PLAIN;ALL.forEach(e=>{const k=Object.keys(R.PATH).find(r=>R.PATH[r].includes(e))||"pull",x=P.of(e.n,k),w="plain "+e.n+" "+k;t(x&&x.length===4,w);if(!x)return;
+  t(x[0].length<=70&&!/[.!]$/.test(x[0]),w+": goal");t(x[1].length<=75,w+": why we play");t(x[2].length<=110&&x[3].length<=110&&/[.!?]$/.test(x[2])&&/[.!?]$/.test(x[3]),w+": ending")});
+Object.keys(P.KNOW).forEach(n=>t(P.KNOW[n].length<=130,"plain, what we know "+n));P.FIRST.forEach((x,i)=>long(x.text,"plain, first night "+i));
 /* ways in, chances */
 Object.keys(Y.MIDDLE).forEach(n=>{long(Y.MIDDLE[n][0],"middle "+n);t(+n<=52&&Y.MIDDLE[n].length===3,"middle "+n)});
 ["quiet","loud","odd"].forEach(w=>{t(Y.SAY[w].length>=5&&Y.SAY[w].every(x=>x.length<=40),"way "+w);Y.WAY[w].won.concat(Y.WAY[w].lost).forEach(x=>long(x,"way "+w))});

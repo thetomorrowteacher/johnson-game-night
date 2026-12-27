@@ -40,7 +40,8 @@ let A=null,box=null,at="",kind="",back=null,o=null;
 const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const btn=(c,x,f)=>{const b=mk("button",c,x);b.type="button";b.onclick=f;return b};
 const plain=e=>e?e.textContent.replace(/\s+/g," ").trim():"";
-const goal=g=>(window.GN_GOAL||{})[g]||"";
+/* a game with more than one way to play can say its own (goal() in games/*.js) */
+const goal=g=>{const p=(window.GN_PLUGINS||{})[g];return p&&p.goal&&p.goal()||(window.GN_GOAL||{})[g]||""};
 /* every game on the shelf, in the order of index.html */
 const all=()=>[...document.querySelectorAll(".game-tile[data-game]")].filter(e=>!e.hidden).map(e=>{const q=s=>e.querySelector(s),d=plain(q(".game-desc"));
   return {id:e.dataset.game,kind:e.dataset.kind||"",name:A&&A.name(e.dataset.game)||plain(q(".game-name")),desc:d,goal:goal(e.dataset.game)||d,seats:plain(q(".seats")),img:"tiles/"+e.dataset.game+".jpg",host:q("[data-host]"),one:q("[data-local]"),top:e.classList.contains("top-rated"),alone:q(".row a[href]")}});

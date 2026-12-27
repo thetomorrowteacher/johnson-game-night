@@ -846,6 +846,27 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 .so-grid .so-w{min-height:36px;font-size:.92rem}.so-grid .so-w.long{font-size:.76rem}.so-grid button.so-w{min-height:44px;cursor:pointer}
 .so-lock{min-height:54px;border:3px dashed #ff9a6b;border-radius:var(--r);background:rgba(60,20,10,.72);color:#ffe3d3;font:800 1rem/1.15 var(--body);padding:8px 12px;cursor:pointer}.so-lock:disabled{opacity:.6;cursor:default}.so-lock:not(:disabled){background:#a83214;color:#fff;border-style:solid}
 .so-vote{display:grid;gap:12px}.so-vote .lit{outline:4px solid #fff;outline-offset:3px}
+/* the Card Drawers (games/sort-cards.js) */
+.sc-table{display:flex;flex-direction:column;gap:14px;width:100%}.sc-table :is(button,div).sc-pile,.sc-table .sc-waste,.sc-table .sc-slot,.sc-table .sc-col{border:0;margin:0;font-family:var(--body);color:#fff;background:none;box-shadow:none;padding:0;min-width:0;min-height:0}
+.sc-table button{cursor:pointer}
+.sc-top{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sc-pile,.sc-waste{display:flex;flex-direction:column;gap:3px;align-items:stretch;border-radius:9px!important}.sc-table small{font-size:.74rem;font-weight:700;opacity:.9;text-align:center;min-height:1.1em;line-height:1.1}
+.sc-card,.sc-n{overflow-wrap:normal;hyphens:none}.sc-card{display:flex;align-items:center;justify-content:center;text-align:center;min-height:42px;padding:2px 3px;border-radius:7px;background:#f4fbff;color:#0b1e33;font-weight:800;font-size:.86rem;line-height:1.05;box-shadow:0 2px 0 rgba(0,0,0,.35),inset 0 0 0 1px rgba(11,30,51,.18)}
+.sc-table.phone :is(.sc-slots,.sc-cols) :is(.sc-card,.sc-n){font-size:min(.86rem,calc(((100vw - 32px + 7px)/var(--n) - 7px - 9px)/var(--w,1)))}
+.sc-card.topic{background:#fff3cf;box-shadow:0 2px 0 rgba(0,0,0,.35),inset 0 0 0 3px #e0a21a}
+.sc-card.empty{background:rgba(8,22,40,.6);color:rgba(255,255,255,.85);font-weight:700;font-size:.74rem;box-shadow:inset 0 0 0 2px rgba(150,215,255,.3)}
+.sc-back,.sc-down{background:repeating-linear-gradient(45deg,#2b62b8 0 6px,#23539f 6px 12px);box-shadow:inset 0 0 0 2px #7fe3ff,0 2px 0 rgba(0,0,0,.35)}
+.sc-back{display:grid;place-items:center;min-height:42px;border-radius:7px;color:#fff;font-size:1.1rem}.sc-back.empty{background:none;box-shadow:inset 0 0 0 2px rgba(150,215,255,.5)}.sc-pile.none .sc-back{opacity:.6}
+.sc-slots,.sc-cols{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:7px;align-items:start}
+.sc-table .sc-slot{border-radius:9px;background:rgba(8,22,40,.85);box-shadow:inset 0 0 0 2px rgba(150,215,255,.35);padding:7px 4px;min-height:74px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:5px;text-align:center}
+.sc-table .sc-slot.on{background:#fff3cf;color:#0b1e33;box-shadow:inset 0 0 0 3px #e0a21a}
+.sc-n{font-size:.84rem;line-height:1.08;font-weight:800;margin:auto 0}.sc-n.none{opacity:.75;font-weight:700}
+.sc-dots{display:flex;gap:4px}.sc-dots i{width:9px;height:9px;border-radius:50%;background:rgba(11,30,51,.2)}.sc-dots i.on{background:#1f8f5a}
+.sc-table .sc-col{display:flex;flex-direction:column;border-radius:9px;padding:0 0 10px}.sc-table.phone .sc-col{min-height:120px}.sc-down{display:block;height:20px;border-radius:7px 7px 0 0;margin-bottom:-9px}.sc-col .sc-card{position:relative}.sc-col .sc-card+.sc-card{margin-top:-5px}
+.sc-table :is(.sc-waste,.sc-col).sel .sc-card{background:var(--sky);transform:translateY(-3px);box-shadow:0 0 0 2px #fff,0 6px 12px rgba(0,0,0,.45)}
+.sc-table .aim.sc-slot,.sc-table .aim.sc-col:not(.sel){outline:2px dashed var(--sky);outline-offset:2px}.sc-table .tip{outline:4px solid #ffd24a!important;outline-offset:0}
+.sc-table .bad.sc-slot,.sc-table .bad.sc-col{outline:3px solid #ff9a6b;outline-offset:2px}
+.sc-moves{display:flex;align-items:baseline;gap:7px;color:#fff}.sc-moves b{font:800 2rem/1 var(--display)}.sc-moves small{font-weight:800}.sc-moves.low b{color:#ffd0a8}.sc-of{color:#fff;font-weight:800;font-size:.9rem}.sc-line{display:flex;flex-direction:column;gap:2px}.sc-line p{margin:0;text-shadow:0 1px 6px rgba(0,0,0,.8)}.sc-help:disabled{opacity:.6}
+@media (prefers-reduced-motion:no-preference){.sc-table .hit{animation:scLand .45s cubic-bezier(.2,1.6,.4,1)}.sc-table .bad{animation:soShake .5s}@keyframes scLand{0%{transform:scale(1.12)}100%{transform:none}}}
 @media (prefers-reduced-motion:no-preference){.so-w.float{animation:soFloat 6s ease-in-out infinite}.so-air.dark .so-w{animation-name:soDim}.so-shelf.bad{animation:soShake .5s}}
 @keyframes soFloat{0%,100%{transform:translate(0,0) rotate(-2deg)}30%{transform:translate(7px,-9px) rotate(1.5deg)}65%{transform:translate(-6px,6px) rotate(-1deg)}}
 @keyframes soDim{0%,100%{transform:translate(0,0);opacity:.35}50%{transform:translate(4px,-7px);opacity:.7}}
@@ -905,7 +926,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 </style>
 <link rel="stylesheet" href="story.css?v=202612320200">
 <link rel="stylesheet" href="cockpit.css?v=202612316000">
-<link rel="stylesheet" href="cast.css?v=202612314100">
+<link rel="stylesheet" href="cast.css?v=202612316100">
 <link rel="stylesheet" href="tourney.css?v=202612316000">
 <link rel="stylesheet" href="saga.css?v=202612315300">
 <link rel="stylesheet" href="film.css?v=202612311300">
@@ -1565,7 +1586,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <script src="go.js?v=202612311300"></script>
 <script src="film.js?v=202612311300"></script>
 <script src="world.js?v=202612320200"></script>
-<script src="cast.js?v=202612311300"></script>
+<script src="cast.js?v=202612316100"></script>
 <script src="missions.js?v=202612320200"></script>
 <script src="league.js?v=202612320200"></script>
 <script src="score.js?v=202612320200"></script>
@@ -1595,7 +1616,9 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <script src="games/ladder-words.js?v=202612311300"></script>
 <script src="games/ladder.js?v=202612311300"></script>
 <script src="games/sort-words.js?v=202612311300"></script>
-<script src="games/sort.js?v=202612311300"></script>
+<script src="games/sort-cards-words.js?v=202612316100"></script>
+<script src="games/sort-cards.js?v=202612316100"></script>
+<script src="games/sort.js?v=202612316100"></script>
 <script src="games/story-kit.js?v=202612311300"></script>
 <script src="games/court-cases.js?v=202612311300"></script>
 <script src="games/court.js?v=202612311300"></script>

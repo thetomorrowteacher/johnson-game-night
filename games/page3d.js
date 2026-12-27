@@ -14,7 +14,7 @@ const HAIR={ennis:"fade",coral:"curls",essence:"tips",eden:"locs",smooth:"fade",
 function make(o){
   o=o||{};const phone=!!o.phone,box=document.createElement("div");box.className="sp-view";
   const R=new T.WebGLRenderer({antialias:true,powerPreference:"high-performance"});R.domElement.setAttribute("aria-hidden","true");R.setPixelRatio(1);R.autoClear=false;box.append(R.domElement);
-  const LK=GN_LOOK3D(T,R,{phone}),V3=(x,y,z)=>new T.Vector3(x,y,z),M=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(),A=V3(),B=V3(),C=new T.Color();
+  const F=!phone&&window.GN_FILM3D?GN_FILM3D(T,{}):null,LK=GN_LOOK3D(T,R,{phone,film:F}),V3=(x,y,z)=>new T.Vector3(x,y,z),M=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(),A=V3(),B=V3(),C=new T.Color();
   /* ---------- shapes ---------- */
   const lite=phone||saved()>2,up=(n,k)=>lite?n:Math.round(n*k);
   /* a box with its edges taken off, so the light has something to catch */
@@ -36,7 +36,7 @@ function make(o){
       key.forEach(k=>{const q=sum[k],l=Math.hypot(...q)||1;F.push(q[0]/l,q[1]/l,q[2]/l)});
       if(g.index)for(let i=0;i<g.index.count;i++)I.push(base+g.index.getX(i));else for(let i=0;i<p.count;i++)I.push(base+i);base+=p.count});
     const g=new T.BufferGeometry(),f=(n,a,s)=>g.setAttribute(n,new T.Float32BufferAttribute(a,s));f("position",P,3);f("normal",N,3);f("color",K,3);f("glow",L,1);f("soft",F,3);g.setIndex(I);return g}
-  const paintM=LK.paint({roughness:.55}),peopleM=LK.paint({roughness:.68},{grain:.35,bump:.35,rim:.9});
+  const paintM=F?F.skin(LK.paint({roughness:.55}),"used",{over:true,keep:true,seed:false}):LK.paint({roughness:.55}),peopleM=LK.paint({roughness:.68},{grain:.35,bump:.35,rim:.9});
   const ink=w=>{const m=new T.MeshBasicMaterial({color:"#120c1c",side:T.BackSide,fog:true});m.onBeforeCompile=sh=>{sh.vertexShader="attribute vec3 soft;\n"+sh.vertexShader.replace("#include <begin_vertex>","vec3 transformed=position+soft*"+w.toFixed(3)+";")};m.customProgramCacheKey=()=>"ink"+w;return m},inkS=ink(.028),inkL=ink(.05);
   const lit=(m,c)=>{m.castShadow=c!==0;m.receiveShadow=true;return m},solid=(geo,line,mt)=>{const g=lit(new T.Mesh(geo,mt||paintM));if(line!==0)g.add(new T.Mesh(geo,line||inkS));return g};
   const tex=(w,h,fn,rep)=>{const c=document.createElement("canvas");c.width=w;c.height=h;fn(c.getContext("2d"),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=phone?2:8;return t};
@@ -231,7 +231,7 @@ function make(o){
   function apart(S,dt){const w={};S.order.forEach((p,i)=>{const a=S.players[p];w[p]=0;S.order.forEach((q,j)=>{const b=S.players[q];if(i===j||a.crew!==b.crew&&!S.R().shared||a.st==="bench"||b.st==="bench"||!a.cpu||Math.abs(a.x-b.x)>.8||Math.abs(a.s-b.s)>.8)return;w[p]+=b.cpu?(i<j?-.7:.7):.8*(a.x<b.x?-1:1)})});for(const p in w)side[p]=(side[p]||0)+(clamp(w[p],-1.1,1.1)-(side[p]||0))*Math.min(1,dt*8)}
   function draw(S,dt){
     if(!pages.length||!size())return;time+=dt;apart(S,dt);const r=S.R(),line=S.line();updatePage(pages[0],S,time,dt);updatePage(pages[1],S,time,dt);
-    if(dt>.034){if(++slow>(level?60:30)&&level<TIER.length-1)lower(level+1)}else slow=Math.max(0,slow-.5);LK.begin(lw,lh);
+    if(dt>.034){if(++slow>(level?60:30)&&level<TIER.length-1)lower(level+1)}else slow=Math.max(0,slow-.5);if(F){F.fine.value=level<3?1:0;LK.film({cool:"#3a62d8",warm:"#ffb468",k:.55,t:time})}LK.begin(lw,lh);
     const bs=S.boss;ed.visible=!!bs;if(bs){const t=time,aim=bs.atk.find(a=>a.t<a.w),down=bs.mode==="down"?clamp(bs.t/2.4,0,1):0,ow=bs.mode==="ow";ed.position.set(Math.sin(t*.5)*1.4,-8+(bs.mode==="intro"?(clamp(bs.t/1.6,0,1)-1)*18:0)-down*20,-(r.s0+37));ed.rotation.set(down*.9,ow?Math.sin(t*30)*.1:Math.sin(t*.4)*.1,ow?.16:0);const hit=aim?clamp(aim.t/aim.w,0,1):0;ed.p.rotation.set(aim?-1.1+hit*1.5:bs.mode==="open"?-.2:-.7+Math.sin(t*1.7)*.12,0,aim?.5-hit*.5:.35)}
     const P=S.pads();pads.forEach((g,q)=>{g.visible=!!(bs&&bs.mode==="open");if(g.visible){g.position.set(P[q].x,.06,-P[q].s);g.a.position.y=3.2+Math.abs(Math.sin(time*4))*.5;g.a.visible=!(bs.hit[q]!=null&&S.t-bs.hit[q]<1.5);const k=bs.hit[q]!=null?1.2:1+Math.sin(time*6)*.06;g.scale.set(k,1,k)}});
     if(bs){let sw=bs.atk.find(a=>a.k==="sweep");if(!ed.sw){ed.sw=solid(model([[bx(16.4,.7,.7),"#0b0a10",0,0,.4,0],[bx(16.5,.12,.75),"#e0322a",.8,0,.72,0]]));mid.add(ed.sw)}ed.sw.visible=!!sw;if(sw)ed.sw.position.z=-sw.s}else if(ed.sw)ed.sw.visible=false;

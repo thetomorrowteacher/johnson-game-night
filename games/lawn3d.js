@@ -15,12 +15,14 @@ function make(o){
   const phone=!!o.phone,box=document.createElement("div");box.className="lw-view";const tags=document.createElement("div");tags.className="lw-tags";
   const R=new T.WebGLRenderer({antialias:!phone,powerPreference:"high-performance"});let ratio=Math.min(phone?1.6:1.5,window.devicePixelRatio||1);R.setPixelRatio(ratio);R.domElement.setAttribute("aria-hidden","true");box.append(R.domElement,tags);
   /* the glow (games/look3d.js) is for the TV: phones stay light */
-  const L3=!phone&&window.GN_LOOK3D?GN_LOOK3D(T,R,{flat:true,vignette:.2}):null,bright=(c,k)=>L3?new T.Color(c).multiplyScalar(k):c;
+  const F=!phone&&window.GN_FILM3D&&window.GN_LOOK3D?GN_FILM3D(T,{}):null,L3=!phone&&window.GN_LOOK3D?GN_LOOK3D(T,R,{flat:true,vignette:.2,film:F}):null,bright=(c,k)=>L3?new T.Color(c).multiplyScalar(k):c;
   const scene=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.08,120),world=new T.Group(),live=new T.Group();scene.add(world,live);scene.fog=new T.Fog("#88a",14,60);
   let trash=[],stage="",night=0,TINT=new T.Color("#fff"),dead=false;const keep=q=>{trash.push(q);return q};
   const tex=(c,own)=>{const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return own?keep(t):t};
   const canvas=(w,h,fn)=>{const c=document.createElement("canvas");c.width=w;c.height=h;fn(c.getContext("2d"),w,h);return c};
   const flat=(c,x)=>keep(new T.MeshBasicMaterial(Object.assign({color:c},x)));
+  /* what a painted thing is made of, on the TV (the skins in games/film3d.js) */
+  const made=(m,kind,o)=>F?F.skin(m,kind,Object.assign({wear:.5,relief:1.3},o)):m,CROWN=F?F.lump(4,6,.5,1):null;
   const mesh=(p,g,m,x,y,z,sx,sy,sz)=>{const q=new T.Mesh(g,m);q.position.set(x||0,y||0,z||0);q.scale.set(sx==null?1:sx,sy==null?1:sy,sz==null?1:sz);p.add(q);return q};
   const BOX=new T.BoxGeometry(1,1,1),PLANE=new T.PlaneGeometry(1,1),CARD=new T.PlaneGeometry(1,1);CARD.translate(0,.5,0);const BALL=new T.SphereGeometry(1,14,10),CYL=new T.CylinderGeometry(1,1,1,12),RING=new T.RingGeometry(.82,1,28);
   /* boxes get the same ink line as the drawings: a slightly bigger black one, seen from the inside */
@@ -45,19 +47,19 @@ function make(o){
     backM.map=tex(canvas(8,64,(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h);sky.forEach((c,i)=>q.addColorStop(i/2*.8,c));g.fillStyle=q;g.fillRect(0,0,w,h)}),1);
     if(window.GN_PLACES&&GN_PLACES.art){const i=new Image(),was=id;i.onload=()=>{if(stage!==was||dead)return;const c=canvas(phone?1200:1600,phone?675:900,(g,w,h)=>{g.save();g.translate(w,0);g.scale(-1,1);g.drawImage(i,0,0,w,h);g.restore()});backM.map=tex(c,1);backM.needsUpdate=true};const drawn="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(GN_PLACES.art(L.place,true));i.onerror=()=>{i.onerror=null;i.src=drawn};i.src=window.GN_PLATES&&GN_PLATES.place(L.place)||drawn}
     /* the ground: mown squares you can count, a sidewalk, a street */
-    floorFlat(world,flat(tint(ga,.72)),0,-20,120,90,-.03);
+    floorFlat(world,made(flat(tint(ga,.72)),"grass"),0,-20,120,90,-.03);
     const lawn=canvas(700,1024,(g,w,h)=>{for(let r=0;r<H;r++)for(let c=0;c<W;c++){g.fillStyle=(r+c)%2?ga:gb;g.fillRect(r*w/H,h-(c+1)*h/W,w/H+1,h/W+1);g.fillStyle=(r+c)%2?"rgba(255,255,220,.10)":"rgba(0,20,10,.10)";for(let i=0;i<7;i++){const x=(r+seed(i+c*9+r*31))*w/H,y=h-(c+seed(i*3+c*7+r))*h/W;g.beginPath();g.moveTo(x-5,y);g.lineTo(x-3,y-12);g.lineTo(x,y-2);g.lineTo(x+4,y-14);g.lineTo(x+6,y);g.fill()}}g.strokeStyle="rgba(10,30,14,.32)";g.lineWidth=5;g.strokeRect(2,2,w-4,h-4)});
-    floorFlat(world,flat(TINT.clone(),{map:tex(lawn,1)}),0,wz(W/2),LANE*H,DEEP*W,0);
-    floorFlat(world,flat(tint("#c8c0b8")),0,wz(W+.45),60,DEEP*.9,.01);floorFlat(world,flat(tint(road)),0,wz(W+2.6),120,DEEP*3.4,0);for(let i=-9;i<10;i++)floorFlat(world,flat(tint("#ffe08a",.9)),i*4.4,wz(W+2.6),2.2,.16,.02);floorFlat(world,flat(tint("#c8c0b8",.85)),0,wz(W+4.7),60,DEEP*.8,.01);
+    floorFlat(world,made(flat(TINT.clone(),{map:tex(lawn,1)}),/moon|woods|ship/.test(id)?"sand":"grass",{size:.5,relief:.55,much:.5}),0,wz(W/2),LANE*H,DEEP*W,0);
+    floorFlat(world,made(flat(tint("#c8c0b8")),"road",{size:.7}),0,wz(W+.45),60,DEEP*.9,.01);floorFlat(world,made(flat(tint(road)),"road"),0,wz(W+2.6),120,DEEP*3.4,0);for(let i=-9;i<10;i++)floorFlat(world,flat(tint("#ffe08a",.9)),i*4.4,wz(W+2.6),2.2,.16,.02);floorFlat(world,made(flat(tint("#c8c0b8",.85)),"road",{size:.7}),0,wz(W+4.7),60,DEEP*.8,.01);
     /* fences down both sides, a mailbox, hedges, street lamps */
-    const wood=flat(tint("#fff6e6")),side=LANE*H/2+.35;[-1,1].forEach(q=>{for(let i=0;i<10;i++)block(world,wood,q*side,.42,wz(i*.88+.1),.07,.84,.34,.02);block(world,wood,q*side,.62,wz(W/2),.05,.09,DEEP*W,.015);
-      for(let i=0;i<4;i++){const s=.7+seed(i+q)*.5;mesh(world,BALL,flat(tint(gb,.62+.1*(i%2))),q*(side+1.1+seed(i)*.6),s*.55,wz(i*2.3+.6),s,s*.9,s)}
+    const wood=made(flat(tint("#fff6e6")),"wood",{size:.5}),side=LANE*H/2+.35;[-1,1].forEach(q=>{for(let i=0;i<10;i++)block(world,wood,q*side,.42,wz(i*.88+.1),.07,.84,.34,.02);block(world,wood,q*side,.62,wz(W/2),.05,.09,DEEP*W,.015);
+      for(let i=0;i<4;i++){const s=.7+seed(i+q)*.5;mesh(world,CROWN||BALL,made(flat(tint(gb,F?.85:.62+.1*(i%2))),"leaf",{size:.42,bump:1.6}),q*(side+1.1+seed(i)*.6),s*.55,wz(i*2.3+.6),s,s*.9,s)}
       const lx=q*(side+.6),z=wz(W+1);block(world,flat(tint("#3a3a4a")),lx,1.9,z,.12,3.8,.12,.02);block(world,flat(tint("#3a3a4a")),lx-q*.4,3.8,z,.9,.1,.12,.02);mesh(world,BALL,flat(bright(light,1.7),{fog:false}),lx-q*.8,3.68,z,.17,.13,.17);const gl=mesh(world,PLANE,keep(glowM(light)),lx-q*.8,3.6,z+.05,3.6,3.6,1);gl.material.opacity=.35+dark*.5;const pool=floorFlat(world,keep(glowM(light)),lx-q*.8,z,5,3.4,.03);pool.material.opacity=.14+dark*.35});
     block(world,flat(tint("#4a5ad8")),side-.2,.95,wz(W+.25),.34,.3,.5,.03);block(world,flat(tint("#6b4326")),side-.2,.4,wz(W+.25),.1,.8,.1,.02);block(world,flat("#ff5a5a"),side+.02,1.1,wz(W+.2),.04,.24,.12,.015);
     /* the ship's porch */
     const plank=canvas(512,256,(g,w,h)=>{for(let i=0;i<12;i++){g.fillStyle=["#a8693c","#9c5f35","#b07242"][i%3];g.fillRect(i*w/12,0,w/12,h);g.fillStyle="rgba(30,10,10,.45)";g.fillRect(i*w/12,0,3,h)}});
-    block(world,flat(tint("#7a4626")),0,FLOOR/2-.01,2.2,10.4,FLOOR-.02,3.6,.04);floorFlat(world,flat(TINT.clone(),{map:tex(plank,1)}),0,2.2,10.4,3.6,FLOOR+.005);
-    for(let i=0;i<2;i++)block(world,flat(tint(["#8a5230","#7a4626"][i])),0,.1-i*.05,.3-i*.22,9.4,.2-i*.1,.24,.02);
+    block(world,made(flat(tint("#7a4626")),"wood",{size:.5}),0,FLOOR/2-.01,2.2,10.4,FLOOR-.02,3.6,.04);floorFlat(world,made(flat(TINT.clone(),{map:tex(plank,1)}),"wood",{size:.5}),0,2.2,10.4,3.6,FLOOR+.005);
+    for(let i=0;i<2;i++)block(world,made(flat(tint(["#8a5230","#7a4626"][i])),"wood",{size:.5}),0,.1-i*.05,.3-i*.22,9.4,.2-i*.1,.24,.02);
     const wall=canvas(1024,420,(g,w,h)=>{g.fillStyle="#2f3f7a";g.fillRect(0,0,w,h);g.fillStyle="rgba(10,14,40,.35)";for(let y=0;y<h;y+=34)g.fillRect(0,y,w,4);const win=x=>{g.fillStyle="#15130e";g.fillRect(x-8,90,196,196);g.fillStyle="#ffd98a";g.fillRect(x,98,180,180);g.fillStyle="#fff2c4";g.fillRect(x,98,180,80);g.fillStyle="#15130e";g.fillRect(x+86,98,8,180);g.fillRect(x,184,180,8);g.fillStyle="#c8402a";g.beginPath();g.moveTo(x,98);g.lineTo(x+60,98);g.quadraticCurveTo(x+40,190,x,230);g.fill();g.beginPath();g.moveTo(x+180,98);g.lineTo(x+120,98);g.quadraticCurveTo(x+140,190,x+180,230);g.fill()};win(130);win(714);
       g.fillStyle="#15130e";g.fillRect(420,56,184,364);g.fillStyle="#c8402a";g.fillRect(430,66,164,354);g.fillStyle="#8a2418";g.fillRect(450,90,124,130);g.fillRect(450,244,124,150);g.fillStyle="#ffe08a";g.fillRect(460,100,104,110);g.fillStyle="#f6c21c";g.beginPath();g.arc(574,250,9,0,7);g.fill();g.fillStyle="#f6c21c";g.font='34px "Bowlby One","Arial Black",sans-serif';g.textAlign="center";g.fillText("THE BANNEKER",512,42)});
     wallG=new T.Group();world.add(wallG);const wq=mesh(wallG,PLANE,flat(TINT.clone(),{map:tex(wall,1),side:T.DoubleSide}),0,FLOOR+1.75,3.98,10.4,3.5);wq.rotation.y=Math.PI;block(wallG,flat(tint("#223060")),0,2.4,4.4,14,4.8,.7,.05);
@@ -151,6 +153,7 @@ function make(o){
     if(hot){hot.visible=false}if(c.aim!=null&&c.aim>=0){if(!hot){hot=floorFlat(live,new T.MeshBasicMaterial({color:"#fff6a0",transparent:true,opacity:.5,depthWrite:false,fog:false}),0,0,LANE*.94,DEEP*.94,.06)}hot.visible=true;hot.position.set(wx(Math.floor(c.aim/W)),.06,wz(c.aim%W+.5))}
     for(let i=0;i<N;i++){const p=SP[i];if(!p)continue;p.t-=dt;if(p.t<=0){SP[i]=null;sp.setMatrixAt(i,M4.makeScale(0,0,0));continue}p.vy-=dt*6;p.x+=p.vx*dt;p.y=Math.max(.03,p.y+p.vy*dt);p.z+=p.vz*dt;sp.setMatrixAt(i,M4.compose(V.set(p.x,p.y,p.z),Q.identity(),V2.setScalar(p.s*Math.min(1,p.t*4))))}sp.instanceMatrix.needsUpdate=true;
     toss.forEach(q=>{q.t+=dt/.28;const k=Math.min(1,q.t),f=foes[q.f]||null;if(f)q.b=[f.g.position.x,f.h*.62,f.g.position.z];q.m.position.set(mix(q.a[0],q.b[0],k),mix(q.a[1],q.b[1],k)+Math.sin(k*Math.PI)*.45,mix(q.a[2],q.b[2],k));q.m.rotation.set(0,yawTo(q.m.position.x,q.m.position.z),q.t*14);if(k>=1){live.remove(q.m);q.gone=1;burst(q.b[0],q.b[1],q.b[2],q.wet?["#5ac8ff","#fff"]:["#fff","#ffe04a"],q.wet?14:6,2)}});for(let i=toss.length-1;i>=0;i--)if(toss[i].gone)toss.splice(i,1);
+    if(F){F.fine.value=L3.level()<3?1:0;L3.film({t:performance.now()/1000,cool:night?"#4a60d0":"#5a78c0",warm:"#ffc070",k:.5})}
     if(L3)L3.render(scene,cam);else R.render(scene,cam);lastS=s;lastWave=s.wave;
     /* names and words over the picture */
     const put=(el,x,y,z)=>{V.set(x,y,z).project(cam);const ok=V.z<1&&Math.abs(V.x)<1.05;el.style.visibility=ok?"":"hidden";if(ok)el.style.transform=`translate(${((V.x+1)/2*size[0]).toFixed(1)}px,${((1-V.y)/2*size[1]).toFixed(1)}px) translate(-50%,-100%)`};

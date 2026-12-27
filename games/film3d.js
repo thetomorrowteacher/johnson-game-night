@@ -2,8 +2,8 @@
      const F=GN_FILM3D(T,{phone});
      F.worn(p,k)       painted metal that has seen some races: panels, vents, chips, scratches. For models with vertex colours and a "glow" number per vertex. k: {size: metres per panel, wear: 0 to 1}
      F.stone(p,k)      rock with grit and cavities. Works on one rock or on thousands
-     F.skin(m,kind,o)  small detail on a material a game already has (Standard, Lambert or Basic): rock, ice, wall, brick, roof, wood, leaf, metal, cloth, sand, grass, gold, fur, paint, water, tower (lit windows), magma (glowing cracks), orb (a moon, with r: its radius).
-                       o: {size: 2 doubles the pattern, wear: 0 to 1, bump, relief: light on a Basic material}. It keeps the colours. F.fine.value=0 turns every skin off, for a slow screen
+     F.skin(m,kind,o)  small detail on a material a game already has (Standard, Lambert or Basic): rock, ice, wall, brick, roof, wood, leaf, metal, cloth, sand, grass, road, gold, fur, paint, water, tower (lit windows), magma (glowing cracks), orb (a moon, with r: its radius).
+                       o: {size: 2 doubles the pattern, wear: 0 to 1, bump, much: 0 to 1 for a quieter pattern, relief: light on a Basic material, over: true to go on top of a patch the material has, keep: true to leave its shine alone}. It keeps the colours. F.fine.value=0 turns every skin off, for a slow screen
      F.cloud(p,k)      soft-edged cloud, for F.lump(n,seed,rough,radius) shapes (also good for tree crowns and boulders)
      F.asteroid(n,seed) a real asteroid shape: lumpy, ridged, with craters. n: how fine (1 far away, 6 up close)
      F.rocks(list,o)   thousands of asteroids at once: [x, y, z, size or [x,y,z], turn, tint, lean]. Call .see(camera, far, share) before each picture: fine close by, simple far off, gone in the fog
@@ -95,14 +95,18 @@ diffuseColor.rgb=mix(d,diffuseColor.rgb,fmLit);fmR=mix(.72+dirt*1.3+line*.6-chip
     fur:"float a=fmN(p*1.4+s),b=fmN(p*vec3(9.,5.,9.)+s);d*=(.76+a*.3)*mix(1.,.8+b*.4,far);h=(a*.05+b*.03*far);",
     paint:"float a=fmF(p*.6+s),b=fmN(p*7.+s);d*=(.84+a*.3)*mix(1.,.94+b*.12,far);h=(b*.004+a*.03)*far;",
     water:"vec2 w=q*.16;float t=fmT;vec3 A=vec3(w*1.1+t*.10,t*.16),B=vec3(w*3.7-t*.14,t*.22);float a=fmF(A),b=fmF(B);d*=.62+a*.72;h=(a*1.6+b*.42*far)*fmU;",
+    road:"float a=fmF(p*.22+s),g=fmN(p*13.),c=smoothstep(.022,.0,abs(fmF(p*.42+s+5.)-.5))*far*step(.5,a),w=smoothstep(.52,.72,fmF(p*.5+s+2.));d*=(.74+a*.44)*mix(1.,.8+g*.4,far)*(1.-c*.45)*(1.-w*.22);h=(g*.008-c*.03)*far;",
     tower:"vec2 b=q/vec2(1.5,2.1),c=floor(b),f=fract(b);float id=fmH(vec3(c,s)),row=fmH(vec3(c.y,s,3.)),a=fmF(p*.12+s),w=step(.2,f.x)*step(f.x,.8)*step(.22,f.y)*step(f.y,.74)*step(n.y,.5),on=step(.62,id*.75+row*.35);vec3 lamp=mix(vec3(1.,.72,.36),vec3(.45,.8,1.),step(.86,fmH(vec3(c,s+9.))));d*=.7+a*.6;d*=mix(1.,.62,(1.-step(.06,f.y))*far);float vis=mix(.2,1.,far);d=mix(d,d*.35,w*far);fmW=lamp*on*mix(.13,w,far)*(.35+.9*fmH(vec3(c,s+4.)))*fmU;h=-w*.05*far;",
     magma:"float a=fmF(p*.55+s),b=fmF(p*2.6+s*2.),v=abs(fmN(p*.62+s+7.)-.5)+abs(fmN(p*1.9+s)-.5)*.35;d*=(.5+a*.95)*(.72+b*.6);float c=smoothstep(.11,.0,v)*smoothstep(.35,.62,fmN(p*.11+s+fmT*.05));fmW=vec3(1.7,.42,.06)*c*c*fmU;h=a*.34+b*.13*far-c*.08;",
     orb:"vec3 o=normalize(vec3(fmL.xy*2.1,.6));float a=fmF(o*2.2+s+4.),c=smoothstep(.5,.62,fmN(o*3.4+s)),r=length(fmL.xy);d*=(.72+a*.5)*(1.-c*.2)*mix(1.,.5,smoothstep(.5,1.02,dot(fmL.xy,vec2(.6,-.7))*.5+r*.5));"
   };
+  SKIN.town="if(min(fmZ.x,fmZ.z)>2.4&&fmZ.y>2.4){"+SKIN.wall+"}else if(fmZ.y<.3&&max(fmZ.x,fmZ.z)>6.){"+SKIN.road+"}else{"+SKIN.paint+"}";/* a street full of boxes: walls, roads, and the small things */
+  SKIN.used="float a=fmF(p*.7),b=fmF(p*3.3+4.),c=smoothstep(.62,.68,a*.45+b*.6)*far;d*=.82+a*.34;d=mix(d,d*vec3(.6,.55,.52),c*.55);d*=1.-.22*smoothstep(.5,.85,fmN(vec3(p.x*2.6,p.y*.3,p.z*2.6)));h=b*.02*far-c*.012;";/* painted, then lived with: for models with colours of their own */
+  SKIN.bush="if(d.g>max(d.r,d.b)*1.12){"+SKIN.leaf+"}else{"+SKIN.paint+"}";
   /* rough: how dull each one is, bump: how much light it catches */
   const DULL={ice:.28,metal:.42,gold:.34,water:.16,wood:.78,paint:.5,roof:.8};
   function skin(m,kind,k){
-    k=Object.assign({size:1,wear:1,bump:1,relief:.8,seed:true},k);const f=n=>Number(n).toFixed(3),basic=!!m.isMeshBasicMaterial;if(m.isMeshStandardMaterial&&!k.keep)m.roughness=DULL[kind]||.92;
+    k=Object.assign({size:1,wear:1,bump:1,relief:.8,much:1,seed:true},k);const f=n=>Number(n).toFixed(3),basic=!!m.isMeshBasicMaterial;if(m.isMeshStandardMaterial&&!k.keep)m.roughness=DULL[kind]||.92;
     const old=m.onBeforeCompile;m.onBeforeCompile=(sh,r)=>{if(k.over)old.call(m,sh,r);sh.uniforms.fmFine=fine;sh.uniforms.fmT=time;
       sh.vertexShader="varying vec3 fmP,fmV,fmL,fmZ,fmE;varying float fmI;\n"+sh.vertexShader.replace("#include <project_vertex>",`#include <project_vertex>
 {mat4 a=modelMatrix;fmI=0.;
@@ -110,15 +114,15 @@ diffuseColor.rgb=mix(d,diffuseColor.rgb,fmLit);fmR=mix(.72+dirt*1.3+line*.6-chip
 a=modelMatrix*instanceMatrix;fmI=${k.seed?"fract(dot(floor(instanceMatrix[3].xyz*4.),vec3(.0371,.0713,.0527)))*40.":"0."};
 #endif
 fmZ=vec3(length(a[0].xyz),length(a[1].xyz),length(a[2].xyz));fmP=position*fmZ/${f(k.size)};fmV=normal;fmL=position/${f(k.r||1)};fmE=mvPosition.xyz;}`);
-      const body=`if(fmFine>.5){float s=fmI,h=0.;vec3 p=fmP,n=abs(fmV),d=diffuseColor.rgb;vec2 q=n.y>max(n.x,n.z)?p.xz:n.x>n.z?p.zy:p.xy;vec2 fw=fwidth(q);float far=clamp(1.25-max(fw.x,fw.y)*${kind==="water"||kind==="sand"||kind==="grass"?"1.2":"5."},0.,1.);
+      const body=`if(fmFine>.5){float s=fmI,h=0.;vec3 p=fmP,n=abs(fmV),d=diffuseColor.rgb;vec2 q=n.y>max(n.x,n.z)?p.xz:n.x>n.z?p.zy:p.xy;vec2 fw=fwidth(q);float far=clamp(1.25-max(fw.x,fw.y)*${/water|sand|grass/.test(kind)?"1.2":"5."},0.,1.);
 {${SKIN[kind]}}
-diffuseColor.rgb=d;fmB=h*${f(k.size*k.bump)};}
+diffuseColor.rgb=mix(diffuseColor.rgb,d,${f(k.much)});fmB=h*${f(k.size*k.bump)};}
 `;
       const fake=basic&&k.relief?`if(fmFine>.5){vec3 sx=dFdx(fmE),sy=dFdy(fmE),n=normalize(cross(sx,sy));vec3 r1=cross(sy,n),r2=cross(n,sx);float dt=dot(sx,r1);vec3 gr=sign(dt)*(dFdx(fmB)*r1+dFdy(fmB)*r2),b=normalize(abs(dt)*n-gr);
 ${kind==="water"?"float fr=pow(1.-max(0.,dot(b,normalize(-fmE))),3.);diffuseColor.rgb=mix(diffuseColor.rgb*.72,mix(diffuseColor.rgb,vec3(1.),.42),clamp(fr*.9,0.,.85));diffuseColor.rgb+=vec3(1.,.96,.86)*pow(max(0.,dot(b,normalize(vec3(-.25,.62,.74)))),60.)*.9;":`diffuseColor.rgb*=clamp(1.+${f(k.relief)}*(dot(b,vec3(-.42,.66,.62))-dot(n,vec3(-.42,.66,.62))),.35,1.6);`}}
 `:"";
       sh.fragmentShader="varying vec3 fmP,fmV,fmL,fmZ,fmE;varying float fmI;uniform float fmFine,fmT;const float fmU="+f(k.wear)+";float fmB=0.;vec3 fmW=vec3(0.);\n"+NOISE+sh.fragmentShader.replace("#include <color_fragment>","#include <color_fragment>\n"+body+fake).replace("#include <normal_fragment_maps>","#include <normal_fragment_maps>\nif(fmFine>.5)"+BUMP).replace("#include <emissivemap_fragment>","#include <emissivemap_fragment>\ntotalEmissiveRadiance+=fmW;")};
-    m.customProgramCacheKey=()=>"skin"+kind+JSON.stringify(k)+basic;m.userData.skin=kind;return m}
+    const was=k.over?m.customProgramCacheKey.call(m):"";m.customProgramCacheKey=()=>"skin"+kind+JSON.stringify(k)+basic+was;m.userData.skin=kind;return m}
   /* cloud, not a white stone: soft at the edge, bright on top, gray under */
   function cloud(p,k){k=Object.assign({soft:.62},k);const m=new T.MeshLambertMaterial(Object.assign({transparent:true,depthWrite:false},p));
     m.onBeforeCompile=sh=>{sh.uniforms.fmT=time;sh.vertexShader="varying vec3 fmP;varying float fmY;\n"+sh.vertexShader.replace("#include <project_vertex>",`#include <project_vertex>

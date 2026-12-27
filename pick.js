@@ -45,7 +45,7 @@ const all=()=>[...document.querySelectorAll(".game-tile[data-game]")].filter(e=>
   return {id:e.dataset.game,kind:e.dataset.kind||"",name:A&&A.name(e.dataset.game)||plain(q(".game-name")),desc:d,goal:goal(e.dataset.game)||d,seats:plain(q(".seats")),img:"tiles/"+e.dataset.game+".jpg",host:q("[data-host]"),one:q("[data-local]"),top:e.classList.contains("top-rated"),alone:q(".row a[href]")}});
 const people=s=>s.split(/[·,]/)[0].trim();
 
-/* opt: {now: the game to start on, act: what the button says, go(id), one(id): leave out where a one-phone game makes no sense} */
+/* opt: {now: the game to start on, act: what the button says, go(id), one(id): leave out where a one-phone game makes no sense, more: [[name, a few words, what it does], ...] for a night of several games} */
 function open(opt){
   if(box)return;o=opt||{};back=document.activeElement;const list=all();at=list.some(g=>g.id===o.now)?o.now:list[0].id;kind="";
   box=mk("div","pick");box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");box.setAttribute("aria-label","Pick a game");
@@ -53,6 +53,7 @@ function open(opt){
   tabs.setAttribute("role","group");tabs.setAttribute("aria-label","Kinds of games");
   [["","All games"],...KINDS.filter(k=>list.some(g=>g.kind===k[0]))].forEach(([k,t])=>{const b=btn("",t,()=>{kind=k;A.FX.play("pop");paint(true)});b.dataset.k=k;tabs.append(b)});
   top.append(mk("h2","","Pick a game"),btn("pick-x",o.back||"Back",()=>close()),tabs);
+  if(o.more&&o.more.length){const m=mk("div","pick-more");m.append(mk("p","","More than one game?"));o.more.forEach(([t,s,f])=>{const b=btn("",t,()=>{close(true);f()});b.append(mk("small","",s));m.append(b)});top.append(m)}
   list.forEach(g=>{const b=btn("pick-card","",()=>choose(g.id,true)),i=mk("img");b.dataset.g=g.id;i.src=g.img;i.alt="";i.decoding="async";i.loading="lazy";b.append(i,mk("b","",g.name),mk("small","",(g.top?"★ Top rated · ":"")+people(g.seats)));b.ondblclick=()=>play(g);b.onfocus=()=>{if(at!==g.id&&b.matches(":focus-visible"))choose(g.id)};grid.append(b)});
   box.append(top,grid,info);document.body.append(box);document.body.classList.add("pick-on");document.addEventListener("keydown",keys,true);
   paint(false);info.classList.remove("up");const c=card(at);if(c){c.scrollIntoView({block:"nearest"});c.focus({preventScroll:true})}A.FX.play("swoosh");

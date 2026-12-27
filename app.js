@@ -516,7 +516,8 @@ function hostGame(g){
 document.querySelectorAll("[data-host]").forEach(b=>b.onclick=()=>hostGame(b.dataset.host));
 /* the picker (pick.js), from the home screen and from the lobby */
 const PICK=window.GN_PICK||{init(){},open(){},close(){},goal(){return ""},on(){return false}};
-function pickHome(){PICK.open({now:curGame,act:"Play on the TV",go:g=>window.GN_SHIP?GN_SHIP.fly(g):hostGame(g),one:g=>document.querySelector('[data-local="'+g+'"]').click()})}
+function pickHome(){PICK.open({now:curGame,act:"Play on the TV",go:g=>window.GN_SHIP?GN_SHIP.fly(g):hostGame(g),one:g=>document.querySelector('[data-local="'+g+'"]').click(),
+  more:[TOUR?["Game Run","3, 5 or 7 games",()=>TOUR.showPick("free")]:null,["Tournament","all night or for days",openCup]].filter(Boolean)})}
 function pickRoom(){PICK.open({now:H.game,act:"Play this one",go:switchGame})}
 document.querySelectorAll("[data-local]").forEach(b=>b.onclick=()=>{setGame(b.dataset.local);mode="local";setTag(GAMES[curGame].name);openSetup()});
 /* ---------- leaderboards ----------
@@ -623,7 +624,6 @@ function paintCup(){
   box.append(f,el("form",{class:"panel",onsubmit:e=>{e.preventDefault();api({action:"cup",cup:code.value}).then(j=>{keepCup(j.cup,{play:true});cupErr=""}).catch(x=>{cupErr=/code|tournament/.test(x.message)?x.message:"Couldn't look that up. Try again."}).finally(paintCup)}},el("h3",{text:"Already have a tournament code?"}),el("div",{class:"row"},code,el("button",{type:"submit",class:"btn-felt",text:"Open it"}))));
   if(cupErr)box.append(msg(cupErr));
 }
-$("cupBtn").onclick=openCup;
 $("cupBack").onclick=()=>{show(cupFrom);if(cupFrom==="vHost"&&H)renderHost();else if(cupFrom==="vPlayer"&&P)renderPlayer()};
 $("boardBtn").onclick=()=>openBoard("all");
 $("boardBack").onclick=()=>{show(boardFrom);if(boardFrom==="vHost"&&H)renderHost();else if(boardFrom==="vPlayer"&&P)renderPlayer()};
@@ -2372,7 +2372,6 @@ if(TOUR)TOUR.init({people,CPU,cfg,get H(){return H},get mode(){return mode},GAME
   levelsOf,ladder,UP,SAVE,SAVES:()=>saves(),found:tilesShown,
   /* pick the interrupted round back up when enough of its people are here: a function, or null */
   lost(g){const s=lostRound(g);return s&&Object.keys(matchSave(s)).length>=GAMES[g].min?()=>continueGame(g):null},watch(g){watchTut(g,true);return TUT.playing()},goLobby(g){setGame(g);toLobby(g);H.err="";setTag(GAMES[g].name+" · Room "+H.code);broadcast();saveHost();renderHost();Music.sync();setTimeout(()=>watchTut(g,true),900)}});
-if($("tripBtn"))$("tripBtn").onclick=()=>TOUR&&TOUR.showPick("free");
 PICK.init({FX,name:g=>GAMES[g]?GAMES[g].name:"",rating:g=>ratingWidget(g,false)});
 if(window.GN_HOME)GN_HOME.init({FX,free:pickHome,pick:m=>TOUR&&TOUR.showPick(m),save:()=>{if(H&&mode!=="player"){autoAt=0;autoSave();saveHost()}},
   /* nothing on this screen that a notice would get in the way of */

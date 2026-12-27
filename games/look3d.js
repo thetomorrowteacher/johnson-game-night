@@ -4,10 +4,10 @@
      L.paint(...)      a material for models with vertex colours and a "glow" number per vertex
      L.world(scene,o)  gives a scene its sky, sun, shadows, haze and reflections. Call w.follow(camera,time) before drawing it
      L.begin(w,h) … L.view(x,y,w,h) … L.end()   everything drawn in between is drawn bright and then finished: glow, colour, soft corners
-     L.quality(q)      {ms, bloom, post}: how much a screen can carry. L.step() goes down one step, L.level() says where it is
+     L.quality(q)      {ms, bloom, post}: how much a screen can carry. L.step() goes down one step, L.level() says where it is. With film on, ?fps=1 on the address shows it
    A game with flat, drawn people only needs two lines: const L=GN_LOOK3D(T,renderer,{flat:true}), and L.render(scene,cam[,{x,y,w,h}]) where it said renderer.render(scene,cam).
    film:F (the pieces from film3d.js) adds the film finish: L.film({cool, warm, k, shaft, sun:[across, up]}) for cool shadows, warm light, a little grain, and light that streams away from the sun.
-   flat leaves every colour below 0.8 exactly as it was drawn. Only what is brighter than 1 glows (material.color.multiplyScalar(2)). Not for see-through canvases. */
+   flat leaves every colour below 0.8 as it was drawn (a film finish shades it a little). Only what is brighter than 1 glows (material.color.multiplyScalar(2)). Not for see-through canvases. */
 window.GN_LOOK3D=(function(){
 "use strict";
 const NOISE=`
@@ -127,16 +127,19 @@ return function(T,R,o){
       c=clamp(c,0.,1.);${film?"if(uK>0.)c=clamp(grade(c,vU,cool,warm,uK,uT),0.,1.);":""}c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;gl_FragColor=vec4(c,1.);}`,{t:t0(),b:t0(),uB:{value:.5},uVig:{value:o.vignette==null?flat?.2:.34:o.vignette},uFlat:{value:flat?1:0},cool:{value:new T.Color("#3a6cff")},warm:{value:new T.Color("#ffb060")},uK:{value:0},uT:{value:0},uShaft:{value:0},uAt:{value:new T.Vector2(.5,.8)}});
   let main=null,mips=[],q={ms:4,shadow:2048,bloom:true,post:true},on=false,W=0,H=0;
   const free=()=>{if(main)main.dispose();mips.forEach(m=>m.dispose());main=null;mips=[]};
-  function begin(w,h){on=hdr&&q.post;if(!on){R.setRenderTarget(null);return}
+  function begin(w,h){count();on=hdr&&q.post;if(!on){R.setRenderTarget(null);return}
     if(!main||w!==W||h!==H||main.samples!==q.ms||!!mips.length!==q.bloom){free();W=w;H=h;main=new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,samples:q.ms,resolveDepthBuffer:false});main.scissorTest=true;if(q.bloom)for(let i=0,a=w,b=h;i<(phone?4:5);i++){a=Math.max(2,a>>1);b=Math.max(2,b>>1);mips.push(new T.WebGLRenderTarget(a,b,{type:T.HalfFloatType,depthBuffer:false}))}}}
   function view(x,y,w,h){if(on){main.viewport.set(x,y,w,h);main.scissor.set(x,y,w,h);R.setRenderTarget(main)}else{R.setViewport(x,y,w,h);R.setScissor(x,y,w,h);R.setScissorTest(true)}}
   function run(m,to){fs.material=m;R.setRenderTarget(to);R.render(fsS,fc)}
   function end(){if(!on)return;const cp=R.clippingPlanes;R.clippingPlanes=[];
     if(mips.length){mips.forEach((m,i)=>{const s=i?mips[i-1]:main;dn.uniforms.t.value=s.texture;dn.uniforms.px.value.set(1/s.width,1/s.height);dn.uniforms.uFirst.value=i?0:1;run(dn,m)});for(let i=mips.length-1;i>0;i--){const s=mips[i];upM.uniforms.t.value=s.texture;upM.uniforms.px.value.set(1/s.width,1/s.height);upM.uniforms.k.value=.85;run(upM,mips[i-1])}}
     fin.uniforms.t.value=main.texture;fin.uniforms.b.value=mips.length?mips[0].texture:null;fin.uniforms.uB.value=mips.length?.42:0;const pr=R.getPixelRatio();R.setRenderTarget(null);R.setViewport(0,0,W/pr,H/pr);R.setScissorTest(false);const ac=R.autoClear;R.autoClear=false;run(fin,null);R.autoClear=ac;R.clippingPlanes=cp}
+  /* ?fps=1 on the address: how many pictures a second this screen draws, and the step it is on */
+  let seen=0,from=0,meter=null;
+  function count(){if(!film||!/[?&]fps=1/.test(location.search))return;const n=performance.now();seen++;if(!from)from=n;if(n-from<1000)return;const at=R.domElement.parentNode;if(at){if(!meter){meter=document.createElement("div");meter.style.cssText="position:absolute;inset:auto auto 8px 8px;width:auto;height:auto;z-index:9;font:16px monospace;color:#fff;background:#000a;padding:4px 8px;pointer-events:none"}if(meter.parentNode!==at)at.append(meter);meter.textContent=Math.round(seen*1000/(n-from))+" fps, step "+(lv+1)+" of "+STEPS.length}seen=0;from=n}
   /* the short way in, for a game that draws one scene, or a few side by side: begin and end look after themselves */
   const STEPS=[{ms:4,bloom:true,post:true},{ms:2,bloom:true,post:true},{ms:0,bloom:true,post:true},{ms:0,bloom:false,post:false}],sz=new T.Vector2();let lv=0;
-  function render(sc,cam,rc){R.getDrawingBufferSize(sz);const w=sz.x,h=sz.y,ac=R.autoClear;if(!hdr||!q.post){R.setRenderTarget(null);if(rc){R.setViewport(rc.x,rc.y,rc.w,rc.h);R.setScissor(rc.x,rc.y,rc.w,rc.h);R.setScissorTest(true)}R.render(sc,cam);return}
+  function render(sc,cam,rc){R.getDrawingBufferSize(sz);const w=sz.x,h=sz.y,ac=R.autoClear;if(!hdr||!q.post){if(!rc||rc.first!==false)count();R.setRenderTarget(null);if(rc){R.setViewport(rc.x,rc.y,rc.w,rc.h);R.setScissor(rc.x,rc.y,rc.w,rc.h);R.setScissorTest(true)}R.render(sc,cam);return}
     const k=R.getPixelRatio();if(!rc||rc.first!==false)begin(w,h);if(rc){view(Math.round(rc.x*k),Math.round(rc.y*k),Math.round(rc.w*k),Math.round(rc.h*k))}else view(0,0,w,h);R.autoClear=true;R.render(sc,cam);R.autoClear=ac;if(!rc||rc.last!==false)end()}
   /* the film finish. Leave a part out and it stays as it was */
   function look(v){const u=fin.uniforms;if(v.cool)u.cool.value.set(v.cool);if(v.warm)u.warm.value.set(v.warm);if(v.k!=null)u.uK.value=v.k;if(v.t!=null)u.uT.value=v.t%7;if(v.shaft!=null)u.uShaft.value=v.shaft;if(v.sun)u.uAt.value.set(v.sun[0],v.sun[1])}

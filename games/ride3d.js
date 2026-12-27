@@ -142,7 +142,8 @@ function make(kind){
       const lt=tex(256,256,(g,w,h)=>{g.fillStyle="#ff6a10";g.fillRect(0,0,w,h);for(let i=0;i<70;i++){g.fillStyle=pick(["#ffb02a","#ff8a1a","#ffe27a","#c8300a","#8a1a08"],i);g.beginPath();g.ellipse(rnd(i+1)*w,rnd(i+2)*h,8+rnd(i+3)*30,5+rnd(i+4)*14,rnd(i)*3,0,7);g.fill()}});lt.wrapS=lt.wrapT=T.RepeatWrapping;lt.repeat.set(70,70);ground(new T.MeshBasicMaterial({map:lt}),low-6,mx,mz);roll.push(t=>{lt.offset.set(Math.sin(t*.1)*.2,t*.02)});
       const X=[],N=[],E=[],S=low-6;spots(420,13,5.5,90,(x,y,z,k)=>{const h=(y-S)+4+rnd(k+3)*26,w=3+rnd(k+4)*8;X.push([x,S+h/2,z,w,h,w,pick(["#5a2c2c","#6e3630","#4a2430","#84443a"],k),rnd(k)*3]);if(rnd(k+6)>.5)N.push([x,S+h*rnd(k+7)*.6,z,w*1.02,.6,w*1.02,"#ff8a2a",rnd(k)*3])});
       many(world,G("Cylinder",.45,.6,1,6),Lam("magma",{hard:1}),X);many(world,G("Cylinder",.52,.6,1,6),Bas(1.5),N);
-      each(40,(i,c)=>{const g=grp(world);g.position.set(...at(i));g.quaternion.copy(rot(i));for(let k=0;k<7;k++){const a=k/6*Math.PI;put(g,G("Icosahedron",1,0),k%2?"#3a1c1c":"#54281f",Math.cos(a)*6.4,Math.sin(a)*5.6-1.4,0,[a,k,0],2+rnd(c+k)*.8)}});E3.order="XYZ";
+      const hot=F&&["#6a3a30","#4a2624"].map(c=>F.skin(new T.MeshStandardMaterial({color:c}),"magma",{size:.6})),boulder=F?geos.hot||(geos.hot=F.lump(3,9,.45,1.05)):G("Icosahedron",1,0);
+      each(40,(i,c)=>{const g=grp(world);g.position.set(...at(i));g.quaternion.copy(rot(i));for(let k=0;k<7;k++){const a=k/6*Math.PI;put(g,boulder,hot?hot[k%2]:k%2?"#3a1c1c":"#54281f",Math.cos(a)*6.4,Math.sin(a)*5.6-1.4,0,[a,k,0],2+rnd(c+k)*.8)}});E3.order="XYZ";
       const pp=[];for(let i=0;i<500;i++){const p=off(rnd(i)*K.n,(rnd(i+3)-.5)*40,(rnd(i+5)-.3)*24);pp.push(...p)}const pg=new T.BufferGeometry();pg.setAttribute("position",new T.Float32BufferAttribute(pp,3));const em=new T.Points(pg,new T.PointsMaterial({color:"#ffb04a",size:.35,transparent:true,opacity:.9}));em.frustumCulled=false;world.add(em);roll.push(t=>{em.position.y=t*.8%6});
       const J=[];each(60,(i,c)=>{const p=off(i,(c%2?1:-1)*7,0),m=put(world,G("Cone",1,1,10),glow("#ffb02a"),p[0],0,p[2]);roll.push(t=>{const h=Math.max(.2,Math.sin(t*1.1+c*1.7))*9;m.scale.set(1.3,h,1.3);m.position.y=S+h/2})});
     },
@@ -257,7 +258,7 @@ function make(kind){
     ember(g){put(g,G("Icosahedron",.17,0),mat("#4a1c14"));put(g,G("Icosahedron",.17,0),shell("#ff8a2a"),0,0,0,null,1.2);eyes(g,.07,.05,.15,.05);const f=[0,1,2].map(i=>put(g,G("Cone",.07,.2,6),glow(["#ffcf3a","#ff8a2a","#ff5a1a"][i]),(i-1)*.08,.2,-.02));return t=>f.forEach((q,i)=>{q.scale.y=1+Math.sin(t*12+i*2)*.4})}
   };
   if(MORE)Object.assign(BUG,MORE.bugs({T,put,G,grp,glow,mat,shell,eyes,BLK,MAG,CY}));
-  const TL=new T.TextureLoader(),catT=TL.load(GN_EDITION.art("avatars/sahab/leap.webp"),t=>{t.colorSpace=T.SRGBColorSpace});
+  const TL=new T.TextureLoader(),catT=TL.load(window.GN_EDITION?GN_EDITION.art("avatars/sahab/leap.webp"):"avatars/sahab/leap.webp",t=>{t.colorSpace=T.SRGBColorSpace});
   const bubM=new T.MeshBasicMaterial({color:"#8fe8ff",transparent:true,opacity:.25,depthWrite:false,fog:false});
   const live={},UP={F:[0,0,1],L:[1,0,0],R:[-1,0,0],C:[0,-1,0],D:[0,1,0]};
   function body(q){

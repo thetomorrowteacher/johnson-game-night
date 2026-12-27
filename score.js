@@ -347,7 +347,7 @@ function bed(c){
 /* What the page asks for, and who may answer. The ship's own song ("home") makes way for a holiday's, and a story scene can hold a song of its own:
    until it lets go, whatever the page asks for waits underneath. stop() means silence for everybody. */
 let ask=null,held=null;
-const LOOK={newyear:"newyear",kwanzaa:"kwanzaa",mlk:"dignity",bhm:"dignity",birthday:"birthday",valentine:"love"};
+const LOOK={newyear:"newyear",kwanzaa:"kwanzaa",mlk:"dignity",bhm:"dignity",birthday:"birthday",valentine:"love",junkanoo:"copycat"};   /* Junkanoo has a groove already: Planet Polly's, with cowbells, goatskin drums and brass */
 function holiday(){const E=window.GN_EDITION,K=window.GN_KWANZAA;if(!E||!E.look)return null;const l=E.look();
   /* the candles are lit to their own song, also on the days New Year's has the ship */
   return l==="newyear"&&K&&K.busy&&K.busy()?"kwanzaa":LOOK[l]||null}

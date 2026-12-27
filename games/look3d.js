@@ -6,6 +6,7 @@
      L.begin(w,h) … L.view(x,y,w,h) … L.end()   everything drawn in between is drawn bright and then finished: glow, colour, soft corners
      L.quality(q)      {ms, bloom, post}: how much a screen can carry. L.step() goes down one step, L.level() says where it is
    A game with flat, drawn people only needs two lines: const L=GN_LOOK3D(T,renderer,{flat:true}), and L.render(scene,cam[,{x,y,w,h}]) where it said renderer.render(scene,cam).
+   film:F (the pieces from film3d.js) adds the film finish: L.film({cool, warm, k, shaft, sun:[across, up]}) for cool shadows, warm light, a little grain, and light that streams away from the sun.
    flat leaves every colour below 0.8 exactly as it was drawn. Only what is brighter than 1 glows (material.color.multiplyScalar(2)). Not for see-through canvases. */
 window.GN_LOOK3D=(function(){
 "use strict";
@@ -22,7 +23,7 @@ const HAZE=`
    gl_FragColor.rgb=mix(gl_FragColor.rgb,gc,max(gf,gl));}
 #endif`;
 return function(T,R,o){
-  o=o||{};const phone=!!o.phone,flat=!!o.flat,V3=(x,y,z)=>new T.Vector3(x||0,y||0,z||0);
+  o=o||{};const phone=!!o.phone,flat=!!o.flat,film=!!(o.film&&o.film.GRADE&&!phone),V3=(x,y,z)=>new T.Vector3(x||0,y||0,z||0);
   const U={uSun:{value:new T.Color("#fff")},uDir:{value:V3(0,1,0)},uRim:{value:new T.Color("#fff")},uTime:{value:0}};
   if(!flat)R.toneMapping=T.NeutralToneMapping;if(!flat)R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
   /* ---------- surfaces ---------- */
@@ -120,10 +121,10 @@ return function(T,R,o){
     dn=quad(`uniform sampler2D t;uniform vec2 px;uniform float uFirst;vec3 s(vec2 o){vec3 c=min(texture2D(t,vU+o*px).rgb,vec3(24.));if(uFirst>.5){float l=max(c.r,max(c.g,c.b));c*=smoothstep(1.1,2.3,l);c/=1.+l*.25;}return c;}
       void main(){gl_FragColor=vec4(s(vec2(0.))*.25+(s(vec2(-1.,-1.))+s(vec2(1.,-1.))+s(vec2(-1.,1.))+s(vec2(1.,1.)))*.1875,1.);}`,{t:t0(),px:px(),uFirst:{value:0}}),
     upM=quad(`uniform sampler2D t;uniform vec2 px;uniform float k;void main(){vec3 c=texture2D(t,vU).rgb*4.;for(int i=0;i<4;i++){float a=float(i)*1.5708;vec2 e=vec2(cos(a),sin(a));c+=texture2D(t,vU+e*px).rgb*2.+texture2D(t,vU+vec2(e.x-e.y,e.x+e.y)*px).rgb;}gl_FragColor=vec4(c/16.*k,1.);}`,{t:t0(),px:px(),k:{value:1}},true),
-    fin=quad(`uniform sampler2D t,b;uniform float uB,uVig,uFlat;
+    fin=quad(`uniform sampler2D t,b;uniform float uB,uVig,uFlat;${film?"uniform vec3 cool,warm;uniform float uK,uT,uShaft;uniform vec2 uAt;"+o.film.GRADE:""}
       vec3 neutral(vec3 c){float x=min(c.r,min(c.g,c.b)),o=x<.08?x-6.25*x*x:.04;c-=o;float p=max(c.r,max(c.g,c.b));if(p<.76)return c;float d=.24,n=1.-d*d/(p+d-.76);c*=n/p;float g=1.-1./(.15*(p-n)+1.);return mix(c,vec3(n),g);}
-      void main(){vec3 c=texture2D(t,vU).rgb;if(uB>0.)c+=texture2D(b,vU).rgb*uB;if(uFlat>.5){float p=max(c.r,max(c.g,c.b));if(p>.8){float n=1.-.04/(p-.6);c*=n/p;c=mix(vec3(n),c,1./(.12*(p-n)+1.));}}else{c=neutral(c*1.04);float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.1);c=mix(c,c*c*(3.-2.*c),.22);}vec2 q=vU-.5;c*=1.-uVig*smoothstep(.32,.95,dot(q,q)*2.1);
-      c=clamp(c,0.,1.);c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;gl_FragColor=vec4(c,1.);}`,{t:t0(),b:t0(),uB:{value:.5},uVig:{value:o.vignette==null?flat?.2:.34:o.vignette},uFlat:{value:flat?1:0}});
+      void main(){vec3 c=texture2D(t,vU).rgb;if(uB>0.)c+=texture2D(b,vU).rgb*uB;${film?`if(uShaft>0.&&uB>0.){vec2 p=vU,e=(uAt-vU)*.075;p+=e*fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.2)))*43758.5);vec3 a=vec3(0.);float w=1.;for(int i=0;i<11;i++){a+=texture2D(b,p).rgb*w;w*=.9;p+=e;}c+=min(a*.085,vec3(1.2))*uShaft;}`:""}if(uFlat>.5){float p=max(c.r,max(c.g,c.b));if(p>.8){float n=1.-.04/(p-.6);c*=n/p;c=mix(vec3(n),c,1./(.12*(p-n)+1.));}}else{c=neutral(c*1.04);float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.1);c=mix(c,c*c*(3.-2.*c),.22);}vec2 q=vU-.5;c*=1.-uVig*smoothstep(.32,.95,dot(q,q)*2.1);
+      c=clamp(c,0.,1.);${film?"if(uK>0.)c=clamp(grade(c,vU,cool,warm,uK,uT),0.,1.);":""}c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;gl_FragColor=vec4(c,1.);}`,{t:t0(),b:t0(),uB:{value:.5},uVig:{value:o.vignette==null?flat?.2:.34:o.vignette},uFlat:{value:flat?1:0},cool:{value:new T.Color("#3a6cff")},warm:{value:new T.Color("#ffb060")},uK:{value:0},uT:{value:0},uShaft:{value:0},uAt:{value:new T.Vector2(.5,.8)}});
   let main=null,mips=[],q={ms:4,shadow:2048,bloom:true,post:true},on=false,W=0,H=0;
   const free=()=>{if(main)main.dispose();mips.forEach(m=>m.dispose());main=null;mips=[]};
   function begin(w,h){on=hdr&&q.post;if(!on){R.setRenderTarget(null);return}
@@ -137,6 +138,8 @@ return function(T,R,o){
   const STEPS=[{ms:4,bloom:true,post:true},{ms:2,bloom:true,post:true},{ms:0,bloom:true,post:true},{ms:0,bloom:false,post:false}],sz=new T.Vector2();let lv=0;
   function render(sc,cam,rc){R.getDrawingBufferSize(sz);const w=sz.x,h=sz.y,ac=R.autoClear;if(!hdr||!q.post){R.setRenderTarget(null);if(rc){R.setViewport(rc.x,rc.y,rc.w,rc.h);R.setScissor(rc.x,rc.y,rc.w,rc.h);R.setScissorTest(true)}R.render(sc,cam);return}
     const k=R.getPixelRatio();if(!rc||rc.first!==false)begin(w,h);if(rc){view(Math.round(rc.x*k),Math.round(rc.y*k),Math.round(rc.w*k),Math.round(rc.h*k))}else view(0,0,w,h);R.autoClear=true;R.render(sc,cam);R.autoClear=ac;if(!rc||rc.last!==false)end()}
+  /* the film finish. Leave a part out and it stays as it was */
+  function look(v){const u=fin.uniforms;if(v.cool)u.cool.value.set(v.cool);if(v.warm)u.warm.value.set(v.warm);if(v.k!=null)u.uK.value=v.k;if(v.t!=null)u.uT.value=v.t%7;if(v.shaft!=null)u.uShaft.value=v.shaft;if(v.sun)u.uAt.value.set(v.sun[0],v.sun[1])}
   const step=()=>{lv=Math.min(STEPS.length-1,lv+1);q=Object.assign(q,STEPS[lv]);return lv};
-  return {render,step,level:()=>lv,ok:hdr,paint,ground,patch,bumps,world,begin,view,end,quality(n){q=Object.assign(q,n)},U,drop(){free();if(pm)pm.dispose();[dn,upM,fin].forEach(m=>m.dispose());fs.geometry.dispose()}}}
+  return {render,film:look,step,level:()=>lv,ok:hdr,paint,ground,patch,bumps,world,begin,view,end,quality(n){q=Object.assign(q,n)},U,drop(){free();if(pm)pm.dispose();[dn,upM,fin].forEach(m=>m.dispose());fs.geometry.dispose()}}}
 })();

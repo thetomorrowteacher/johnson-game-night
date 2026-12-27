@@ -2,6 +2,9 @@
      const F=GN_FILM3D(T,{phone});
      F.worn(p,k)       painted metal that has seen some races: panels, vents, chips, scratches. For models with vertex colours and a "glow" number per vertex. k: {size: metres per panel, wear: 0 to 1}
      F.stone(p,k)      rock with grit and cavities. Works on one rock or on thousands
+     F.skin(m,kind,o)  small detail on a material a game already has (Standard, Lambert or Basic): rock, ice, wall, brick, roof, wood, leaf, metal, cloth, sand, grass, gold, fur, paint, water, tower (lit windows), magma (glowing cracks), orb (a moon, with r: its radius).
+                       o: {size: 2 doubles the pattern, wear: 0 to 1, bump, relief: light on a Basic material}. It keeps the colours. F.fine.value=0 turns every skin off, for a slow screen
+     F.cloud(p,k)      soft-edged cloud, for F.lump(n,seed,rough,radius) shapes (also good for tree crowns and boulders)
      F.asteroid(n,seed) a real asteroid shape: lumpy, ridged, with craters. n: how fine (1 far away, 6 up close)
      F.rocks(list,o)   thousands of asteroids at once: [x, y, z, size or [x,y,z], turn, tint, lean]. Call .see(camera, far, share) before each picture: fine close by, simple far off, gone in the fog
      F.air(r,c,sun)    a planet's air: a thin bright skin on the side the sun is on. Give it the planet's radius
@@ -72,6 +75,65 @@ diffuseColor.rgb=mix(d,diffuseColor.rgb,fmLit);fmR=mix(.72+dirt*1.3+line*.6-chip
         let r=.74+n3(x*1.2+s,y*1.2,z*1.2)*.52+(1-Math.abs(n3(x*2.6+s,y*2.6+4,z*2.6)*2-1))*.17+(n3(x*6+s,y*6,z*6+2)-.5)*.13,c=.5+r*.42;
         pits.forEach(([a,b,d,w])=>{const q=Math.acos(Math.max(-1,Math.min(1,x*a+y*b+z*d)))/w;if(q<1.35){const h=q<1?(q*q-1)*.36*w+.06*w:.06*w*(1.35-q)/.35;r+=h;c+=h*1.6}});P.push(x*r*1.12,y*r*.86,z*r);C.push(c,c*.985,c*.965)}I.push(at[k])}
     g.dispose();const q=new T.BufferGeometry();q.setAttribute("position",new T.Float32BufferAttribute(P,3));q.setAttribute("color",new T.Float32BufferAttribute(C,3));q.setAttribute("glow",new T.Float32BufferAttribute(new Float32Array(P.length/3),1));q.setIndex(I);q.computeVertexNormals();return q}
+  /* ---------- skins: small detail for the ordinary materials every game already has ---------- */
+  const fine={value:1};
+  /* p: metres on this very thing. s: a number of its own. n: the way its side faces. q: flat metres on that side. far: 1 up close, 0 when a line would be thinner than a dot
+     d: the colour, to be changed. h: how high this spot stands, in metres */
+  const SKIN={
+    rock:"float a=fmF(p*.55+s),b=fmF(p*2.6+s*2.),l=sin((p.y+a*3.)*3.1);float c=smoothstep(.09,.0,abs(fmN(p*.8+s+7.)-.5))*far;d*=(.46+a*.92)*(.72+b*.6)*(1.+l*.07)*(1.-c*.35);h=a*.34+b*.13*far+l*.012-c*.05;",
+    ice:"float a=fmF(p*.5+s),b=fmN(p*2.2+s),c=smoothstep(.07,.0,abs(fmN(p*.7+s+3.)-.5));d*=.7+a*.62;d=mix(d,vec3(.86,.96,1.),c*.45*far+smoothstep(.55,.8,a)*.3);h=a*.2+b*.05*far-c*.03;",
+    wall:"float a=fmF(vec3(q*.35,s)),st=fmN(vec3(q.x*1.7,q.y*.13,s+3.)),g=fmF(vec3(q*3.1,s+5.));d*=.8+a*.36;d*=1.-.34*smoothstep(.48,.86,st)*fmU;d*=mix(1.,.86+g*.28,far);float pe=smoothstep(.64,.68,a*.6+g*.42)*fmU*far;d=mix(d,d*vec3(.7,.62,.56),pe);d*=mix(.52,1.,smoothstep(-.02,.26,fmL.y));h=g*.02*far-pe*.02;",
+    brick:"vec2 b=q/vec2(.62,.24);b.x+=.5*mod(floor(b.y),2.);vec2 c=floor(b),f=fract(b);float e=min(min(f.x,1.-f.x)*.62,min(f.y,1.-f.y)*.24),m=(1.-smoothstep(.012,.035,e))*far,id=fmH(vec3(c,s));float a=fmF(vec3(q*.3,s)),g=fmN(vec3(q*9.,s));d*=(.72+a*.42)*mix(1.,.8+id*.34+g*.12,far);d=mix(d,d*.5+vec3(.05),m*.8);d*=mix(.55,1.,smoothstep(-.02,.2,fmL.y));h=(1.-m)*.02+id*.006+g*.004;",
+    roof:"float r=p.y/.46,k=floor(r),fr=fract(r),x=q.x/.5+.5*mod(k,2.),id=fmH(vec3(floor(x),k,s));float a=fmF(p*.4+s),gap=(1.-smoothstep(.03,.09,min(fract(x),1.-fract(x))))*far;d*=(.74+a*.42)*mix(1.,.72+id*.42,far)*mix(1.,.62+.5*smoothstep(0.,.35,fr),far)*(1.-gap*.35);h=((1.-fr)*.05+id*.012-gap*.02)*far;",
+    wood:"vec3 w=p;if(fmZ.x>max(fmZ.y,fmZ.z))w=p.yxz;else if(fmZ.z>fmZ.y)w=p.xzy;float g=fmN(vec3(w.x*11.,w.y*.6,w.z*11.)+s),a=fmF(vec3(w.x*2.2,w.y*.25,w.z*2.2)+s),r=sin((w.x+w.z+a*.8)*17.);float gp=smoothstep(.07,.0,abs(fract((w.x+w.z)*.8+s)-.5))*far*step(1.2,fmZ.x+fmZ.z);d*=(.62+a*.7)*mix(1.,.84+g*.3+r*.05,far)*(1.-gp*.5);h=(g*.012+r*.004-gp*.02)*far;",
+    leaf:"float a=fmN(p*.7+s),b=fmN(p*2.3+s*2.),c=fmN(p*6.5+s);float t=a*.4+b*.38+c*.22*far;d*=mix(vec3(.36,.42,.4),vec3(1.34,1.3,1.02),smoothstep(.24,.72,t));d*=mix(.62,1.,smoothstep(-.8,.5,fmL.y));h=(b*.2+c*.09*far);",
+    metal:"vec2 b=q/1.35;vec2 c=floor(b),f=fract(b);float id=fmH(vec3(c,s)),e=min(min(f.x,1.-f.x),min(f.y,1.-f.y)),ln=(1.-smoothstep(.012,.035,e))*far,a=fmF(p*.8+s),rs=smoothstep(.55,.75,fmF(p*2.1+s*3.)),sc=smoothstep(.8,.95,fmN(vec3(q.x*1.4,q.y*22.,s)))*far,rv=smoothstep(.028,.016,length(abs(f-.5)-.43))*far;d*=(.76+a*.34)*mix(1.,.86+id*.24,far)*(1.-ln*.6);d=mix(d,d*vec3(.62,.44,.34),rs*.55*fmU);d+=(sc*.10+rv*.12)*(.3+d);h=-ln*.018+rv*.012+id*.004;",
+    cloth:"float a=fmN(vec3(q*.9,s)),b=sin((q.x*1.0+a*1.7)*5.);float w=(sin(q.x*70.)*sin(q.y*70.))*far*step(max(fwidth(q.x),fwidth(q.y)),.02);d*=.84+a*.2+b*.09+w*.05;h=b*.035+a*.05;",
+    sand:"float a=fmF(p*.045+s),b=fmF(p*.6+s),r=sin((p.x*.4+p.y*.9+p.z*.9+b*2.6)*4.4);d*=(.68+a*.5)*(.86+b*.26)*(1.+r*.05*far);h=(b*.16+r*.035)*far;",
+    grass:"float a=fmF(p*.03+s),b=fmF(p*.33+s),c=fmN(p*5.+s);d*=mix(vec3(.6,.72,.62),vec3(1.22,1.14,.84),smoothstep(.25,.75,a*.55+b*.45));d*=mix(1.,.76+c*.46,far);h=(b*.35+c*.10)*far;",
+    gold:"float a=fmF(p*1.2+s),b=fmN(p*6.+s);d*=.6+a*.9;d+=vec3(1.,.86,.5)*smoothstep(.72,.95,b)*.35*far;h=(a*.12+b*.03)*far;",
+    fur:"float a=fmN(p*1.4+s),b=fmN(p*vec3(9.,5.,9.)+s);d*=(.76+a*.3)*mix(1.,.8+b*.4,far);h=(a*.05+b*.03*far);",
+    paint:"float a=fmF(p*.6+s),b=fmN(p*7.+s);d*=(.84+a*.3)*mix(1.,.94+b*.12,far);h=(b*.004+a*.03)*far;",
+    water:"vec2 w=q*.16;float t=fmT;vec3 A=vec3(w*1.1+t*.10,t*.16),B=vec3(w*3.7-t*.14,t*.22);float a=fmF(A),b=fmF(B);d*=.62+a*.72;h=(a*1.6+b*.42*far)*fmU;",
+    tower:"vec2 b=q/vec2(1.5,2.1),c=floor(b),f=fract(b);float id=fmH(vec3(c,s)),row=fmH(vec3(c.y,s,3.)),a=fmF(p*.12+s),w=step(.2,f.x)*step(f.x,.8)*step(.22,f.y)*step(f.y,.74)*step(n.y,.5),on=step(.62,id*.75+row*.35);vec3 lamp=mix(vec3(1.,.72,.36),vec3(.45,.8,1.),step(.86,fmH(vec3(c,s+9.))));d*=.7+a*.6;d*=mix(1.,.62,(1.-step(.06,f.y))*far);float vis=mix(.2,1.,far);d=mix(d,d*.35,w*far);fmW=lamp*on*mix(.13,w,far)*(.35+.9*fmH(vec3(c,s+4.)))*fmU;h=-w*.05*far;",
+    magma:"float a=fmF(p*.55+s),b=fmF(p*2.6+s*2.),v=abs(fmN(p*.62+s+7.)-.5)+abs(fmN(p*1.9+s)-.5)*.35;d*=(.5+a*.95)*(.72+b*.6);float c=smoothstep(.11,.0,v)*smoothstep(.35,.62,fmN(p*.11+s+fmT*.05));fmW=vec3(1.7,.42,.06)*c*c*fmU;h=a*.34+b*.13*far-c*.08;",
+    orb:"vec3 o=normalize(vec3(fmL.xy*2.1,.6));float a=fmF(o*2.2+s+4.),c=smoothstep(.5,.62,fmN(o*3.4+s)),r=length(fmL.xy);d*=(.72+a*.5)*(1.-c*.2)*mix(1.,.5,smoothstep(.5,1.02,dot(fmL.xy,vec2(.6,-.7))*.5+r*.5));"
+  };
+  /* rough: how dull each one is, bump: how much light it catches */
+  const DULL={ice:.28,metal:.42,gold:.34,water:.16,wood:.78,paint:.5,roof:.8};
+  function skin(m,kind,k){
+    k=Object.assign({size:1,wear:1,bump:1,relief:.8,seed:true},k);const f=n=>Number(n).toFixed(3),basic=!!m.isMeshBasicMaterial;if(m.isMeshStandardMaterial&&!k.keep)m.roughness=DULL[kind]||.92;
+    const old=m.onBeforeCompile;m.onBeforeCompile=(sh,r)=>{if(k.over)old.call(m,sh,r);sh.uniforms.fmFine=fine;sh.uniforms.fmT=time;
+      sh.vertexShader="varying vec3 fmP,fmV,fmL,fmZ,fmE;varying float fmI;\n"+sh.vertexShader.replace("#include <project_vertex>",`#include <project_vertex>
+{mat4 a=modelMatrix;fmI=0.;
+#ifdef USE_INSTANCING
+a=modelMatrix*instanceMatrix;fmI=${k.seed?"fract(dot(floor(instanceMatrix[3].xyz*4.),vec3(.0371,.0713,.0527)))*40.":"0."};
+#endif
+fmZ=vec3(length(a[0].xyz),length(a[1].xyz),length(a[2].xyz));fmP=position*fmZ/${f(k.size)};fmV=normal;fmL=position/${f(k.r||1)};fmE=mvPosition.xyz;}`);
+      const body=`if(fmFine>.5){float s=fmI,h=0.;vec3 p=fmP,n=abs(fmV),d=diffuseColor.rgb;vec2 q=n.y>max(n.x,n.z)?p.xz:n.x>n.z?p.zy:p.xy;vec2 fw=fwidth(q);float far=clamp(1.25-max(fw.x,fw.y)*${kind==="water"||kind==="sand"||kind==="grass"?"1.2":"5."},0.,1.);
+{${SKIN[kind]}}
+diffuseColor.rgb=d;fmB=h*${f(k.size*k.bump)};}
+`;
+      const fake=basic&&k.relief?`if(fmFine>.5){vec3 sx=dFdx(fmE),sy=dFdy(fmE),n=normalize(cross(sx,sy));vec3 r1=cross(sy,n),r2=cross(n,sx);float dt=dot(sx,r1);vec3 gr=sign(dt)*(dFdx(fmB)*r1+dFdy(fmB)*r2),b=normalize(abs(dt)*n-gr);
+${kind==="water"?"float fr=pow(1.-max(0.,dot(b,normalize(-fmE))),3.);diffuseColor.rgb=mix(diffuseColor.rgb*.72,mix(diffuseColor.rgb,vec3(1.),.42),clamp(fr*.9,0.,.85));diffuseColor.rgb+=vec3(1.,.96,.86)*pow(max(0.,dot(b,normalize(vec3(-.25,.62,.74)))),60.)*.9;":`diffuseColor.rgb*=clamp(1.+${f(k.relief)}*(dot(b,vec3(-.42,.66,.62))-dot(n,vec3(-.42,.66,.62))),.35,1.6);`}}
+`:"";
+      sh.fragmentShader="varying vec3 fmP,fmV,fmL,fmZ,fmE;varying float fmI;uniform float fmFine,fmT;const float fmU="+f(k.wear)+";float fmB=0.;vec3 fmW=vec3(0.);\n"+NOISE+sh.fragmentShader.replace("#include <color_fragment>","#include <color_fragment>\n"+body+fake).replace("#include <normal_fragment_maps>","#include <normal_fragment_maps>\nif(fmFine>.5)"+BUMP).replace("#include <emissivemap_fragment>","#include <emissivemap_fragment>\ntotalEmissiveRadiance+=fmW;")};
+    m.customProgramCacheKey=()=>"skin"+kind+JSON.stringify(k)+basic;m.userData.skin=kind;return m}
+  /* cloud, not a white stone: soft at the edge, bright on top, gray under */
+  function cloud(p,k){k=Object.assign({soft:.62},k);const m=new T.MeshLambertMaterial(Object.assign({transparent:true,depthWrite:false},p));
+    m.onBeforeCompile=sh=>{sh.uniforms.fmT=time;sh.vertexShader="varying vec3 fmP;varying float fmY;\n"+sh.vertexShader.replace("#include <project_vertex>",`#include <project_vertex>
+fmY=position.y;fmP=position*1.7;
+#ifdef USE_INSTANCING
+fmP+=fract(instanceMatrix[3].xyz*.137)*11.;
+#endif`);
+      sh.fragmentShader="varying vec3 fmP;varying float fmY;uniform float fmT;\n"+NOISE+sh.fragmentShader.replace("#include <normal_fragment_maps>",`#include <normal_fragment_maps>
+float fmC=fmF(fmP*1.6+fmT*.03),fmA=fmF(fmP*.8+3.);{float e=max(0.,dot(normalize(vViewPosition),normal));diffuseColor.a*=smoothstep(.10,${k.soft.toFixed(2)},e*(.55+fmC*.95));diffuseColor.rgb*=.8+fmC*.42;}`)
+        .replace("#include <opaque_fragment>","outgoingLight*=mix(.62,1.12,smoothstep(-.7,.6,fmY+fmA*.5-.25));\n#include <opaque_fragment>")};
+    m.customProgramCacheKey=()=>"cloud"+k.soft;m.userData.skin="cloud";return m}
+  /* a rounded, uneven lump: a tree's crown, a cloud, a boulder worn smooth. rough 0 to 1 */
+  function lump(n,seed,rough,r){seed=seed||0;const g=new T.IcosahedronGeometry(1,n),p=g.attributes.position,at={},P=[],I=[],s=seed*3.7;rough=rough==null?.5:rough;
+    for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=Math.round(x*1e4)+","+Math.round(y*1e4)+","+Math.round(z*1e4);if(at[k]==null){at[k]=P.length/3;const q=(r||1)*(1+((n3(x*1.5+s,y*1.5,z*1.5)-.5)*.7+(n3(x*3.6+s,y*3.6+4,z*3.6)-.5)*.42)*rough);P.push(x*q,y*q,z*q)}I.push(at[k])}
+    g.dispose();const q=new T.BufferGeometry();q.setAttribute("position",new T.Float32BufferAttribute(P,3));q.setIndex(I);q.computeVertexNormals();return q}
   let shapes=null;const SHAPE=()=>shapes||(shapes=[0,1,2].map(i=>[phone?2:5,phone?1:3,phone?0:1].map(n=>asteroid(n,i*17+3))));
   /* rocks in squares of space. Each square holds one list of places and three finenesses to draw it in */
   function rocks(list,k){
@@ -96,6 +158,6 @@ diffuseColor.rgb=mix(d,diffuseColor.rgb,fmLit);fmR=mix(.72+dirt*1.3+line*.6-chip
     return {at(p,dir,far){const c=s.camera;if(c.right!==far){c.left=c.bottom=-far;c.right=c.top=far;c.near=1;c.far=420;c.updateProjectionMatrix()}
       /* move in whole dots of the shadow picture, so edges don't crawl */
       A.copy(dir).normalize();R.lookAt(A,O.set(0,0,0),U);I.copy(R).invert();const d=far*2/size,q=p.clone().applyMatrix4(I);q.x=Math.round(q.x/d)*d;q.y=Math.round(q.y/d)*d;q.applyMatrix4(R);sun.target.position.copy(q);sun.position.copy(q).addScaledVector(A,200);sun.target.updateMatrixWorld();sun.updateMatrixWorld()}}}
-  return {worn,stone,asteroid,rocks,air,plasma,flame,shade,time,NOISE,NEBULA,GRADE,dispose(){if(shapes)shapes.flat().forEach(g=>g.dispose());shapes=null}};
+  return {worn,stone,skin,fine,cloud,lump,asteroid,rocks,air,plasma,flame,shade,time,NOISE,NEBULA,GRADE,dispose(){if(shapes)shapes.flat().forEach(g=>g.dispose());shapes=null}};
 };
 })();

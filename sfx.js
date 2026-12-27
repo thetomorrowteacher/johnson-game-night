@@ -45,6 +45,7 @@
     sort:{transition:[["transition-air",0,.4]],intro:[["ship-pass-by",.2,.35],["glitch-static",1.6,.3]],danger:[["powerdown",0,.35]],gotaway:[["glitch-warble",.3,.35]],lose:[["powerdown",0,.45]]},
     lawn:{intro:[["glitch-static",.2,.25]],transition:[["transition-air",0,.35]],danger:[["crowd-gasp",0,.35]],reward:[["tada",0,.25]],win:[["party-cheer",.4,.5],["win-firework",.6,.4]],lose:[["powerdown",0,.4]]},
     court:{intro:[["drum-roll",.4,.35,2.4,3]],transition:[["ship-door",0,.35]],danger:[["crowd-gasp",0,.4]],caught:[["drum-roll",0,.45,3.4,4.07],["crowd-gasp",HIT+.1,.45]]},
+    bingo:{intro:[["crowd-ovation",.4,.3]],transition:[["transition-magic",0,.3]],win:[["crowd-victory",.3,.5],["win-firework",.6,.4]]},
     rent:{intro:[["ship-pass-by",.2,.3]],transition:[["transition-fast",0,.3]],danger:[["crowd-ohhh",0,.35]],reward:[["tada",0,.28]],win:[["party-cheer",.4,.5],["win-firework",.6,.4]],lose:[["sad-trombone",.4,.35]]},
     heist:{intro:[["glitch-warble",.3,.35]],transition:[["transition-air",0,.35]],danger:[["critical-alarm",0,.18,1.6]],reward:[["dragon-treasure",0,.25]]},
     rush:{intro:[["crowd-ovation",.4,.3]],transition:[["transition-fast",0,.3]],danger:[["crowd-ohhh",0,.35]],win:[["crowd-victory",.3,.5],["win-firework",.6,.4]]},

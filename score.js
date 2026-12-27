@@ -43,6 +43,7 @@ const FILES={
   newyear:{main:35.206,intro:3},
   dignity:{main:40.558},
   birthday:{main:36.226,intro:3,win:.01},
+  bingo:{main:36.226,intro:3,win:.01},   /* plays the birthday song until it has its own, see SAME */
   love:{main:43.31},
   story:{main:52.004,sting:3,win:.01},
   static:{main:47.216,sting:3},
@@ -88,6 +89,7 @@ const BEAT={
   newyear:{main:0.55009},
   dignity:{main:1.26744},
   birthday:{main:0.56603},
+  bingo:{main:0.56603},
   love:{main:0.90229},
   story:{main:0.65005},
   static:{main:0.98367},
@@ -164,6 +166,8 @@ const SUITES={
     k:"x...x...x...x...",s:"....x.......x...",h:"..x...x...x...x.",x:["tick8","x...x...x...x..."]},
   dignity:{bpm:94.7,root:44,scale:MAJOR,prog:[0,3,4,0],motif:[[0,0,4],[4,2,4],[8,4,8]],lead:"brass",chord:"strings",bass:"upright",swing:0,air:"hum",spark:"chime",
     k:"x.......x.......",s:"............x...",h:"................",x:["tom","x..............."]},
+  bingo:{bpm:106,root:46,scale:MAJOR,prog:[0,5,3,4],motif:[[0,0,1],[2,2,1],[4,4,2],[8,7,2],[11,4,1],[12,5,4]],lead:"brass",chord:"stab",bass:"upright",swing:.14,air:"crowd",spark:"chime",
+    k:"x.....x.x...x...",s:"....x.......x...",h:"x.x.x.xxx.x.x.x.",x:["cow","..x...x...x...x."]},
   birthday:{bpm:106,root:46,scale:MAJOR,prog:[0,3,4,0],motif:[[0,0,2],[3,2,1],[4,4,2],[8,5,2],[10,4,2],[12,7,4]],lead:"brass",chord:"stab",bass:"upright",swing:.06,air:"hum",spark:"chime",
     k:"x..x....x..x....",s:"....x.......x...",h:"x.x.x.x.x.x.x.x.",x:["cow","x..x..x...x.x..."]},
   love:{bpm:66.5,root:46,scale:MAJOR,prog:[0,5,3,4],motif:[[0,4,4],[4,2,4],[8,1,4],[12,2,4]],lead:"vibes",chord:"keys",bass:"upright",swing:.08,air:"hum",spark:"chime",
@@ -330,7 +334,7 @@ function lap(b,end){const sr=b.sampleRate,L=Math.round(end*sr),n=Math.min(Math.r
 /* files that were replaced get a new number here */
 const V={sort:3,court:3,heist:3,chairs:3,ride:3};
 /* A game without a song of its own borrows one: Square Up has the song of the loud story bosses, and Same Page has the Chair's, the one that grows with every round */
-const SAME={brawl:"loud",page:"showdown"};
+const SAME={bingo:"birthday",brawl:"loud",page:"showdown"};
 function load(id,name){const k=id+"-"+name;if(!bufs[k]){const e=bufs[k]={b:null};e.p=fetch("music/games/"+(SAME[id]||id)+"-"+name+".mp3?v="+(V[id]||2)).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>C.decodeAudioData(b)).then(b=>{if(BED.includes(name))lap(b,FILES[id][name]);return e.b=b}).catch(()=>null)}return bufs[k].p}
 /* fetch a game's other recordings one by one while people are joining, and let go of the last game's */
 async function stock(id){Object.keys(bufs).forEach(k=>{if(!["story",id,ask&&real(ask[0]),held&&held[0]].includes(k.split("-")[0]))delete bufs[k]});for(const n of Object.keys(FILES[id]||{})){if(!cur||cur.id!==id)return;await load(id,n)}}

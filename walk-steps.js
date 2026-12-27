@@ -158,6 +158,11 @@ rush:[
   {t:"Hold the long ones",s:"A long note has a tail. Keep your thumb down until the tail is gone.",press:"Blow",ok:"Beautiful."},
   {t:"Call and answer",s:"When it says Listen, wait one bar. Then give it right back. You heard: high, high, low.",seq:{rows:[["big",["Low","High"]]],go:["High","High","Low"]},ok:"Right back at them.",no:"High, high, low."}
 ],
+bingo:[
+  {t:"Find it on your card, and tap it",s:"The TV just called B 7. This is your B column. Got it?",seq:{rows:[["tile",[["4","B"],["7","B"],["12","B"]]]],go:["7"]},ok:"That's a mark. If you miss one, it still counts later.",no:"Look for the 7."},
+  {t:"Fill the shape, then holler",s:"The TV shows the shape everybody needs. You had one square to go, and they just called it.",seq:{rows:[["tile",[["61","O"]]],["big",["HOLLER!"]]],go:["61","HOLLER!"]},ok:"The whole hall heard that.",no:"Tap the 61 first, then holler."},
+  {t:"Pour the gravy",s:"Tap while the ball is still up and you get a bite on your plate. Two bites buys gravy.",seq:{rows:[["big",["Gravy"]],["pick",["Unc, 1 to go","Coral, 4 to go"]]],go:["Gravy",["Unc, 1 to go","Coral, 4 to go"]]},ok:"They have to wipe it off before they can see. Rude. Beautiful.",no:"Press Gravy, then pick who gets it."}
+],
 rent:[
   {t:"Roll, then buy the street",s:"Your phone is your wallet. The board is on the TV. Land on an open street and you can buy it.",seq:{rows:[["big",["🎲 Roll"]],["big",["Buy it for $140"]]],go:["🎲 Roll","Buy it for $140"]},ok:"That's yours. Anybody who lands there pays you.",no:"Roll first, then buy."},
   {t:"Get two that match",s:"Two streets with the same shape double your rent, and then you can build. Which one goes with your ▲?",seq:{rows:[["pick",["● Fish Fry Row","▲ Peach Court","★ Station Square"]]],go:["▲ Peach Court"]},ok:"Double rent!",no:"Look for the same shape: ▲."},

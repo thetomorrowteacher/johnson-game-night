@@ -53,7 +53,7 @@ Twenty more were made on December 24, 2026 and cut the same way. Two takes of ea
 | Kwanzaa | The ship during Kwanzaa | `kwanzaa-main` |
 | New Year's | The ship on New Year's | `newyear-*` |
 | Dignity | The ship on MLK Day and in Black History Month | `dignity-main` |
-| Birthday | The ship on a birthday | `birthday-*` |
+| Birthday | The ship on a birthday. Holler! borrows it until it has its own song (`SAME` in score.js) | `birthday-*` |
 | Love | The ship on Valentine's and the anniversary | `love-main` |
 | Ride Out | Ride Out | `ride-*` |
 

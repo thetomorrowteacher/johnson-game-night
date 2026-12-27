@@ -95,6 +95,13 @@ uno:()=>{const P=20,b=(x,y,w,h,c)=>`<rect x="${x*P}" y="${y*P}" width="${w*P}" h
   ${R(20,x=>R(Math.floor([5,4,3,2,1,1,0,0,1,0,0,0,1,0,1,2,2,3,4,5][x]),y=>brick(x*4,38-y*3,C[Math.floor(rnd(x*7+y,8)*4)])))}
   ${[[22,8,0,3.2],[34,4,1,4.1],[50,12,2,3.6],[64,2,3,4.6],[12,14,1,5]].map(([x,y,c,d],i)=>`<g class="w-drop" style="animation-duration:${d}s;animation-delay:-${i*.9}s">${brick(x,y,C[c])}</g>`).join("")}
   ${b(0,41,80,4,"#1a0838")}${b(0,41,80,.5,"#35f0ff")}<g font-family="'Press Start 2P',monospace" font-size="26" fill="#fff"><text x="60" y="60">1UP</text><text x="60" y="96" fill="#ffc62e">012450</text><text x="1540" y="60" text-anchor="end">LEVEL 7</text></g><g opacity=".18">${R(45,i=>`<rect y="${i*20}" width="1600" height="6" fill="#000"/>`)}</g>`)},
+/* Holler!: the bingo hall on Saturn's rings, bulbs around the stage and the ball cage in the middle */
+bingo:()=>svg(lg("a","#1c1548","#0a0720")+rg("glow","#ffcf6a",.55),
+  `${back}<ellipse cx="1080" cy="230" rx="210" ry="205" fill="#e9c793"/><ellipse cx="1080" cy="240" rx="470" ry="70" fill="none" stroke="#c9a36a" stroke-width="26" transform="rotate(-18 1080 240)"/>
+  <path d="M470 760V470Q800 190 1130 470V760Z" fill="#7d1614" stroke="#f7c948" stroke-width="22"/><circle cx="800" cy="520" r="260" fill="url(#glow)"/>
+  <circle cx="800" cy="530" r="110" fill="none" stroke="#f7c948" stroke-width="10"/><path d="M700 530H900M800 420V640M730 640H870V690H730Z" stroke="#f7c948" stroke-width="8" fill="#a8741c"/>
+  ${R(16,i=>`<circle cx="${740+(i%5)*30}" cy="${545+Math.floor(i/5)*26}" r="15" fill="${["#2f6fe4","#e0352b","#8a4fd6","#0f8f5c","#e07a10"][i%5]}"/>`)}
+  <path d="M0 760H1600V900H0Z" fill="#4a2a1a"/>${R(18,i=>`<circle class="w-blip" cx="${40+i*90}" cy="${60+Math.abs(i%6-3)*16}" r="13" fill="#ffe39a"/>`)}`),
 /* Rent's Due: a town that goes in a circle, seen from the front porch at supper time */
 rent:()=>{const H=[["#a8431f",190],["#12a594",250],["#d98a2b",170],["#3b6fe0",300],["#b8467e",210],["#7a4a9a",260],["#c3301c",180],["#2f8a5a",280],["#c9772a",200]];
   return svg(lg("a","#16405a","#ffc98a",1,"#e8785a")+rg("sun","#fff1b0",.95)+rg("glow","#ffcf6a",.7),

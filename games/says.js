@@ -224,7 +224,7 @@ function renderHost(main,side){
     }else{
       const L=x.last,t=teamOf(x,x.up);
       row.append(el("div",{class:"sy-duel wide "+TEAMS[t].cls},Q.shot(x.up,L?L.i>=0?"win":"lose":"think","close",nm(x.up)),bubble(L?L.t?"“"+L.t+"”":"…":"Typing…",L?"":" wait")),
-        el("div",{class:"sy-mid"},x.st==="type"?timer(x):null,el("p",{class:"so-note"+(x.note?x.note.ok?" ok":" no":""),text:x.note?x.note.t:ph==="steal"?"One answer to steal "+x.pot*mult(x)+" points. Everybody on "+TEAMS[t].name+", send "+nm(x.cap)+" your idea.":"Helping out loud is allowed."})),
+        el("div",{class:"sy-mid"},x.st==="type"?timer(x):null,el("p",{class:"so-note"+(x.note?x.note.ok?" ok":" no":""),text:x.note?x.note.t:ph==="steal"?"One answer steals "+x.pot*mult(x)+" points."+(x.teams[t].length>1?" Team, send "+nm(x.cap)+" your ideas!":""):"Helping out loud is allowed."})),
         strikes(ph==="steal"?3:x.miss));
     }
     main.append(row);

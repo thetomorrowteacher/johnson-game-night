@@ -10,7 +10,7 @@
 .sy-row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.sy-row>.gk-shot{flex:0 1 180px}
 .sy-duel{display:grid;grid-template-columns:minmax(90px,150px) minmax(0,1fr);gap:12px;align-items:center;flex:1 1 260px;min-width:0;padding:8px;border-radius:18px;color:#fff}
 .sy-duel.wide{flex:2 1 340px}.sy-duel.won{box-shadow:0 0 0 5px var(--sky)}
-.sy-said{margin:0;background:#fff;color:var(--ink);border-radius:14px;padding:.45em .6em;font-weight:800;font-size:clamp(1.05rem,1.7vw,2rem);line-height:1.15;overflow-wrap:anywhere}.sy-said.wait{background:rgba(255,255,255,.2);color:#fff}
+.sy-said{margin:0;background:#fff;color:var(--ink);border-radius:14px;padding:.45em .6em;font-weight:800;font-size:clamp(1.05rem,1.7vw,2rem);line-height:1.15;overflow-wrap:break-word}.sy-said.wait{background:rgba(255,255,255,.2);color:#fff}
 .sy-mid{flex:1 1 220px;display:grid;gap:6px;justify-items:center;text-align:center;min-width:0}.sy-mid .so-note{color:#fff;margin:0;font-weight:800;font-size:clamp(1rem,1.5vw,1.7rem);line-height:1.2}
 .sy-mid .timer{color:var(--on-bg)}.sy-mid .timer.hurry{color:#ffb09c}
 .sy-pot{margin:0;font-family:var(--display);font-size:clamp(1.8rem,4vw,4.4rem);line-height:1}
@@ -31,3 +31,17 @@
 @media (min-width:860px){body.tv[data-game=says] .wrap{max-width:1720px;padding-inline:28px}.tv #vHost .tv-grid:has(.sy-board,.sy-tally,.sy-row){grid-template-columns:minmax(0,1.9fr) minmax(260px,.7fr)}}
 @media (prefers-reduced-motion:no-preference){.sy-slot.new{animation:syFlip .45s ease-out}.sy-said:not(.wait){animation:syPop .25s ease-out}.sy-said.wait{animation:syWait 1.4s ease-in-out infinite alternate}}
 @keyframes syFlip{from{transform:rotateX(90deg)}to{transform:none}}@keyframes syPop{from{transform:scale(.85)}}@keyframes syWait{to{opacity:.6}}
+/* the TV: the board fills the stage, and nothing that has to be read lies straight on the painted floor */
+@media (min-width:860px){
+.tv .sy-q{font-size:clamp(2rem,min(3.4vw,5.6vh),4.8rem)}
+.tv .sy-board{grid-template-rows:repeat(var(--rows),minmax(clamp(44px,7.6vh,120px),auto))}
+.tv .sy-slot span{font-size:clamp(1.1rem,min(2.3vw,4.2vh),2.9rem)}.tv .sy-slot b{font-size:clamp(1.2rem,min(2.7vw,4.9vh),3.3rem)}
+.tv #hostMain>.eyebrow:has(+.sy-q){font-size:clamp(.8rem,1.1vw,1.3rem);color:var(--sky)}
+.tv .sy-duel{grid-template-columns:min(18vh,150px) minmax(0,1fr)}.tv .sy-duel:not(.wide){grid-template-columns:min(13vh,120px) minmax(0,1fr)}
+.tv .sy-duel:not(.wide) .sy-said{font-size:clamp(1rem,1.35vw,1.8rem);text-wrap:balance}
+.tv .sy-mid .timer{font-size:clamp(1.8rem,min(4.6vw,6.4vh),5rem);line-height:1}.tv .sy-pot{font-size:clamp(1.8rem,min(4vw,6.4vh),4.4rem)}.tv .sy-mid .so-note{font-size:clamp(1rem,min(1.5vw,2.5vh),1.7rem)}
+.tv .sy-mid.wide{grid-auto-flow:column;justify-content:center;align-items:baseline;gap:20px;flex-basis:100%}
+.tv .sy-mid,.tv .sy-tally+.verdict{background:rgba(20,8,4,.78);border-radius:18px;padding:10px 16px}
+.tv .sy-tally{background:rgba(20,8,4,.78);border-radius:22px;padding:14px 14px 14px 20px}
+.tv .sy-tally+.verdict{justify-self:start;min-width:2.6em;text-align:center;color:var(--sky);font-size:clamp(2.2rem,4.4vw,5rem)}
+}

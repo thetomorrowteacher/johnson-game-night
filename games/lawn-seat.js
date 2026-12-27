@@ -55,7 +55,7 @@ function seat(o){
   function flush(now){const t=performance.now();if(!now&&t-sentAt<95)return;const m={p:[Math.round(me.x*100),Math.round(me.z*100),Math.round(me.yaw*10)]};if(evs.length)m.e=evs.slice(0,8);const j=JSON.stringify(m);if(j===sentS&&t-sentAt<900)return;sentS=j;sentAt=t;o.post(m)}
   /* ---------- tray ---------- */
   const cards={};
-  function deal(){tray.textContent="";hand_.forEach(k=>{const b=btn("lw-card"),i=mk("img");i.src=A.src(k);i.alt="";b.append(i,mk("b","",PLANTS[k].cost));b.setAttribute("aria-label",PLANTS[k].n+", "+PLANTS[k].cost+" juice. "+PLANTS[k].say);b.onclick=()=>choose(pick===k?null:k);tray.append(b);cards[k]=b})}
+  function deal(){tray.textContent="";hand_.forEach(k=>{const b=btn("lw-card"),i=mk("img");A.show(i,()=>A.src(k));i.alt="";b.append(i,mk("b","",PLANTS[k].cost));b.setAttribute("aria-label",PLANTS[k].n+", "+PLANTS[k].cost+" juice. "+PLANTS[k].say);b.onclick=()=>choose(pick===k?null:k);tray.append(b);cards[k]=b})}
   function choose(k){pick=k;fx("tap");hand_.forEach(q=>{cards[q].classList.toggle("on",q===k);cards[q].setAttribute("aria-pressed",q===k)});if(k)tip(PLANTS[k].n+". "+PLANTS[k].say+(mine&&mine[0]<PLANTS[k].cost?". Needs "+(PLANTS[k].cost-mine[0])+" more juice":". Tap a square"),3200)}
   /* ---------- doing things ---------- */
   function tapCell(key){

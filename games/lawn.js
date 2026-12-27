@@ -112,13 +112,13 @@ function hud(x){
     feed(t){const p=mk("p","",t);fd.prepend(p);while(fd.children.length>3)fd.lastChild.remove();setTimeout(()=>p.remove(),4200)},
     right(p,v){const l=looks(p),e=mk("p","ok",K.nameOf(p)+" +"+v);e.style.setProperty("--c",l.color);fd.prepend(e);while(fd.children.length>3)fd.lastChild.remove();setTimeout(()=>e.remove(),2200)},
     hurt(){red.classList.remove("go");void red.offsetWidth;red.classList.add("go")},
-    card(k){cd.textContent="";const i=mk("img"),d=mk("div");i.src=A.face(k,3);i.alt="";d.append(mk("b","",FOES[k].n),mk("span","",FOES[k].say));cd.append(i,d);cd.hidden=false;clearTimeout(ct);ct=setTimeout(()=>{cd.hidden=true},4200)},
+    card(k){cd.textContent="";const i=mk("img"),d=mk("div");A.show(i,()=>A.face(k,3));i.alt="";d.append(mk("b","",FOES[k].n),mk("span","",FOES[k].say));cd.append(i,d);cd.hidden=false;clearTimeout(ct);ct=setTimeout(()=>{cd.hidden=true},4200)},
     paint(){if(!S)return;const d=S.d,t=lightsT(d.lives,x.most);if(li.textContent!==t){li.textContent=t;li.setAttribute("aria-label",d.lives+" of "+x.most+" porch lights on")}const b=d.foes.find(f=>f.k==="yawn"&&f.hp>0),n=S.st.waves.length;
       wv.textContent=b?"The Big Yawn":d.phase==="prep"?"They're coming in "+Math.ceil(d.left):d.phase==="rest"?"Wave "+(d.wave+1)+" in "+Math.ceil(d.left):"Wave "+(d.wave+1)+" of "+n;bar.classList.toggle("boss",!!b);fill.style.width=(b?b.hp/b.m*100:(d.wave+(d.phase==="wave"?1-Math.min(1,(d.queue.length+d.foes.length)/12):0))/n*100)+"%";
       const c=d.call;cl.hidden=!c;if(c){cd.hidden=true;const q=x.call;cl.textContent="";cl.append(mk("small","","Wake-up Call · "+Math.max(0,Math.ceil(c.left))),mk("b","",q&&q.p?q.p:"Everybody holler!"),mk("span","",Object.keys(c.in).length+" of "+S.voters().length+" answered"))}}};
 }
 const loadView=()=>{if(!window.GN_LAWN3D){noView=true;return}if(!view&&!noView&&!loadView.on){loadView.on=1;GN_LAWN3D.open({roof:false}).then(v=>{loadView.on=0;view=v;noView=!v;const x=X();if(v&&x){v.build(x.yard);v.crew(x.order.map(looks))}if(K.H&&K.H.game===ID&&K.H.phase==="yard")K.renderHost()})}};
-const pack=(k,big)=>{const d=mk("div","lw-pack"+(big?" big":"")),i=mk("img");i.src=A.src(k);i.alt="";d.append(i,mk("b","",PLANTS[k].n),mk("span","",PLANTS[k].say));return d};
+const pack=(k,big)=>{const d=mk("div","lw-pack"+(big?" big":"")),i=mk("img");A.show(i,()=>A.src(k));i.alt="";d.append(i,mk("b","",PLANTS[k].n),mk("span","",PLANTS[k].say));return d};
 function renderHost(main,side){
   const x=X(),ph=K.H.phase;if(!x)return;const L=LW.get(x.yard);
   if(ph==="board"){

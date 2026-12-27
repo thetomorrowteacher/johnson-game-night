@@ -12,6 +12,8 @@
      GN_EDITION.played()    the TV says so when a round ends: the family has played this edition. A birthday with a story counts once its party was played.
    An edition whose days went by without a single round on the TV isn't lost. It waits on the home screen as a "backstory", and one tap takes the ship
    back to it, until it has been played. That is kept in the family's save (GN_SAVE, drawer "editions"), so every TV and phone knows.
+   A visit (visit:true) never takes the ship by itself: on its days ("on", or else all of "days") it is a button on the home screen, the ship flies there
+   and "Back to today" brings it home. That is how two celebrations share a day without being mixed (Junkanoo and Kwanzaa on December 26 and January 1).
    Try one on any day with ?edition=christmas, ?edition=kwanzaa&day=3, ?edition=mlk&day=2, ?edition=bhm&day=13, or ?edition=none. The pictures in editions/ are made by tools/editions. */
 window.GN_EDITION=(function(){
 "use strict";
@@ -38,6 +40,8 @@ const EDS=[
     sets:[["newyear",Object.assign({},SHIP,ROOMS)],["party",Object.assign({},POSES,SEATS)]]},
   /* every day has its own principle and candle, on a screen of its own (kwanzaa.js). It stays there on the two days New Year's has the ship. */
   {id:"kwanzaa",name:"Kwanzaa",days:[1226,101],sets:[["kwanzaa",ROOMS]]},
+  /* a visit: the parades are on Boxing Day and on New Year's morning. days is the season it belongs to, on is when the button is there (junkanoo.js) */
+  {id:"junkanoo",name:"Junkanoo",visit:true,days:[1226,101],on:[1226,101],sets:[["junkanoo",ROOMS]]},
   /* Saturday to Monday, the third Monday of January. A true story each day and a promise to help somebody (today.js). */
   {id:"mlk",name:"MLK Day",days:y=>{const m=15+(8-new Date(y,0,1).getDay())%7;return [98+m,100+m]},to:["MLK Day",y=>115+(8-new Date(y,0,1).getDay())%7,7],sets:[["mlk",ROOMS]]},
   /* two days inside Black History Month, whose story of the day stays where it is */
@@ -62,21 +66,22 @@ let now=null,led,back=null;
 /* an edition that starts in December and ends in January is fine too */
 const span=(e,y)=>typeof e.days==="function"?e.days(y):e.days;
 const inDays=(e,d)=>{if(!e.days)return false;const n=day(d),[a,b]=span(e,d.getFullYear());return a<=b?n>=a&&n<=b:n>=a||n<=b};
+const open=(e,d)=>e.on?e.on.includes(day(d)):inDays(e,d);
 /* the birthday itself comes first, then the holidays, then a birthday that is on its way */
-const due=d=>{const b=bday.on===stamp(d)?bday:{who:[],soon:[]},f=l=>EDS.find(e=>e.who&&e.who===l[0]);return f(b.who)||EDS.find(e=>inDays(e,d))||f(b.soon)||null};
+const due=d=>{const b=bday.on===stamp(d)?bday:{who:[],soon:[]},f=l=>EDS.find(e=>e.who&&e.who===l[0]);return f(b.who)||EDS.find(e=>!e.visit&&inDays(e,d))||f(b.soon)||null};
 /* the countdown. A birthday is only in it when the server sends its number of days, and today it never does */
 function count(){
   const d=new Date(),t0=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()),l=[],b=bday.on===stamp(d)?bday:{who:[],left:{}};
   EDS.forEach(e=>{
     if(e.who){const n=b.who.includes(e.who)?0:b.left[e.who];if(n>=0)l.push([n,e.who==="anniversary"?"Ennis and Coral's anniversary":e.name]);return}
-    if(!e.to)return;const [name,on,lead]=e.to,at=y=>{const k=typeof on==="function"?on(y):on;return Date.UTC(y,(k/100|0)-1,k%100)},y=d.getFullYear(),n=Math.round(((at(y)<t0?at(y+1):at(y))-t0)/864e5);if(n<=lead)l.push([n,name]);
+    if(e.visit&&open(e,d))l.push([0,e.name]);if(!e.to)return;const [name,on,lead]=e.to,at=y=>{const k=typeof on==="function"?on(y):on;return Date.UTC(y,(k/100|0)-1,k%100)},y=d.getFullYear(),n=Math.round(((at(y)<t0?at(y+1):at(y))-t0)/864e5);if(n<=lead)l.push([n,name]);
   });
   return l.sort((a,b)=>a[0]-b[0]).slice(0,2).map(([n,w])=>n?n===1&&w==="New Year's Day"?(m=>(m>59?(m/60|0)+(m<120?" hour":" hours"):m+(m===1?" minute":" minutes"))+" to midnight")(Math.max(1,Math.ceil((new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)-d)/6e4))):n===1?"Tomorrow is "+w:n+" days to "+w:"Today is "+w);
 }
 /* a holiday goes first, but the adventure of a birthday that is on its way can still be played */
 const coming=()=>!now||now.who||asked||back||led!==undefined||bday.on!==stamp(new Date())?"":bday.soon.find(w=>w!=="anniversary")||"";
 /* the crown is for the day itself; phones hear it from the TV as "birthday-coral-soon" */
-const words=e=>Object.assign({},e,back?{name:"Backstory: "+e.name,say:"We missed this one, so the Banneker is flying back to it. Everything is up again, just the way it was.",go:"Go back"}:e.soon&&(e.who||!asked)&&e.soon(new Date())||{});
+const words=e=>Object.assign({},e,back?back.visit?{}:{name:"Backstory: "+e.name,say:"We missed this one, so the Banneker is flying back to it. Everything is up again, just the way it was.",go:"Go back"}:e.soon&&(e.who||!asked)&&e.soon(new Date())||{});
 const early=e=>!!(e&&e.who&&!back&&(led!==undefined?/-soon$/.test(led):asked?/-soon$/.test(asked):!bday.who.includes(e.who)));
 /* an edition is seen once and switched off once: by the year it started in */
 const season=e=>{if(!e)return "";if(back)return back.key;const d=new Date();return e.id+(early(e)?"-soon":"")+"-"+(d.getFullYear()-(e.days&&(([a,b])=>a>b&&day(d)<=b)(span(e,d.getFullYear()))?1:0))};
@@ -106,12 +111,16 @@ function played(){
   if(l.length&&window.GN_SAVE)GN_SAVE.patch("editions",o=>l.forEach(k=>o[k]=1));
   if(back)back.over=true;
 }
+/* today's visits, as long as the ship isn't on one */
+const visitKey=(e,d)=>e.id+"-"+(d.getFullYear()-(([a,b])=>a>b&&day(d)<=b)(span(e,d.getFullYear())));
+const calls=()=>back||asked||led!==undefined?[]:EDS.filter(e=>e.visit&&open(e,new Date())).map(e=>({id:e.id,key:visitKey(e,new Date()),visit:true,name:e.name}));
 function goBack(m){back=m;dress();home();if(m)greet(true)}
 /* the buttons for the home screen: the look itself, today's candle, and one backstory at a time */
 function buttons(){
   if(led!==undefined)return [];const l=[],e=now||due(new Date()),kz=moment(),m=missed()[0],p=window.GN_PARTY&&GN_PARTY.door();
   if(p&&now)l.push([p.label,p.run,"go"]);
   if(back)l.push(["Back to today",()=>goBack(null)]);else if(e)l.push([now?"Normal look":words(e).name,()=>off(!!now)]);
+  calls().forEach(v=>l.push([v.name,()=>goBack(v)]));
   if(kz)l.push([kz.label,()=>openDay(kz)]);
   if(m&&!back)l.push(["Backstory: "+find(m.id).name.replace(" edition",""),()=>goBack(m)]);
   return l;
@@ -119,7 +128,8 @@ function buttons(){
 /* the moment of the day, for an edition that has one: {key, label, busy, open(o)} or null. On the days New Year's has the ship it is still Kwanzaa's. */
 const asks=()=>+(/[?&]day=(\d+)\b/.exec(location.search)||[])[1]||0;
 function moment(){
-  if(!now)return null;const d=new Date(),K=window.GN_KWANZAA,T=window.GN_TODAY;
+  if(!now)return null;const d=new Date(),K=window.GN_KWANZAA,T=window.GN_TODAY,J=window.GN_JUNKANOO;
+  if(now.id==="junkanoo")return J?{n:1,key:visitKey(now,d),label:"The parade",open:o=>J.open(o)}:null;
   if(K&&(now.id==="kwanzaa"||now.id==="newyear")){
     const n=back?+(now.id==="kwanzaa"):asked?now.id==="kwanzaa"?Math.min(7,asks()||1):0:K.day(d);
     return n?{n,key:"kwanzaa-"+(d.getFullYear()-(n===7?1:0))+"-"+n,label:back?"The seven candles":"Day "+n+": "+K.DAYS[n-1].name,open:o=>K.open(n,o)}:null;
@@ -127,7 +137,7 @@ function moment(){
   const tid=now.id==="valentine"&&!back?"bhm":now.id,m=T&&T.at(tid,d,back?1:asked?asks()||(now.id==="valentine"?14:0):0);return m&&Object.assign(m,{label:back?"The whole story":m.label,open:o=>T.open(tid,m.n,o)});
 }
 const saw=m=>{if(!back)write({day:m.key})},openDay=m=>m.open({all:!!back,closed:()=>{saw(m);const box=document.getElementById("cpit");if(box)trim(box)}});
-const busy=()=>!!(window.GN_KWANZAA&&GN_KWANZAA.busy()||window.GN_TODAY&&GN_TODAY.busy());
+const busy=()=>!!(window.GN_KWANZAA&&GN_KWANZAA.busy()||window.GN_TODAY&&GN_TODAY.busy()||window.GN_JUNKANOO&&GN_JUNKANOO.busy());
 function pick(){if(led!==undefined)return find(led.replace(/-soon$/,""));if(asked)return find(asked.replace(/-soon$/,""));if(back)return find(back.id);const e=due(new Date());return e&&read().off===season(e)?null:e}
 /* in a scene of the story everybody wears what they always wear */
 const telling=()=>!!document.querySelector(".saga-scene")||!!(window.GN_KWANZAA&&GN_KWANZAA.busy());   /* and at the seven candles, where nobody wears a party hat */
@@ -151,23 +161,24 @@ function trim(box){
   if(L==="kwanzaa"){const k=mk("div","ed ed-tree ed-kinara",GN_KWANZAA.kinara(back?7:(moment()||{n:7}).n));k.setAttribute("aria-hidden","true");orb.before(pic("frame","ed-frame"),k);return}
   if(L==="mlk"){const p=GN_TODAY.promise("mlk"),k=mk("div","ed ed-board");k.append(pic("board",""),mk("span"));k.lastChild.textContent=p||"What can we do for somebody?";orb.before(pic("frame","ed-frame"),k);return}
   if(L==="bhm"){const n=(moment()||{n:1}).n,H=window.GN_HISTORY,k=mk("div","ed ed-coin",H?H.coin(H.P[n-1].pic,0,true):"");k.setAttribute("aria-hidden","true");orb.before(pic("frame-"+(H?H.week(n)+1:1),"ed-frame"),k);return}
-  const sky=mk("div","ed ed-sky ed-"+{christmas:"snow",newyear:"works",birthday:"confetti",valentine:"hearts"}[L]);sky.setAttribute("aria-hidden","true");
+  const sky=mk("div","ed ed-sky ed-"+{christmas:"snow",newyear:"works",birthday:"confetti",junkanoo:"confetti",valentine:"hearts"}[L]);sky.setAttribute("aria-hidden","true");
   if(L==="newyear")[["a",13,16,0],["b",46,30,-1.9],["c",74,9,-3.4],["b",30,6,-4.6],["a",88,32,-5.5],["c",58,44,-6.6]].forEach(([k,x,y,t])=>{const i=pic("burst-"+k,"");i.style.cssText=`left:${x}%;top:${y}%;animation-delay:${t}s`;sky.append(i)});
   else for(let i=0;i<26;i++){const f=mk("i"),z=(i*.618)%1;f.style.cssText=`left:${(i*37.3)%100}%;--z:${(.35+z*.95).toFixed(2)};--d:${(13-z*7).toFixed(1)}s;--s:${((i%5)-2)*2.4}vw;--c:${["#ff4d8d","#ffd23f","#33e0ff","#3df08a","#b04bff"][i%5]};animation-delay:-${(i*1.7%13).toFixed(1)}s`;sky.append(f)}
   box.prepend(sky);
   if(L==="valentine"){orb.before(pic("frame","ed-frame"),pic("vase","ed-tree ed-vase"));box.prepend(sky);return}
+  if(L==="junkanoo"){orb.before(pic("frame","ed-frame"),pic("suit","ed-tree ed-suit"));return}
   if(L==="christmas")box.prepend(sky,pic("drone","ed-drone"));
   if(L==="birthday")["balloon","balloon-b","balloon-c"].forEach((f,i)=>{const b=pic(f,"ed-balloon");b.style.cssText=`left:${[14,49,83][i]}%;animation-delay:${[-3,-11,-19][i]}s`;box.prepend(b)});
   orb.before(pic("frame","ed-frame"),pic("bulbs-a","ed-frame ed-a"),pic("bulbs-b","ed-frame ed-b"),pic(early(now)?"balloon":"tree",L==="newyear"?"ed-ball":early(now)?"ed-tree ed-tied":"ed-tree"));
 }
 /* ---------- putting it on and taking it off ---------- */
-function wear(){const c=document.documentElement.classList;c.toggle("ed-on",!!now);["christmas","newyear","kwanzaa","mlk","bhm","valentine","birthday"].forEach(l=>c.toggle("ed-"+l,!!now&&now.look===l));EDS.forEach(e=>{if(e.who)c.toggle("ed-for-"+e.who,e===now&&!early(e))})}
+function wear(){const c=document.documentElement.classList;c.toggle("ed-on",!!now);["christmas","newyear","kwanzaa","mlk","bhm","valentine","birthday","junkanoo"].forEach(l=>c.toggle("ed-"+l,!!now&&now.look===l));EDS.forEach(e=>{if(e.who)c.toggle("ed-for-"+e.who,e===now&&!early(e))})}
 let worn="";
 const kwanzaa=()=>window.GN_KWANZAA&&!asked?GN_KWANZAA.day(new Date()):0;
 /* the editions with a moment change every day, so a TV that stays on has to look again after midnight */
 function today(){return kwanzaa()||window.GN_TODAY&&new Date().getMonth()<2?new Date().getDate():""}
 function dress(){
-  if(back&&back.over&&!playing())back=null;
+  if(back&&!playing()&&(back.over||back.visit&&!open(find(back.id),new Date())))back=null;   /* a visit is over when its day is */
   const e=pick(),w=e?e.id+early(e)+today()+bday.soon+(back?"b":""):"";if(w===worn&&e===now)return;now=e;worn=w;
   wear();
   document.querySelectorAll("img").forEach(i=>{const s=i.getAttribute("src")||"";if(!/^(editions|avatars|cockpit|worlds\/rooms)\//.test(s)||i.classList.contains("ed"))return;const t=art(plain(s));if(t!==s)i.src=t});
@@ -180,7 +191,7 @@ function follow(x){x=typeof x==="string"&&/^[a-z-]{0,24}$/.test(x)?x:"";if(led==
    that would give a birthday away. key is once a year. A preview (?edition=) counts, so it can be tried */
 function visits(){
   const d=new Date(),key=e=>e.id+"-"+(d.getFullYear()-(e.days&&(([a,b])=>a>b&&day(d)<=b)(span(e,d.getFullYear()))?1:0)),b=bday.on===stamp(d)?bday.who:[];
-  const l=asked?EDS.filter(e=>e.id===asked):EDS.filter(e=>e.who?b.includes(e.who):inDays(e,d));
+  const l=asked?EDS.filter(e=>e.id===asked):EDS.filter(e=>e.who?b.includes(e.who):open(e,d));
   return l.map(e=>({id:e.id,key:key(e),name:e.name,who:e.who||""})).concat(back&&now?[{id:now.id,key:back.key,name:now.name,who:now.who||""}]:[]).filter((v,i,a)=>a.findIndex(x=>x.key===v.key)===i);
 }
 const id=()=>now?now.id+(early(now)?"-soon":""):"";

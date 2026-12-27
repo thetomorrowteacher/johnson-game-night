@@ -904,9 +904,9 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 }
 </style>
 <link rel="stylesheet" href="story.css?v=202612314600">
-<link rel="stylesheet" href="cockpit.css?v=202612314100">
+<link rel="stylesheet" href="cockpit.css?v=202612316000">
 <link rel="stylesheet" href="cast.css?v=202612314100">
-<link rel="stylesheet" href="tourney.css?v=202612311600">
+<link rel="stylesheet" href="tourney.css?v=202612316000">
 <link rel="stylesheet" href="saga.css?v=202612315300">
 <link rel="stylesheet" href="film.css?v=202612311300">
 <link rel="stylesheet" href="feel.css?v=202612311300">
@@ -917,13 +917,14 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <link rel="stylesheet" href="games/ride.css?v=202612311300">
 <link rel="stylesheet" href="games/brawl.css?v=202612314100">
 <link rel="stylesheet" href="games/lawn.css?v=202612314100">
-<link rel="stylesheet" href="games/story-games.css?v=202612315500">
+<link rel="stylesheet" href="games/story-games.css?v=202612316100">
 <link rel="stylesheet" href="games/rent.css?v=202612314100">
 <link rel="stylesheet" href="editions.css?v=202612315200">
 <link rel="stylesheet" href="party.css?v=202612311300">
-<link rel="stylesheet" href="walk.css?v=202612311100">
+<link rel="stylesheet" href="pick.css?v=202612316000">
+<link rel="stylesheet" href="walk.css?v=202612316000">
 <link rel="stylesheet" href="games/page.css?v=202612314100">
-<link rel="stylesheet" href="home.css?v=202612312600">
+<link rel="stylesheet" href="home.css?v=202612316000">
 <link rel="stylesheet" href="gear.css?v=202612312100">
 <link rel="stylesheet" href="sahab.css?v=202612314100">
 <link rel="stylesheet" href="look.css?v=202612314600">
@@ -943,7 +944,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
       <img class="hero-logo" src="logo.png" alt="Adventures with the Johnsons" width="1100" height="683">
       <p class="hub-presents">presents</p>
       <h1 class="hub-title">Family Game Night</h1>
-      <p class="sub">Pick a game for the TV, then everyone joins on their own phone.</p>
+      <p class="sub">Pick how to play on the TV, then everyone joins on their own phone.</p>
       <p class="home-date" id="homeDate"></p>
       <p class="home-date" id="homeCount" hidden></p>
       <p class="top-line" id="topLine" hidden></p>
@@ -951,19 +952,20 @@ button.uc{cursor:pointer;transition:transform .12s ease}
     <button class="fs-hero" id="fsHero" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Go full screen</span><small>or press F</small></button>
     <div class="ways" id="ways" role="group" aria-label="How do you want to play?">
       <button class="way story" id="storyBtn" type="button"><b>Story Mode</b><span id="storyLine">Tonight is an episode, and the family decides what happens.</span></button>
-      <button class="way free" id="freeBtn" type="button" aria-expanded="false" aria-controls="freeList"><b>Free Play</b><span>Pick any game and just play.</span></button>
+      <button class="way free" id="freeBtn" type="button"><b>Free Play</b><span>Pick any game and just play.</span></button>
+      <button class="way run" id="tripBtn" type="button"><b>Game Run</b><span>3, 5 or 7 games in a row.</span></button>
+      <button class="way cup" id="cupBtn" type="button"><b>Tournament</b><span>Keep score all night, or for days.</span></button>
     </div>
     <button class="join-hero" id="goJoin"><b>Join a game</b><span>Got a PIN from the TV? Tap here and type it in.</span></button>
     <div class="row hero-row"><button class="btn-chalk btn-small" id="boardBtn" type="button">Leaderboard</button>
-      <button class="btn-chalk btn-small" id="cupBtn" type="button">Long tournament</button>
       <button class="btn-chalk btn-small" id="vaultBtn" type="button">Legacy Vault</button>
       <button class="btn-chalk btn-small" id="sahabBtn" type="button">Raise Sahab</button>
       <button class="btn-chalk btn-small" id="leagueBtn" type="button">Watch how it started</button></div>
-    <div id="freeList">
-    <div class="row free-top"><button class="btn-small" id="tripBtn" type="button">Play 3, 5 or 7 games in a row</button></div>
+    <!-- The games. Nobody sees this list: "Pick a game" (pick.js) and the cockpit read it. data-kind says which button in the picker shows a game. -->
+    <div id="freeList" hidden>
     <div class="shelf-head"><h2 class="shelf-label">Adventures</h2><p class="sub">The Banneker flies there.</p></div>
     <div class="shelf">
-      <article class="game-tile" data-game="dnd">
+      <article class="game-tile" data-game="dnd" data-kind="team">
         <div class="game-art parallax" data-parallax aria-hidden="true">
           <img class="parallax-img" src="tiles/dnd.jpg" alt="" width="1200" height="700" decoding="async">
           <span class="place-tag">Planet Hickory, New Memphis or Andros Prime</span>
@@ -976,7 +978,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
           <div class="row"><button data-host="dnd">Host on the TV</button></div>
         </div>
       </article>
-      <article class="game-tile" data-game="glitch">
+      <article class="game-tile" data-game="glitch" data-kind="talk">
         <div class="game-art parallax" data-parallax aria-hidden="true">
           <img class="parallax-img" src="tiles/glitch.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
           <span class="place-tag">Neo Memphis, 2147</span>
@@ -990,7 +992,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
           <div class="row"><button data-host="glitch">Host on the TV</button><button class="btn-ghost" data-local="glitch">One-phone game</button></div>
         </div>
       </article>
-      <article class="game-tile" data-game="escape">
+      <article class="game-tile" data-game="escape" data-kind="team">
         <div class="game-art parallax" data-parallax aria-hidden="true">
           <img class="parallax-img" src="tiles/escape.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
           <span class="place-tag">The Moon, Saturn or old Nassau</span>
@@ -1004,7 +1006,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
           <div class="row"><button data-host="escape">Host on the TV</button></div>
         </div>
       </article>
-      <article class="game-tile" data-game="mafia">
+      <article class="game-tile" data-game="mafia" data-kind="talk">
         <div class="game-art parallax" data-parallax aria-hidden="true">
           <img class="parallax-img" src="tiles/mafia.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
           <span class="place-tag">Junkanoo Cay, after dark</span>
@@ -1018,7 +1020,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
           <div class="row"><button data-host="mafia">Host on the TV</button></div>
         </div>
       </article>
-      <article class="game-tile" data-game="rules">
+      <article class="game-tile" data-game="rules" data-kind="words">
         <div class="game-art parallax" data-parallax aria-hidden="true">
           <img class="parallax-img" src="tiles/rules.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
           <span class="place-tag">The Gate of Kesh</span>
@@ -1031,7 +1033,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
           <div class="row"><button data-host="rules">Host on the TV</button></div>
         </div>
       </article>
-      <article class="game-tile" data-game="brawl">
+      <article class="game-tile" data-game="brawl" data-kind="action">
         <div class="game-art parallax" data-parallax aria-hidden="true">
           <img class="parallax-img" src="tiles/brawl.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
           <span class="place-tag">The Banneker's top deck</span>
@@ -1044,7 +1046,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
           <div class="row"><button data-host="brawl">Host on the TV</button></div>
         </div>
       </article>
-      <article class="game-tile" data-game="runback">
+      <article class="game-tile" data-game="runback" data-kind="action">
         <div class="game-art parallax" data-parallax aria-hidden="true">
           <img class="parallax-img" src="tiles/runback.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
           <span class="place-tag">The Ring Yard, Saturn</span>
@@ -1057,7 +1059,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
           <div class="row"><button data-host="runback">Host on the TV</button></div>
         </div>
       </article>
-      <article class="game-tile" data-game="page">
+      <article class="game-tile" data-game="page" data-kind="team">
         <div class="game-art parallax" data-parallax aria-hidden="true">
           <img class="parallax-img" src="tiles/page.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
           <span class="place-tag">Two stories, stuck together</span>
@@ -1070,7 +1072,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
           <div class="row"><button data-host="page">Host on the TV</button></div>
         </div>
       </article>
-      <article class="game-tile" data-game="sort">
+      <article class="game-tile" data-game="sort" data-kind="words">
         <div class="game-art parallax" data-parallax aria-hidden="true">
           <img class="parallax-img" src="tiles/sort.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
           <span class="place-tag">The Floating Archive, 2391</span>
@@ -1083,7 +1085,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
           <div class="row"><button data-host="sort">Host on the TV</button></div>
         </div>
       </article>
-      <article class="game-tile" data-game="racer">
+      <article class="game-tile" data-game="racer" data-kind="action">
         <div class="game-art parallax" data-parallax aria-hidden="true">
           <img class="parallax-img" src="tiles/racer.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
           <span class="place-tag">Thirteen worlds, one road</span>
@@ -1096,7 +1098,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
           <div class="row"><button data-host="racer">Host on the TV</button></div>
         </div>
       </article>
-      <article class="game-tile" data-game="lawn">
+      <article class="game-tile" data-game="lawn" data-kind="action">
         <div class="game-art parallax" data-parallax aria-hidden="true">
           <img class="parallax-img" src="tiles/lawn.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
           <span class="place-tag">Your own front porch, 3 AM</span>
@@ -1109,7 +1111,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
           <div class="row"><button data-host="lawn">Host on the TV</button><a class="btn-chalk" href="lawn.html">Practice on this phone</a></div>
         </div>
       </article>
-      <article class="game-tile" data-game="court">
+      <article class="game-tile" data-game="court" data-kind="talk">
         <div class="game-art parallax" data-parallax aria-hidden="true">
           <img class="parallax-img" src="tiles/court.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
           <span class="place-tag">The Core Hub, courtroom mode</span>
@@ -1122,7 +1124,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
           <div class="row"><button data-host="court">Host on the TV</button></div>
         </div>
       </article>
-      <article class="game-tile" data-game="rent">
+      <article class="game-tile" data-game="rent" data-kind="cards">
         <div class="game-art parallax" data-parallax aria-hidden="true">
           <img class="parallax-img" src="tiles/rent.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
           <span class="place-tag">The town that goes in a circle</span>
@@ -1135,7 +1137,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
           <div class="row"><button data-host="rent">Host on the TV</button></div>
         </div>
       </article>
-      <article class="game-tile" data-game="heist">
+      <article class="game-tile" data-game="heist" data-kind="team">
         <div class="game-art parallax" data-parallax aria-hidden="true">
           <img class="parallax-img" src="tiles/heist.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
           <span class="place-tag">The Banneker's kitchen, seen from the floor</span>
@@ -1148,7 +1150,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
           <div class="row"><button data-host="heist">Host on the TV</button></div>
         </div>
       </article>
-      <article class="game-tile" data-game="rush">
+      <article class="game-tile" data-game="rush" data-kind="action">
         <div class="game-art parallax" data-parallax aria-hidden="true">
           <img class="parallax-img" src="tiles/rush.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
           <span class="place-tag">Bay Street, the last night of the world</span>
@@ -1161,7 +1163,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
           <div class="row"><button data-host="rush">Host on the TV</button></div>
         </div>
       </article>
-      <article class="game-tile" data-game="chairs">
+      <article class="game-tile" data-game="chairs" data-kind="words">
         <div class="game-art parallax" data-parallax aria-hidden="true">
           <img class="parallax-img" src="tiles/chairs.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
           <span class="place-tag">The long table, by candlelight</span>
@@ -1174,7 +1176,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
           <div class="row"><button data-host="chairs">Host on the TV</button></div>
         </div>
       </article>
-      <article class="game-tile" data-game="ride">
+      <article class="game-tile" data-game="ride" data-kind="team">
         <div class="game-art parallax" data-parallax aria-hidden="true">
           <img class="parallax-img" src="tiles/ride.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
           <span class="place-tag">Your living room, for now</span>
@@ -1190,7 +1192,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
     </div>
     <div class="shelf-head"><h2 class="shelf-label">Game night on The Banneker</h2><p class="sub">Morpheus builds a new place around you.</p></div>
     <div class="shelf">
-      <article class="game-tile" data-game="flaugin">
+      <article class="game-tile" data-game="flaugin" data-kind="talk">
         <div class="game-art parallax" data-parallax aria-hidden="true">
           <img class="parallax-img" src="tiles/flaugin.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
           <span class="place-tag">The ship's lounge, on red alert</span>
@@ -1204,7 +1206,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
           <div class="row"><button data-host="flaugin">Host on the TV</button><button class="btn-ghost" data-local="flaugin">One-phone game</button></div>
         </div>
       </article>
-      <article class="game-tile" data-game="agenda">
+      <article class="game-tile" data-game="agenda" data-kind="talk">
         <div class="game-art parallax" data-parallax aria-hidden="true">
           <img class="parallax-img" src="tiles/agenda.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
           <span class="place-tag">The Core Hub</span>
@@ -1217,7 +1219,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
           <div class="row"><button data-host="agenda">Host on the TV</button></div>
         </div>
       </article>
-      <article class="game-tile" data-game="chess">
+      <article class="game-tile" data-game="chess" data-kind="cards">
         <div class="game-art parallax" data-parallax aria-hidden="true">
           <img class="parallax-img" src="tiles/chess.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
           <span class="place-tag">The Battle Grid</span>
@@ -1230,7 +1232,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
           <div class="row"><button data-host="chess">Host on the TV</button></div>
         </div>
       </article>
-      <article class="game-tile" data-game="spades">
+      <article class="game-tile" data-game="spades" data-kind="cards">
         <div class="game-art parallax" data-parallax aria-hidden="true">
           <img class="parallax-img" src="tiles/spades.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
           <span class="place-tag">Cookout on the Moon</span>
@@ -1243,7 +1245,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
           <div class="row"><button data-host="spades">Host on the TV</button></div>
         </div>
       </article>
-      <article class="game-tile" data-game="uno">
+      <article class="game-tile" data-game="uno" data-kind="cards">
         <div class="game-art parallax" data-parallax aria-hidden="true">
           <img class="parallax-img" src="tiles/uno.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
           <span class="place-tag">Level 7</span>
@@ -1256,7 +1258,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
           <div class="row"><button data-host="uno">Host on the TV</button></div>
         </div>
       </article>
-      <article class="game-tile" data-game="copycat">
+      <article class="game-tile" data-game="copycat" data-kind="talk">
         <div class="game-art parallax" data-parallax aria-hidden="true">
           <img class="parallax-img" src="tiles/copycat.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
           <span class="place-tag">Planet Polly</span>
@@ -1269,7 +1271,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
           <div class="row"><button data-host="copycat">Host on the TV</button><button class="btn-ghost" data-local="copycat">One-phone game</button></div>
         </div>
       </article>
-      <article class="game-tile" data-game="taboo">
+      <article class="game-tile" data-game="taboo" data-kind="talk">
         <div class="game-art parallax" data-parallax aria-hidden="true">
           <img class="parallax-img" src="tiles/taboo.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
           <span class="place-tag">Say Less City, 2199</span>
@@ -1283,7 +1285,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
           <div class="row"><button data-host="taboo">Host on the TV</button></div>
         </div>
       </article>
-      <article class="game-tile" data-game="wave">
+      <article class="game-tile" data-game="wave" data-kind="talk">
         <div class="game-art parallax" data-parallax aria-hidden="true">
           <img class="parallax-img" src="tiles/wave.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
           <span class="place-tag">Inside Morpheus’ dream</span>
@@ -1296,7 +1298,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
           <div class="row"><button data-host="wave">Host on the TV</button></div>
         </div>
       </article>
-      <article class="game-tile" data-game="floor">
+      <article class="game-tile" data-game="floor" data-kind="words">
         <div class="game-art parallax" data-parallax aria-hidden="true">
           <img class="parallax-img" src="tiles/floor.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
           <span class="place-tag">Neo Nassau, 2180</span>
@@ -1309,7 +1311,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
           <div class="row"><button data-host="floor">Host on the TV</button></div>
         </div>
       </article>
-      <article class="game-tile" data-game="ladder">
+      <article class="game-tile" data-game="ladder" data-kind="words">
         <div class="game-art parallax" data-parallax aria-hidden="true">
           <img class="parallax-img" src="tiles/ladder.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
           <span class="place-tag">The Motherboard</span>
@@ -1322,7 +1324,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
           <div class="row"><button data-host="ladder">Host on the TV</button></div>
         </div>
       </article>
-      <article class="game-tile" data-game="buckets">
+      <article class="game-tile" data-game="buckets" data-kind="action">
         <div class="game-art parallax" data-parallax aria-hidden="true">
           <img class="parallax-img" src="tiles/buckets.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
           <span class="place-tag">Four worlds, four gravities</span>
@@ -1347,6 +1349,8 @@ button.uc{cursor:pointer;transition:transform .12s ease}
       <h2 id="setupTitle">Set the table</h2>
       <p class="sub" id="setupSub"></p>
     </div>
+    <p class="status on-felt err" id="setupErr" role="alert"></p>
+    <div class="set-cols"><div class="set-col">
     <div class="panel" id="playersPanel">
       <h3>Players <span id="pCount"></span></h3>
       <div class="chips" id="playerChips"></div>
@@ -1361,7 +1365,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
       <div class="packs" id="packs"></div>
     </div>
     <div class="panel">
-      <h3>House rules</h3>
+      <h3>Settings</h3>
       <label class="toggle" id="hintRow"><input type="checkbox" id="optHint" checked><span>The Flauger sees the pack name<small>Recommended for younger players.</small></span></label>
       <label class="toggle" id="timerRow"><input type="checkbox" id="optTimer" checked><span><span id="timerLabel">Two-minute talk timer</span><small>Keeps the discussion moving before the vote.</small></span></label>
       <div id="cfgRows" class="cfg-rows"></div>
@@ -1391,13 +1395,16 @@ button.uc{cursor:pointer;transition:transform .12s ease}
       <p class="status" id="fibNote">Two Flaugers kicks in only when 6 or more people play.</p>
     </div>
     <div class="panel saved-panel" id="savedBox" hidden></div>
-    <button class="btn-big" id="startBtn">Deal the cards</button>
+    </div>
+    <div class="panel set-how"><h3>How to play</h3>
     <ol class="rules" id="rulesList">
       <li>Everyone looks at their secret card. The Flauger’s card has no word.</li>
       <li>Go around the table. Everyone says one word that fits the secret.</li>
       <li>Talk it over, then vote out the player you think is flaugin’.</li>
       <li>A caught Flauger gets one guess at the word to steal the round.</li>
     </ol>
+    </div></div>
+    <div class="set-foot"><button class="btn-big" id="startBtn">Start the game</button></div>
   </section>
 
   <!-- ONE-PHONE: PASS -->
@@ -1548,9 +1555,9 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <script src="missions.js?v=202612314100"></script>
 <script src="league.js?v=202612314100"></script>
 <script src="score.js?v=202612315200"></script>
-<script src="cockpit.js?v=202612314800"></script>
+<script src="cockpit.js?v=202612316000"></script>
 <script src="episodes.js?v=202612314100"></script>
-<script src="tutorials.js?v=202612315500"></script>
+<script src="tutorials.js?v=202612316100"></script>
 <script src="content.js?v=202612311300"></script>
 <script src="levels.js?v=202612314100"></script>
 <script src="content-more.js?v=202612311300"></script>
@@ -1576,8 +1583,8 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <script src="games/sort-words.js?v=202612311300"></script>
 <script src="games/sort.js?v=202612311300"></script>
 <script src="games/story-kit.js?v=202612311300"></script>
-<script src="games/court-cases.js?v=202612315500"></script>
-<script src="games/court.js?v=202612315500"></script>
+<script src="games/court-cases.js?v=202612316100"></script>
+<script src="games/court.js?v=202612316100"></script>
 <script src="games/heist-maps.js?v=202612311300"></script>
 <script src="games/heist.js?v=202612311300"></script>
 <script src="games/rush-band.js?v=202612311300"></script>
@@ -1596,10 +1603,10 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <script src="games/run3d.js?v=202612315300"></script>
 <script src="games/runback.js?v=202612312400"></script>
 <script src="games/brawl-stages.js?v=202612314100"></script>
-<script src="games/brawl-sim.js?v=202612315500"></script>
+<script src="games/brawl-sim.js?v=202612314700"></script>
 <script src="games/brawl-cpu.js?v=202612314100"></script>
 <script src="games/brawl-show.js?v=202612314100"></script>
-<script src="games/brawl.js?v=202612315500"></script>
+<script src="games/brawl.js?v=202612314700"></script>
 <script src="games/page-sim.js?v=202612314100"></script>
 <script src="games/page-chapters.js?v=202612314100"></script>
 <script src="games/page-cpu.js?v=202612314100"></script>
@@ -1664,10 +1671,11 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <script src="saga.js?v=202612315300"></script>
 <script src="lives.js?v=202612311300"></script>
 <script src="party.js?v=202612315000"></script>
-<script src="tourney.js?v=202612314600"></script>
-<script src="home.js?v=202612311600"></script>
-<script src="walk-steps.js?v=202612315500"></script>
-<script src="walk.js?v=202612311100"></script>
-<script src="app.js?v=202612314100"></script>
+<script src="tourney.js?v=202612316000"></script>
+<script src="home.js?v=202612316000"></script>
+<script src="pick.js?v=202612316000"></script>
+<script src="walk-steps.js?v=202612316100"></script>
+<script src="walk.js?v=202612316000"></script>
+<script src="app.js?v=202612316000"></script>
 </body>
 </html>

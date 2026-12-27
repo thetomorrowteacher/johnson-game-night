@@ -128,7 +128,7 @@ async function page(b,pages,n,style,wide,scale,no){
   const p=pages[n];if(p.cover)return cover(b,style,wide,scale);if(p.back)return back(b,style,wide,scale);
   await K.fonts();const {c,g,W,H}=sheet(wide,scale),M=wide?36:44,S=wide?37:40,at=quads(p,n,wide),cells=p.rows.flatMap(r=>r.cells);g.fillStyle=PAPER[style];g.fillRect(0,0,W,H);
   for(let i=0;i<cells.length;i++)await panel(g,b,cells[i],at[i],style,S);
-  g.font=K.face(24);g.fillStyle=style==="noir"?"#cfc8b4":"#5b513c";g.textBaseline="alphabetic";g.textAlign="left";g.fillText("Game Night with the Johnsons · "+b.t,M,H-(wide?20:26));g.textAlign="right";g.fillText(String(no||n+1),W-M,H-(wide?20:26));return c;
+  g.font=K.face(24);g.fillStyle=style==="noir"?"#cfc8b4":"#5b513c";g.textBaseline="alphabetic";g.textAlign="left";g.fillText("Game Night with the Johnsons · "+b.t,M,H-(wide?20:26));g.textAlign="right";g.fillText(String(no==null?n+1:no),W-M,H-(wide?20:26));return c;
 }
 /* the same page in words, for somebody who can't see it */
 function words(b,p){if(p.cover)return "Cover. Game Night with the Johnsons: "+b.t;if(p.back)return "The end. "+(b.decided||[]).map(d=>d[0]+" "+d[1]).join(". ");

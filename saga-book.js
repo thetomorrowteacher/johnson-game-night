@@ -11,7 +11,7 @@
      GO[game]   one line for every place we can fly to · FIRST pages before the very first episode
    A page is a list of rows, a row is a list of panels. A panel:
      t text of the story · q, w something said, and by whom · say what the narrator reads, when it isn't t. A line of somebody's always needs one: “…,” says Eden.
-     art a whole picture as it is · bg a place, with who:[somebody, mood] or crew:"gasp" (laugh, gasp, argue, hug) in front · pic:{src,x,y,w} something in it (sound, hand and button are drawn by keep-art.js)
+     art a whole picture as it is · bg a place, with who:[somebody, mood] or crew:"gasp" (laugh, gasp, argue, hug) in front · pic:{src,x,y,w} something in it (sound, hand, socks, folded and button are drawn by keep-art.js)
      u how wide it is in its row · tone the light · sfx big lettering · cue a sound · low: the words at the bottom
    Rules for a new chapter. Every scene starts where the one before it stopped: "then", "but", "so", never "meanwhile" twice. Present tense, "we", said the way
    somebody tells it on a porch. A panel holds one moment and takes under 12 seconds to say. What the family wants tonight is said on the page before the
@@ -69,7 +69,7 @@ const L={1:{
        [{q:"I blamed that dryer for years.",w:"coral",m:"shock",say:"“I blamed that dryer for years,” says Coral.",bg:HALL,tone:"gold"}]]],
    ask:"Most of those are Coral's socks, so Coral gets to decide. Everybody else can only shout.",who:"coral",opts:["Leave a sandwich","h+","Take the socks back","k-"],
    a:[[[[{t:"Coral leaves a sandwich in there, and shuts the door real quiet.",bg:HALL,who:["coral","smile"],tone:"gold",u:1.4},
-        {t:"By morning the sandwich is gone. And the socks are folded.",bg:DOOR,pic:{src:"socks",x:.5,y:.66,w:.8},tone:"wonder",u:1.4,cue:"reward"}]]],
+        {t:"By morning the sandwich is gone. And the socks are folded.",bg:DOOR,pic:{src:"folded",x:.5,y:.66,w:.8},tone:"wonder",u:1.4,cue:"reward"}]]],
       [[[{t:"Coral takes back every single sock.",bg:HALL,who:["coral","sure"],tone:"gold",u:1.4},
         {t:"That night the dryer turns on all by itself. And it sounds like it's crying.",bg:DOOR,tone:"cold",sfx:"Waaah",u:1.4}]]]],
    echo:"And we never lose another sock. We don't ask."}],

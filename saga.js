@@ -304,8 +304,8 @@ function ask(o){
       /* not in a hard one, where one face says more: two of them who have a picture together make up their minds side by side */
       const near=!FE.tense(feel)&&!o.mood&&o.c!=="split"&&SH.pair&&Math.random()<(who.id==="sahab"?.7:.45)&&A.shuffle(ppl.map(castOf)).map(x=>SH.pair(who.id,x.id)).find(Boolean);
       if(near){pic.textContent="";shot=SH.el(near,{right});shot.classList.add("pair")}else shot=closeUp(who,mood,{right});pic.append(shot,mk("div","saga-light"));box.append(pic);pup=FE.alive(shot,{act:emo.act})}
-    const words=mk("div","saga-qa");if(o.eyebrow)words.append(mk("p","eyebrow",o.eyebrow));const one=o.solo&&sole&&wheel.name+" decides"+(A.AV.norm(wheel.av,wheel.name)===o.solo?".":" for "+WHO[o.solo]+".");/* the narrator says why, the screen says who */
-    words.append(mk("h2",one?"saga-one":"",one||o.q));if(say1&&!one)words.append(mk("p","saga-rule",sole?c.name+": "+wheel.name+" decides. Everybody else can only shout.":say1));
+    const words=mk("div","saga-qa");if(o.eyebrow)words.append(mk("p","eyebrow",o.eyebrow));const boss=o.solo&&sole&&wheel.name+" decides"+(A.AV.norm(wheel.av,wheel.name)===o.solo?".":" for "+WHO[o.solo]+".");/* the narrator says why, the screen says who */
+    words.append(mk("h2",boss?"saga-one":"",boss||o.q));if(say1&&!boss)words.append(mk("p","saga-rule",sole?c.name+": "+wheel.name+" decides. Everybody else can only shout.":say1));
     const row=mk("div","saga-opts"),bar=mk("i","saga-bar"),foot=mk("p","saga-foot","");
     const cards=o.opts.map((x,i)=>{const b=mk("button","saga-opt o"+i);b.type="button";b.style.setProperty("--i",i);
       if(x.game){const im=mk("img");im.alt="";im.src="tiles/"+x.game+".jpg";b.append(im)}

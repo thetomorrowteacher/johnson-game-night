@@ -237,3 +237,18 @@ body:has(.saga-rec.on) .cine-skip{visibility:hidden}
 .saga-far{flex-basis:100%;max-height:46vh;overflow:auto;text-align:left}
 .saga-far h4{margin:1.2vh 0 .4vh;font-family:var(--display);font-weight:400;font-size:1.15rem;color:#8df0ff}
 .saga-far ul{margin:0;padding-left:1.2em}.saga-far li{margin:.3vh 0;font-weight:600;line-height:1.35;max-width:46em}
+
+/* ---------- the graphic novel (saga-novel.js) ----------
+   Real pages of paper on a dark table. A decision takes the bottom of the screen; the page it is about stays in sight. */
+.saga-novel{position:fixed;inset:0;z-index:88;overflow:hidden;background:radial-gradient(circle at 50% 36%,#2a1c52,#0b0620 72%);cursor:pointer;transition:opacity .3s}.saga-novel.out{opacity:0!important}
+.nov-deck{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;will-change:transform}
+.nov-page{position:absolute;inset:0;box-shadow:0 14px 60px rgba(0,0,0,.6)}.nov-page :is(canvas,svg){position:absolute;inset:0;width:100%;height:100%;display:block}.nov-page polygon{fill:#f3ead3}
+.nov-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+.saga-ask.novel{background:none;align-items:flex-end;pointer-events:none}.saga-ask.novel .saga-qa{pointer-events:auto;align-self:flex-end;width:100%;height:40vh;padding:0 5vw 2.4vh;gap:1.6vh;justify-content:flex-end;box-sizing:border-box}
+.saga-ask.novel .saga-qa h2{font-size:clamp(1.5rem,min(4vw,6.2vh),3.8rem)}
+.saga-ask.novel h2.saga-one{font-family:Bangers,"Bowlby One",sans-serif;letter-spacing:.03em;color:#ffc62e;font-size:clamp(2.2rem,min(6vw,9vh),5.4rem);line-height:1;-webkit-text-stroke:.5vh #15130e;paint-order:stroke fill}.saga-ask.novel .saga-opt{min-height:14vh;padding:1.4vh 2vw;border-radius:1.2vh;background:#fff6dc;color:#15130e;box-shadow:0 0 0 .4vh #15130e,.7vh .9vh 0 .4vh #ffc62e}.saga-ask.novel .saga-opt.o1{background:#fff6dc;box-shadow:0 0 0 .4vh #15130e,.7vh .9vh 0 .4vh #43e0ff}.saga-ask.novel .saga-opt.o2{box-shadow:0 0 0 .4vh #15130e,.7vh .9vh 0 .4vh #ff7ac0;background:#fff6dc}
+.saga-ask.novel .saga-time{height:.7vh;min-height:4px}.saga-ask.novel .saga-foot{min-height:1.3em;font-size:clamp(.95rem,2.2vh,1.4rem)}
+.saga-ask.novel.worlds .saga-opts{grid-template-columns:repeat(3,1fr);gap:2vw}.saga-ask.novel.worlds.n2 .saga-opts{grid-template-columns:1fr 1fr}.saga-ask.novel.worlds .saga-opt{flex-direction:row;justify-content:flex-start;text-align:left;gap:1.2vw;padding:1vh 1vw;min-height:17vh}
+.saga-ask.novel.worlds .saga-opt>img{width:38%;height:15vh}.saga-ask.novel.worlds .saga-opt b{font-size:clamp(1.05rem,min(3.2vh,1.7vw),2.1rem)}.saga-ask.novel.worlds .saga-opt small{font-size:clamp(.85rem,min(2vh,1.1vw),1.25rem)}
+.saga-ask.novel.worlds .saga-votes{position:absolute;right:.6vw;bottom:.6vh}
+@media (prefers-reduced-motion:reduce){.saga-novel{transition:none}}

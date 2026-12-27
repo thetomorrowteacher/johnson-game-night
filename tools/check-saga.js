@@ -32,6 +32,14 @@ Object.keys(Y.MIDDLE).forEach(n=>{long(Y.MIDDLE[n][0],"middle "+n);t(+n<=52&&Y.M
 ["quiet","loud","odd"].forEach(w=>{t(Y.SAY[w].length>=5&&Y.SAY[w].every(x=>x.length<=40),"way "+w);Y.WAY[w].won.concat(Y.WAY[w].lost).forEach(x=>long(x,"way "+w))});
 Y.CAUGHT.forEach((x,i)=>{long(x[0],"caught "+i);t(x.length===5,"caught "+i);x.slice(2).forEach(a=>{t(a[0].length<=44&&TR.test(a[2]),"caught "+i+": "+a[0]);long(a[1],"caught "+i)})});
 const fs=require("fs");Object.values(window.GN_SAGA_SHOTS.SHOT).forEach(m=>Object.values(m).flat().forEach(f=>t(fs.existsSync(require("path").join(__dirname,"..",window.GN_SAGA_SHOTS.src(f))),"no drawing "+f)));
+/* the chapters told as a graphic novel */
+require("../saga-book.js");{const BK=window.GN_SAGA_BOOK,A=["ennis","coral","essence","eden"],at=f=>require("path").join(__dirname,"..",f),has=(f,w)=>t(!f||/^(chair|space|game:|tile:)/.test(f)||fs.existsSync(at(f)),w+": no picture "+f);
+ const page=(p,w)=>{t(Array.isArray(p)&&p.length>=1&&p.length<=3,w+": rows");p.forEach(r=>{t(r.length>=1&&r.length<=3,w+": panels in a row");r.forEach(x=>{const s=x.t||x.q;t(s&&s.length<=130,w+": long panel: "+s);t(!x.q||x.w&&x.say,w+": who says it, or what the narrator reads: "+s);has(x.art,w);has(x.bg,w);if(x.pic&&!["sound","hand","button","socks"].includes(x.pic.src))has(x.pic.src,w)})})},pages=(l,w)=>{t(l&&l.length,w+": missing");(l||[]).forEach(p=>page(p,w))};
+ pages(BK.FIRST,"book, first pages");Object.keys(BK.L).forEach(n=>{const b=BK.L[n],w="book "+n,e=+n===1?null:window.GN_SAGA_EPISODES.L[n-2];
+  ["open","trail","more","clue","turn","coda"].forEach(k=>pages(b[k],w+" "+k));b.call.forEach(x=>pages(x,w+" call"));t(b.call.length===2&&b.ends.length===4&&b.won.length===2&&b.lost.length===2&&b.late.length===2&&b.last&&b.next,w+": parts missing");b.ends.forEach(x=>pages(x,w+" ending"));
+  t(b.ask.length===2&&b.a.length===2&&b.fork.length===2,w+": decisions");b.a.forEach(q=>{t(q.length===2,w+": answers");q.forEach(x=>pages(x,w+" answer"))});
+  b.fork.forEach((f,i)=>{const v=w+" branch "+i;pages(f.more,v);t(f.ask&&f.echo,v+": parts missing");t(!f.opts||f.opts.length===4&&TR.test(f.opts[1])&&TR.test(f.opts[3])&&f.opts[0].length<=44&&f.opts[2].length<=44,v+": options");t(f.a.length===2,v+": answers");f.a.forEach(x=>pages(x,v+" answer"))});
+  const who=b.who.concat(b.fork.map(f=>f.who));who.forEach(x=>t(!x||A.includes(x),w+": who decides "+x));t(who.some(Boolean)&&who.some(x=>!x),w+": some decisions are one person's, some are the family's")})}
 S.SHIP.forEach(c=>ask(c,"ship"));Object.keys(S.QUICK).forEach(k=>S.QUICK[k].forEach(c=>ask(c,"quick "+k)));
 const B=window.GN_SAGA_BRANCHES,M=window.GN_SAGA_MORE;let more=0;
 Object.entries(B.CH).forEach(([k,h])=>{t(h.name&&h.n&&h.say&&h.open.length&&h.end.length,"channel "+k);h.q.forEach(c=>{ask(c,"channel "+k);more++})});

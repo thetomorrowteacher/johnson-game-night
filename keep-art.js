@@ -28,9 +28,28 @@ function svg(text,w,h){
   return load("data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s));
 }
 const ROOM=["worlds/rooms/deck.jpg","worlds/rooms/quarters.jpg","worlds/rooms/chamber.jpg"];
+/* stars, and a little color far away */
+let sky=null;
+function space(){if(sky)return sky;const c=sky=document.createElement("canvas");c.width=1600;c.height=900;const g=c.getContext("2d"),r=window.GN_KEEP.dice("space");g.fillStyle="#0c0a26";g.fillRect(0,0,1600,900);
+  [["#3b2a86",380,260,560],["#7a2f9c",1180,520,520],["#16546e",700,820,480],["#b0508c",1330,430,240]].forEach(([k,x,y,d])=>{const s=g.createRadialGradient(x,y,0,x,y,d);s.addColorStop(0,k+"b0");s.addColorStop(1,k+"00");g.fillStyle=s;g.fillRect(0,0,1600,900)});
+  for(let i=0;i<420;i++){const d=.6+r()*r()*3;g.globalAlpha=.35+r()*.65;g.fillStyle=["#fff","#bfe9ff","#ffe6b8"][i%3];g.beginPath();g.arc(r()*1600,r()*900,d,0,7);g.fill()}g.globalAlpha=1;return c}
+/* small things of the story nobody has a drawing of: a sound in the dark, a hand of static on the glass, lost socks, a gray button */
+const small=(w,h,f)=>()=>{const c=document.createElement("canvas");c.width=w;c.height=h;f(c.getContext("2d"),window.GN_KEEP.dice("small"+w+h));return c};
+const DRAWN={
+  sound:small(900,700,g=>{const s=g.createRadialGradient(450,350,0,450,350,150);s.addColorStop(0,"#fff");s.addColorStop(.25,"#ffb8e6");s.addColorStop(1,"rgba(255,90,200,0)");g.fillStyle=s;g.fillRect(0,0,900,700);
+    for(let i=1;i<6;i++){g.beginPath();g.ellipse(450,350,i*78,i*62,-.12,0,7);g.strokeStyle=i%2?"#ff7ac0":"#43e0ff";g.globalAlpha=1-i*.15;g.lineWidth=13-i*1.6;g.setLineDash([60-i*4,14+i*7]);g.lineDashOffset=i*37;g.stroke()}}),
+  hand:small(620,760,(g,r)=>{const cut=document.createElement("canvas");cut.width=620;cut.height=760;const q=cut.getContext("2d");q.lineCap="round";q.lineJoin="round";q.strokeStyle=q.fillStyle="#fff";
+    q.beginPath();q.ellipse(320,530,142,160,0,0,7);q.fill();[[215,470,150,205,62],[285,430,262,105,66],[352,430,372,85,66],[418,470,478,160,60],[215,590,72,430,64]].forEach(([a,b,c,d,w])=>{q.lineWidth=w;q.beginPath();q.moveTo(a,b);q.lineTo(c,d);q.stroke()});
+    g.shadowColor="#43e0ff";g.shadowBlur=60;g.drawImage(cut,0,0);g.shadowBlur=0;g.globalCompositeOperation="source-atop";g.fillStyle="#2c2350";g.fillRect(0,0,620,760);for(let y=0;y<760;y+=10)for(let x=0;x<620;x+=14){const v=r();g.fillStyle=v<.12?"#ff7ac0":v<.24?"#43e0ff":v<.55?"#fff":v<.8?"#8d86a8":"#17102e";g.fillRect(x,y,14+r()*10,9)}}),
+  socks:small(900,520,(g,r)=>{const C=["#ff5a4d","#F5C518","#5fd35f","#5aaaf0","#ff7ac0","#b06bff","#fff2dc","#43e0ff"];g.lineJoin=g.lineCap="round";
+    for(let i=0;i<34;i++){const row=i<14?0:i<25?1:i<31?2:3,n=[14,11,6,3][row],k=i-[0,14,25,31][row],x=450+(k-(n-1)/2)*58+r()*20,y=430-row*92+r()*20,c=C[i*5%8];g.save();g.translate(x,y);g.rotate((r()-.5)*2.4);
+      const sock=()=>{g.beginPath();g.moveTo(-24,-70);g.lineTo(24,-70);g.lineTo(24,8);g.quadraticCurveTo(76,14,72,44);g.quadraticCurveTo(66,64,20,58);g.quadraticCurveTo(-24,54,-24,10);g.closePath()};sock();g.fillStyle=c;g.fill();g.save();g.clip();g.fillStyle=C[(i*5+3)%8];g.fillRect(-30,-74,60,22);if(i%2)[-34,-12].forEach(q=>g.fillRect(-30,q,60,10));g.beginPath();g.arc(70,40,24,0,7);g.fill();g.restore();sock();g.lineWidth=8;g.strokeStyle=INK;g.stroke();g.restore()}}),
+  button:small(520,360,g=>{g.fillStyle="rgba(10,6,24,.45)";g.beginPath();g.ellipse(270,235,215,88,0,0,7);g.fill();[["#5c5c66",205],["#9a9aa4",178]].forEach(([c,y])=>{g.beginPath();g.ellipse(260,y,205,112,0,0,7);g.fillStyle=c;g.fill();g.lineWidth=14;g.strokeStyle=INK;g.stroke()});g.beginPath();g.ellipse(260,176,150,76,0,0,7);g.fillStyle="#84848e";g.fill();g.lineWidth=7;g.strokeStyle="#6a6a74";g.stroke();
+    [[215,155],[305,155],[215,198],[305,198]].forEach(([x,y])=>{g.beginPath();g.ellipse(x,y,20,11,0,0,7);g.fillStyle="#2b2b33";g.fill()});g.beginPath();g.ellipse(200,120,70,16,-.35,0,7);g.fillStyle="rgba(255,255,255,.5)";g.fill()})};
 /* n: which room of the ship, when the scene's own picture already has people in it and somebody is going to stand in front */
 function bg(name,crowd,n){
   name=name||"";
+  if(name==="space")return space();
   if(name==="chair")return load("worlds/story/chair-room.webp");
   if(name.startsWith("tile:"))return load(ED("tiles/"+name.slice(5)+".jpg"));
   if(name.startsWith("game:")){const id=name.slice(5),W=window.GN_WORLD;if(!W||!W.has(id))return load(ROOM[n%3]);const a=W.art(id),m=/^\s*<img[^>]*src="([^"]+)"/.exec(a);return m?load(m[1].replace(/&amp;/g,"&")):svg(a,1600,900)}
@@ -56,6 +75,9 @@ const FAMILY=["ennis","coral","essence","eden"];
 const crewOf=c=>c&&c.length?c:FAMILY.map(id=>[NAME[id],id]);
 async function dress(f,cast,n){
   if(f.A)return f.A;const r=window.GN_KEEP.dice(n+"|"+(f.text||f.q||f.title||f.name||(f.lines?f.lines[0].text:""))),c=crewOf(cast),A={figs:[]},tense=["danger","dread","cold"].includes(f.tone);
+  /* a panel of the story says itself who is in it */
+  if(f.book&&f.k==="cap"){if(f.crew)A.figs=[{who:"all",group:1,img:await load(SH().src(SH().GROUP[f.crew]))}].filter(x=>x.img);else if(f.who)A.figs=[await close(f.who[0],f.who[1]||"look",r)].filter(Boolean);
+    if(f.pic)A.pic=DRAWN[f.pic.src]?DRAWN[f.pic.src]():await load(f.pic.src);A.bg=await bg(f.bg,false,n);A.r=r();f.A=A;return A}
   if(f.k==="talk")A.figs=(await Promise.all(f.lines.map(l=>close(l.who,f.mood||(tense?/!/.test(l.text)?"shock":"worry":/!/.test(l.text)?"smile":/\?/.test(l.text)?"think":"look"),r)))).filter(Boolean);
   else if(f.k==="cap"&&f.bg!=="chair"){
     const kin=c.filter(p=>FAMILY.includes(AV().norm(p[1],p[0])));

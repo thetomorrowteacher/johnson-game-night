@@ -24,7 +24,7 @@ const COST=[8,24,48];
 const BOXES={hour:{name:"Snack box",hours:1,tr:2,xp:0},four:{name:"Lunch box",hours:4,tr:5,xp:8},half:{name:"Treasure chest",hours:12,tr:9,xp:20,toy:1/3}};
 const TOYS={mouse:["Moon Mouse","🐭"],comet:["Pet Comet","☄️"],rocket:["Pocket Rocket","🚀"],fish:["Space Fish","🐟"],drum:["Tiny Drum","🥁"],duck:["Captain Duck","🦆"],ball:["Cat Basketball","🏀"],saucer:["Lost Saucer","🛸"]};
 /* what a holiday or a birthday leaves behind; those can't come out of a box. A new edition works without a line here */
-const KEEPSAKES={christmas:["Silver Bell","🔔"],newyear:["Midnight Popper","🎉"],kwanzaa:["Kinara Candle","🕯️"],mlk:["Promise Letter","✉️"],valentine:["Paper Heart","💌"],bhm:["Library Book","📖"],birthday:["Birthday Ribbon","🎀"],anniversary:["Pressed Rose","🌹"]};
+const KEEPSAKES={christmas:["Silver Bell","🔔"],newyear:["Midnight Popper","🎉"],kwanzaa:["Kinara Candle","🕯️"],mlk:["Promise Letter","✉️"],valentine:["Paper Heart","💌"],bhm:["Library Book","📖"],birthday:["Birthday Ribbon","🎀"],junkanoo:["Little Cowbell","🔔"],anniversary:["Pressed Rose","🌹"]};
 const thing=id=>{id=String(id);const t=TOYS[id]||KEEPSAKES[id.split("-")[0]]||["Souvenir","🌠"],w=id.split("-")[1];return {id,icon:t[1],name:(w?(w==="essence"?"Esse":w[0].toUpperCase()+w.slice(1))+"'s ":"")+t[0]}};
 const need=l=>16+20*l,skillNeed=l=>4+2*l;
 const born=now=>({xp:0,lv:1,tr:4,en:ENERGY,need:{food:45,fun:45,coat:45},sk:{paws:[0,0],poise:[0,0],wits:[0,0]},pw:{},nap:"dream",by:{},at:now,last:now,enAt:now,gifts:0,day:0,box:null,toys:{},out:"",met:[]});

@@ -160,6 +160,13 @@ body:not(.staged) #cast{display:none}
 .staged[data-game=sort] #vHost .so-told{font-size:clamp(1rem,1.5vw,1.8rem)}.staged[data-game=sort] #vHost .so-answers{grid-template-columns:1fr 1fr;font-size:clamp(1rem,1.25vw,1.5rem)}
 .staged[data-game=sort] #vHost .so-door .so-said{justify-content:flex-start;font-size:clamp(2.6rem,6vw,7rem);text-shadow:0 0 30px color-mix(in srgb,var(--sky) 70%,transparent)}.staged[data-game=sort] #vHost .so-door+.sub{font-size:clamp(1.1rem,1.6vw,1.9rem);max-width:34em}
 .staged[data-game=sort] #vHost .so-shelf:not(.lit){background:rgba(6,16,30,.9)}
+/* and its card table: everything on it has to be readable from the couch, above the family's heads */
+.staged[data-game=sort] #vHost .sc-table{display:grid;grid-template-columns:minmax(0,15vw) minmax(0,1fr);gap:1.6vh 2vw}.staged[data-game=sort] #vHost .sc-top{grid-row:1/3;grid-template-columns:1fr;align-content:start;gap:1.4vh}
+.staged[data-game=sort] #vHost .sc-card{font-size:clamp(1rem,1.75vw,2.2rem);min-height:5.2vh}.staged[data-game=sort] #vHost .sc-card.long{font-size:clamp(.95rem,1.6vw,2rem)}.staged[data-game=sort] #vHost .sc-card.xl{font-size:clamp(.9rem,1.4vw,1.75rem);letter-spacing:0}
+.staged[data-game=sort] #vHost .sc-back{min-height:8vh;font-size:2rem}.staged[data-game=sort] #vHost .sc-waste .sc-card{min-height:8vh}.staged[data-game=sort] #vHost .sc-table small{font-size:clamp(.9rem,1vw,1.2rem)}
+.staged[data-game=sort] #vHost .sc-slot{min-height:13vh;padding:1vh .6vw}.staged[data-game=sort] #vHost .sc-n{font-size:clamp(1rem,1.7vw,2.1rem)}.staged[data-game=sort] #vHost .sc-dots i{width:1.5vh;height:1.5vh}
+.staged[data-game=sort] #vHost .sc-down{height:2.3vh;margin-bottom:-.8vh}.staged[data-game=sort] #vHost :is(.sc-slots,.sc-cols){gap:1.1vw}
+.staged[data-game=sort] #vHost .sc-moves b{font-size:clamp(2.6rem,5vw,6rem)}.staged[data-game=sort] #vHost .sc-moves small{font-size:clamp(1rem,1.5vw,1.8rem)}.staged[data-game=sort] #vHost .sc-head{flex-wrap:nowrap}
 /* Locked In: the lock is bolted to the wall in front of us */
 .staged[data-game=escape] #vHost .esc-card{border-radius:10px;border:4px solid #7b8794;background:linear-gradient(135deg,#3d4650,#1d2228 55%,#333b45);box-shadow:inset 0 0 0 3px #11151a,0 18px 40px rgba(0,0,0,.6)}
 .staged[data-game=escape] #vHost .esc-story{max-width:54vw;text-shadow:0 2px 8px #000}

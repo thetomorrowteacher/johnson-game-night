@@ -33,10 +33,10 @@ Content for every game lives in `content.js`.
 - The title film (`intro/adventures.mp4`) plays after "Come aboard", once per visit, and from "Watch the intro" in the cockpit. It is drawn in code with Dot's art (`tools/intro/`), with a cut of the ship's Suno theme and the family's ElevenLabs voice. `node tools/intro/patch.js <fonts> film out.mp4 old.mp4` redraws only the middle shots (The Chair's back, the dragon, the race, the boss, the choice) into the first cut and leaves the sound alone; `film.js` says how.
 
 ## Walkthroughs (walk.js)
-The first time somebody is in the room for a game, everybody practices before the round is dealt: three to six short steps on their own phone, each one a real move from that game, while a finger does the same steps on the TV. It starts once everybody is done or has tapped Skip. When half the room is done the rest get 45 more seconds, and nothing lasts longer than 3 minutes. **Start now** on the TV skips it for the room.
+The first time somebody is in the room for a game, everybody can practice before the round is dealt. The phone says what the game is about in one line and asks **Show me how** or **I know this one**. Then three short steps at most, each one a real move from that game: a line says exactly what to press, and that thing glows. The TV says to look at the phone, shows who is on which step, and its finger does the step the slowest person is on. It starts once everybody is done or has tapped Skip. When half the room is done the rest get 45 more seconds, and nothing lasts longer than 3 minutes. **Skip practice, start now** on the TV skips it for the room.
 - Once per person and game, remembered on the TV (`walked` in the browser's storage). Computer players are never waited on.
-- The **?** at the top of a phone brings the steps back at any time, for that phone only. **Practice on the phones** in the TV's lobby runs them again for everybody.
-- A new game gets its steps in `walk-steps.js`; the comment at the top lists the controls a step can use. A game without steps is dealt right away.
+- The **?** at the top of a phone brings back every step, not only the first three, at any time, for that phone only. **Practice first** in the TV's lobby runs them all for everybody.
+- A new game gets its steps in `walk-steps.js`; the comment at the top lists the controls a step can use. With more than three steps, `GN_WALK_FIRST` at the bottom names the three for a first round. A game without steps is dealt right away.
 
 ## Timers and settings
 Each game has its own house rules, saved on the device that hosts:
@@ -116,7 +116,7 @@ The server function source lives in `supabase/functions/gamenight/index.ts` (act
 
 ## The home screen: the Banneker's cockpit
 
-On a TV or laptop the home screen is the ship's cockpit (`cockpit.js`, `cockpit.css`): the crew from behind in their seats, space and other times going past the window, and each game a place on the flight console. Arrow keys, clicks or taps pick a place and Enter flies there, which presses that game's own button in `index.html`. Left alone, the ship drifts on to the next place by itself. Phones and tall screens see the same sky above the list of games. A new game needs only its `.game-tile` article; its place and year come from `missions.js`, and Morpheus' line about it from `LINES` in `cockpit.js`.
+On a TV or laptop the home screen is the ship's cockpit (`cockpit.js`, `cockpit.css`): the crew from behind in their seats, space and other times going past the window, and four ways to play on the flight console: **Story Mode**, **Free Play**, **Game Run** and **Tournament**. Free Play opens one screen with every game (`pick.js`, `pick.css`). Picking one flies there, which presses that game's own button in `index.html` and opens the room right away. Left alone, the ship drifts on to the next place by itself. Phones and tall screens see the same sky above the four ways. A new game needs its `.game-tile` article with a `data-kind` (`action`, `arcade`, `rides`, `team`, `talk`, `words` or `cards`; a kind without games has no button) and one plain sentence in `GN_GOAL` at the top of `pick.js`, which the picker, the lobby and the practice all show. Its place and year come from `missions.js`, and Morpheus' line about it from `LINES` in `cockpit.js`.
 
 The opening plays once per visit, can be skipped, and is short on phones. People who ask their device for less motion get a still sky and no opening flight. The sky also stands behind every other screen that isn't inside a game's own world.
 
@@ -142,7 +142,8 @@ The opening plays once per visit, can be skipped, and is short on phones. People
 
 ## Story Mode, Free Play and the way home
 
-- `home.js` (`GN_HOME`): the home screen asks one thing first. **Story Mode** is an episode (`saga.js`) with recording. **Free Play** opens every game, one at a time or 3, 5 or 7 in a row, without the story and without recording.
+- `home.js` (`GN_HOME`): the home screen asks one thing first. **Story Mode** is an episode (`saga.js`) with recording. **Free Play** picks one game, **Game Run** is 3, 5 or 7 in a row, both without the story and without recording. **Tournament** keeps score all night or for days.
+- **Before a round** there is one screen, the lobby (`renderLobby` in `app.js`): what the game is, who is in, Start the game. Its settings, practice and "Change game" sit beside it, and the rare things are under More. The settings screen only opens from there, for a one-phone game, or when the room can't open.
 - **Home** sits next to Full screen on the TV and on phones. On the TV a running round is saved first; on a phone it asks for a second tap, and the seat is kept (Rejoin).
 - **Refresh**: `home.js` looks for a newer version every five minutes by comparing the `?v=` numbers in `index.html`, so bump them with every change. The notice waits while a round, a scene or a recording is on, and nothing refreshes by itself. When an episode is over, the lobby and the phones say to refresh, and the refresh opens the next episode.
 - **Voices** (`saga-mics.js`, `GN_MICS`): in Story Mode every phone is asked once whether its mic may be on. The sound goes straight from the phone to the TV (WebRTC, local network), only at story choices and big moments, and the phone shows "Recording your voice" while it does. `saga-rec.js` mixes it with the TV's sound into the one file on that computer. Nothing is uploaded, and the TV doesn't play the voices back. A browser on a phone can't record its own screen, so the picture is always the TV's.

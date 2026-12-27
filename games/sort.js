@@ -2,7 +2,8 @@
    The Static knocked the gravity out of the Floating Archive, a ring of shelves above Earth, and every word drifted off. Each wing has
    16 loose words that belong on four shelves, four to a shelf, dealt out across the phones, plus one word that belongs nowhere. That
    word is from Blip, the small signal that got away from the Static. The fourth word on a shelf checks it. The clock is the air. Air runs out: that wing is gone and so is one of three chances.
-   The boards, the ten wings and their twists are in games/sort-words.js. */
+   The boards, the ten wings and their twists are in games/sort-words.js.
+   There is a second, calmer way to play with stacks of cards and no clock: games/sort-cards.js. A round is one or the other (x.mode). */
 (function(){
 "use strict";
 const ID="sort";
@@ -19,9 +20,15 @@ const perk=id=>K.mode==="host"&&window.GN_UP&&GN_UP.ready()?GN_UP.crew(id):0;
 const NUM=["No","One","Two","Three","Four","Five"];
 const left=n=>NUM[n]+(n===1?" chance":" chances")+" left";
 const flip=w=>[...w].reverse().join("");
+/* The Card Drawers is what an ordinary night plays; the settings can switch it. A stop on a trip is always the floating shelves. */
+const MODE="flaudjer:cfg:sort",cardNight=()=>{if(window.GN_TOUR&&GN_TOUR.on())return false;try{return (JSON.parse(localStorage.getItem(MODE)||"{}")||{}).mode!=="air"}catch(e){return true}};
+const isCards=x=>!!x&&x.mode==="cards";
 const list=a=>a.length<3?a.join(" and "):a.slice(0,-1).join(", ")+" and "+a[a.length-1];
 
 function cfgRows(box,c,set,segRow){
+  const cards=cardNight();
+  box.append(segRow("How to play",[["cards","Card drawers"],["air","Floating shelves"]],cards?"cards":"air",set("mode"),cards?"Sort stacks of word cards into topics. No clock, and it gets harder level by level.":"Four shelves, sixteen words, a clock, and everybody has different words."));
+  if(cards)return;
   box.append(segRow("Wings per trip",[[3,"3"],[5,"5"],[7,"7"]],c.wings,set("wings"),"Ten wings, each with its own trick. The Core is always last."));
   box.append(segRow("Air per wing",[[120,"2 min"],[180,"3 min"],[240,"4 min"]],c.air,set("air")));
   box.append(segRow("Shelf names",[["twist","Hidden in most wings"],["show","Always up"]],c.names,set("names"),"Always up is easier for little ones."));
@@ -47,6 +54,7 @@ function pickBoard(id,says){
   u.push(pick);return WING[id].boards[pick].g.map(s=>{const k=s.indexOf(":");return {name:s.slice(0,k),words:s.slice(k+1).split(",")}});
 }
 async function deal(ids){
+  if(cardNight())return CARDS.deal(ids);
   const c=K.cfg(ID),n=PLAN[c.wings]?c.wings:3;
   const cards={};ids.forEach(id=>cards[id]={on:true});
   const r=await K.api({action:"dealCards",code:K.H.code,hostToken:K.H.hostToken,game:ID,cards});
@@ -104,7 +112,7 @@ const say=(x,t,ok,more)=>{x.note=Object.assign({t,ok,n:(x.note?x.note.n:0)+1,at:
 const lose=(x,s)=>{x.endsAt=Math.max(Date.now()+1000,x.endsAt-s*1000)};
 const gain=(x,m)=>{Object.entries(m).forEach(([id,n])=>{if(id in x.score)x.score[id]+=n});K.addScores(m)};
 function onAct(p){
-  const x=X();if(!x||p.idx!==x.idx)return;
+  const x=X();if(isCards(x))return CARDS.onAct(p);if(!x||p.idx!==x.idx)return;
   if(K.H.phase==="door"&&p.type==="door"){const had=x.votes[p.pid]!=null;x.votes[p.pid]=!!p.yes;if(!had)K.FX.play("vote");return push()}
   if(!running(x))return;
   if(p.type==="hint")return hint();
@@ -164,7 +172,7 @@ function trick(x){
    leaves the hard part to the family. It never opens a wrong shelf on purpose with somebody else's three. */
 let mind={},told={};
 function cpu(pid){
-  const x=X();if(!x)return null;const now=Date.now();
+  const x=X();if(!x)return null;if(isCards(x))return CARDS.cpu(pid);const now=Date.now();
   if(K.H.phase==="door")return x.votes[pid]==null&&now-K.H.epoch>6000?{type:"door",idx:x.idx,yes:Math.random()<.7}:null;
   if(!running(x)){mind[pid]=told[pid]=0;return null}
   if(!mind[pid]){mind[pid]=now+6000+Math.random()*6000;return null}
@@ -186,7 +194,7 @@ function cpu(pid){
 }
 let last=0;
 function tick(){
-  const h=K&&K.H;if(!h||h.game!==ID||h.phase!=="sort"||K.mode!=="host")return;const x=h.ext;if(!x||!x.words)return;const now=Date.now();
+  const h=K&&K.H;if(!h||h.game!==ID||h.phase!=="sort"||K.mode!=="host")return;const x=h.ext;if(isCards(x))return CARDS.tick();if(!x||!x.words)return;const now=Date.now();
   if(now<x.startsAt){const s=Math.ceil((x.startsAt-now)/1000);if(s!==x.cd){x.cd=s;if(s<=3){K.ANN.count(s);K.renderHost()}}return}
   if(x.cd!==0){x.cd=0;K.ANN.say("go");K.FX.play("whoosh");push()}
   if(x.doneAt){if(now>=x.doneAt)endWing(true);return}
@@ -222,7 +230,7 @@ function finish(won){
 /* ---------- what the phones get ---------- */
 const noVowels=s=>s.replace(/[AEIOU]/g,"_");
 function pub(){
-  const x=X();if(!x||!x.words)return null;const end=K.H.phase!=="sort";
+  const x=X();if(isCards(x))return CARDS.pub();if(!x||!x.words)return null;const end=K.H.phase!=="sort";
   const name=s=>s.lit!=null?x.groups[s.lit]:s.pin==null?null:x.twist==="vowels"&&x.names!=="show"?noVowels(x.groups[s.pin]):x.groups[s.pin];
   return {room:x.room,trip:x.trip,idx:x.idx,lives:x.lives,max:x.max,twist:x.twist,startsAt:x.startsAt,endsAt:x.endsAt,snap:Date.now(),
     words:x.words.map(o=>({w:show(x,o.w),at:o.at,by:o.by})),shelves:x.shelves.map(s=>({name:name(s),lit:s.lit!=null})),one:openShelf(x),
@@ -253,7 +261,7 @@ function answers(p){
 }
 const TIP={labels:"Shelf names are up",half:"Two shelf names are missing",vowels:"The vowels are gone from the names",hop:"Words change phones every 40 seconds",rush:"Every shelf brings back air",one:"One shelf at a time",mirror:"Every word is backwards",dark:"Say your words out loud",steal:"The Static pulls words off"};
 function renderHost(main,side){
-  const h=K.H,x=X(),el=K.el;if(!x||!x.words)return;const p=pub(),w=WING[x.room],n=x.trip.length;
+  const h=K.H,x=X(),el=K.el;if(isCards(x))return CARDS.renderHost(main,side);if(!x||!x.words)return;const p=pub(),w=WING[x.room],n=x.trip.length;
   if(h.phase==="sort"){
     const now=Date.now(),wait=now<x.startsAt,loose=p.words.map((o,i)=>[o,i]).filter(([o])=>o.at===-1);
     main.append(el("p",{class:"eyebrow",text:"Wing "+(x.idx+1)+" of "+n+" · "+w.name}),
@@ -308,7 +316,7 @@ const act=(t,d)=>K.act(t,Object.assign({idx:K.P.state.ext.idx},d||{}));
 /* a long word in a shelf name gets smaller letters, so it stays on one line on a small phone */
 const fit=n=>{const m=Math.max(...n.split(/\s+/).map(w=>w.length));return m>9?"long xl":m>6?"long":""};
 function renderPlayer(v,s){
-  const x=s.ext,el=K.el,P=K.P;if(!x)return;const me=P.pid;
+  const x=s.ext,el=K.el,P=K.P;if(!x)return;if(isCards(x))return CARDS.renderPlayer(v,s);const me=P.pid;
   if(s.phase==="wing"){
     const d=x.done[x.done.length-1];
     v.append(el("p",{class:"verdict "+(d.ok?"win":"lose"),text:d.ok?"Lights on!":"Out of air!"}),el("div",{class:"so-top"},hearts(x.lives,x.max)),el("div",{class:"panel"},el("h3",{text:"What was on the shelves"}),answers(x)),
@@ -362,7 +370,7 @@ function renderPlayer(v,s){
 
 /* ---------- cut scenes ---------- */
 function cine(p,prev){
-  const x=X();if(!x||!x.words)return null;const w=WING[x.room],who=K.cineCast(K.H.roster.map(r=>r.pid)),n=x.trip.length;
+  const x=X();if(isCards(x))return CARDS.cine(p);if(!x||!x.words)return null;const w=WING[x.room],who=K.cineCast(K.H.roster.map(r=>r.pid)),n=x.trip.length;
   if(p==="sort"){
     if(!x.idx){
       const first=firstVisit();(K.H.beenTo=K.H.beenTo||{})[ID]=1;
@@ -381,38 +389,51 @@ function cine(p,prev){
   return null;
 }
 
+const CARDS=window.GN_SORT_CARDS({hearts,left});
+const RULES=["The Static knocked out the gravity, and 16 words floated off four shelves. Every shelf holds four words that belong together.","Your words are on your phone. Everybody has different ones, so talk! Tap a word, then tap the shelf it goes on.","The fourth word checks the shelf. Right, and it lights up. Wrong, and all four float away and you lose "+MISS+" seconds of air.","One word belongs nowhere. Throw it out the airlock for +2, and remember it.","Out of air? That wing is gone, and so is one of your three chances. Each wing has its own trick, and the Core is last.","+1 for each of your words on a shelf that lights, +1 each for every wing, +2 each for making it out."];
+const WINGS=D.wings.map(w=>({id:w.id,name:w.name,say:w.say,set:{wing:w.id}}));
+/* The practice before a first round is about the shelves. The drawers teach themselves on the first table, so the TV has no steps for
+   them, and the "?" on a phone shows the ones that go with what is being played. */
+function practice(){
+  const all=window.GN_WALK_STEPS;if(!all||!all.sort)return;const air=all.sort;
+  Object.defineProperty(all,"sort",{configurable:true,get(){const s=K.P&&K.P.state;return s&&K.mode==="player"?isCards(s.ext)?CARDS.STEPS:air:cardNight()?[]:air}});
+}
 window.GN_PLUGINS=window.GN_PLUGINS||{};
 window.GN_PLUGINS[ID]={
   config:{name:"Get It Together",min:2,local:false,seg:null,timer:0,timerLabel:"",
-    sub:{host:"Open a room. The words get dealt out across everybody's phones."},
-    rules:["The Static knocked out the gravity, and 16 words floated off four shelves. Every shelf holds four words that belong together.","Your words are on your phone. Everybody has different ones, so talk! Tap a word, then tap the shelf it goes on.","The fourth word checks the shelf. Right, and it lights up. Wrong, and all four float away and you lose "+MISS+" seconds of air.","One word belongs nowhere. Throw it out the airlock for +2, and remember it.","Out of air? That wing is gone, and so is one of your three chances. Each wing has its own trick, and the Core is last.","+1 for each of your words on a shelf that lights, +1 each for every wing, +2 each for making it out."]},
-  defaults:{wings:3,air:180,names:"twist"},
+    sub:{host:"Open a room. Everybody sorts words from their own phone."},
+    get rules(){return cardNight()?CARDS.RULES:RULES},
+    /* the drawers get harder as you go; the wings come in any order */
+    get ladder(){return cardNight()}},
+  defaults:{mode:"cards",wings:3,air:180,names:"twist"},
   /* for tournaments: a level is a wing that has to be on the trip; the three chances are the game's own */
-  levels:D.wings.map(w=>({id:w.id,name:w.name,say:w.say,set:{wing:w.id}})),
+  get levels(){return cardNight()?CARDS.levels:WINGS},
+  /* the "how to play" film is about the shelves */
+  film:()=>!cardNight(),
   hud:"own",upgrades:[
-    {id:"sort-label",icon:"🏷",name:"Label Maker",say:"One more shelf name stays up in every wing",max:2},
-    {id:"sort-hands",icon:"🧤",name:"Steady Hands",say:"A wrong shelf costs 4 seconds less",max:2},
-    {id:"sort-ear",icon:"👂",name:"Good Ear",say:"The word that belongs nowhere crackles when it's on your phone",max:1}],
+    {id:"sort-label",icon:"🏷",name:"Label Maker",say:"One more shelf name stays up in every wing. With cards, one more drawer starts open",max:2},
+    {id:"sort-hands",icon:"🧤",name:"Steady Hands",say:"A wrong shelf costs 4 seconds less. With cards, one wrong guess is free",max:2},
+    {id:"sort-ear",icon:"👂",name:"Good Ear",say:"The word that belongs nowhere crackles when it's on your phone. With cards, Morpheus helps one more time",max:1}],
   tour:{set:{wings:3,air:120},own:true},
   won(){const x=X();return x&&K.H.phase==="result"?x.lives>0:null},
   startPhase:"sort",cardPhases:["sort","wing","door","result"],
-  init(core){K=core;setInterval(tick,200)},
+  init(core){K=core;CARDS.init(core);practice();setInterval(tick,200)},
   thaw(){away={};mind={};told={}},
   auto(ph){
-    const x=X();if(!x)return null;
+    const x=X();if(!x)return null;if(isCards(x))return CARDS.auto(ph);
     if(ph==="wing")return {secs:x.lives<=0?8:14,label:x.lives<=0?"How it ends":x.idx>=x.trip.length-1?"The last door":"Next wing",next:x.lives<=0?"See how it ends":x.idx>=x.trip.length-1?"To the last door":"Next wing",go:next};
     if(ph==="door")return {secs:30,all:K.allIn(K.H.roster.map(r=>r.pid),id=>x.votes[id]!=null),wait:1600,label:"Counting the votes",go:openDoor};
     return null;
   },
   cfgRows,deal,pub,onAct,cpu,renderHost,renderPlayer,cine,
   scene(phase){
-    const x=K&&K.H?X():(K&&K.P&&K.P.state&&K.P.state.ext);if(!x||!x.trip)return null;
+    const x=K&&K.H?X():(K&&K.P&&K.P.state&&K.P.state.ext);if(isCards(x))return CARDS.scene(phase,x);if(!x||!x.trip)return null;
     if(phase==="sort")return [WING[x.room].name,"Wing "+(x.idx+1)+" of "+x.trip.length];
     if(phase==="wing")return [x.done[x.done.length-1].ok?"Lights on":"Out of air",WING[x.room].name];
     if(phase==="door")return ["The last door","The Floating Archive"];
     if(phase==="result")return ["The Archive","Get It Together"];
     return null;
   },
-  music(ph){const x=K.H&&X();return ph==="sort"?[x&&(x.lives===1||x.twist==="steal")?"tense":"lobby",.14]:ph==="door"?["deal",.2]:ph==="wing"||ph==="result"?["party",.25]:["deal",.25]}
+  music(ph){const x=K.H&&X();if(isCards(x)&&ph==="sort")return ["lobby",.14];return ph==="sort"?[x&&(x.lives===1||x.twist==="steal")?"tense":"lobby",.14]:ph==="door"?["deal",.2]:ph==="wing"||ph==="result"?["party",.25]:["deal",.25]}
 };
 })();

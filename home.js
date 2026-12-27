@@ -1,25 +1,21 @@
 /* The way into the night, and the way into the next one.
-   Home:    Story Mode (an episode: saga.js, recorded by saga-rec.js) or Free Play (any game at all). GN_HOME.way() is "" while nobody has chosen, or "free".
+   Home:    Story Mode (an episode: saga.js, recorded by saga-rec.js) Free Play (pick.js: any game at all), a Game Run (tourney.js: 3, 5 or 7 games in a row) or a Tournament.
    Refresh: a small notice when a newer version of the game is online, and an "episode over" panel in the lobby when an episode ends.
             Nothing here refreshes by itself. While somebody is making something out of the night, set document.body.dataset.making="1" and the notice waits.
    GN_AFTER: other files add their own buttons to the "episode over" panel: GN_AFTER.push({label:"Make our comic",run(){…},ready(){return true}}) */
 window.GN_AFTER=window.GN_AFTER||[];
 window.GN_HOME=(function(){
 "use strict";
-let A=null,way="",fresh=false,pill=null,last=0;
+let A=null,fresh=false,pill=null,last=0;
 const $=id=>document.getElementById(id);
 const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const KEEP=()=>window.GN_KEEP;   /* comics and cartoons of the night (keep.js), when they are there */
 const SAGA=()=>window.GN_SAGA,REC=()=>window.GN_SAGA_REC;
 
-/* ---------- story mode or free play ---------- */
+/* ---------- the ways to play ---------- */
 const line=()=>{const e=SAGA()&&SAGA().now&&SAGA().now();return e?"Episode "+e.n+": "+e.t:"Tonight is an episode, and the family decides what happens."};
-function set(w,go){
-  way=w;document.body.classList.toggle("way-free",w==="free");
-  const f=$("freeBtn"),s=$("storyLine");if(f)f.setAttribute("aria-expanded",String(w==="free"));if(s)s.textContent=line();
-  if(window.GN_SHIP)GN_SHIP.ways(go);
-  if(go&&w==="free"&&!document.body.classList.contains("cpit-on")){const l=$("freeList");if(l)l.scrollIntoView({behavior:A&&A.FX.reduce?"auto":"smooth",block:"start"})}
-}
+function paintLine(){const s=$("storyLine");if(s)s.textContent=line();if(window.GN_SHIP)GN_SHIP.ways()}
+const free=()=>A&&A.free();
 const story=()=>A&&A.pick("season");
 
 /* ---------- a newer version ---------- */
@@ -32,7 +28,7 @@ async function check(){
 }
 /* The notice stays away while a round, a scene or a recording is on. */
 function paint(){
-  const show=fresh&&A&&A.quiet()&&!document.body.dataset.making&&!(window.GN_SHIP&&GN_SHIP.playing())&&!(KEEP()&&KEEP().playing&&KEEP().playing())&&!(REC()&&REC().live())&&!document.querySelector(".cine,.tut,.trip,.saga-scene,.saga-credits,.saga-phone,.wk,.mg,dialog[open]");
+  const show=fresh&&A&&A.quiet()&&!document.body.dataset.making&&!(window.GN_SHIP&&GN_SHIP.playing())&&!(KEEP()&&KEEP().playing&&KEEP().playing())&&!(REC()&&REC().live())&&!document.querySelector(".cine,.tut,.trip,.saga-scene,.saga-credits,.saga-phone,.wk,.pick,.mg,dialog[open]");
   if(!show){if(pill)pill.remove();pill=null;return}
   if(pill)return;pill=mk("div","new-note");pill.setAttribute("role","status");const b=mk("button","btn-small","Refresh");b.type="button";b.onclick=()=>refresh(b);
   pill.append(mk("span","","There's a new version of Game Night."),b);document.body.append(pill);
@@ -58,8 +54,8 @@ function over(){
 }
 
 function init(a){
-  A=a;const s=$("storyBtn"),f=$("freeBtn");if(s)s.onclick=story;if(f)f.onclick=()=>set(way==="free"?"":"free",true);set("");
+  A=a;const s=$("storyBtn"),f=$("freeBtn");if(s)s.onclick=story;if(f)f.onclick=free;paintLine();
   setInterval(check,5*60e3);setInterval(paint,1500);document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});setTimeout(check,20e3);
 }
-return {init,way:()=>way,set,story,line,over,refresh,next,check,paint,_:{fresh:()=>{fresh=true;paint()}}};
+return {init,free,home:paintLine,story,line,over,refresh,next,check,paint,_:{fresh:()=>{fresh=true;paint()}}};
 })();

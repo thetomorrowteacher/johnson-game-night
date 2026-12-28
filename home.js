@@ -1,5 +1,5 @@
 /* The way into the night, and the way into the next one.
-   Home:    Story Mode (an episode: saga.js, recorded by saga-rec.js) Free Play (pick.js: any game at all), a Game Run (tourney.js: 3, 5 or 7 games in a row) or a Tournament.
+   Home:    Story Mode (an episode: saga.js, recorded by saga-rec.js) or Free Play (pick.js: any game at all, and from there a Game Run of 3, 5 or 7, or a Tournament).
    Refresh: a small notice when a newer version of the game is online, and an "episode over" panel in the lobby when an episode ends.
             Nothing here refreshes by itself. While somebody is making something out of the night, set document.body.dataset.making="1" and the notice waits.
    GN_AFTER: other files add their own buttons to the "episode over" panel: GN_AFTER.push({label:"Make our comic",run(){…},ready(){return true}}) */

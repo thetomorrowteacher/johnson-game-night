@@ -129,19 +129,19 @@ function build(){
 <button class="cpit-sahab" type="button"><img src="${GN_EDITION.art("cockpit/sahab-loaf.webp")}" alt=""><span class="cpit-cat">Raise Sahab</span></button>
 <div class="cpit-orb" aria-hidden="true"><i></i><i></i><i></i><b></b></div><p class="cpit-say" aria-live="off"></p>
 ${seat("ennis","l in")}${seat("coral","r in")}${seat("essence","l out")}${seat("eden","r out")}
-<div class="cpit-desk"><div class="cpit-ways" role="group" aria-label="How do you want to play?"><button class="way story" type="button"><b>Story Mode</b><span></span></button><button class="way free" type="button"><b>Free Play</b><span>Pick any game and just play.</span></button><button class="way run" type="button"><b>Game Run</b><span>3, 5 or 7 games in a row.</span></button><button class="way cup" type="button"><b>Tournament</b><span>Keep score all night, or for days.</span></button></div><div class="cpit-links"></div></div>
+<div class="cpit-desk"><div class="cpit-ways" role="group" aria-label="How do you want to play?"><button class="way story" type="button"><b>Story Mode</b><span></span></button><button class="way free" type="button"><b>Free Play</b><span>Pick any game you like.</span></button></div><div class="cpit-links"></div></div>
 <div class="cpit-shut a">${TT}</div><div class="cpit-shut b"></div><div class="cpit-dark"></div>
 <div class="cpit-title"><img src="logo.png" alt=""><span>presents</span><b>Family Game Night</b></div><p class="cpit-cap" aria-live="polite"></p>
 <div class="cpit-gate"><small>The League of Space and Time Travel Education Corps</small><b>The Banneker</b><button class="btn-big" type="button">Come aboard</button></div><button class="cpit-skip" type="button">Skip</button>`;
   document.body.append(box);today();
   ui={say:$(".cpit-say",box),cap:$(".cpit-cap",box),cat:$(".cpit-sahab img",box),year:$(".cpit-year b",box),gate:$(".cpit-gate",box),skip:$(".cpit-skip",box),msgs:$(".cpit-msgs",box)};
   {const c=ui.cat.parentNode;if(window.GN_SAHAB){c.onclick=()=>GN_SAHAB.open();GN_SAHAB.tag(c)}else c.disabled=true}
-  {const [s,f,r,c]=box.querySelectorAll(".way"),tap=id=>()=>document.getElementById(id).click();s.onclick=()=>HOME().story();f.onclick=()=>HOME().free();r.onclick=tap("tripBtn");c.onclick=tap("cupBtn")}
+  {const [s,f]=box.querySelectorAll(".way");s.onclick=()=>HOME().story();f.onclick=()=>HOME().free()}
   [["goJoin","Join with a PIN"],["boardBtn","Leaderboard"],["vaultBtn","Legacy Vault"],["leagueBtn","How it started"]].forEach(([id,s])=>{const o=document.getElementById(id);if(!o)return;const b=mk("button");b.type="button";b.textContent=s;b.onclick=()=>o.click();$(".cpit-links",box).append(b)});
   {const b=mk("button");b.type="button";b.textContent="Watch the intro";b.onclick=()=>film(()=>b.focus({preventScroll:true}));$(".cpit-links",box).append(b)}
   GN_EDITION.trim(box);
   document.addEventListener("keydown",e=>{if(!shell()||covered()||busy||e.metaKey||e.ctrlKey||e.altKey)return;
-    const w=[...box.querySelectorAll(".way")],i=w.indexOf(document.activeElement),k={ArrowRight:1,ArrowLeft:-1,ArrowDown:2,ArrowUp:-2}[e.key];if(!k||i<0&&document.activeElement!==document.body)return;(i<0?w[0]:w[i+k]||w[i]).focus();e.preventDefault()});
+    const w=[...box.querySelectorAll(".way")],i=w.indexOf(document.activeElement),k={ArrowRight:1,ArrowLeft:-1,ArrowDown:1,ArrowUp:-1}[e.key];if(!k||i<0&&document.activeElement!==document.body)return;(i<0?w[0]:w[i+k]||w[i]).focus();e.preventDefault()});
 }
 /* what the ways to play say (home.js) */
 const HOME=()=>window.GN_HOME;

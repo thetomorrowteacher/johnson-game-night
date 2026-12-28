@@ -91,7 +91,7 @@ function show(p,shots,step,mood){
       else words.append(mk("p","",s));
       t=setTimeout(next,ti?(s.win?6500:3800):s[1]==="…"?1700:readMs(say?s[1]:s));
     };
-    const key=e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;if(["Enter"," ","ArrowRight"].includes(e.key)){e.preventDefault();e.stopPropagation();next()}else if(e.key==="Escape"){e.preventDefault();e.stopPropagation();end()}};
+    const key=e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;if(["Enter"," ","ArrowRight"].includes(e.key)){e.preventDefault();e.stopPropagation();next()}else if(e.key==="Escape"){e.preventDefault();e.stopPropagation();if(!e.repeat)window.GN_GO?GN_GO.skip(end):end()}};
     document.addEventListener("keydown",key,true);box.addEventListener("click",next);
     if(window.GN_GO)off=GN_GO.add({opts:shots.length>1?[{label:"Next",run:next},{label:"Skip scene",run:end}]:[{label:"Skip scene",run:end}]});
     const watch=setInterval(()=>{if(A.H!==h)end()},500);scene={end};next();

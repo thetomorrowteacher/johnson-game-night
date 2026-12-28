@@ -1901,7 +1901,7 @@ function wire(pin,me){
     });
 }
 const CARD_PHASES=["cards","clues","talk","vote","final","guess"];
-function paintGo(b){if(GO)GO.paint(P&&!P.closed?b:null,d=>{FX.play("swoosh");FX.vibrate(20);if(ch&&P)ch.send({type:"broadcast",event:"go",payload:{pid:P.pid,k:d.k,i:d.i}}).catch(()=>{})})}
+function paintGo(b){if(GO)GO.paint(P&&!P.closed?b:null,d=>{FX.play("swoosh");FX.vibrate(20);if(ch&&P)ch.send({type:"broadcast",event:"go",payload:{pid:P.pid,k:d.k,i:d.i}}).catch(()=>{})},P&&P.pid,()=>{FX.play("pop");FX.vibrate([50,60,50])})}
 /* the pad of a mini game, over whatever the phone was showing */
 function paintMini(m){if(MINI&&P)MINI.phone(P.closed?null:m||null,d=>{if(ch&&P)ch.send({type:"broadcast",event:"mini",payload:Object.assign({},d,{pid:P.pid})}).catch(()=>{})},P.pid)}
 /* a trip that hasn't picked its first stop: the game in the room is only a placeholder */

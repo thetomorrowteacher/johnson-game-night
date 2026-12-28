@@ -91,7 +91,7 @@ function show(kind,o){
   const skip=mk("p","cine-skip","Skip: tap here, press Enter, or use your phone");
   const words=mk("div","cine-words");
   if(o.eyebrow)words.append(mk("p","eyebrow",o.eyebrow));
-  const h=mk("p","cine-title");String(o.title||"").split(" ").forEach((w,i)=>{const s=mk("span","",w);s.style.setProperty("--i",i);h.append(s," ")});words.append(h);
+  if(String(o.title||"").length>34)box.classList.add("wordy");const h=mk("p","cine-title");String(o.title||"").split(" ").forEach((w,i)=>{const s=mk("span","",w);s.style.setProperty("--i",i);h.append(s," ")});words.append(h);
   if(o.sub)words.append(mk("p","cine-sub",o.sub));
   /* the level this round is played on */
   if(o.level&&(kind==="intro"||kind==="act")){const l=mk("p","cine-level");l.append(mk("b","",o.level.name));if(o.level.say)l.append(mk("span","",o.level.say));words.append(l)}
@@ -99,7 +99,7 @@ function show(kind,o){
   if(o.sahab&&AV){const c=mk("div","cine-cat");c.append(AV.el("sahab",o.sahab,"xl full"));box.append(c)}
   box.append(skip);document.body.append(box);
   const film=kind!=="act"&&window.GN_FILM;
-  if(GO())off=GO().add({label:"Skip scene",run:()=>stop()});
+  if(GO())off=GO().add({label:"Skip scene",short:(o.ms||LEN[kind]||3000)<9000,run:()=>stop()});
   let ms=o.ms||(o.tone?5600:LEN[kind])||3000;if(reduce)ms=Math.min(ms,2600);
   const cue=o.cue===undefined?CUE[kind]:o.cue;if(cue&&o.sound!==false&&S&&S.has(o.game))S.cue(o.game,cue,ms/1000);
   if(film){const b=box,cut=film.cine(b,kind,ms);if(cut&&o.sound!==false&&window.GN_SAGA_STAGE)setTimeout(()=>{if(box===b)GN_SAGA_STAGE.play("cut")},cut)}

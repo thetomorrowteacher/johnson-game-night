@@ -79,6 +79,7 @@ function tick(){
   if(k!==key){key=k;began=now;next=now+38e3+Math.random()*20e3;lead="";warned="";prevPhase=H.phase;return}
   const turned=H.phase!==prevPhase;prevPhase=H.phase;if(A.busy())return;
   const q=P.quiet||QUIET[H.game]||[];
+  if(window.GN_SAGA&&GN_SAGA.calm&&H.tour&&H.tour.season&&GN_SAGA.calm()){if(box)clear();return}   // the calm story: a game is only the game
   if(turned&&q.includes(H.phase)&&evented!==k&&now-began>20e3&&A.people().length&&Math.random()<.6){evented=k;return event()}
   if(BUSY.includes(H.game)||box)return;
   const left=((H.ext&&H.ext.endsAt>now?H.ext.endsAt:H.endsAt)||0)-now,w=k+"|"+H.phase;

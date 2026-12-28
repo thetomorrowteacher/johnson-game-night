@@ -17,10 +17,10 @@
   .hero .hub-title{font-size:min(2.6rem,12vh)}.way{padding:14px 18px}.join-hero{padding:14px 18px}
 }
 /* in the cockpit the ways to play lie on the desk */
-.cpit-ways{flex:1;min-height:0;display:grid;grid-template:1fr 1fr/1fr 1fr;gap:1.5vh 1.4vh}
+.cpit-ways{flex:1;min-height:0;display:grid;grid-template:1fr/1fr 1fr;gap:1.5vh 1.4vh}
 .cpit-ways .way{padding:.6vh 2vh;border-radius:1.6vh;gap:.2vh;box-shadow:0 .7vh 0 #0b7f96}
-.cpit-ways .way.free{box-shadow:0 .7vh 0 #97611a}.cpit-ways .way.run{box-shadow:0 .7vh 0 #5f3aa3}.cpit-ways .way.cup{box-shadow:0 .7vh 0 #97314c}
-.cpit-ways .way b{font-size:max(17px,min(3.3vh,2vw))}.cpit-ways .way span{font-size:max(12px,min(1.9vh,1.15vw))}
+.cpit-ways .way.free{box-shadow:0 .7vh 0 #97611a}
+.cpit-ways .way{padding:1vh 2.6vh;gap:1vh}.cpit-ways .way b{font-size:max(20px,min(4.4vh,2.5vw))}.cpit-ways .way span{font-size:max(13px,min(2.4vh,1.4vw))}
 .cpit-links button{flex:1 1 auto}
 
 /* the way back, beside full screen */

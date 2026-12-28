@@ -129,5 +129,7 @@ P.boards=make(1600,900,k=>{const {g,line,r,box,poly}=k;for(let i=0;i<5;i++){fade
 P.doorway=make(1600,900,k=>{const {g,poly,box,line}=k;logs(k,0,0,1600,900,88,"#5a4038","#3e2a2a");poly([[900,60],[1330,60],[1330,900],[900,900]],"#ffcf6e");const s=g.createRadialGradient(1100,480,30,1100,480,420);s.addColorStop(0,"rgba(255,250,215,1)");s.addColorStop(1,"rgba(255,170,70,.35)");g.fillStyle=s;g.fillRect(900,60,430,840);poly([[900,60],[760,10],[760,960],[900,900]],"#6e4527");[180,420,660].forEach(y=>line([[766,y-22],[896,y]],INK,8));k.dot(786,500,12,18,"#e0a848",7);g.beginPath();g.rect(900,60,430,860);g.strokeStyle=INK;g.lineWidth=46;g.stroke();g.strokeStyle="#7a4f2e";g.lineWidth=26;g.stroke();poly([[900,900],[1330,900],[1600,900],[1420,860],[1330,850]],"rgba(255,200,100,.35)",0)});
 /* the places cost the most to draw and come back on page after page */
 ["field","dawn","cabin","boards","doorway"].forEach(n=>{const f=P[n];let c=null;P[n]=()=>c||(c=f())});
+/* the tools, for keep-props-2.js */
+window.GN_PROP_KIT={make,dial,tick,star,fade,stars,INK,TAU,P};
 return P;
 })();

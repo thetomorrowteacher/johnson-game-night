@@ -32,20 +32,33 @@ async function panel(g,b,c,q,style,S){
   g.save();path();g.clip();
   /* the place, in the light of the moment */
   if(f.k==="title"||!A.bg&&f.k==="pick"){K.rays(g,x0,y0,W,H,x0+W/2,y0+H*.62,t[0],t[1],14,A.r*6);g.globalAlpha=.55;g.fillStyle=t[0];g.fillRect(x0,y0,W,H);g.globalAlpha=1}
+  else if(f.art){K.cover(g,A.bg,x0,y0,W,H,.5,.42,1)}
   else{const chair=f.bg==="chair";K.cover(g,A.bg,x0,y0,W,H,chair||f.k==="stop"?.5:.2+A.r*.6,chair?.4:f.k==="stop"?.24:.55,chair||f.k==="stop"?1:1.08+A.r*.5);
     if(f.k!=="stop"){g.globalCompositeOperation="multiply";const s=g.createLinearGradient(0,y0,0,y1);s.addColorStop(0,t[1]);s.addColorStop(1,t[0]);g.globalAlpha=chair?.3:.55;g.fillStyle=s;g.fillRect(x0,y0,W,H);g.globalAlpha=1;g.globalCompositeOperation="source-over"}}
   if(A.figs.length&&["danger","gold"].includes(f.tone))K.rush(g,x0,y0,W,H,x0+W/2,y0+H*.6,r,f.tone==="gold"?"rgba(255,246,200,.55)":"rgba(20,4,10,.5)");
   const o={max:S,min:S*.62},n=A.figs.length,todo=[];
+  /* a page of the story (saga-book.js) can put its words at the bottom, and a thing in the picture */
+  const cap=(t,x,y,cw,ch,q2)=>{if(f.low){const m=K.caption(g,t,x,y,cw,ch,Object.assign({},q2,{dry:1}));y=B-m.h}return K.caption(g,t,x,y,cw,ch,q2)};
+  if(A.pic)[].concat(f.pic).forEach((p,i)=>{const im=[].concat(A.pic)[i];if(!im)return;const pw=W*p.w,ph=pw*(im.naturalHeight||im.height)/(im.naturalWidth||im.width);
+    /* rain and snow fill the panel, everything else fits in it */
+    if(p.x==null)return K.cover(g,im,x0,y0,W,H,.5,.5,1);
+    const k=p.w>1?1:Math.min(1,H*.86/ph);g.save();g.translate(x0+W*p.x,y0+H*p.y);g.rotate(p.tilt||0);g.shadowColor="rgba(8,4,20,.5)";g.shadowBlur=S;g.drawImage(im,-pw*k/2,-ph*k/2,pw*k,ph*k);g.restore()});
   if(f.k==="cap"){
     const dark=f.bg==="chair";
-    if(!n)todo.push(()=>{const m=K.caption(g,f.text,L,T,Math.min(w,Math.max(w*.7,S*15)),h*.7,Object.assign({dark,eyebrow:f.eyebrow},o));return m});
+    if(!n)todo.push(()=>{const m=cap(f.text,L,T,Math.min(w,Math.max(w*.7,S*15)),h*.7,Object.assign({dark,eyebrow:f.eyebrow},o));return m});
+    /* the four of them in a narrow panel: the words above, all of them below */
+    else if(f.book&&A.figs[0].group&&w/h<2){const m0=cap(f.text,L,T,w,h*.4,Object.assign({dry:1},o));K.fig(g,A.figs[0],x0+W/2,y1+S*.6,Math.max(H*.5,Math.min(H*.78,y1-m0.y-m0.h)),W*1.02);todo.push(()=>K.caption(g,f.text,L,T,w,h*.4,o))}
     else if(A.figs[0].full||A.figs[0].group){const g0=A.figs[0].group,cw=side?Math.max(w*.44,S*11):w,fx=side?L+cw+(w-cw)*.5:L+w/2,fw=side?w-cw:w,fh=side?h*1.02:h*.66;
       if(g0)K.fig(g,A.figs[0],side?R-w*.27:fx,y1+S*.6,H*(side?1:.7),side?w*.6:W*1.05);
       else A.figs.forEach((p,i)=>{const s=fw/n;K.fig(g,p,(side?L+cw:L)+s*(i+.5),y1+S*.25,(fh)*(.94+.06*((i+f.i)%2)),s*1.25)});
-      todo.push(()=>K.caption(g,f.text,L,T,cw,side?h:h*.36,Object.assign({eyebrow:f.eyebrow,dark},o)));
-    }else if(side){const right=f.i%2>0;K.fig(g,A.figs[0],right?R-w*.2:L+w*.2,y1+S*.3,H*.98,w*.5);todo.push(()=>K.caption(g,f.text,right?L:L+w*.42,T,w*.58,h,Object.assign({eyebrow:f.eyebrow,right:!right,dark},o)))}
-    else{const m0=K.caption(g,f.text,L,T,w,h*.52,Object.assign({eyebrow:f.eyebrow,dry:1},o));K.fig(g,A.figs[0],L+w*(f.i%2?.6:.4),y1+S*.4,Math.max(H*.4,Math.min(H*.72,(y1-m0.y-m0.h)*1.1)),W*1.06);todo.push(()=>K.caption(g,f.text,L,T,w,h*.52,Object.assign({eyebrow:f.eyebrow,dark},o)))}
-    if(f.sfx){todo.push(m=>K.letters(g,f.sfx,side&&n?m.x>L+S?m.x+m.w-w*.18:L+w*.18:R-w*.26,B-S*1.6,{w:w*.36,h:S*4,max:S*2.6,min:S,fill:SFX[f.tone]||SFX.gold,rot:-.1+r()*.05}))}
+      todo.push(()=>cap(f.text,L,T,cw,side?h:h*.36,Object.assign({eyebrow:f.eyebrow,dark},o)));
+    }else if(side){const right=f.i%2>0;K.fig(g,A.figs[0],right?R-w*.2:L+w*.2,y1+S*.3,H*.98,w*.5);todo.push(()=>cap(f.text,right?L:L+w*.42,T,w*.58,h,Object.assign({eyebrow:f.eyebrow,right:!right,dark},o)))}
+    else{const m0=K.caption(g,f.text,L,T,w,h*.52,Object.assign({eyebrow:f.eyebrow,dry:1},o));K.fig(g,A.figs[0],L+w*(f.i%2?.6:.4),y1+S*.4,Math.max(H*.4,Math.min(H*.72,(y1-m0.y-m0.h)*1.1)),W*1.06);todo.push(()=>cap(f.text,L,T,w,h*.52,Object.assign({eyebrow:f.eyebrow,dark},o)))}
+    const thing=f.book&&!n&&[].concat(f.pic||[]).find(p=>p.x!=null&&p.src!=="sound");
+    /* the lettering goes beside a thing in the picture, not over it */
+    if(f.sfx&&thing)todo.push(m=>{const r=thing.x>.5;K.letters(g,f.sfx,x0+W*(r?.24:.77),B-H*.2,{w:W*.4,h:H*.3,max:S*3.4,min:S,fill:SFX[f.tone]||SFX.gold,rot:-.09});return m});
+    else if(f.sfx&&f.book&&!n)todo.push(m=>{const t=f.low?T:m.y+m.h+S*.6,e=f.low?m.y-S*.6:B;K.letters(g,f.sfx,x0+W/2,(t+e)/2,{w:w*.9,h:e-t,max:S*4.6,min:S,fill:SFX[f.tone]||SFX.gold,rot:-.07});return m});
+    else if(f.sfx){todo.push(m=>K.letters(g,f.sfx,side&&n?m.x>L+S?m.x+m.w-w*.18:L+w*.18:R-w*.26,B-S*1.6,{w:w*.36,h:S*4,max:S*2.6,min:S,fill:SFX[f.tone]||SFX.gold,rot:-.1+r()*.05}))}
   }else if(f.k==="talk"){
     const two=f.lines.length>1&&f.lines[0].who!=="chair",ch=f.bg==="chair";
     if(two){const m=A.figs.map((p,i)=>K.fig(g,p,i?R-w*(side?.15:.24):L+w*(side?.15:.24),y1+S*.3,H*(side?.86:.6),w*(side?.4:.52)));
@@ -53,9 +66,9 @@ async function panel(g,b,c,q,style,S){
     }else{const l=f.lines[0],who=l.who;
       if(who==="chair"||ch&&!n){const o2=Object.assign({dark:1,color:K.COLOR.chair},o),bw=side?w*.62:w-S*.8,hs=f.lines.map((q2,i)=>K.balloon(g,q2.text,0,0,bw,h*.3,null,Object.assign({name:i?"":"The Chair",dry:1},o2)).h);let y=B-hs.reduce((a,z)=>a+z,0)-S*.35*f.lines.length;
         f.lines.forEach((q2,i)=>{const at=y+(i?0:S*.55),z=i;todo.push(()=>K.balloon(g,q2.text,L+S*.4+z*(w-bw-S*.6)*.4,at,bw,h*.3,z?null:{x:x0+W*.5,y:y0+H*.3},Object.assign({name:z?"":"The Chair"},o2)));y+=hs[i]+S*.35})}
-      else{const right=f.i%2>0,p=A.figs[0];
-        if(side){const m=p?K.fig(g,p,right?R-w*.21:L+w*.21,y1+S*.3,H*.98,w*.52):null;todo.push(()=>K.balloon(g,l.text,right?L:L+w*.44,T+S*.7,w*.56,h*.8,m,Object.assign({name:K.NAME[who]+(l.later?", later":""),color:K.COLOR[who],right:!right},o)))}
-        else{const m0=K.balloon(g,l.text,L,T+S*.7,w,h*.42,null,Object.assign({name:"x",dry:1},o)),m=p?K.fig(g,p,L+w*.5,y1+S*.4,Math.max(H*.4,Math.min(H*.74,(y1-m0.y-m0.h)*1.08)),W*1.05):null;todo.push(()=>K.balloon(g,l.text,L,T+S*.7,w,h*.42,m,Object.assign({name:K.NAME[who]+(l.later?", later":""),color:K.COLOR[who],right},o)))}}}
+      else{const right=f.i%2>0,p=A.figs[0],t1=f.book&&!p&&[].concat(f.pic||[])[0],near=t1?{x:x0+W*t1.x,y:y0+H*(t1.y-.16)}:null;/* somebody we only see a little of */
+        if(side){const m=p?K.fig(g,p,right?R-w*.21:L+w*.21,y1+S*.3,H*.98,w*.52):null;todo.push(()=>K.balloon(g,l.text,right?L:L+w*.44,T+S*.7,w*.56,h*.8,m||near,Object.assign({name:K.NAME[who]+(l.later?", later":""),color:K.COLOR[who],right:!right},o)))}
+        else{const m0=K.balloon(g,l.text,L,T+S*.7,w,h*.42,null,Object.assign({name:"x",dry:1},o)),m=p?K.fig(g,p,L+w*.5,y1+S*.4,Math.max(H*.4,Math.min(H*.74,(y1-m0.y-m0.h)*1.08)),W*1.05):null;if(m&&f.book)m.y=m0.y+m0.h+(m.y-m0.y-m0.h)*.3;/* the tail points at the head, not across the face */todo.push(()=>K.balloon(g,l.text,L,T+S*.7,w,h*.42,m||near,Object.assign({name:K.NAME[who]+(l.later?", later":""),color:K.COLOR[who],right},o)))}}}
   }else if(f.k==="pick"){
     const p=A.figs[0],right=f.i%2>0,cw=side?w*.6:w,cx=side&&!right?R-cw:L;if(p)K.fig(g,p,side?(right?R-w*.19:L+w*.19):L+w*.72,y1+S*.3,H*(side?.96:.42),w*(side?.46:.6));
     todo.push(()=>{const m=K.caption(g,f.q,cx,T,cw,h*.34,Object.assign({dark:1,eyebrow:f.eyebrow||"The family decides"},o,{max:S*1.08})),k=f.opts.length,foot=f.by==="static"?"Nobody picked. The Static did.":f.by==="wheel"?"It was a tie. The wheel decided.":f.no.length?"Outvoted: "+f.no.slice(0,3).join(", "):"";
@@ -67,7 +80,7 @@ async function panel(g,b,c,q,style,S){
   }else if(f.k==="stop"){
     const s=g.createLinearGradient(0,y1-H*.55,0,y1);s.addColorStop(0,"rgba(8,4,24,0)");s.addColorStop(1,"rgba(8,4,24,.86)");g.fillStyle=s;g.fillRect(x0,y1-H*.55,W,H*.55);
     todo.push(()=>{K.caption(g,(f.place?f.place+". ":"")+"Stop "+(f.i0+1)+" of "+f.n,L,T,w*.8,h*.3,o);K.letters(g,f.name,x0+W/2,B-S*1.5,{w:w*.94,h:S*3.6,max:S*3,min:S,fill:["#fff","#ffd45e"],rot:-.03});
-      const sx=R-S*3.4,sy=T+S*3.6;g.save();g.translate(sx,sy);g.rotate(.2);g.fillStyle=f.won?"#1f9a3d":"#c8211a";g.strokeStyle="#fff";g.lineWidth=S*.2;g.beginPath();for(let i=0;i<32;i++){const a=i/32*6.283,d=S*(i%2?2.35:2.9);g.lineTo(Math.cos(a)*d*1.12,Math.sin(a)*d*.86)}g.closePath();g.fill();g.stroke();g.restore();K.letters(g,f.won?"We won!":"Got away",sx,sy,{w:S*4.4,h:S*3,max:S*1.5,min:S*.6,fill:"#fff",rot:.2,line:.1})});
+      const sx=R-S*3.2,sy=w<h?B-S*5.9:T+S*3.6;g.save();g.translate(sx,sy);g.rotate(.2);g.fillStyle=f.won?"#1f9a3d":"#c8211a";g.strokeStyle="#fff";g.lineWidth=S*.2;g.beginPath();for(let i=0;i<32;i++){const a=i/32*6.283,d=S*(i%2?2.35:2.9);g.lineTo(Math.cos(a)*d*1.12,Math.sin(a)*d*.86)}g.closePath();g.fill();g.stroke();g.restore();K.letters(g,f.won?"We won!":"Got away",sx,sy,{w:S*4.4,h:S*3,max:S*1.5,min:S*.6,fill:"#fff",rot:.2,line:.1})});
   }else if(f.k==="title")todo.push(()=>{const e=f.eyebrow?S*1.6:0,sb=f.sub?h*.24:0;if(e)K.letters(g,f.eyebrow,x0+W/2,T+e*.6,{w:w*.92,h:e,max:S,min:S*.5,fill:"#fff",line:.2});K.letters(g,f.title,x0+W/2,T+e+(h-e-sb)/2,{w:w*.92,h:h-e-sb-S*.4,max:S*3.4,min:S,fill:["#fffbe0",K.GOLD],rot:-.02});
     if(f.sub){const m=K.fit(g,f.sub,w*.8,sb-S*.6,S,S*.55);g.fillStyle="rgba(12,8,28,.8)";g.fillRect(x0+W/2-m.w/2-S*.4,B-m.h-S*.6,m.w+S*.8,m.h+S*.5);K.lines(g,m,x0+W/2,B-m.h-S*.4,"#fff8e6",true)}});
   K.look(g,x0,y0,W,H,style,S*.36);let m=null;for(const d of todo)m=d(m)||m;g.restore();
@@ -108,14 +121,20 @@ async function back(b,style,wide,scale){
   y+=px*.5;para("Characters drawn by Dot. Made at home by the Johnson family.","#b9acdf");
   g.lineWidth=20;g.strokeStyle=style==="noir"?"#f4efe0":K.INK;g.strokeRect(10,10,W-20,H-20);return c;
 }
-async function page(b,pages,n,style,wide,scale){
-  const p=pages[n];if(p.cover)return cover(b,style,wide,scale);if(p.back)return back(b,style,wide,scale);
-  await K.fonts();const {c,g,W,H}=sheet(wide,scale),M=wide?36:44,G=wide?20:22,S=wide?37:40,sum=p.rows.reduce((a,r)=>a+r.h,0),hh=H-M*2-(wide?26:34)-G*(p.rows.length-1);g.fillStyle=PAPER[style];g.fillRect(0,0,W,H);let y=M;
+/* where the panels of a page are: the four corners of each, in the order they are read */
+function quads(p,n,wide){
+  const [W,H]=wide?WIDE:TALL,M=wide?36:44,G=wide?20:22,sum=p.rows.reduce((a,r)=>a+r.h,0),hh=H-M*2-(wide?26:34)-G*(p.rows.length-1),out=[];let y=M;
   for(let i=0;i<p.rows.length;i++){const r=p.rows[i],h=hh*r.h/sum,ww=W-M*2-G*(r.cells.length-1);let x=M,cut=[0,0];
     for(let j=0;j<r.cells.length;j++){const w=ww*r.cells[j].u/r.u,last=j===r.cells.length-1,k=last?0:h*.045*((n+i+j)%2?1:-1),x2=x+w;
-      await panel(g,b,r.cells[j],[[x+cut[0],y],[x2+(last?0:k),y],[x2-(last?0:k),y+h],[x+cut[1],y+h]],style,S);cut=[k,-k];x=x2+G}
+      out.push([[x+cut[0],y],[x2+(last?0:k),y],[x2-(last?0:k),y+h],[x+cut[1],y+h]]);cut=[k,-k];x=x2+G}
     y+=h+G}
-  g.font=K.face(24);g.fillStyle=style==="noir"?"#cfc8b4":"#5b513c";g.textBaseline="alphabetic";g.textAlign="left";g.fillText("Game Night with the Johnsons · "+b.t,M,H-(wide?20:26));g.textAlign="right";g.fillText(String(n+1),W-M,H-(wide?20:26));return c;
+  return out;
+}
+async function page(b,pages,n,style,wide,scale,no){
+  const p=pages[n];if(p.cover)return cover(b,style,wide,scale);if(p.back)return back(b,style,wide,scale);
+  await K.fonts();const {c,g,W,H}=sheet(wide,scale),M=wide?36:44,S=wide?37:40,at=quads(p,n,wide),cells=p.rows.flatMap(r=>r.cells);g.fillStyle=PAPER[style];g.fillRect(0,0,W,H);
+  for(let i=0;i<cells.length;i++)await panel(g,b,cells[i],at[i],style,S);
+  g.font=K.face(24);g.fillStyle=style==="noir"?"#cfc8b4":"#5b513c";g.textBaseline="alphabetic";g.textAlign="left";g.fillText("Game Night with the Johnsons · "+b.t,M,H-(wide?20:26));g.textAlign="right";g.fillText(String(no==null?n+1:no),W-M,H-(wide?20:26));return c;
 }
 /* the same page in words, for somebody who can't see it */
 function words(b,p){if(p.cover)return "Cover. Game Night with the Johnsons: "+b.t;if(p.back)return "The end. "+(b.decided||[]).map(d=>d[0]+" "+d[1]).join(". ");
@@ -155,5 +174,5 @@ function show(d,b,o){
   const ro=new ResizeObserver(fitTo);ro.observe(stage);fitTo();next.focus({preventScroll:true});
   return ()=>{dead=true;ro.disconnect();if(free)free()};
 }
-return {cover,layout,page,file,show,unit,WIDE,TALL};
+return {cover,layout,page,quads,file,show,unit,WIDE,TALL};
 })();

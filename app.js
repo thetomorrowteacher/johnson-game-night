@@ -1003,7 +1003,9 @@ const EV={
   walk(p){if(H)WALK.act(p)},   // a step of the walkthrough
   again(p){const q=H&&people().find(x=>x.pid===p.pid);if(q)startOver()},   // start over with everybody, from a phone
   seat(p){   // "that's my seat": this phone plays, and the other one with the same name steps back
-    if(!H)return;if(H.out)H.out.delete(p.pid);const q=people().find(x=>x.pid===p.pid),r=q&&seatFor(q,true);if(!r)return;(H.out=H.out||new Set()).add(r.pid);reseat(q,r)
+    if(!H)return;if(H.out)H.out.delete(p.pid);const q=people().find(x=>x.pid===p.pid);if(!q)return;
+    if(!inPlay()){H.known.delete(q.pid);H.known.add(q.pid);return}   // the last one in keeps the place
+    const r=seatFor(q,true);if(!r)return;(H.out=H.out||new Set()).add(r.pid);reseat(q,r)
   }
 };
 /* What "next" means when no scene is on: the phones show it as a button. A step in the middle of a round only counts when it brings `next`. */
@@ -1668,9 +1670,15 @@ function seatFor(p,taken){
   const here=new Set(people().map(x=>x.pid)),low=n=>String(n||"").trim().toLowerCase();if(inRoster(p.pid))return null;
   return H.roster.find(r=>(taken||r.cpu||!here.has(r.pid)&&goneAt[r.pid]&&Date.now()-goneAt[r.pid]>1500)&&(isFamily(p.av)?r.av===p.av:!r.cpu&&!isFamily(r.av)&&low(r.name)===low(p.name)))||null;
 }
+/* Between rounds: a family member is on one phone, the one that came last. The other can take it back ("Play on this phone"). */
+function oneEach(){
+  if(dealing)return;const at=[...H.known],last={};let any=false;
+  people().filter(p=>isFamily(p.av)&&H.known.has(p.pid)).sort((a,b)=>at.indexOf(b.pid)-at.indexOf(a.pid)).forEach(p=>{if(last[p.av]){(H.out=H.out||new Set()).add(p.pid);any=true}else last[p.av]=1});
+  if(any){broadcast();renderHost()}
+}
 /* four times a second: note who dropped out, and seat whoever came back */
 function comeBack(){
-  if(mode!=="host"||!inPlay()||!ch)return;const l=people(),here=new Set(l.map(p=>p.pid));
+  if(mode!=="host"||!H||!ch)return;if(!inPlay())return oneEach();const l=people(),here=new Set(l.map(p=>p.pid));
   H.roster.forEach(r=>{if(r.cpu||here.has(r.pid))delete goneAt[r.pid];else goneAt[r.pid]=goneAt[r.pid]||Date.now()});
   if(seating||saving||dealing||$("vHost").hidden||WALK.playing()||CINE.playing()||midScene())return;
   for(const p of l){const r=!inRoster(p.pid)&&seatFor(p);if(r){reseat(p,r);return}}
@@ -2020,7 +2028,7 @@ function renderPlayerInner(){
   const inRound=s.roster.some(r=>r.pid===P.pid);
   if(s.phase==="lobby"){
     const ny=notYet(s),dn=!!(s.tour&&s.tour.t&&s.tour.t.done);v.append(el("p",{class:"eyebrow",text:dn?"Back on the Banneker":ny?"The family votes on the first stop":"Up next: "+G.name}),el("p",{class:"big-msg",text:dn?"The trip is over":"You're in!"}),hello);const ep=!ny&&!dn&&EP&&EP.of(s.game);if(ep)v.append(el("div",{class:"ep-card"},el("p",{class:"ep-ch",text:ep.ch}),el("p",{class:"ep-say",text:ep.you})));v.append(el("p",{class:"sub",text:dn?"Go again? Any phone can pick.":ny?"The vote shows up right here once the crew is in.":"The game starts when the TV deals."}));
-    if(twin())v.append(el("p",{class:"status on-felt",text:"Another phone is playing as "+P.name+" too. If that isn't you, tap Switch player."}));
+    if(twin())v.append(el("p",{class:"status on-felt",text:"Another phone is in as "+P.name+" too. Only one of them plays."}),el("button",{class:"btn-felt",type:"button",text:"Play on this phone",onclick:()=>{if(ch&&P)ch.send({type:"broadcast",event:"seat",payload:{pid:P.pid}}).catch(()=>{});FX.play("pop")}}));
     add(v,s.cup?cupPanel(s.cup,{me:P.name,max:8}):null,nightPanel(s.night,{me:P.name,max:8}));
     v.append(el("div",{class:"row"},el("button",{class:"btn-chalk btn-small",text:"All-time leaderboard",onclick:()=>openBoard("all")})));
     v.append(el("div",{class:"row"},swap,change));return;

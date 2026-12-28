@@ -12,7 +12,7 @@
 .mini-how{margin:1vh 0 0;padding:1.4vh 3vh;border-radius:2vh;background:#ffc62e;color:#15130e;font-weight:800;font-size:clamp(1.15rem,3.4vh,2.3rem);line-height:1.2;text-wrap:balance;max-width:30em}
 .mini-crew{position:absolute;left:0;right:0;bottom:0;height:46vh;display:flex;justify-content:center;align-items:flex-end;gap:2vw}
 .mini-crew>span{height:100%;aspect-ratio:1/2;flex:0 1 auto;min-width:0}.mini-crew .av{width:100%!important;height:100%!important}
-.mini-count{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:46vh;color:#ffc62e;text-shadow:0 1.4vh 0 rgba(0,0,0,.6)}
+.mini-count{position:absolute;inset:24vh 0 47vh;display:grid;place-items:center;line-height:1;font-family:var(--display);font-size:28vh;color:#ffc62e;text-shadow:0 1.4vh 0 rgba(0,0,0,.6)}
 
 /* while it's on */
 .mini-top{flex:none;display:flex;align-items:center;gap:2vw;width:100%;padding:3vh 4vw 0;font-weight:800;font-size:clamp(1.1rem,3.2vh,2.2rem)}
@@ -101,7 +101,7 @@
 .mp-big.small{width:auto!important;min-width:210px;height:auto;min-height:64px;border-radius:99px;font-size:1.35rem;padding:12px 30px;box-shadow:0 6px 0 #a8780a}
 .mp-sign{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:1.6rem;font-family:var(--display)}.mp-sign i{font-style:normal;font-size:8.6rem;line-height:1;color:#ffc62e}.mp-sign b{font-weight:400;font-size:2rem;color:#fff8e6}
 body.has-mini{overflow:hidden}
-body.has-mini #goBar:not(.vote){left:auto;right:10px;top:calc(8px + env(safe-area-inset-top));bottom:auto;padding:0;background:none}body.has-mini #goBar:not(.vote) button{flex:none;min-height:44px;padding:8px 18px;font-size:1rem;border-radius:99px;background:rgba(255,255,255,.16);color:#fff8e6;box-shadow:none;border:0}
+body.has-mini #goBar:not(.vote):not(.ask){left:auto;right:10px;top:calc(8px + env(safe-area-inset-top));bottom:auto;padding:0;background:none}body.has-mini #goBar:not(.vote):not(.ask) button{flex:none;min-height:44px;padding:8px 18px;font-size:1rem;border-radius:99px;background:rgba(255,255,255,.16);color:#fff8e6;box-shadow:none;border:0}
 #dareChip{position:fixed;left:10px;top:calc(8px + env(safe-area-inset-top));z-index:89;margin:0;width:auto;max-width:70vw;min-height:44px;padding:8px 16px;border:0;border-radius:22px;background:#ff7ac0;color:#15130e;font:800 1rem/1.25 inherit;font-family:inherit;text-align:left;box-shadow:0 4px 14px rgba(0,0,0,.45)}
 @media (max-height:620px){#miniPad{gap:8px}.mp-grid button{min-height:56px}.mp-word{font-size:1.8rem}.mp-sign i{font-size:5.4rem}}
 

@@ -23,20 +23,20 @@ const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className
 /* One painted shot, like a panel in a comic: a slow push in, with who it is in the corner. at: seconds before it covers the one below. */
 function shot(pic,who,at){const f=el("figure","lg-shot"),i=el("img");i.src="worlds/story/"+pic+".webp";i.alt="";f.append(i);if(at)f.style.setProperty("--at",at+"s");
   if(who){const c=CREW[who],b=el("figcaption");b.append(el("b","",c[0]),el("span","lg-rank",c[1]),el("span","lg-does",c[2]));f.append(b)}return f}
-const shots=(...a)=>s=>{const w=el("div","lg-shots");w.append(...a.map(x=>shot(...x)));s.append(w)};
+const shots=(...a)=>s=>{const w=el("div","lg-shots");w.append(...a.map((x,i)=>{const f=shot(...x),n=a[i+1];if(n){f.classList.add("then");f.style.setProperty("--go",n[2]-.4+"s")}return f}));s.append(w)};
 const crew=form=>GN_CINE.car([{av:"ennis"},{av:"coral"},{av:"essence"},{av:"eden"}],form);
 const EARTH='<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92" fill="#2f7fc4" stroke="#15130e" stroke-width="5"/><path d="M42 52Q70 26 96 38T92 74Q72 78 70 96T46 104Q22 78 42 52ZM112 92Q140 78 160 96T150 146Q128 168 118 142T112 92ZM118 26Q150 28 166 58Q140 66 126 50Z" fill="#3fa34d" stroke="#15130e" stroke-width="4" stroke-linejoin="round"/></svg>';
 const SCENES=[
   shots(["morpheus"]),
-  shots(["crew"],["doors",null,2.6]),
+  shots(["crew"],["doors",null,5.6]),
   s=>{s.append(crew("transport"));const h=el("p","lg-name");h.append(el("small","","The League of"),"Space and Time Travel",el("small","","Education Corps"));s.append(h)},
-  shots(["ennis","ennis"],["coral","coral",2.6]),
-  shots(["esse","essence"],["eden","eden",3]),
+  shots(["ennis","ennis"],["coral","coral",4.8]),
+  shots(["esse","essence"],["eden","eden",6.4]),
   shots(["sahab","sahab"]),
   s=>{const e=el("div","lg-earth home");e.innerHTML=EARTH;const f=el("div","lg-forms");["transport","rover","core"].forEach((k,i)=>{const c=crew(k);c.style.setProperty("--i",i);f.append(c)});s.append(e,f);const h=el("p","lg-name one");["Go far.","Learn it all.","Bring it back to Earth."].forEach((t,i)=>{const w=el("span","",t+" ");w.style.setProperty("--i",i);h.append(w)});s.append(h)}
 ];
 /* On captions alone the film runs slower, so there is time to look and to read. */
-const PACE=.78;
+const PACE=.62;
 let cur=null;
 /* The reading that matches SAY. Empty: the film runs on its captions. voice/league.mp3 is still the reading of the first script. */
 const VOICE="";
@@ -50,11 +50,11 @@ function play(o){
   const box=el("div","tut league");box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");box.setAttribute("aria-label","The story of the League");
   const sky=GN_CINE.sky(),stage=el("div","lg-stage"),foot=el("div","tut-foot"),cap=el("p","tut-cap"),dots=el("div","tut-dots");cap.setAttribute("aria-live","polite");
   const bars=cut.map(()=>{const d=el("i"),b=el("b");d.append(b);dots.append(d);return b});
-  const skip=el("button","btn-big tut-skip","Skip");skip.type="button";skip.onclick=stop;
+  const skip=el("button","btn-big tut-skip","Skip");skip.type="button";const quit=()=>window.GN_GO?GN_GO.skip(stop):stop();skip.onclick=quit;
   foot.append(cap,dots);box.append(sky,stage,foot,skip);
   const c=cur={o,box,back:document.activeElement,raf:0,t0:performance.now(),audio:null,at:-1};
   document.body.append(box);document.body.classList.add("tut-on");if(window.GN_GO)c.off=GN_GO.add({label:"Skip the film",run:stop});
-  c.key=e=>{if(e.key==="Escape"||e.key===" "||e.key==="Enter"){e.preventDefault();e.stopPropagation();stop()}else if(e.key==="Tab"){e.preventDefault();skip.focus()}};
+  c.key=e=>{if(e.key==="Escape"||e.key===" "||e.key==="Enter"){e.preventDefault();e.stopPropagation();if(!e.repeat)quit()}else if(e.key==="Tab"){e.preventDefault();skip.focus()}};
   document.addEventListener("keydown",c.key,true);skip.focus({preventScroll:true});
   if(VOICE&&o.sound!==false){const a=new Audio(VOICE);c.audio=a;a.play().catch(()=>{if(c.audio===a)c.audio=null})}
   const loop=now=>{

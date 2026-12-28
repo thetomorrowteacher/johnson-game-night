@@ -424,9 +424,9 @@ function play(id,o){
   document.body.append(box);document.body.classList.add("tut-on");
   const c=cur={id,o,box,back:document.activeElement,raf:0,t0:performance.now(),audio:null,scene:-1};
   /* first press: past the story, to how you play. Second press, or Escape: out. */
-  const next=()=>{if(c.seg===0&&!only){part(1);skip.blur();skip.focus({preventScroll:true})}else stop()};skip.onclick=next;
+  const next=()=>{if(c.seg===0&&!only){part(1);skip.blur();skip.focus({preventScroll:true})}else stop()};const ask=f=>window.GN_GO?GN_GO.skip(f):f();skip.onclick=()=>ask(next);
   const goBtn=t=>{if(c.off)c.off();if(window.GN_GO)c.off=GN_GO.add({label:t,run:next})};
-  c.key=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();stop()}else if(e.key===" "||e.key==="Enter"){e.preventDefault();e.stopPropagation();if(!e.repeat)next()}else if(e.key==="Tab"){e.preventDefault();skip.focus()}};document.addEventListener("keydown",c.key,true);skip.focus({preventScroll:true});
+  c.key=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();if(!e.repeat)ask(stop)}else if(e.key===" "||e.key==="Enter"){e.preventDefault();e.stopPropagation();if(!e.repeat)ask(next)}else if(e.key==="Tab"){e.preventDefault();skip.focus()}};document.addEventListener("keydown",c.key,true);skip.focus({preventScroll:true});
   function size(){const d=Math.min(1.5,window.devicePixelRatio||1),w=Math.round(box.clientWidth*d),h=Math.round(box.clientHeight*d);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}}
   const end=r.cut[r.cut.length-1],voice=src=>{const v=new Audio(src);v.preload="auto";v.defaultPlaybackRate=v.playbackRate=PACE;v.preservesPitch=true;return v};
   const reads=o.sound===false?[]:[hasStory?voice("voice/story-"+id+".mp3?v=2"):null,voice("voice/"+id+".mp3?v=2")];

@@ -44,7 +44,9 @@ body.in-ship{--bg:#0b0820;--bg2:#05040f;--card:#f0eefb;--ink:#15102b;--felt:#151
 .cpit-sahab[data-pose=sit] img{width:9vh}
 /* the crew, from behind */
 .cpit-seat{--u:min(1vh,.5625vw);position:absolute;z-index:4;bottom:calc(var(--u)*-6);width:calc(var(--u)*25);height:calc(var(--u)*50);pointer-events:none}
-.cpit-seat img{position:absolute;left:50%;bottom:calc(var(--u)*22);width:calc(var(--u)*20);height:auto;transform:translateX(-50%)}
+.cpit-seat img{position:absolute;left:50%;bottom:calc(var(--u)*(22 + var(--up,0)));width:calc(var(--u)*20*var(--w,1));height:auto;transform:translateX(-50%)}
+/* the four backs were cut to one width, which made Ennis the smallest: --w sets each to the right size, --up how high they sit */
+.cpit-seat[data-who=ennis]{--w:1.2;--up:-1}.cpit-seat[data-who=eden]{--w:.94;--up:-.5}.cpit-seat[data-who=essence]{--w:.88;--up:1.5}
 .cpit-seat svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:calc(var(--u)*34)}
 .cpit-seat.l.in{left:12.6vw}.cpit-seat.r.in{right:12.6vw}
 .cpit-seat.l.out{left:-1vw;bottom:calc(var(--u)*-10)}.cpit-seat.r.out{right:-1vw;bottom:calc(var(--u)*-10)}

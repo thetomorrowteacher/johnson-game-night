@@ -137,9 +137,13 @@ body[data-game=chess] .panel{border-top:6px solid var(--sky);border-bottom:6px s
 .av.art{overflow:visible}.av.art img{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%;transform-origin:50% 100%}.av.art:not(.sm):not(.md):not(.cat):not(.full) img{-webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent)}
 /* the whole body, standing on the floor of whatever it is in; guests are drawn as busts and keep their shape */
 .av.full.art{width:clamp(74px,12vh,140px);height:clamp(130px,21vh,245px)}
-/* action poses are wider than they are tall: keep the person the same size and let the arms reach past the box */
-.av.full.art:is(.m-run,.m-land,.m-leap,.m-guard,.m-surge){position:relative}.av.full.art:is(.m-run,.m-land,.m-leap,.m-guard,.m-surge) img{position:absolute;left:50%;bottom:0;translate:-50% 0;width:auto;max-width:none}
-.av.full.art.m-run img,.av.full.art.m-guard img{height:88%}.av.full.art.m-leap img{height:80%}.av.full.art.m-land img{height:72%}
+/* The box is as tall as Ennis standing up. Everybody else stands in it at their own height (--k, from avatars.js), feet on its bottom edge,
+   and arms, capes and basketballs may reach past its sides. A narrow box makes the whole family smaller, never one person alone. */
+.av.full.art:not(.cat){container-type:size;contain:layout}
+.av.full.art:not(.cat)>:is(img,.av-walk){--tall:calc(min(100cqh,250cqw)*var(--k,1));position:absolute!important;left:50%!important;right:auto!important;top:auto!important;bottom:0!important;translate:-50% 0!important;width:auto!important;max-width:none!important;height:var(--tall)!important;margin:0!important}
+/* Sahab's wide poses */
+.av.full.art.cat:is(.m-run,.m-land,.m-leap,.m-guard,.m-surge){position:relative}.av.full.art.cat:is(.m-run,.m-land,.m-leap,.m-guard,.m-surge) img{position:absolute;left:50%;bottom:0;translate:-50% 0;width:auto;max-width:none}
+.av.full.art.cat.m-run img,.av.full.art.cat.m-guard img{height:88%}.av.full.art.cat.m-leap img{height:80%}.av.full.art.cat.m-land img{height:72%}
 /* six frames of a walk, side by side */
 .av-walk{display:block;aspect-ratio:.86;background:0 100%/600% 100% no-repeat}.av.full.art .av-walk{height:100%;margin:0 auto}.cat .av-walk{aspect-ratio:1.32;height:auto!important;width:100%}
 @media (prefers-reduced-motion:no-preference){.av-walk{animation:avWalk .78s steps(6) infinite}}
@@ -511,7 +515,7 @@ body:has(.rpg-stage) .wrap{max-width:1680px}
 .bk-title{flex:1;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:10px 20px;border-radius:var(--r);background:rgba(0,0,0,.6);color:#fff}
 .bk-title b{font-family:var(--display);font-weight:400;font-size:clamp(1.3rem,2.3vw,2.4rem);line-height:1.05}.bk-title span{font-weight:700;font-size:clamp(1rem,1.4vw,1.4rem);line-height:1.25}
 .bk-man{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;gap:2px;will-change:transform}
-.bk-man .av{width:auto;height:var(--h,120px);aspect-ratio:.86}.bk-man .av.full.art{width:auto;height:calc(var(--h,120px)*1.12)}.bk-man b{font-weight:800;font-size:clamp(.8rem,1.15vw,1.2rem);line-height:1.15;color:#fff;background:rgba(10,4,24,.8);padding:2px 10px;border-radius:6px;white-space:nowrap;box-shadow:0 3px 0 var(--t,transparent)}
+.bk-man .av{width:auto;height:var(--h,120px);aspect-ratio:.86}.bk-man .av.full.art{width:calc(var(--h,120px)*.62);height:calc(var(--h,120px)*1.12)}.bk-man b{font-weight:800;font-size:clamp(.8rem,1.15vw,1.2rem);line-height:1.15;color:#fff;background:rgba(10,4,24,.8);padding:2px 10px;border-radius:6px;white-space:nowrap;box-shadow:0 3px 0 var(--t,transparent)}
 .bk-man small{display:flex;align-items:center;gap:8px;min-height:1.3em;font-weight:800;font-size:clamp(.85rem,1.2vw,1.25rem);line-height:1.2;color:#fff;background:rgba(10,4,24,.8);border-radius:6px;padding:2px 8px}.bk-man em{font-style:normal;font-family:var(--display);font-size:1.25em;color:var(--sky)}
 .bk-man.sm{gap:0}.bk-man.sm b{font-size:clamp(.66rem,.82vw,.86rem);padding:1px 5px}.bk-man.sm small{font-size:clamp(.66rem,.82vw,.86rem);min-height:0;padding:0 5px}
 .bk-pips{display:inline-flex;gap:4px}.bk-pips i{width:clamp(9px,.95vw,15px);aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}.bk-pips i.gold{box-shadow:inset 0 0 0 3px #ffd23a}.bk-pips i.air{background:rgba(255,255,255,.45)}.bk-pips i.in{background:#4be08a}.bk-pips i.in.gold{background:#ffd23a}.bk-pips i.no{background:#8f1d3a}

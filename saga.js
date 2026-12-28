@@ -166,7 +166,7 @@ const bodyOf=(text,tone)=>{const loud=/!/.test(text);return ["danger","dread"].i
 /* the family in a row, each of them feeling it: Dot's poses for the five, the usual drawing for guests */
 const FEELING={h:"joy",n:"surprise",b:"awe",k:"comedy",win:"joy",lose:"sadness",think:"awe",worry:"stress",smile:"joy",look:"awe",shock:"surprise",sure:"joy"};
 function rowOf(set,ppl,feel,pose){ppl.slice(0,6).forEach((p,k)=>{const id=A.AV.norm(p.av,p.name),fits=feel&&SH.act&&SH.has(id),w=mk("div","saga-stand"+(fits?" feels":""));w.style.setProperty("--i",k);
-  w.append(fits?SH.act(id,feel,{i:k,still:FE.still,loop:true}):A.AV.el(id,pose(k),"xl full",p.name));set.append(w)});set.style.setProperty("--n",Math.min(6,ppl.length))}
+  w.append(fits?SH.act(id,feel,{i:k,still:FE.still,loop:true}):A.AV.el(id,pose(k),"xl full",p.name));if(fits){w.firstChild.style.scale=A.AV.tall(id);w.firstChild.style.transformOrigin="50% 100%"}set.append(w)});set.style.setProperty("--n",Math.min(6,ppl.length))}
 function scene(shots,o){
   o=o||{};shots=shots.filter(Boolean);if(!shots.length||!A.H)return Promise.resolve();shut();const slow=calm();FE.soft(slow);
   if(!o.room&&!o.recap&&G()&&!G().did.scare){const l=FE.scare(shots);if(l){shots=l;G().did.scare=1}}

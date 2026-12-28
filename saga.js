@@ -8,17 +8,22 @@
                    to live in. Then credits, a last joke, the Chair, and next time (finale)
    How decisions work: two answers of their own and a wild one, all worth wanting. The vote closes when everybody is in. When nobody answers the Static picks,
    like the default in Bandersnatch. A tie goes to whoever has the wheel, and the wheel moves on. A wrong turn can be taken back, like in You vs. Wild, or lived with.
+   The season is told in one of two ways, the button "Story" on the season card (pace in the season):
+     calm (how it starts; Ennis, December 27: "overwhelming", "hard to follow")  one thing at a time and time to read it. Every night has one goal, in plain words
+          (saga-plain.js), which comes back at every stop and in every decision. Per break: how it went, one decision and what it did, one clue or the turn, then
+          the next place. Two answers, no way in, no wrong turns, no other realities, and nothing from the story inside the games. A longer trip has one side trip.
+     full                everything below
    Every reality (channel) has a rule that changes how votes are counted: see ask, and saga-branches.js.
    Tonight's state is H.tour.saga (saved with the trip). The season is the "saga" drawer of GN_SAVE:
      n: episode, year, trust: Blip's, log: {episode: how it ended}, seen: what was used, ch: the reality we're in, path: the splits taken,
      road: the way to the end picked at episode 53, boss: {boss: 1 when it was beaten},
-     eyes: how closely the Static is watching (0 to 12), favors: owed to the Chair, items: side quests won (their number), short: less story
+     eyes: how closely the Static is watching (0 to 12), favors: owed to the Chair, items: side quests won (their number), pace: "full" or nothing (calm)
    The 60 episodes hang together through saga-road.js: crossroads, three roads through the last season, twelve endings, and when each new game shows up.
-   Text: saga-recap, saga-road, saga-ways, saga-episodes, saga-scenes, saga-talk, saga-branches (realities, the Static), saga-more (time, quests, wild answers), saga-places.
+   Text: saga-plain (what is going on, in plain words), saga-recap, saga-road, saga-ways, saga-episodes, saga-scenes, saga-talk, saga-branches (realities, the Static), saga-more (time, quests, wild answers), saga-places.
    Sound and motion: saga-stage.js. Recording and phone voices: saga-rec.js. */
 window.GN_SAGA=(function(){
 "use strict";
-const EP=window.GN_SAGA_EPISODES,SC=window.GN_SAGA_SCENES,TK=window.GN_SAGA_TALK,REC=()=>window.GN_SAGA_REC||null,BR=window.GN_SAGA_BRANCHES,MO=window.GN_SAGA_MORE,RD=window.GN_SAGA_ROAD,WY=window.GN_SAGA_WAYS,SH=window.GN_SAGA_SHOTS,RC=window.GN_SAGA_RECAP,ST=window.GN_SAGA_STAGE||{hum(){},play(){},amb(){},paint(){},place(){return null}},FE=window.GN_FEEL;
+const EP=window.GN_SAGA_EPISODES,SC=window.GN_SAGA_SCENES,TK=window.GN_SAGA_TALK,REC=()=>window.GN_SAGA_REC||null,BR=window.GN_SAGA_BRANCHES,MO=window.GN_SAGA_MORE,RD=window.GN_SAGA_ROAD,WY=window.GN_SAGA_WAYS,SH=window.GN_SAGA_SHOTS,PL=window.GN_SAGA_PLAIN,BK=window.GN_SAGA_BOOK,NV=window.GN_SAGA_NOVEL,RC=window.GN_SAGA_RECAP,ST=window.GN_SAGA_STAGE||{hum(){},play(){},amb(){},paint(){},place(){return null}},FE=window.GN_FEEL;
 const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 let A=null;
 const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -51,8 +56,11 @@ const fresh=()=>({n:1,year:1,trust:0,log:{},seen:{},ch:"home",path:[],eyes:0,fav
 const season=()=>Object.assign(fresh(),DB().get("saga",{}));
 const keep=s=>DB().set("saga",s);
 const change=f=>{const s=season();f(s);s.eyes=Math.max(0,Math.min(12,s.eyes));s.favors=Math.max(0,s.favors);keep(s);return s};
-/* the reality this night happens in */
-const chan=()=>{const id=season().ch;return Object.assign({id:BR.CH[id]?id:"home"},BR.CH[id]||BR.CH.home)};
+/* One thing at a time, or everything: see the top. The camera, the heartbeat and the frights are quieter in the calm story too (feel.js). */
+const calm=()=>season().pace!=="full";
+const plain=n=>PL.of((n-1)%EP.L.length+1,road()),goal=n=>plain(n)[0],tonight=()=>"Tonight: "+goal(G().n);
+/* the reality this night happens in. The calm story stays in this one */
+const chan=()=>{const id=calm()?"home":season().ch;return Object.assign({id:BR.CH[id]?id:"home"},BR.CH[id]||BR.CH.home)};
 /* Episodes 54 to 57 are different on each of the three roads (saga-road.js); the road is picked at the end of 53. */
 const road=()=>RD.PATH[season().road]?season().road:"pull";
 const epOf=n=>{n=(n-1)%EP.L.length+1;return n>53&&n<58?RD.PATH[road()][n-54]:EP.L[n-1]};
@@ -94,7 +102,7 @@ const aboard=()=>G().n>13||fav()>=5;
    until then it is read as a caption. tools/saga-lines.js writes the script for recording. */
 const lineId=(who,text)=>{let h=2166136261;const s=who+"|"+text;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return who+"-"+h.toString(36)};
 const spoken=id=>{const v=window.GN_SAGA_VOICES;return v&&v[id]?"voice/cast/"+id+".mp3":null};
-const readMs=s=>Math.max(1900,900+String(s).split(/\s+/).length*290);
+const readMs=s=>{const n=String(s).split(/\s+/).length;return calm()?Math.max(3400,1700+n*400):Math.max(1900,900+n*290)};
 /* Big musical moments come from the ship's own score, everything else from saga-stage.js. */
 const cue=(name,s)=>{const S=window.GN_SCORE,n={hit:"",reward:"good",danger:"danger",transition:"course",lose:"bad"}[name];if(!A.FX.isOn())return;if(n!=null)return n&&ST.play(n);if(ST.has&&ST.has(name))return ST.play(name);if(S&&S.has("story")&&["intro","win","reveal"].includes(name)){S.cue("story",name,s||3);if(name==="intro")ST.play("title")}};
 /* The story has songs of its own (score.js: story, static, credits, victory). A scene holds one while it is on, low, under the voices; when the last scene is over
@@ -142,7 +150,7 @@ function face(who,right,i,mood,near,text){
   return f;
 }
 /* the words come in one after the other, a little ahead of reading speed */
-function wordsIn(text){const p=mk("p");if(reduce){p.textContent=text;return p}String(text).split(" ").forEach((w,i)=>{const q=mk("span","saga-w",w);q.style.setProperty("--w",i);if(i)p.append(" ");p.append(q)});return p}
+function wordsIn(text){const p=mk("p");if(reduce||calm()){p.textContent=text;return p}String(text).split(" ").forEach((w,i)=>{const q=mk("span","saga-w",w);q.style.setProperty("--w",i);if(i)p.append(" ");p.append(q)});return p}
 /* what the crew does about it: heart huddles up, nerve runs, brains works it out, hustle poses with the prize */
 const ACT={h:["win","win","power","win"],n:["run","leap","run","surge"],b:["think","sleuth","point","think"],k:["point","power","hero","win"]};
 let faceN=0,capN=0,starN=0;
@@ -160,15 +168,17 @@ const FEELING={h:"joy",n:"surprise",b:"awe",k:"comedy",win:"joy",lose:"sadness",
 function rowOf(set,ppl,feel,pose){ppl.slice(0,6).forEach((p,k)=>{const id=A.AV.norm(p.av,p.name),fits=feel&&SH.act&&SH.has(id),w=mk("div","saga-stand"+(fits?" feels":""));w.style.setProperty("--i",k);
   w.append(fits?SH.act(id,feel,{i:k,still:FE.still,loop:true}):A.AV.el(id,pose(k),"xl full",p.name));set.append(w)});set.style.setProperty("--n",Math.min(6,ppl.length))}
 function scene(shots,o){
-  o=o||{};shots=shots.filter(Boolean);if(!shots.length||!A.H)return Promise.resolve();
+  o=o||{};shots=shots.filter(Boolean);if(!shots.length||!A.H)return Promise.resolve();shut();const slow=calm();FE.soft(slow);
   if(!o.room&&!o.recap&&G()&&!G().did.scare){const l=FE.scare(shots);if(l){shots=l;G().did.scare=1}}
   if(SH.ready)shots.forEach(s=>{if(s.who2||s.row||s.k==="scare")SH.ready(crew().map(p=>A.AV.norm(p.av,p.name)),s.k==="scare"?"surprise":s.feel||FEELING[s.mood])});
   if(REC())REC().keep();o=Object.assign({bg:one("bg",BG.ship)},o);if(!o.recap)KP("scene",G(),shots,o);else if(A.FX.isOn())shots.forEach(s=>(s.say||[]).forEach(x=>{const u=spoken(lineId("recap",x));if(u)fetch(u).catch(()=>{})}));
   return new Promise(done=>{
     const box=draw(o),set=box.querySelector(".saga-set"),words=box.querySelector(".saga-box"),fx0=o.fx||(o.room?"":chan().id==="home"||o.place?"dust":chan().id);
-    let i=-1,t=0,up=0,off=null,voice=null,over=false;const sides={};let nextSide=0;const h=A.H;
+    let i=-1,t=0,up=0,off=null,voice=null,over=false;const sides={},met={};let nextSide=0;
+    /* who is talking, and the first time in a night also what they are */
+    const whoIs=(w,name)=>{const b=mk("b","",name),g=G(),r=slow&&g&&PL.role(w,part(g.n));if(r&&(!(g.met||(g.met={}))[w]||met[w])){g.met[w]=met[w]=1;b.append(mk("small","",", "+r))}return b};const h=A.H;
     /* the camera, and the music under it. One time in a scene the picture goes black and quiet right before the big moment. */
-    const L={far:box.querySelector(".film-cam"),near:set,words},big=shots.findIndex(FILM.beat);let held=false,waiting=false,lastWho="",lastTone=big>0&&["danger","dread"].includes(FILM.toneOf(shots[big],o))?"cold":"night",takes=0,loudN=0,twos=0,chat=new Set(shots.filter(s=>s.k==="say").map(s=>s.who)).size>1;   // something bad is coming, and it shows
+    const L={far:box.querySelector(".film-cam"),near:set,words},big=slow?-1:shots.findIndex(FILM.beat);let held=false,waiting=false,lastWho="",lastTone=big>0&&["danger","dread"].includes(FILM.toneOf(shots[big],o))?"cold":"night",takes=0,loudN=0,twos=0,chat=new Set(shots.filter(s=>s.k==="say").map(s=>s.who)).size>1;   // something bad is coming, and it shows
     if(chat)[0,1].forEach(n=>{const u=ANGLE(o.bg,n);if(u)new Image().src=u});
     const quiet=()=>{clearTimeout(t);clearTimeout(up);if(voice){voice.pause();voice=null}};
     const end=()=>{if(over)return;over=true;quiet();clearInterval(watch);document.removeEventListener("keydown",key,true);if(off)off();stage=null;box.classList.add("out");ST.amb(null);ST.under(null);setHush(1);setTimeout(()=>box.remove(),reduce?0:280);if(REC())REC().keep(1);done()};
@@ -183,7 +193,7 @@ function scene(shots,o){
       const s=shots[i];let ms=s.ms||0;const tone=lastTone=FILM.toneOf(s,o)||lastTone,landed=held&&i===big,boo=s.k==="scare",at=shots.length<2?.6:i/(shots.length-1);
       box.classList.remove("hold");if(boo)held=false;let pup=null;
       /* a cut to somewhere else, in the middle of a scene */
-      if(s.at){L.far.textContent="";backdrop(L.far,Object.assign({},s.at.game||s.at.room?{}:{bg:one("bg",BG.ship)},s.at))}if(o.recap)box.classList.toggle("dash",!!s.dash);
+      if(s.at){L.far.textContent="";backdrop(L.far,Object.assign({},s.at.game||s.at.room?{}:{bg:one("bg",BG.ship)},s.at))}if(o.recap)box.classList.toggle("dash",!!s.dash&&!slow);
       /* a recap has a narrator of its own: s.say is what they say, in one or more clips; the words on the screen can be others, and s.hold gives people time to read those */
       const told=(s.say||[]).map(x=>spoken(lineId("recap",x))).filter(Boolean),src=s.clip||told.shift()||spoken(lineId(s.k==="say"?s.who:"narrator",s.text||s.title));
       /* the strings climb with the scene; the ship's song steps back to let them */
@@ -210,23 +220,23 @@ function scene(shots,o){
           f.classList.toggle("tight",near&&!f.classList.contains("near"));if(s.alt)f.classList.add("later");set.append(f);
           pup=FE.alive(f,{act:s.feel&&FE.EMO[s.feel].act||bodyOf(s.text,tone),talk:cat?0:(readMs(s.text)-700)/1000});
           if(FE.mode==="full"&&lastWho&&lastWho!==sk&&/!/.test(s.text)&&loudN++%2===0)FILM.whip(L,right?1:-1);lastWho=sk}
-        words.style.setProperty("--c",COLOR[s.who]);words.append(mk("b","",name),wordsIn(cat?"(stares)":s.text));if(right)words.classList.add("r");
+        words.style.setProperty("--c",COLOR[s.who]);words.append(whoIs(s.who,name),wordsIn(cat?"(stares)":s.text));if(right)words.classList.add("r");
         if(!ms)ms=(cat?1700:readMs(s.text))+(s.who==="chair"?900:0);if(!src)ST.hum(s.who,s.text,right);
       }else{
-        if(s.k==="title"){set.textContent="";const h2=mk("h2");String(s.title).split(" ").forEach((w,k)=>{if(k)h2.append(" ");const q=mk("span","saga-tw",w);q.style.setProperty("--w",k);h2.append(q)});words.append(mk("p","eyebrow",s.eyebrow||""),h2);if(s.sub)words.append(mk("p","saga-sub",s.sub));if(!ms)ms=s.sub?4600:3600;if(s.cue)cue(s.cue,ms/1000);else ST.play("cap")}
+        if(s.k==="title"){set.textContent="";const h2=mk("h2");(slow?[String(s.title)]:String(s.title).split(" ")).forEach((w,k)=>{if(k)h2.append(" ");const q=mk("span","saga-tw",w);q.style.setProperty("--w",k);h2.append(q)});words.append(mk("p","eyebrow",s.eyebrow||""),h2);if(s.sub)words.append(mk("p","saga-sub",s.sub));if(!ms)ms=s.sub?4600:3600;if(slow)ms=Math.max(ms,readMs([s.eyebrow,s.title,s.sub].join(" ")));if(s.cue)cue(s.cue,ms/1000);else ST.play("cap")}
         else{if(s.clear!==false||s.who2)set.textContent="";
           /* the camera goes to somebody's face: always when the shot asks for one, else on every other line that has nothing else to show */
           if(s.photo){const f=mk("div","saga-photo"),im=mk("img");im.alt="";im.src="worlds/story/photo.webp";f.append(im);set.append(f)}
           const coat=!s.who2&&!s.row&&!s.photo&&COAT(s.text);if(coat){const f=mk("div","saga-coats");coat.forEach(c=>{const im=mk("img");im.alt="";im.src="worlds/story/cast/coat-"+c+".webp";f.append(im)});set.append(f)}
           if(!s.who2&&!s.row&&!s.plain&&!o.room&&!set.firstChild){const m=s.feel&&!s.mood&&FE.EMO[s.feel].mood||s.mood||s.act&&!(s.full||capN%3===0)&&{h:"smile",n:"sure",b:"think",k:"smile"}[s.act];if(m||!s.act&&i&&capN%2){const e=closeUp(s.face||star(),m||"look",{right:capN%4>1});set.append(e);pup=FE.alive(e,{act:s.feel?FE.EMO[s.feel].act:BODY[m]||"calm"})}capN++}
-          if(s.eyebrow)words.append(mk("p","eyebrow",s.eyebrow));words.append(wordsIn(s.text));if(!ms)ms=readMs(s.text)+500;if(s.cue)cue(s.cue,ms/1000);else if(s.act)ST.play(s.act);else if(s.feel&&FE.EMO[s.feel].cue)ST.play(FE.EMO[s.feel].cue);else ST.play("cap")}
+          if(s.eyebrow)words.append(mk("p","eyebrow",s.eyebrow));words.append(wordsIn(s.text));if(s.note)words.append(mk("p","saga-plain",s.note));if(!ms)ms=readMs(s.text+(s.note?" "+s.note:""))+500;if(s.cue)cue(s.cue,ms/1000);else if(s.act)ST.play(s.act);else if(s.feel&&FE.EMO[s.feel].cue)ST.play(FE.EMO[s.feel].cue);else ST.play("cap")}
         const cast=!s.photo&&(s.who2||(s.act||s.row)&&!set.querySelector(".saga-shot")&&crew().slice(0,4)),feel=s.feel||FEELING[s.mood]||FEELING[s.act];
         if(cast)rowOf(set,cast,feel,k=>s.act?ACT[s.act][k%4]:s.mood||["point","win","talk","think"][k%4]);
       }
       words.classList.toggle("long",String(s.text||"").length>210);if(landed||s.k==="title"&&["danger","tear"].includes(s.cue))words.classList.add("slam");
       if(landed&&s.k==="title")ms+=500;
       const room=L.far.querySelector("img.saga-bg"),from=room&&ANGLE(room.getAttribute("src"),chat&&s.k==="say"&&!set.querySelector(".pair")?sides[s.who+(s.alt?"2":"")]:2);if(from&&room.getAttribute("src")!==from)room.src=from;
-      FILM.light(box,tone,!!set.querySelector(".r"));if(!FE.still)FILM.move(L,FILM.moveOf(s,{room:o.room,first:!i,last:i===shots.length-1}),ms);
+      FILM.light(box,tone,!!set.querySelector(".r"));if(!FE.still)FILM.move(L,slow?"creep":FILM.moveOf(s,{room:o.room,first:!i,last:i===shots.length-1}),ms);
       if(i+1===big&&!o.room&&ms>1500)up=setTimeout(()=>ST.riser(1.3),ms-1350);
       if(src&&A.FX.isOn()){const t0=Date.now(),tell=url=>{const v=voice=new Audio(url);v.onended=()=>{if(v!==voice)return;if(told.length)return tell(told.shift());clearTimeout(t);t=setTimeout(next,Math.max(o.recap?250:350,s.hold?t0+ms-Date.now():0))};v.onerror=()=>{};v.play().then(()=>{if(v===voice){clearTimeout(t);t=setTimeout(next,20000)}}).catch(()=>{})};tell(src)}
       t=setTimeout(next,ms);
@@ -241,29 +251,63 @@ function scene(shots,o){
 const say=l=>l.map(([who,text,alt])=>({k:"say",who,text,alt}));
 const talk=key=>say(one("t:"+key,TK[key]));
 
+/* ---------- a chapter ----------
+   A night that is written in saga-book.js is told as a graphic novel: saga-novel.js shows its pages and one narrator reads them, the family's lines too.
+   A line somebody of the family has recorded with their own voice is played instead of the narrator's. The last page stays on the TV under a decision. */
+const chapter=()=>calm()&&NV&&BK&&window.GN_KEEP_COMIC&&G()?BK.of(G().n):null;
+const shut=()=>{if(NV&&NV.is()){NV.close();ST.under(null);setHush(1)}};
+const told=p=>p.q&&spoken(lineId(p.w,p.q))||spoken(lineId("read",p.say||p.t||""));
+function novel(pages){
+  if(!pages||!pages.length||!A.H)return Promise.resolve();if(REC())REC().keep();
+  pages.flat(2).forEach(p=>{const u=told(p);if(u&&A.FX.isOn())fetch(u).catch(()=>{});if(!p.stop)KP("scene",G(),[p.q?{k:"say",who:p.w,text:p.q,mood:p.m}:{k:"cap",text:p.t,eyebrow:p.eyebrow,cue:p.cue}],{bg:p.art||p.bg})});
+  return new Promise(done=>{
+    const h=A.H;let off=null,over=false;const fin=()=>{if(over)return;over=true;clearInterval(watch);document.removeEventListener("keydown",key,true);if(off)off();stage=null;if(REC())REC().keep(1);done()};
+    const next=()=>NV.skip(),end=()=>{NV.skip(true);fin()};
+    const key=e=>{if(e.key==="Enter"||e.key===" "||e.key==="ArrowRight"){e.preventDefault();e.stopPropagation();next()}else if(e.key==="Escape"){e.preventDefault();e.stopPropagation();end()}};document.addEventListener("keydown",key,true);
+    if(window.GN_GO)off=GN_GO.add({opts:[{label:"Next",run:next},{label:"Skip ahead",run:end}]});
+    const watch=setInterval(()=>{if(A.H!==h||!T()){shut();fin()}},500);stage={end,next};song="story";
+    NV.read(pages,{title:ep().t,cast:crew().slice(0,8).map(p=>[p.name,A.AV.norm(p.av,p.name)]),on:()=>A.FX.isOn(),voice:told,ms:t=>readMs(t)+300,
+      tone:(p,i,n)=>{ST.under(p.tone||"night");ST.level(.12+.3*i/n);setHush(.3,p.tone||"night")},cue:p=>p.cue?cue(p.cue,4):ST.play("cap")}).then(fin,e=>{console.error("novel",e);shut();fin()});
+  });
+}
+/* a decision of the chapter: the narrator asks it, and the page after it depends on the answer. Some are the family's, some are one person's alone, and
+   the second one splits the story: the last break of the night is another one for each answer (g.fork) */
+async function turning(i,id){
+  const g=G(),b=chapter(),f=i>1?b.fork[g.fork||0]:null,x=f?f:{ask:b.ask[i],who:b.who[i],a:b.a[i]},q=ep().q[i],l=x.opts?[[x.opts[0],"",x.opts[1]],[x.opts[2],"",x.opts[3]]]:answers(q);
+  const r=await ask({id,q:x.ask,solo:x.who,novel:1,opts:l.map(x=>({label:x[0],sub:""})),secs:24,size:"big",say:true});if(!r||!G())return null;
+  const a=l[r.pick],pages=x.a[r.pick];count(f&&f.opts?x.ask:q[0],a[0],a[2],r,true);g.picks[g.picks.length-1].t=a[1]||pages.flat(2).map(p=>p.t).filter(Boolean).pop();if(i===1)g.fork=r.pick;await novel(pages);return r;
+}
+/* a line of the chapter that needs no picture of its own is only its words; one that has a picture says so. x: what it looks like otherwise */
+const drawn=(l,x)=>Object.assign({},x,typeof l==="string"?{t:l}:Object.assign({who:null},l));
+/* the page that says how a stop went */
+const wentPage=(x,i,n,text,who)=>[[[{stop:{game:x.game,name:A.GAMES[x.game].name,place:(TK.PLACE[x.game]||[""])[0],i0:i,n,won:x.won!==false},hold:1500,u:1.2,cue:x.won!==false?"reward":"lose"},drawn(text||"",{bg:"worlds/story/cast/bg-over.webp",who,tone:x.won!==false?"gold":"cold",u:1.7})]]];
+
 /* ---------- a decision ----------
    o: {id,q,opts:[{label,sub}],secs,size:"big"|"strip",say:true lets phones add a voice, fair:true ignores the rule of the reality we're in}.
    Resolves to {pick,votes,by}. by: "" the votes, "wheel" a tie, "static" nobody picked or (Channel One) not everybody agreed, "tv", "rule" the reality's own way. */
 let sheet=null,askN=0;
 function ask(o){
-  const g=G();if(!g||sheet)return Promise.resolve(null);if(REC())REC().keep();
+  const g=G();if(!g||sheet)return Promise.resolve(null);if(REC())REC().keep();const book=o.novel&&NV&&NV.is();if(!book&&o.size!=="strip")shut();
   return new Promise(done=>{
-    const c=chan(),strip=o.size==="strip",rule=strip||o.fair||crew().length<2&&c.id!=="loud"?"":c.id,secs=Math.round(o.secs*(rule==="loud"?.5:1)),say1=rule&&c.rule&&!["paper","rerun","other"].includes(rule)?c.name+": "+c.rule:"";
+    const c=chan(),strip=o.size==="strip",rule=strip||o.fair||crew().length<2&&c.id!=="loud"?"":c.id,slow=calm(),secs=Math.round(o.secs*(rule==="loud"?.5:slow?1.75:1)),say1=rule&&c.rule&&!["paper","rerun","other"].includes(rule)?c.name+": "+c.rule:"";
     const id=g.n+"."+o.id,h=A.H,ppl=crew(),end=Date.now()+secs*1000;
     /* the picture is somebody making up their mind: whoever has the wheel first, then the others in turn, now and then two of them, now and then the cat */
-    const film=!strip&&!o.opts.some(x=>x.game);
-    const wheel=ppl.length?ppl[g.wheel%ppl.length]:null,sole=rule==="hours"&&wheel;
-    const box=mk("div","saga-ask "+(strip?"strip":"big"+(film?" film":""))+" n"+o.opts.length+(o.opts.some(x=>x.game)?" worlds":"")+(o.c?" "+o.c:""));box.setAttribute("role","group");box.setAttribute("aria-label",o.q);if(c.id!=="home"&&!strip)box.dataset.chan=c.id;
-    if(!strip){const im=o.place&&ST.place(o.place)||mk("img","saga-bg");if(im.tagName==="IMG"){im.alt="";im.src=o.opts.some(x=>x.game)?"worlds/story/choice-destination.webp":one("bg",BG.ship)}box.append(im,mk("div","saga-shade"));ST.amb(o.amb||(c.id==="home"?null:c.id));
+    const film=!strip&&!book&&!o.opts.some(x=>x.game);
+    /* solo: one person decides alone. When they aren't playing tonight, whoever has the wheel does it for them */
+    const wheel=ppl.length?o.solo&&ppl.find(p=>A.AV.norm(p.av,p.name)===o.solo)||ppl[g.wheel%ppl.length]:null,sole=(rule==="hours"||o.solo)&&wheel;
+    const box=mk("div","saga-ask "+(strip?"strip":"big"+(film?" film":book?" novel":""))+" n"+o.opts.length+(o.opts.some(x=>x.game)?" worlds":"")+(o.c?" "+o.c:""));box.setAttribute("role","group");box.setAttribute("aria-label",o.q);if(c.id!=="home"&&!strip)box.dataset.chan=c.id;
+    if(book){NV.ask(true);song="story";const u=A.FX.isOn()&&spoken(lineId("read",o.q));setHush(u?.3:.6);if(u)NV.tell(u,()=>{if(sheet)setHush(.6)})}
+    else if(!strip){const im=o.place&&ST.place(o.place)||mk("img","saga-bg");if(im.tagName==="IMG"){im.alt="";im.src=o.opts.some(x=>x.game)?"worlds/story/choice-destination.webp":one("bg",BG.ship)}box.append(im,mk("div","saga-shade"));ST.amb(o.amb||(c.id==="home"?null:c.id));
       /* choosing where to go next has a song of its own */
       song=o.c==="chair"?"static":film?"story":"decision";setHush(song==="static"?.3:.7)}
-    let shot=null,who=null;const pic=film?mk("div","saga-pic"):null,feel=strip?"calm":rule==="hours"?"stress":FE.of(o),emo=FE.EMO[feel],mood=o.mood||(o.c==="split"?"worry":emo.mood);let pup=null;
+    let shot=null,who=null;const pic=film?mk("div","saga-pic"):null,feel=strip||slow&&!o.weighs?"calm":rule==="hours"?"stress":FE.of(o),emo=FE.EMO[feel],mood=o.mood||(o.c==="split"?"worry":emo.mood);let pup=null;
     if(film){who=Math.random()<.14?{id:"sahab"}:wheel&&askN%2===0?castOf(wheel):star();const right=askN++%2>0;
       if(ppl.length>1&&who.id!=="sahab"&&Math.random()<.3){const b=ppl.map(castOf).find(x=>x.id!==who.id);if(b)pic.append(closeUp(b,"look",{right:!right,back:true,tight:false}))}
       /* not in a hard one, where one face says more: two of them who have a picture together make up their minds side by side */
       const near=!FE.tense(feel)&&!o.mood&&o.c!=="split"&&SH.pair&&Math.random()<(who.id==="sahab"?.7:.45)&&A.shuffle(ppl.map(castOf)).map(x=>SH.pair(who.id,x.id)).find(Boolean);
       if(near){pic.textContent="";shot=SH.el(near,{right});shot.classList.add("pair")}else shot=closeUp(who,mood,{right});pic.append(shot,mk("div","saga-light"));box.append(pic);pup=FE.alive(shot,{act:emo.act})}
-    const words=mk("div","saga-qa");if(o.eyebrow)words.append(mk("p","eyebrow",o.eyebrow));words.append(mk("h2","",o.q));if(say1)words.append(mk("p","saga-rule",sole?c.name+": "+wheel.name+" decides. Everybody else can only shout.":say1));
+    const words=mk("div","saga-qa");if(o.eyebrow)words.append(mk("p","eyebrow",o.eyebrow));const boss=o.solo&&sole&&wheel.name+" decides"+(A.AV.norm(wheel.av,wheel.name)===o.solo?".":" for "+WHO[o.solo]+".");/* the narrator says why, the screen says who */
+    words.append(mk("h2",boss?"saga-one":"",boss||o.q));if(say1&&!boss)words.append(mk("p","saga-rule",sole?c.name+": "+wheel.name+" decides. Everybody else can only shout.":say1));
     const row=mk("div","saga-opts"),bar=mk("i","saga-bar"),foot=mk("p","saga-foot","");
     const cards=o.opts.map((x,i)=>{const b=mk("button","saga-opt o"+i);b.type="button";b.style.setProperty("--i",i);
       if(x.game){const im=mk("img");im.alt="";im.src="tiles/"+x.game+".jpg";b.append(im)}
@@ -271,12 +315,12 @@ function ask(o){
     if(film){const band=mk("div","saga-band");band.append(mk("div","saga-time"),row,foot);box.append(words,band)}else{words.append(row,mk("div","saga-time"),foot);box.append(words)}
     box.querySelector(".saga-time").append(bar);const tone=o.c==="chair"?"dread":emo.tone,heart=film?FE.start(box,feel,ST):null;
     if(film){FILM.dress(box,pic);FILM.light(box,tone,shot.classList.contains("r"))}
-    document.body.append(box);if(!strip){ST.paint(box,o.fx||(c.id==="home"||o.place?"dust":c.id));if(film&&o.c!=="chair"){ST.under(tone,feel);ST.level(.1);setHush(.7,tone,feel);if(emo.cue)ST.play(emo.cue)}}
+    document.body.append(box);if(!strip&&!book){ST.paint(box,o.fx||(c.id==="home"||o.place?"dust":c.id));if(film&&o.c!=="chair"){ST.under(tone,feel);ST.level(.1);setHush(.7,tone,feel);if(emo.cue)ST.play(emo.cue)}}
     let over=false,allAt=0,t=0,beat=0;const votes={},talking={};
     const off=window.GN_GO?GN_GO.add({opts:[]}):null;   // the phones show the question itself, so no other button
     const paint=()=>{
       cards.forEach((b,i)=>{const v=b.querySelector(".saga-votes");v.textContent="";crew().filter(p=>votes[p.pid]===i).forEach(p=>v.append(A.AV.el(A.AV.norm(p.av,p.name),"idle","sm",p.name)))});
-      const left=crew().filter(p=>votes[p.pid]==null);foot.textContent=!crew().length?"Pick on the TV: tap one, or press "+(o.opts.length>2?"a number.":"1 or 2."):!left.length&&rule==="one"&&new Set(Object.values(votes)).size>1?"You don't agree yet. Talk somebody into it. You can change your pick.":left.length?(strip?"":"Pick on your phone. ")+(left.length<4?"Waiting on "+list(left.map(p=>p.name))+".":left.length+" to go.")+(wheel&&!strip&&!rule&&crew().length>1?" "+wheel.name+" has the wheel, and breaks a tie.":""):Object.keys(talking).length?"Somebody's talking…":"Everybody's in.";
+      const left=crew().filter(p=>votes[p.pid]==null);foot.textContent=o.solo&&sole&&crew().length?(votes[wheel.pid]==null?"Waiting on "+wheel.name+". The rest of you can say what you would do.":wheel.name+" has picked."):!crew().length?"Pick on the TV: tap one, or press "+(o.opts.length>2?"a number.":"1 or 2."):!left.length&&rule==="one"&&new Set(Object.values(votes)).size>1?"You don't agree yet. Talk somebody into it. You can change your pick.":left.length?(strip?"":"Pick on your phone. ")+(left.length<4?"Waiting on "+list(left.map(p=>p.name))+".":left.length+" to go.")+(wheel&&!strip&&!rule&&crew().length>1?" "+wheel.name+" has the wheel, and breaks a tie.":""):Object.keys(talking).length?"Somebody's talking…":"Everybody's in.";
     };
     const finish=(pick,by)=>{
       if(over)return;over=true;clearInterval(t);document.removeEventListener("keydown",key,true);
@@ -289,30 +333,30 @@ function ask(o){
         else{const want=rule==="flip"?Math.min(...any.map(i=>n[i]).filter(Boolean)):top,best=any.filter(i=>n[i]===want);
           if(rule==="flip"&&top<crew().length+1){by="rule";why="The fewest votes win here, as long as somebody picked it."}
           if(best.length>1){if(rule==="flip")pick=rand(best);else{by="wheel";pick=wheel&&best.includes(votes[wheel.pid])?votes[wheel.pid]:rand(best)}}else pick=best[0]}}
-      if((by==="wheel"||sole)&&G())G().wheel++;
+      if((by==="wheel"||sole&&!o.solo)&&G())G().wheel++;
       cards.forEach((b,i)=>{b.disabled=true;b.classList.add(i===pick?"won":"lost")});foot.textContent=why||(by==="static"?"Nobody picked. The Static did.":by==="wheel"&&wheel?"It's a tie. "+wheel.name+" has the wheel.":"");
       /* the heart lets go, and whoever we were looking at finally breathes out */
       if(film){heart.release();ST.cutoff();FILM.light(box,by==="static"?"dread":"gold",shot.classList.contains("r"));if(FE.mode==="full")FILM.shake({far:null,near:pic},.7)}
       /* now and then, and always when it was tense, the answer comes from the whole family at once */
-      const all4=film&&SH.GROUP&&!ppl.map(castOf).some(x=>!SH.has(x.id))&&(heart.tense||by==="wheel"||askN%4===0);
+      const all4=film&&(!slow||o.weighs)&&SH.GROUP&&!ppl.map(castOf).some(x=>!SH.has(x.id))&&(heart.tense||by==="wheel"||askN%4===0);
       if(all4){const s2=SH.el(SH.GROUP[by==="static"?"gasp":by==="wheel"?"argue":heart.tense?(feel==="stress"?"hug":"laugh"):"laugh"]);s2.classList.add("cut","all");pic.querySelectorAll(".saga-shot").forEach(e=>e.remove());pic.prepend(s2);FE.alive(s2,{act:by==="static"?"surprise":heart.tense?"relief":"joy"})}
       else if(film&&SH.has(who.id)){const f2=SH.pick(who.id,by==="static"?"shock":heart.tense?"smile":"sure");
         if(pup&&!f2.endsWith("!")&&!shot.classList.contains("fill")&&!shot.classList.contains("pair"))pup.swap(SH.src(f2),f2).act(by==="static"?"surprise":heart.tense?"relief":"joy");
         else{const s2=closeUp(who,by==="static"?"shock":"sure",{right:shot.classList.contains("r"),tight:true});s2.classList.add("cut");shot.replaceWith(s2);FE.alive(s2,{act:by==="static"?"surprise":"calm"})}}
-      ST.play(by==="static"?"nobody":by==="wheel"?"tie":"lock");sheet.closed=pick;save();
-      setTimeout(()=>{sheet=null;if(off)off();box.classList.add("out");if(!strip){ST.amb(null);ST.under(null);setHush(1)}setTimeout(()=>box.remove(),reduce?0:280);save();
-        const losers=crew().filter(p=>votes[p.pid]!=null&&votes[p.pid]!==pick);if(G())losers.forEach(p=>{G().out[p.name]=(G().out[p.name]||0)+1});
+      if(book)NV.hush();ST.play(by==="static"?"nobody":by==="wheel"?"tie":"lock");sheet.closed=pick;save();
+      setTimeout(()=>{sheet=null;if(off)off();box.classList.add("out");if(!strip&&!book){ST.amb(null);ST.under(null);setHush(1)}setTimeout(()=>box.remove(),reduce?0:280);save();
+        const losers=o.solo?[]:crew().filter(p=>votes[p.pid]!=null&&votes[p.pid]!==pick);if(G())losers.forEach(p=>{G().out[p.name]=(G().out[p.name]||0)+1});
         if(by==="static"&&!strip)change(s=>{s.eyes++});
         const res={pick,votes,feel,by:by||"",split:rule==="one"&&by==="static"&&losers.length>0,losers,key:id};KP("pick",G(),o,res);done(res)},strip?900:why?2300:1500);
     };
     const key=e=>{const i="1234".indexOf(e.key);if(i>=0&&i<o.opts.length&&!e.metaKey&&!e.ctrlKey){e.preventDefault();e.stopPropagation();finish(i,"tv")}};
     if(!strip)document.addEventListener("keydown",key,true);
-    sheet={id,o,secs,strip,votes,feel:heart&&heart.tense&&FE.mode!=="still"?feel:undefined,pic:film&&shot&&!shot.classList.contains("guest")?shot.firstChild.getAttribute("src"):undefined,who:film&&SH.act?Object.fromEntries(ppl.map(p=>[p.pid,A.AV.norm(p.av,p.name)]).filter(x=>SH.has(x[1]))):undefined,mood:feel,talking,closed:null,rule:sole?wheel.name+" decides this one.":say1,
+    sheet={id,o,secs,strip,votes,feel:heart&&heart.tense&&FE.mode!=="still"?feel:undefined,pic:film&&shot&&!shot.classList.contains("guest")?shot.firstChild.getAttribute("src"):undefined,who:film&&SH.act?Object.fromEntries(ppl.map(p=>[p.pid,A.AV.norm(p.av,p.name)]).filter(x=>SH.has(x[1]))):undefined,mood:feel,talking,closed:null,boss:o.solo&&sole?[wheel.pid,wheel.name]:undefined,rule:o.solo?"":sole?wheel.name+" decides this one.":say1,
       vote(pid,i){if(over||!(i>=0&&i<o.opts.length)||!crew().some(p=>p.pid===pid))return;const had=votes[pid];votes[pid]=i;if(had!==i){if(had==null)A.FX.play("vote");paint();save()}},
       paint};
     t=setInterval(()=>{
-      if(A.H!==h||!T()){over=true;clearInterval(t);document.removeEventListener("keydown",key,true);sheet=null;if(off)off();if(heart)heart.release();ST.amb(null);ST.under(null);setHush(1);box.remove();return done(null)}
-      const now=Date.now(),ppl=crew(),all=ppl.length&&ppl.every(p=>votes[p.pid]!=null)&&(rule!=="one"||ppl.every(p=>votes[p.pid]===votes[ppl[0].pid])),speak=Object.values(talking).some(x=>now-x<8000);
+      if(A.H!==h||!T()){over=true;clearInterval(t);document.removeEventListener("keydown",key,true);sheet=null;if(off)off();if(heart)heart.release();ST.amb(null);ST.under(null);setHush(1);box.remove();if(book)shut();return done(null)}
+      const now=Date.now(),ppl=crew(),all=o.solo&&sole?votes[wheel.pid]!=null:ppl.length&&ppl.every(p=>votes[p.pid]!=null)&&(rule!=="one"||ppl.every(p=>votes[p.pid]===votes[ppl[0].pid])),speak=Object.values(talking).some(x=>now-x<8000);
       bar.style.transform="scaleX("+Math.max(0,(end-now)/(secs*1000))+")";
       if(film&&!over){const left=(end-now)/1000,x=1-left/secs;heart.at(x);ST.level(heart.tense?.2+.8*FE.level(feel,x):left<6?.7:.25)}
       if(!strip&&!all&&end-now<5200&&end-now>0&&now-beat>900){beat=now;if(!heart||!heart.tense)setTimeout(()=>{if(!over)ST.play("tick")},1000*ST.toBeat(1,.02));box.classList.add("last")}
@@ -328,7 +372,8 @@ function count(q,a,tr,r,big){const g=G();if(!g||!r)return;const k=(tr||"")[0];if
   if(big)g.picks.push({q,a,tr:k,by:r.by||"",no:r.losers.map(p=>p.name)});A.saveHost()}
 /* The room hears what it did, somebody has an opinion, and now and then the people who lost the vote get a word in. */
 let rowN=0;
-function after(text,tr,r){
+function after(text,tr,r,said){
+  if(calm())return [text&&{k:"cap",eyebrow:said&&"We picked “"+said.replace(/[.]$/,"")+"”",text,act:(tr||"h")[0],row:true},...clips(r.key)];
   /* the feeling of it: somebody pays for it, or a weight comes off, or it's what their heart, nerve, brains or hustle does */
   const k=(tr||"h")[0],feel=(tr||"")[1]==="-"?"sadness":FE.tense(r.feel)?"relief":{h:"joy",n:"surprise",b:"awe",k:"comedy"}[k],s=[{k:"cap",text,act:k,feel,row:rowN++%2===0}];
   if(r.by==="static")s.unshift({k:"say",...pickNobody(r)});
@@ -340,12 +385,12 @@ const pickNobody=r=>{const [who,text]=r&&r.split?one("disagree",TK.disagree):one
 const clips=key=>REC()?REC().clips(key).slice(0,2).map(c=>({k:"cap",clear:false,eyebrow:c.name+" says",text:"“…”",clip:c.url,ms:7000,c:"voice"})):[];
 /* A decision's answers: its own two, a wild one that fits any question, and in the Drawing one that nobody knows. Each: [button, what it does, trait] */
 function answers(q){
-  const w=MO.WILD[turn("wild",MO.WILD)],l=[[q[1],q[2],q[3]],[q[4],q[5],q[6]],w];
+  if(calm())return [[q[1],q[2],q[3]],[q[4],q[5],q[6]]];const w=MO.WILD[turn("wild",MO.WILD)],l=[[q[1],q[2],q[3]],[q[4],q[5],q[6]],w];
   if(chan().id==="paper"){const p=one("paper",MO.PAPER);l.push(["Something else",p[0],p[1],"Nobody knows what it is"])}return l;
 }
 async function decide(q,o,again){
   const l=answers(q),r=await ask(Object.assign({q:q[0],opts:l.map(x=>({label:x[0],sub:x[3]||""})),secs:24,size:"big",say:true},o));if(!r)return null;
-  const a=l[r.pick];count(q[0],a[0],a[2],r,true);if(G())G().picks[G().picks.length-1].t=a[1];await scene(after(a[1],a[2],r),o);
+  const a=l[r.pick];count(q[0],a[0],a[2],r,true);if(G())G().picks[G().picks.length-1].t=a[1];await scene(after(a[1],a[2],r,a[0]),o);
   /* the Rerun: once a night, that didn't happen */
   if(chan().id==="rerun"&&!again&&G()&&!G().did.rr){const b=await ask({id:o.id+"rr",q:"Run that back?",eyebrow:"The Rerun, once a night",fair:true,opts:[{label:"Run it back",sub:"It never happened"},{label:"Leave it",sub:"It's fine the way it was"}],secs:12,size:"big"});
     if(b&&b.pick===0&&G()){G().did.rr=1;G().picks.pop();await scene([{k:"title",eyebrow:"Same Tuesday",title:"Again",ms:2200,cue:"rewind",fx:"tunnel"}],o);return decide(q,Object.assign({},o,{id:o.id+"x"}),true)}}
@@ -385,12 +430,14 @@ async function chooseWorld(i){
   if(season().favors>=2&&!g.did.grab&&i>0)return drive("chair",["Good evening. You owe me two favors. I'll take them both now.","I'm choosing where you go. It's all right. It's what I do."],"The Chair picked this one",true);
   /* Blip has its own ideas when nobody has been kind to it */
   if(fav()<=-4&&!g.did.grab&&i>0)return drive("blip","YOU TURNED ME AWAY. SO I AM DRIVING.","Blip took the wheel");
-  await scene(news?[{k:"title",eyebrow:"Something new",title:news[3],sub:news[5],cue:"reveal"},{k:"say",who:news[4][0],text:news[4][1]}]:talk("pick"));
-  const r=await ask({id:"go"+i,q:i?"Where do we go next?":"Where do we land first?",eyebrow:why?"“"+why.a+"” leads here":"Tonight we're "+SIDE[lead()],secs:20,size:"big",opts:d.map(x=>({game:x,label:TK.PLACE[x][0],sub:(news&&news[2]===x?"New! ":"")+A.GAMES[x].name+". "+TK.PLACE[x][1]+" "+TK.PLACE[x][2]}))});
+  const b=chapter()&&!news&&NV.is()?chapter():null;
+  if(!calm()||news)await scene(news?[{k:"title",eyebrow:"Something new",title:news[3],sub:news[5],cue:"reveal"},!calm()&&{k:"say",who:news[4][0],text:news[4][1]}]:talk("pick"));
+  const r=await ask({id:"go"+i,q:i?"Where do we go next?":"Where do we land first?",novel:b?1:0,eyebrow:b?"":calm()?tonight():why?"“"+why.a+"” leads here":"Tonight we're "+SIDE[lead()],secs:20,size:"big",opts:d.map(x=>({game:x,label:TK.PLACE[x][0],sub:(news&&news[2]===x?"New! ":"")+A.GAMES[x].name+". "+TK.PLACE[x][1]+(calm()?"":" "+TK.PLACE[x][2])}))});
   if(!r||!T())return;g.go=g.go||{};g.go[i]=d[r.pick];const p=TK.PLACE[d[r.pick]];
   g.picks.push({q:i?"Stop "+(i+1):"First stop",a:p[0],tr:"",by:r.by,no:r.losers.map(x=>x.name),go:1});
   save();
-  await scene([{k:"title",eyebrow:"Setting course",title:p[0],sub:A.GAMES[d[r.pick]].name+". "+p[2],ms:3200,cue:"transition"}],{game:d[r.pick]});
+  if(b){await novel([[[{t:BK.GO[d[r.pick]]||"Next stop: "+p[0].replace(/^The /,"the ")+".",eyebrow:"We're going to play "+A.GAMES[d[r.pick]].name,bg:"game:"+d[r.pick],tone:"wonder",cue:"transition"}]]]);return shut()}
+  await scene([{k:"title",eyebrow:"Setting course",title:p[0],sub:calm()?"We're going to play "+A.GAMES[d[r.pick]].name+". "+plain(g.n)[1]:A.GAMES[d[r.pick]].name+". "+p[2],ms:3200,cue:"transition"}],{game:d[r.pick]});if(calm())return;
   await wayIn(i,d[r.pick]);
 }
 /* the level each new game opens with on its own night */
@@ -404,7 +451,7 @@ async function wayIn(i,game){
   g.tr[WY.WAY[w].tr]++;g.picks.push({q:"The way in",a:WY.WAY[w].n,tr:"",by:r.by,no:r.losers.map(x=>x.name),go:1});save();
 }
 /* tourney.js asks this before it deals the first level of a stop */
-function mode(i,game){const g=on()&&G(),x=g&&g.way&&g.way[i];return x&&x.game===game?{level:x.lv,odd:x.w==="odd"}:null}
+function mode(i,game){const g=on()&&G(),x=g&&g.way&&g.way[i];if(g&&calm())return {level:NEW(g.n).some(y=>y[2]===game)&&FIRST[game]||null,odd:false};return x&&x.game===game?{level:x.lv,odd:x.w==="odd"}:null}
 
 /* ---------- what the way in leads to ----------
    Quiet: a side quest. Loud: the Chair calls. Odd: a jump through time, somebody from later, or an earlier night that can be changed.
@@ -412,7 +459,7 @@ function mode(i,game){const g=on()&&G(),x=g&&g.way&&g.way[i];return x&&x.game===
 const TURNS=["time","quest","deal","time","quest","redo"],LEADS={quiet:["quest"],loud:["deal"],odd:["time","redo","later","time"]};
 async function extra(i,won,out){
   const g=G(),s=season();if(!g)return;const w=g.way&&g.way[i]&&g.way[i].w;
-  if(out){g.noMini=true;return caught(i)}if(s.short)return;
+  if(out){g.noMini=true;return caught(i)}
   let k=w?LEADS[w][LEADS[w].length>1?turn("odd",LEADS[w]):0]:TURNS[(g.n-1+i)%TURNS.length];if(k==="redo"&&Object.keys(s.log).length<3)k="later";g.noMini=true;
   if(w)await scene([{k:"cap",eyebrow:"Because of "+WY.WAY[w].n.replace(/^T/,"t"),text:one("way:"+w+won,WY.WAY[w][won?"won":"lost"]),mood:won?"look":"worry"}]);if(!G())return;
   if(k==="quest")return quest(i);if(k==="deal")return deal(i);if(k==="redo")return redo(i);if(k==="later"){await later();if(!G())return}return timeTrip(i);
@@ -450,10 +497,12 @@ async function emerge(){
   return true;
 }
 /* ---------- the long story (saga-road.js) ---------- */
+/* what the family has found out about the Static, said plainly, once */
+const learned=()=>calm()&&PL.KNOW[G().n]?{k:"cap",eyebrow:"What we know now",text:PL.KNOW[G().n],mood:"think"}:null;
 async function thread(){
   const g=G(),s=season();let x=RD.THREAD[g.n];if(!x)return;
   if(x.of)x=(s.log[x.of]||{fin:0}).fin?x.b:x.a;else if(x.by)x=x[road()];
-  await scene(x.map((y,i)=>typeof y==="string"?{k:"cap",eyebrow:"Meanwhile",text:y,mood:"look",cue:i?null:"watch"}:y.card?{k:"title",eyebrow:"Place card "+y.card+" of 9",title:y.name,sub:"In the same handwriting as all the others.",ms:3400,cue:"item"}:{k:"say",who:y[0],text:y[1]}));
+  await scene(x.map((y,i)=>typeof y==="string"?{k:"cap",eyebrow:calm()?"A clue about the Static":"Meanwhile",text:y,mood:"look",cue:i?null:"watch"}:y.card?{k:"title",eyebrow:"Place card "+y.card+" of 9",title:y.name,sub:"In the same handwriting as all the others.",ms:3400,cue:"item"}:{k:"say",who:y[0],text:y[1]}).concat(learned()));
 }
 /* Last time on: what every episode after the first one opens with. The shots are in saga-recap.js; this is where it finds out what happened. */
 function previously(){
@@ -462,12 +511,12 @@ function previously(){
   if(x&&(g.n%4===1||g.n>52))line.push({k:"cap",eyebrow:"Because of “"+epOf(x).t+"”",text:RC.brief(RD.CROSS[x][s.log[x].fin?1:0],120),mood:"think"});
   if(g.n>53&&g.n<60)line.push({k:"cap",eyebrow:"The road we picked: "+RD.ROADS[road()],text:RC.brief(RD.FORK.opts.find(o=>o[0]===road())[3],120),mood:"sure"});
   const said=e.sting||BR.STING[n-1]||[];
-  return RC.shots({n:g.n,e,log:p,last,road:road(),line,end:end?end[1][0]:old?"":e.ends[p.end||0],final:end?end[0]:old?e.t:"",good:p.won*2>p.of,chair:old?"":said[0],short:s.short,games:A.GAMES,
+  return RC.shots({n:g.n,e,log:p,last,road:road(),line,end:end?end[1][0]:old?"":e.ends[p.end||0],final:end?end[0]:old?e.t:"",good:p.won*2>p.of,chair:old?"":said[0],calm:calm(),note:plain(n)[2+(p.fin?1:0)],games:A.GAMES,
     place:Object.fromEntries(Object.entries(TK.PLACE).map(([k,v])=>[k,v[0]])),turn:(SC[e.t]||{}).turn,crew:crew().length?crew().slice(0,4):null,faceOf:nm=>{const q=crew().find(c=>c.name===nm);return q?castOf(q):undefined}});
 }
-/* The opening titles: the second half of the title film. Not in the short story, and not when nothing should move. */
+/* The opening titles: the second half of the title film. Not when nothing should move. */
 function titles(){
-  const S=window.GN_SHIP;if(season().short||reduce||FE.still||!S||!S.titles)return Promise.resolve();const h=A.H;
+  const S=window.GN_SHIP;if(reduce||FE.still||!S||!S.titles)return Promise.resolve();const h=A.H;
   return new Promise(done=>{let over=false,off=null;const w=setInterval(()=>{if(A.H!==h||!T())cut()},500);
     const fin=()=>{if(over)return;over=true;clearInterval(w);if(off)off();stage=null;setHush(1);done()};
     tune("story",0);const cut=S.titles(fin);if(!cut)return fin();
@@ -527,6 +576,18 @@ async function begin(){
   await once("prev",()=>scene(was,{recap:1,c:"recap",song:"loud"}));
   await once("titles",titles);
   await once("chan",()=>scene(chanIn()));
+  if(calm()){
+    /* who we are, on the first night. Then the goal of the night, what happened, why it matters, and only then a decision */
+    const b=chapter();
+    if(b){if(g.n===1)await once("first",()=>novel(BK.FIRST));await once("open",()=>novel(b.open));if(!NV.is())await novel(b.open.slice(-1));
+      await once("q0",async()=>{const r=await turning(0,"q0");if(r&&G())G().q0=r.pick});await once("cost",()=>novel(b.trail));await once("go0",()=>chooseWorld(0));shut();return {next:G()&&G().go&&G().go[0]}}
+    if(g.n===1)await once("first",()=>scene(PL.FIRST.map(x=>x.row?Object.assign({},x,{row:0,who2:["ennis","coral","essence","eden","sahab"].map(id=>({av:id,name:WHO[id]}))}):x)));
+    const [what,how]=plain(g.n);
+    await once("open",()=>scene([{k:"title",eyebrow:where(g.n)+": "+e.t,title:what,sub:how,cue:"win"},
+      {k:"cap",eyebrow:e.at,text:e.open[0],cue:"intro",at:e.at==="The boardroom"?{room:"council"}:null},{k:"cap",clear:false,text:e.open[1]},...(g.n>1?say(s.talk||[]):[]),s.cost&&{k:"cap",eyebrow:"Why it matters",text:s.cost,mood:"worry"}]));
+    await once("q0",async()=>{const r=await decide(e.q[0],{id:"q0",eyebrow:tonight()});if(r&&G())G().q0=r.pick});
+    await once("cost",()=>{});await once("go0",()=>chooseWorld(0));return {next:G()&&G().go&&G().go[0]};
+  }
   /* some nights set off from the ship, some start in the middle of it and tell how it got to that */
   const mid=WY.MIDDLE[g.n],name={k:"title",eyebrow:"Game Night with the Johnsons · "+where(g.n),title:e.t,sub:seasonName(g.n),cue:"win"};
   await once("open",()=>scene(mid?[{k:"cap",eyebrow:"Right in the middle of it",text:mid[0],cue:"danger",mood:"shock"},{k:"say",who:mid[1],text:mid[2]},name,{k:"cap",eyebrow:"How it got to that. "+e.at,text:e.open[0]},{k:"cap",text:e.open[1]},...say(s.talk||[])]
@@ -542,25 +603,49 @@ const elsewhere=()=>{const c=chan();return c.id!=="home"&&c.q.length&&G().step++
 /* how a stop went, for the logbook */
 const went=(g,i,n,p)=>{if(p&&A.GAMES[p.game])KP("stop",g,{i,n,game:p.game,name:A.GAMES[p.game].name,place:(TK.PLACE[p.game]||[""])[0],won:p.won!==false})};
 async function between(o){
-  const g=open(),e=ep(),s=SC[e.t]||{},i=o.i,last=i===o.n-2,won=o.prev&&o.prev.won!==false,k="b"+i,short=season().short;g.did.open=1;g.noMini=false;went(g,i,o.n,o.prev);
+  const g=open(),e=ep(),s=SC[e.t]||{},i=o.i,last=i===o.n-2,won=o.prev&&o.prev.won!==false,k="b"+i;g.did.open=1;g.noMini=false;went(g,i,o.n,o.prev);
+  if(calm())return calmBreak(o,g,e,s,k);
   await once(k+"talk",()=>{if(!won)change(q=>{q.eyes++});return scene([won?{k:"title",eyebrow:"Stop "+(i+1)+" of "+o.n+" is ours",title:"One more "+e.piece,sub:o.prev&&o.prev.cleared>1?o.prev.cleared+" levels"+(o.prev.hearts>0?", with "+(o.prev.hearts===1?"1 chance":o.prev.hearts+" chances")+" left":" before the chances ran out"):"",ms:2400,cue:"reward"}:{k:"title",eyebrow:"Stop "+(i+1)+" of "+o.n,title:"That one got away",ms:2400,cue:"lose"},...talk(won?"won":"lost")],{game:o.prev&&o.prev.game})});
   /* The episode's own decisions go on the first and last breaks; the ones in between are somewhere else. */
   const q=i===0?e.q[1]:last?e.q[2]:null;
   await once(k+"q",async()=>{if(q)return decide(q,{id:k,eyebrow:e.t,or:last?"suspense":null});   // the last one before the end weighs more
-    const [x,by]=elsewhere();if(!short)await scene(talk(aboard()&&i%2?"friend":"ship"));return decide(x,{id:k,eyebrow:by})});
-  if(chan().id!=="home"&&q&&!short)await once(k+"cq",async()=>{const c=chan();return decide(one("cq:"+c.id,c.q),{id:k+"c",eyebrow:"Only in "+c.name})});
+    const [x,by]=elsewhere();await scene(talk(aboard()&&i%2?"friend":"ship"));return decide(x,{id:k,eyebrow:by})});
+  if(chan().id!=="home"&&q)await once(k+"cq",async()=>{const c=chan();return decide(one("cq:"+c.id,c.q),{id:k+"c",eyebrow:"Only in "+c.name})});
   if(i===0)await once("thread",thread);
   const lost1=g.caught===i||!!(o.prev&&o.prev.out&&!o.prev.cleared),nw=last&&NEW(g.n).some(x=>x[1]!=="game");
   if(!nw||lost1)await once(k+"x",()=>extra(i,won,lost1));
   if(last&&s.turn)await once("turn",()=>scene([{k:"cap",eyebrow:"Wait a minute",text:s.turn,cue:"reveal"}]));
   if(nw)await once("new",emerge);
-  if(!nw&&!short&&i===Math.min(1,o.n-2)&&(o.n>3||g.n%2===0))await once("wrong",()=>wrongTurn());
+  if(!nw&&i===Math.min(1,o.n-2)&&(o.n>3||g.n%2===0))await once("wrong",()=>wrongTurn());
+  await once(k+"go",()=>chooseWorld(i+1));
+  return {next:G()&&G().go&&G().go[i+1]};
+}
+/* A break in the calm story: how it went, one decision, one more piece of the story, and where to go next. On a trip of five or seven stops the
+   breaks in the middle have no decision of the episode's own: the first of them is a side trip, the others go straight on. */
+async function calmBreak(o,g,e,s,k){
+  const i=o.i,last=i===o.n-2,won=o.prev&&o.prev.won!==false,lost=g.caught===i||!!(o.prev&&o.prev.out&&!o.prev.cleared),wins=T().log.filter(l=>l.won!==false).length+(g.gold||0),nw=last&&NEW(g.n).some(x=>x[1]!=="game");
+  g.noMini=true;const b=chapter(),at=i===0?0:last?1:-1;
+  if(b&&at>=0){
+    await once(k+"talk",()=>{if(!won)change(q=>{q.eyes++});return novel(wentPage(Object.assign({},o.prev,{won}),i,o.n,(won?b.won:b.lost)[at],at?["sahab","look"]:["morpheus"]))});
+    if(lost)await once(k+"x",()=>caught(i));
+    const more=at?b.fork[g.fork||0].more:b.more;await once(k+"more",()=>novel(more));if(!g.did[k+"q"]&&!NV.is())await novel(more);await once(k+"q",()=>turning(at+1,k));
+    if(!at)await once("thread",()=>novel(b.clue));if(last)await once("turn",()=>novel(b.turn));if(nw)await once("new",emerge);
+    await once(k+"go",()=>chooseWorld(i+1));shut();return {next:G()&&G().go&&G().go[i+1]};
+  }
+  await once(k+"talk",()=>{if(!won)change(q=>{q.eyes++});return scene([{k:"title",eyebrow:"Stop "+(i+1)+" of "+o.n,title:won?"We won this one":"That one got away",sub:(wins===1?"1 win":wins+" wins")+" so far. "+tonight()+".",cue:won?"reward":"lose"}],{game:o.prev&&o.prev.game})});
+  if(lost)await once(k+"x",()=>caught(i));
+  const q=i===0?e.q[1]:last?e.q[2]:null;
+  if(q)await once(k+"q",()=>decide(q,{id:k,eyebrow:tonight()}));
+  else if(i===1&&!lost)await once(k+"x",async()=>{await scene([{k:"title",eyebrow:"On the way",title:"A side trip",sub:"This isn't about tonight's goal. It's a short stop, and then we go on.",cue:"quest"}]);if(G())await extra(i,won,false)});
+  if(i===0)await once("thread",thread);
+  if(last)await once("turn",()=>scene([s.turn&&{k:"cap",eyebrow:"Now we understand",text:s.turn,cue:"reveal"},!RD.THREAD[g.n]&&learned()]));
+  if(nw)await once("new",emerge);
   await once(k+"go",()=>chooseWorld(i+1));
   return {next:G()&&G().go&&G().go[i+1]};
 }
 /* Reality splits at the end of every other night. From home there are two ways out, from anywhere else one of them is home. The last night of the year is always at home. */
 async function split(){
-  const g=G(),s=season(),here=chan().id;if(g.n>=51){change(q=>{q.ch="home"});return}if(g.n%2===0)return;
+  if(calm())return;const g=G(),s=season(),here=chan().id;if(g.n>=51){change(q=>{q.ch="home"});return}if(g.n%2===0)return;
   const ids=Object.keys(BR.CH).filter(x=>x!=="home"&&x!==here),seen=s.path.map(p=>p[1]),fresh1=A.shuffle(ids).sort((a,b)=>seen.lastIndexOf(a)-seen.lastIndexOf(b)),two=A.shuffle(here==="home"?fresh1.slice(0,2):[fresh1[0],"home"]);
   await scene([{k:"cap",eyebrow:"Something's wrong with tonight",text:one("split",BR.SPLIT),cue:"tear",fx:"tear"},...say(one("splitT",BR.splitTalk))],{fx:"tear"});
   const r=await ask({id:"split",q:"Which one do we live in?",eyebrow:"Reality is splitting",fair:true,feel:"awe",fx:"tear",c:"split",secs:26,size:"big",say:true,opts:two.map(x=>({label:BR.CH[x].name,sub:BR.CH[x].say+(BR.CH[x].rule?" "+BR.CH[x].rule:"")}))});if(!r||!G())return;
@@ -569,13 +654,17 @@ async function split(){
 }
 async function finale(o){
   const g=open(),e=ep(),n=o.stops.length,w=Math.min(n,o.stops.filter(x=>x.won!==false).length+(g.gold||0)),good=w>n/2,s=season(),c=chan();went(g,n-1,n,o.stops[n-1]);
-  await once("endtalk",()=>scene([{k:"title",eyebrow:w+" of "+n+" stops"+(g.gold?", with a little help":"")+" · "+(w===1?"1 "+e.piece:"Pieces of "+e.t),title:"Last call",sub:"Everything we did tonight comes down to this one.",cue:"danger"},...talk(aboard()?"friend":"ship")]));
+  const b=g.n!==EP.L.length&&chapter(),z=o.stops[n-1]||{};
+  if(b)await once("endtalk",()=>novel([[[wentPage(z,n-1,n,"",null)[0][0][0]].concat(b.call[good?0:1][0][0])]]));
+  else await once("endtalk",()=>scene([{k:"title",eyebrow:calm()?"We won "+w+" of "+n+" stops":w+" of "+n+" stops"+(g.gold?", with a little help":"")+" · "+(w===1?"1 "+e.piece:"Pieces of "+e.t),title:"Last call",sub:calm()?tonight()+". There's one decision left, and it says how the night ends.":"Everything we did tonight comes down to this one.",cue:"danger"},...(calm()?[]:talk(aboard()?"friend":"ship"))]));
   if(g.n===EP.L.length)return lastNight(o,w,good);
-  await once("fin",async()=>{const f=e.fin,r=await ask({id:"fin",feel:"stress",q:f[0],opts:[{label:f[1]},{label:f[3]}],secs:28,size:"big",say:true,eyebrow:"The last decision"});if(!r)return;g.fin=r.pick;count(f[0],f[r.pick?3:1],f[r.pick?4:2],r,true);await scene(clips(r.key))});
+  await once("fin",async()=>{const f=e.fin,r=await ask({id:"fin",feel:"stress",weighs:1,novel:b?1:0,q:b?b.last:f[0],opts:[{label:f[1]},{label:f[3]}],secs:28,size:"big",say:true,eyebrow:b?"":"The last decision"});if(!r)return;g.fin=r.pick;count(f[0],f[r.pick?3:1],f[r.pick?4:2],r,true);if(!b)await scene(clips(r.key))});
   if(!T())return;const a=g.fin||0,first=g.picks.find(p=>!p.go&&p.q===e.q[0][0]),old=e.m&&s.log[e.m[0]],mem=old&&(c.id==="other"?1-(old.fin||0):old.fin||0);
+  if(b)await once("told",()=>novel(b.ends[a*2+(good?0:1)].concat([[[drawn(b.late[g.q0===1?1:0],{bg:"worlds/rooms/quarters-back.webp",who:["blip","smile"],tone:"wonder",u:1.5}),drawn(b.fork[g.fork||0].echo,{bg:"worlds/rooms/quarters-side.webp",tone:"night"})]]])));
   await once("ending",()=>scene([
-    {k:"cap",photo:e.photo&&!a&&good,text:e.ends[a*2+(good?0:1)],cue:good?"win":"reveal",ms:readMs(e.ends[a*2+(good?0:1)])+1800,who2:crew().length?crew():null,mood:good?"win":"think"},
-    first&&{k:"cap",eyebrow:"Because of what you did first",text:g.q0===0||g.q0===1?e.late[g.q0]:"Nobody planned on “"+first.a+"” tonight. They're going to be telling that part for years."},
+    !b&&{k:"cap",photo:e.photo&&!a&&good,eyebrow:calm()?"We picked “"+e.fin[a?3:1].replace(/[.]$/,"")+"”":"",text:e.ends[a*2+(good?0:1)],cue:good?"win":"reveal",ms:readMs(e.ends[a*2+(good?0:1)])+1800,who2:crew().length?crew():null,mood:good?"win":"think"},
+    calm()&&!b&&{k:"cap",eyebrow:"What we did tonight",text:plain(g.n)[2+a],act:"h"},
+    first&&!b&&{k:"cap",eyebrow:calm()?"Because we picked “"+first.a.replace(/[.]$/,"")+"” first":"Because of what you did first",text:g.q0===0||g.q0===1?e.late[g.q0]:"Nobody planned on “"+first.a+"” tonight. They're going to be telling that part for years."},
     old&&{k:"cap",eyebrow:(c.id==="other"?"In this world it went the other way. ":"")+"Remember “"+epOf(e.m[0]).t+"”?",text:e.m[1+Math.min(1,mem)]},
     RD.CROSS[g.n]&&{k:"cap",eyebrow:"This changes things",text:RD.CROSS[g.n][a],mood:"think"},
     g.scar&&{k:"cap",eyebrow:"And we lived with it",text:g.scar},
@@ -588,7 +677,7 @@ async function finale(o){
 }
 /* The biggest crossroad: three roads to the end of the story. */
 async function fork(){
-  const f=RD.FORK,g=G();if(!g)return;const r=await ask({id:"fork",feel:"suspense",q:f.q,eyebrow:"This decides how the story ends",secs:34,size:"big",say:true,fair:true,opts:f.opts.map(x=>({label:x[1],sub:x[2]}))}),x=f.opts[r?r.pick:0];if(!G())return;
+  const f=RD.FORK,g=G();if(!g)return;const r=await ask({id:"fork",feel:"suspense",weighs:1,q:f.q,eyebrow:"This decides how the story ends",secs:34,size:"big",say:true,fair:true,opts:f.opts.map(x=>({label:x[1],sub:x[2]}))}),x=f.opts[r?r.pick:0];if(!G())return;
   change(s=>{s.road=x[0];if(s.log[53])s.log[53].road=x[0]});g.picks.push({q:f.q,a:x[1],tr:"",by:r?r.by:"",no:r?r.losers.map(p=>p.name):[]});
   await scene([{k:"cap",text:x[3],mood:"sure",cue:"reveal"},{k:"title",eyebrow:"The road we picked",title:RD.ROADS[x[0]],cue:"win"}]);
 }
@@ -596,7 +685,7 @@ async function fork(){
 function lastVote(){const s=season(),a=["off","pull",RD.ROADOPT[road()]],asleep=s.log[39]&&!s.log[39].fin;a.push(fav()>=8?"blip":s.eyes>=7?"camera":asleep?"hush":fav()>=0?"blip":"camera");return a}
 async function lastNight(o,w,good){
   const g=G(),e=ep(),s=season();
-  await once("fin",async()=>{const l=lastVote(),r=await ask({id:"last",feel:"stress",q:e.fin[0],eyebrow:"The last vote",secs:40,size:"big",say:true,fair:true,opts:l.map(k=>({label:RD.OPT[k][0],sub:RD.OPT[k][1]}))});if(!r)return;
+  await once("fin",async()=>{const l=lastVote(),r=await ask({id:"last",feel:"stress",weighs:1,q:e.fin[0],eyebrow:"The last vote",secs:40,size:"big",say:true,fair:true,opts:l.map(k=>({label:RD.OPT[k][0],sub:RD.OPT[k][1]}))});if(!r)return;
     const k=l[r.pick],bad=!good||s.favors>0;g.end=r.by==="static"?"static":k==="off"?(good?"off":"offx"):k==="pull"?(good?"pull":"pullx"):k==="sit"&&bad?"sitx":k;g.picks.push({q:e.fin[0],a:r.by==="static"?"Nobody said":RD.OPT[k][0],tr:"h",by:r.by,no:r.losers.map(p=>p.name)});A.saveHost();await scene(clips(r.key))});
   if(!T())return;const end=RD.END[g.end]||RD.END.static;
   await once("ending",()=>scene([...end[1].map((text,i)=>({k:"cap",text,cue:i?null:"reveal",ms:readMs(text)+1800,mood:["look","smile","smile"][i],who2:i===2&&crew().length?crew():null})),{k:"title",eyebrow:"The end",title:end[0],sub:"One of twelve",cue:"win",ms:5200},
@@ -609,12 +698,13 @@ const TUNE={off:"heart",offx:"heart",pull:"heart",pullx:"heart",hush:"heart",all
 async function wrap(o,e,w,bye){
   const g=G();if(!g)return;const s0=e.sting||BR.STING[g.n-1]||BR.STING[0];
   if(!g.did.next){change(x=>{x.n=g.n+1;if(x.n>EP.L.length){x.n=1;x.year++;x.log={};x.ch="home";delete x.road}});g.did.next=1;KP("done",g,{won:w,of:o.stops.length,next:bye?"":epOf(season().n).t});A.saveHost()}
-  await once("credits",()=>credits(o,e,w));
+  shut();await once("credits",()=>credits(o,e,w));
   if(bye){await once("sting",()=>scene([{k:"cap",eyebrow:"Somewhere else",text:"A dark table, and one lamp.",cue:"chair",ms:3600},...bye.map(text=>({k:"cap",text}))],{room:"chair"}));
     const n=DB().get("endings",[]).length;await once("nextup",()=>scene([{k:"title",eyebrow:"Endings found: "+n+" of "+Object.keys(RD.END).length,title:n<12?"There are other ways this goes":"You found them all",sub:"Next time, it starts again. You get to choose differently.",ms:5600,cue:"win"}]));if(REC())REC().stop(e);KP("ready",g);return}
-  await once("tag",()=>scene(talk("tag")));
-  await once("sting",()=>scene([{k:"cap",eyebrow:"Somewhere else",photo:e.photo,text:e.photo?"A dark room, and a wall of screens. Nobody's watching them tonight.":"A dark room, and a wall of screens. Every one of them's showing the same family.",cue:"chair",ms:e.photo?6000:4600},...s0.map(text=>({k:"say",who:"chair",text})),g.n%3===0&&{k:"say",who:"chair",text:one("read:"+lead(),BR.READ[lead()])}],{room:"chair",empty:!!e.photo}));
-  await once("nextup",()=>{const x=epOf(season().n),c2=chan();return scene([{k:"title",eyebrow:"Next time"+(c2.id!=="home"?", on "+c2.n:""),title:x.t,sub:x.open[0],ms:5200,cue:"transition"}])});
+  if(!calm())await once("tag",()=>scene(talk("tag")));
+  const b=chapter();if(b){await once("sting",()=>novel(b.coda));await once("nextup",()=>novel([[[{t:b.next,bg:"space",pic:{src:"worlds/story/cast/ship-long.webp",x:.6,y:.62,w:.6},tone:"wonder",cue:"transition"}]]]));if(REC())REC().stop(e);shut();KP("ready",g);return}
+  await once("sting",()=>scene([calm()&&!e.photo?{k:"cap",eyebrow:"Meanwhile, far away",text:g.n>12?"The one in the big chair, who runs the Static, is watching us on a screen.":"Somebody in a big chair is watching us on a screen. We don't know who it is yet.",cue:"chair"}:{k:"cap",eyebrow:"Somewhere else",photo:e.photo,text:e.photo?"A dark room, and a wall of screens. Nobody's watching them tonight.":"A dark room, and a wall of screens. Every one of them's showing the same family.",cue:"chair",ms:e.photo?6000:4600},...s0.map(text=>({k:"say",who:"chair",text})),!calm()&&g.n%3===0&&{k:"say",who:"chair",text:one("read:"+lead(),BR.READ[lead()])}],{room:"chair",empty:!!e.photo}));
+  await once("nextup",()=>{const x=epOf(season().n),c2=chan();return scene([{k:"title",eyebrow:"Next time"+(c2.id!=="home"?", on "+c2.n:""),title:x.t,sub:calm()?goal(season().n)+".":x.open[0],ms:5200,cue:"transition"}])});
   if(REC())REC().stop(e);KP("ready",g);
 }
 /* ---------- credits ---------- */
@@ -651,12 +741,15 @@ const BREAK={spades:["handEnd"],floor:["duelEnd"],ladder:["reveal"],taboo:["turn
 const CALM={says:["board"],copycat:["talk"],flaugin:["clues","talk"],agenda:["talk"],glitch:["talk"],rules:["play"],mafia:["day"],spades:["play"],rent:["play"],uno:["play"],escape:["solve"],chess:["muster"]};
 let plan=null,brk=null,ticker=0;
 function phase(game,p,round){
-  const t=T();if(!t||t.done)return;const g=open();plan=null;
+  const t=T();if(!t||t.done)return;const g=open();plan=null;const slow=calm();
   if(REC())REC().keep(p==="result"?14:9,p!=="result");
   if(p==="lobby"||game!==t.plan[t.i])return;
   if(g.stop!==t.i){g.stop=t.i;g.mid=0;g.brk=0;g.brkAt=0}
   const retry=p==="result"&&t.stop==="retry",br=retry||(BREAK[game]||[]).includes(p)||p==="roundEnd";
-  if(br&&g.brk<3&&Date.now()-(g.brkAt||0)>45000)plan={k:"break",at:Date.now()+(p==="result"?6500:4200),game,p,retry};
+  if(slow){
+    /* nothing from the story while people play. Only when a level was lost, once a night, somebody the family helped comes with a chance */
+    if(retry&&(aboard()&&!g.did.gift||season().items.length&&!g.did.item))plan={k:"break",at:Date.now()+6500,game,p,retry}}
+  else if(br&&g.brk<3&&Date.now()-(g.brkAt||0)>45000)plan={k:"break",at:Date.now()+(p==="result"?6500:4200),game,p,retry};
   else if((CALM[game]||[]).includes(p)&&g.mid<2)plan={k:"mid",at:Date.now()+(g.mid?55000:22000),game,p};
 }
 function tick(){
@@ -670,11 +763,11 @@ function tick(){
 const quickOf=game=>{const l=EP.QUICK[game]&&EP.QUICK[game].concat(EP.QUICK.any)||EP.QUICK.any;return one("quick:"+game,l)};
 async function gameBreak(x){
   const g=G();brk=x;g.brk++;g.brkAt=Date.now();const id="r"+g.stop+"."+g.brk+"."+Date.now()%1e5,o={game:x.game};
-  const lines=talk(x.retry?"retry":g.brk===2&&aboard()?"friend":"round");
+  const lines=calm()?[]:talk(x.retry?"retry":g.brk===2&&aboard()?"friend":"round");
   /* friends help: once a night Blip gives back a chance, or something from a side quest does */
   if(x.retry&&!g.did.gift&&aboard()&&fav()>=3&&A.H.run&&A.H.run.hearts<3){g.did.gift=1;A.H.run.hearts++;lines.push({k:"say",who:"blip",text:"YOU WERE KIND TO ME. HERE. HAVE A CHANCE BACK."});if(A.renderHost)A.renderHost()}
   else if(x.retry&&!g.did.item&&A.H.run&&A.H.run.hearts<3){const it=useItem();if(it){g.did.item=1;A.H.run.hearts++;lines.push({k:"title",eyebrow:"Remember this?",title:it[0],cue:"item",ms:2600},{k:"cap",eyebrow:"One chance back",text:it[1]});if(A.renderHost)A.renderHost()}}
-  await scene(lines,o);if(!G()||A.H.phase!==x.p)return;
+  await scene(lines,o);if(calm()||!G()||A.H.phase!==x.p)return;
   const q=quickOf(x.game),l=answers(q),r=await ask({id,q:q[0],opts:l.map(a=>({label:a[0],sub:a[3]||""})),secs:15,size:"big",eyebrow:"Between rounds"});if(!r||!G())return;
   const a=l[r.pick],k=a[2][0];count(q[0],a[0],a[2],r,false);g.small=(g.small||0)+1;await scene([{k:"cap",text:a[1],act:k},...say([one("react:"+k,TK.react[k])])],o);
 }
@@ -690,10 +783,10 @@ async function mid(x){
 
 /* ---------- phones ---------- */
 /* Everybody gets one question that only they see. It comes back in the credits. */
-function secrets(){const g=G();if(!g||!g.did.cost)return {};const out={};crew().forEach(p=>{if(g.sec[p.name]==null)g.sec[p.name]=turn("secret",TK.SECRET);if(g.ans[p.name]==null)out[p.pid]=g.sec[p.name]});return out}
+function secrets(){const g=G();if(!g||!g.did.cost||calm())return {};const out={};crew().forEach(p=>{if(g.sec[p.name]==null)g.sec[p.name]=turn("secret",TK.SECRET);if(g.ans[p.name]==null)out[p.pid]=g.sec[p.name]});return out}
 function pub(){
   const g=G(),s=sheet,rest=["lobby","result"].includes(A.H.phase)&&!s&&!mini(),mic=REC()&&REC().micPub?REC().micPub(rest):null;if(!g)return mic?{mic}:null;
-  return {e:where(g.n),t:ep().t,ask:s?{id:s.id,q:s.o.q,o:s.o.opts.map(x=>[x.label,x.sub||""]),secs:s.secs,strip:s.strip,p:s.pic,say:!!s.o.say,done:s.closed,v:s.votes,r:s.rule||undefined,f:s.feel,w:s.who,m:s.who?s.mood:undefined}:null,
+  return {e:where(g.n),t:ep().t,ask:s?{id:s.id,q:s.o.q,o:s.o.opts.map(x=>[x.label,x.sub||""]),secs:s.secs,strip:s.strip,p:s.pic,say:!!s.o.say&&(!calm()||!!s.o.weighs),done:s.closed,v:s.votes,r:s.rule||undefined,b:s.boss,f:s.feel,w:s.who,m:s.who?s.mood:undefined}:null,
     sec:rest?secrets():null,mic:mic||undefined};
 }
 function act(p){
@@ -720,7 +813,7 @@ function phone(s,send,pid){
     const own=a.w&&pid!=null&&SH.act&&SH.has(a.w[pid])?a.w[pid]:null;
     if(own){const f=mk("div","saga-pp me");me=SH.act(own,a.m||"calm",{still:FE.still,loop:true});f.append(me);pb.append(f);pb.classList.add("film")}
     else if(a.p&&/^worlds\/story\/cast\/[\w-]+\.webp$/.test(a.p)){const f=mk("div","saga-pp"),im=mk("img");im.alt="";im.src=a.p;f.append(im);pb.append(f);pb.classList.add("film")}
-    pb.append(mk("p","eyebrow",a.strip?"Quick one":s.t),mk("h2","",a.q));if(a.r)pb.append(mk("p","saga-rule",a.r));
+    pb.append(mk("p","eyebrow",a.strip?"Quick one":s.t),mk("h2","",a.q));if(a.b)pb.append(mk("p","saga-rule",a.b[0]===pid?"This one is yours, "+a.b[1]+". Nobody else gets a vote.":a.b[1]+" decides this one. Tap what you would do."));else if(a.r)pb.append(mk("p","saga-rule",a.r));
     const bar=mk("div","saga-time"),i=mk("i","saga-bar");bar.append(i);const t0=Date.now();
     a.o.forEach(([l,sub],k)=>{const b=mk("button","saga-opt o"+k);b.type="button";b.append(mk("b","",l));if(sub)b.append(mk("small","",sub));b.setAttribute("aria-pressed",String(mine[a.id]===k));
       b.onclick=()=>{mine[a.id]=k;[...row.children].forEach((c,j)=>c.setAttribute("aria-pressed",String(j===k)));send({k:"v",id:a.id,i:k});if(me&&!me.done){me.done=1;me.play(FE.tense(a.m)?"relief":a.m==="sadness"?"sadness":"joy")}if(navigator.vibrate)navigator.vibrate(20);
@@ -740,30 +833,50 @@ function phone(s,send,pid){
 }
 
 /* ---------- on the launch screen ---------- */
+let panel="";
+/* What has happened, for somebody who missed a night or lost the thread: who is who, what the family knows, and one plain line for every night. */
+function soFar(){
+  const s=season(),b=mk("div","saga-far"),h=t=>b.append(mk("h4","",t)),ul=(l,c)=>{const u=mk(c||"ul");l.forEach(x=>u.append(mk("li","",x)));b.append(u)};
+  h("Who we are");ul(PL.FIRST.map(x=>x.text));
+  const k=PL.known((s.n-1)%EP.L.length+1);if(k.length){h("What we know");ul(k)}
+  const past=[];for(let n=s.n-1;n>0;n--){const p=s.log[n];if(p)past.push(n+". "+epOf(n).t+": "+plain(n)[2+(p.fin!=null?p.fin?1:0:(p.end||0)>>1)])}
+  if(past.length){h("Every night so far");ul(past)}
+  if(s.items.length){h("In our pockets");ul([list(s.items.slice(-4).map(k=>(MO.QUEST[k]||{item:["something"]}).item[0].replace(/^(A|An|The) /,x=>x.toLowerCase())))+"."])}
+  return b;
+}
 function card(){
-  const c=mk("div","saga-card"),s=season(),e=epOf(s.n),prev=s.log[s.n-1],pe=prev&&epOf(s.n-1),w=mk("div","saga-ct");
-  const c1=chan();w.append(mk("p","eyebrow",where(s.n)+" · "+seasonName(s.n)+(s.year>1?" · Year "+s.year:"")),mk("b","",e.t),mk("p","",pe?"Last time: "+pe.ends[prev.end||0]:e.open[0]));if(c1.id!=="home")w.append(mk("p","saga-rule",c1.n+", "+c1.name+". "+c1.rule));if(s.items.length)w.append(mk("p","","In your pockets: "+list(s.items.slice(-4).map(k=>(MO.QUEST[k]||{item:["something"]}).item[0].replace(/^(A|An|The) /,x=>x.toLowerCase())))+"."));
-  const ends=DB().get("endings",[]).length;if(ends)w.append(mk("p","","Endings found: "+ends+" of "+Object.keys(RD.END).length));if(s.n>53&&s.road)w.append(mk("p","saga-rule","The road you picked: "+RD.ROADS[s.road]));
-  const row=mk("div","saga-cr");if(REC()){const r=REC().button();if(r)row.append(r)}
-  const sh=mk("button","saga-reset",s.short?"Story: short":"Story: full");sh.type="button";sh.setAttribute("aria-pressed",String(!!s.short));sh.title="Short leaves out the time jumps, side quests and wrong turns";sh.onclick=()=>{change(q=>{q.short=!q.short});A.FX.play("pop");c.replaceWith(card())};row.append(sh);
-  /* how strong it all feels. Frights start off: it's the host's call, for whoever is in the room. */
-  const MODES=["full","gentle","still"],SAY={full:"Feelings: full",gentle:"Feelings: gentle",still:"Feelings: still"},WHY={full:"A heartbeat, a pulse at the edge of the picture and faces that move in hard decisions",gentle:"A softer heartbeat and pulse, and the camera doesn't shake",still:"No heartbeat, and nothing in the story moves"};
-  const fb=mk("button","saga-reset",SAY[FE.set.mode]);fb.type="button";fb.title=WHY[FE.set.mode];fb.onclick=()=>{FE.put({mode:MODES[(MODES.indexOf(FE.set.mode)+1)%3]});A.FX.play("pop");c.replaceWith(card())};
-  const jb=mk("button","saga-reset","Jump scares: "+(FE.scares?"on":"off"));jb.type="button";jb.setAttribute("aria-pressed",String(FE.scares));jb.title="At most one a night, never in a decision, and it's always somebody from the family"+(FE.set.mode==="full"?"":". They need Feelings: full");jb.onclick=()=>{FE.put({scare:!FE.scares});A.FX.play("pop");c.replaceWith(card())};row.append(fb,jb);
-  const kb=window.GN_KEEP&&GN_KEEP.button();if(kb)row.prepend(kb);
-  if(s.n>1||s.year>1){const b=mk("button","saga-reset","Start the season over");b.type="button";let sure=0;
-    b.onclick=()=>{if(!sure){sure=setTimeout(()=>{sure=0;b.textContent="Start the season over"},5000);b.textContent="Erase the story so far? Tap again";return}clearTimeout(sure);reset();A.FX.play("swoosh");c.replaceWith(card())};row.append(b)}
-  if(!found("*")&&RD.NEW.some(x=>!found(x[2]))){const u=mk("button","saga-reset","Unlock every game");u.type="button";let sure=0;u.title="New games, mini games and bosses show up as the story reaches them. This opens them all now.";
-    u.onclick=()=>{if(!sure){sure=setTimeout(()=>{sure=0;u.textContent="Unlock every game"},5000);u.textContent="No surprises left? Tap again";return}clearTimeout(sure);openAll();A.FX.play("swoosh");c.replaceWith(card())};row.append(u)}
-  c.append(w,row);return c;
+  const c=mk("div","saga-card"),s=season(),e=epOf(s.n),prev=s.log[s.n-1],pe=prev&&epOf(s.n-1),w=mk("div","saga-ct"),slow=calm();
+  const again=()=>{A.FX.play("pop");c.replaceWith(card())},btn=(t,f,title)=>{const b=mk("button","saga-reset",t);b.type="button";if(title)b.title=title;if(f)b.onclick=f;return b};
+  const c1=chan();w.append(mk("p","eyebrow",where(s.n)+" · "+seasonName(s.n)+(s.year>1?" · Year "+s.year:"")),mk("b","",e.t));
+  if(slow){w.append(mk("p","","Tonight: "+goal(s.n)+"."));if(pe)w.append(mk("p","","Last time: "+plain(s.n-1)[2+((prev.end||0)>>1)]))}
+  else{w.append(mk("p","",pe?"Last time: "+pe.ends[prev.end||0]:e.open[0]));if(c1.id!=="home")w.append(mk("p","saga-rule",c1.n+", "+c1.name+". "+c1.rule))}
+  const ends=DB().get("endings",[]).length;if(ends&&!slow)w.append(mk("p","","Endings found: "+ends+" of "+Object.keys(RD.END).length));if(s.n>53&&s.road)w.append(mk("p","saga-rule","The road you picked: "+RD.ROADS[s.road]));
+  const row=mk("div","saga-cr");
+  const kb=window.GN_KEEP&&GN_KEEP.button();if(kb)row.append(kb);
+  [["far","The story so far"],["set","Story settings"]].forEach(([id,t])=>{const b=btn(t,()=>{panel=panel===id?"":id;again()});b.setAttribute("aria-expanded",String(panel===id));row.append(b)});
+  c.append(w,row);if(panel==="far")c.append(soFar());if(panel!=="set")return c;
+  const set=mk("div","saga-cr saga-set2");c.append(set);if(REC()){const r=REC().button();if(r)set.append(r)}
+  set.append(btn(slow?"Story: calm":"Story: full",()=>{change(q=>{q.pace=calm()?"full":""});again()},"Calm tells one thing at a time. Full adds side quests, time jumps, other realities, and questions during the games"));
+  /* how strong it all feels. The calm story never goes past gentle, and has no frights. */
+  const MODES=["full","gentle","still"],m=slow&&FE.set.mode==="full"?"gentle":FE.set.mode,WHY={full:"A heartbeat, a pulse at the edge of the picture and faces that move in hard decisions",gentle:"A softer heartbeat and pulse, and the camera doesn't shake",still:"No heartbeat, and nothing in the story moves"};
+  set.append(btn("Feelings: "+m,()=>{FE.put({mode:slow?m==="still"?"full":"still":MODES[(MODES.indexOf(FE.set.mode)+1)%3]});again()},WHY[m]));
+  if(!slow){const jb=btn("Jump scares: "+(FE.scares?"on":"off"),()=>{FE.put({scare:!FE.scares});again()},"At most one a night, never in a decision, and it's always somebody from the family"+(FE.set.mode==="full"?"":". They need Feelings: full"));jb.setAttribute("aria-pressed",String(FE.scares));set.append(jb)}
+  /* two taps for what can't be taken back */
+  const sure=(t,ask,f,title)=>{let on=0;const b=btn(t,()=>{if(!on){on=setTimeout(()=>{on=0;b.textContent=t},5000);b.textContent=ask;return}clearTimeout(on);f();A.FX.play("swoosh");c.replaceWith(card())},title);set.append(b)};
+  if(s.n>1||s.year>1)sure("Start the season over","Erase the story so far? Tap again",reset);
+  if(!found("*")&&RD.NEW.some(x=>!found(x[2])))sure("Unlock every game","No surprises left? Tap again",openAll,"New games, mini games and bosses show up as the story reaches them. This opens them all now.");
+  return c;
 }
 /* the lobby before the first stop: tonight's title instead of a game nobody has picked yet */
 function reset(){DB().del("saga")}
 /* for a host who doesn't want to wait for the story: every new game, mini game and boss at once */
+/* a dark stage behind the scenes, so the lobby or the last game doesn't flash through between two pictures. Films, votes and mini games lie above it */
+let veil=null;
+const staged=f=>async o=>{const v=mk("div","saga-veil");if(veil)veil.remove();veil=v;if(document.body)document.body.append(v);try{return await f(o)}finally{shut();setTimeout(()=>v.remove(),350);if(veil===v)veil=null}};
 const openAll=()=>{DB().set("found",Object.assign(DB().get("found",{}),{"*":1}));if(A&&A.found)A.found("*")};
 /* something the family decided outside the story (beats.js): it goes in the credits too */
 function note(kind,x){const g=on()&&G();if(g&&x&&x.q&&g.picks.length<24){g.picks.push({q:String(x.q),a:String(x.a),tr:"",by:"",no:[]});A.saveHost()}}
-function lobby(){const t=T();return t&&t.season&&!t.done&&!t.opened?{eyebrow:where(season().n),title:epOf(season().n).t,say:epOf(season().n).open[0]}:null}
-return {init(a){A=a;if(A.store&&"music" in ST)ST.music=()=>A.store.get("music",true)!==false;clearInterval(ticker);ticker=setInterval(tick,250);if(REC())REC().init(a)},begin,between,finale,phase,pub,act,phone,card,lobby,lineId,reset,hush,chan,previously,note,found,now(){const t=A&&A.H&&A.H.tour,n=t&&t.season&&!t.done&&t.saga?t.saga.n:season().n;return Object.assign({},epOf(n),{n})},opened,openAll,out,mode,
+function lobby(){const t=T();return t&&t.season&&!t.done&&!t.opened?{eyebrow:where(season().n),title:epOf(season().n).t,say:calm()?"Tonight: "+goal(season().n)+".":epOf(season().n).open[0]}:null}
+return {init(a){A=a;if(A.store&&"music" in ST)ST.music=()=>A.store.get("music",true)!==false;clearInterval(ticker);ticker=setInterval(tick,250);if(REC())REC().init(a)},calm,begin:staged(begin),between:staged(between),finale:staged(finale),phase,pub,act,phone,card,lobby,lineId,reset,hush,chan,previously,note,found,now(){const t=A&&A.H&&A.H.tour,n=t&&t.season&&!t.done&&t.saga?t.saga.n:season().n;return Object.assign({},epOf(n),{n})},opened,openAll,out,mode,
   _:{get A(){return A},season,epOf,ask,scene,doors,G,busy,deal,split,later,quest,timeTrip,emerge,caught,thread,wayIn,lastVote,fork,lastNight,road,change,skip:()=>stage&&stage.end()}};
 })();

@@ -924,10 +924,10 @@ button.uc{cursor:pointer;transition:transform .12s ease}
   .lad-lane.done{animation:pop .5s ease both}
 }
 </style>
-<link rel="stylesheet" href="story.css?v=202612400073">
-<link rel="stylesheet" href="cockpit.css?v=202612316000">
+<link rel="stylesheet" href="story.css?v=202612400074">
+<link rel="stylesheet" href="cockpit.css?v=202612317100">
 <link rel="stylesheet" href="cast.css?v=202612316100">
-<link rel="stylesheet" href="tourney.css?v=202612317000">
+<link rel="stylesheet" href="tourney.css?v=202612317200">
 <link rel="stylesheet" href="saga.css?v=202612317000">
 <link rel="stylesheet" href="film.css?v=202612311300">
 <link rel="stylesheet" href="feel.css?v=202612311300">
@@ -937,16 +937,17 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <link rel="stylesheet" href="boss.css?v=202612311300">
 <link rel="stylesheet" href="games/ride.css?v=202612311300">
 <link rel="stylesheet" href="games/brawl.css?v=202612314100">
-<link rel="stylesheet" href="games/arcade.css?v=202612400073">
+<link rel="stylesheet" href="games/arcade.css?v=202612400074">
 <link rel="stylesheet" href="games/lawn.css?v=202612314100">
 <link rel="stylesheet" href="games/story-games.css?v=202612311300">
 <link rel="stylesheet" href="games/rent.css?v=202612314100">
 <link rel="stylesheet" href="editions.css?v=202612315200">
 <link rel="stylesheet" href="party.css?v=202612311300">
-<link rel="stylesheet" href="pick.css?v=202612316000">
+<link rel="stylesheet" href="pick.css?v=202612317000">
+<link rel="stylesheet" href="door.css?v=202612317100">
 <link rel="stylesheet" href="walk.css?v=202612316000">
 <link rel="stylesheet" href="games/page.css?v=202612314100">
-<link rel="stylesheet" href="home.css?v=202612317000">
+<link rel="stylesheet" href="home.css?v=202612317200">
 <link rel="stylesheet" href="gear.css?v=202612312100">
 <link rel="stylesheet" href="sahab.css?v=202612314100">
 <link rel="stylesheet" href="look.css?v=202612314600">
@@ -957,7 +958,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <div class="wrap" id="app">
   <header class="top">
     <button class="logo" id="homeLink" aria-label="Game Night home"><img src="logo.png" alt="" width="84" height="52"><span class="logo-text">Game <span>Night</span></span></button>
-    <span class="row" style="gap:12px"><span class="conn" id="conn" hidden><i></i><span>Live</span></span><span class="round-tag" id="roundTag"></span><button class="fs-btn help-btn" id="helpBtn" type="button" hidden aria-label="How to play" title="How to play"><b aria-hidden="true">?</b></button><button class="fs-btn save-btn" id="saveBtn" type="button" hidden aria-label="Save and exit" title="Save and exit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg><span class="fs-label">Save and exit</span></button><button class="fs-btn music-btn" id="sfxBtn" type="button" aria-label="Sound effects and announcer" title="Sound effects (S)" aria-pressed="true"><svg class="m-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg><svg class="m-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg><span class="fs-label">Sounds</span></button><button class="fs-btn music-btn" id="musicBtn" type="button" aria-label="Theme music" title="Theme music (M)" aria-pressed="false"><svg class="m-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><svg class="m-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path d="M3 3l18 18"/></svg><span class="fs-label">Music</span></button><button class="fs-btn exit-btn" id="exitBtn" type="button" hidden aria-label="Exit to the home screen" title="Exit to the home screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5 12 4l8.5 7.5M6 10v10h12V10M10 20v-5.5h4V20"/></svg><span class="fs-label">Home</span></button><button class="fs-btn" id="fsBtn" type="button" aria-label="Full screen" title="Full screen (F)" hidden><svg class="fs-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="fs-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fs-label">Full screen</span></button></span>
+    <span class="row" style="gap:12px"><span class="conn" id="conn" hidden><i></i><span>Live</span></span><span class="round-tag" id="roundTag"></span><button class="fs-btn help-btn" id="helpBtn" type="button" hidden aria-label="How to play" title="How to play"><b aria-hidden="true">?</b></button><button class="fs-btn save-btn" id="saveBtn" type="button" hidden aria-label="Save and exit" title="Save and exit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg><span class="fs-label">Save and exit</span></button><button class="fs-btn music-btn" id="sfxBtn" type="button" aria-label="Sound effects and announcer" title="Sound effects (S)" aria-pressed="true"><svg class="m-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg><svg class="m-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg><span class="fs-label">Sounds</span></button><button class="fs-btn music-btn" id="musicBtn" type="button" aria-label="Theme music" title="Theme music (M)" aria-pressed="false"><svg class="m-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><svg class="m-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path d="M3 3l18 18"/></svg><span class="fs-label">Music</span></button><button class="fs-btn room-btn" id="roomBtn" type="button" hidden></button><button class="fs-btn exit-btn" id="exitBtn" type="button" hidden aria-label="Exit to the home screen" title="Exit to the home screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5 12 4l8.5 7.5M6 10v10h12V10M10 20v-5.5h4V20"/></svg><span class="fs-label">Home</span></button><button class="fs-btn" id="fsBtn" type="button" aria-label="Full screen" title="Full screen (F)" hidden><svg class="fs-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="fs-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fs-label">Full screen</span></button></span>
   </header>
 
   <!-- HOME: Game Night hub -->
@@ -974,9 +975,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
     <button class="fs-hero" id="fsHero" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Go full screen</span><small>or press F</small></button>
     <div class="ways" id="ways" role="group" aria-label="How do you want to play?">
       <button class="way story" id="storyBtn" type="button"><b>Story Mode</b><span id="storyLine">Tonight is an episode, and the family decides what happens.</span></button>
-      <button class="way free" id="freeBtn" type="button"><b>Free Play</b><span>Pick any game and just play.</span></button>
-      <button class="way run" id="tripBtn" type="button"><b>Game Run</b><span>3, 5 or 7 games in a row.</span></button>
-      <button class="way cup" id="cupBtn" type="button"><b>Tournament</b><span>Keep score all night, or for days.</span></button>
+      <button class="way free" id="freeBtn" type="button"><b>Free Play</b><span>Pick any game you like.</span></button>
     </div>
     <button class="join-hero" id="goJoin"><b>Join a game</b><span>Got a PIN from the TV? Tap here and type it in.</span></button>
     <div class="row hero-row"><button class="btn-chalk btn-small" id="boardBtn" type="button">Leaderboard</button>
@@ -1571,26 +1570,26 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <script src="bg.js?v=202612311300"></script>
 <script src="fx.js?v=202612312400"></script>
 <script src="haptics.js?v=202612312400"></script>
-<script src="sfx.js?v=202612400073"></script>
+<script src="sfx.js?v=202612400074"></script>
 <script src="kwanzaa.js?v=202612311300"></script>
 <script src="history.js?v=202612311300"></script>
 <script src="today.js?v=202612311300"></script>
 <script src="junkanoo.js?v=202612315200"></script>
 <script src="editions.js?v=202612315200"></script>
 <script src="avatars.js?v=202612311300"></script>
-<script src="plates.js?v=202612400073"></script>
-<script src="worlds.js?v=202612400073"></script>
+<script src="plates.js?v=202612400074"></script>
+<script src="worlds.js?v=202612400074"></script>
 <script src="games/story-worlds.js?v=202612311300"></script>
 <script src="places.js?v=202612314600"></script>
 <script src="save.js?v=202612311300"></script>
 <script src="go.js?v=202612317000"></script>
 <script src="film.js?v=202612311300"></script>
-<script src="world.js?v=202612400073"></script>
+<script src="world.js?v=202612400074"></script>
 <script src="cast.js?v=202612316100"></script>
-<script src="missions.js?v=202612400073"></script>
-<script src="league.js?v=202612400073"></script>
-<script src="score.js?v=202612400073"></script>
-<script src="cockpit.js?v=202612400073"></script>
+<script src="missions.js?v=202612400074"></script>
+<script src="league.js?v=202612400074"></script>
+<script src="score.js?v=202612400074"></script>
+<script src="cockpit.js?v=202612400074"></script>
 <script src="episodes.js?v=202612314100"></script>
 <script src="tutorials.js?v=202612317000"></script>
 <script src="content.js?v=202612311300"></script>
@@ -1644,13 +1643,13 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <script src="games/brawl-cpu.js?v=202612314100"></script>
 <script src="games/brawl-show.js?v=202612314100"></script>
 <script src="games/brawl.js?v=202612314700"></script>
-<script src="games/arc-kit.js?v=202612400073"></script>
-<script src="games/arc-bugs.js?v=202612400073"></script>
-<script src="games/arc-fight.js?v=202612400073"></script>
-<script src="games/arc-soak.js?v=202612400073"></script>
-<script src="games/arc-trunk.js?v=202612400073"></script>
-<script src="games/arc-show.js?v=202612400073"></script>
-<script src="games/arcade.js?v=202612400073"></script>
+<script src="games/arc-kit.js?v=202612400074"></script>
+<script src="games/arc-bugs.js?v=202612400074"></script>
+<script src="games/arc-fight.js?v=202612400074"></script>
+<script src="games/arc-soak.js?v=202612400074"></script>
+<script src="games/arc-trunk.js?v=202612400074"></script>
+<script src="games/arc-show.js?v=202612400074"></script>
+<script src="games/arcade.js?v=202612400074"></script>
 <script src="games/page-sim.js?v=202612314100"></script>
 <script src="games/page-chapters.js?v=202612314100"></script>
 <script src="games/page-cpu.js?v=202612314100"></script>
@@ -1690,7 +1689,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <script src="boss.js?v=202612311800"></script>
 <script src="side.js?v=202612311800"></script>
 <script src="twists.js?v=202612311300"></script>
-<script src="beats.js?v=202612400073"></script>
+<script src="beats.js?v=202612400074"></script>
 <script src="saga-episodes.js?v=202612314100"></script>
 <script src="saga-scenes.js?v=202612314100"></script>
 <script src="saga-talk.js?v=202612314100"></script>
@@ -1700,7 +1699,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <script src="saga-road.js?v=202612311700"></script>
 <script src="saga-ways.js?v=202612311300"></script>
 <script src="saga-shots.js?v=202612311700"></script>
-<script src="saga-voices.js?v=202612316900"></script>
+<script src="saga-voices.js?v=202612317200"></script>
 <script src="saga-beds.js?v=202612311700"></script>
 <script src="saga-stage.js?v=202612316900"></script>
 <script src="puppet.js?v=202612311700"></script>
@@ -1708,23 +1707,27 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <script src="saga-mics.js?v=202612311600"></script>
 <script src="saga-rec.js?v=202612311600"></script>
 <script src="keep.js?v=202612311600"></script>
-<script src="keep-props.js?v=202612316900"></script>
-<script src="keep-art.js?v=202612316900"></script>
-<script src="keep-comic.js?v=202612316900"></script>
+<script src="keep-props.js?v=202612317200"></script>
+<script src="keep-props-2.js?v=202612317200"></script>
+<script src="keep-art.js?v=202612317200"></script>
+<script src="keep-comic.js?v=202612317200"></script>
 <script src="keep-toon.js?v=202612311600"></script>
 <script src="saga-recap.js?v=202612316900"></script>
 <script src="saga-plain.js?v=202612316900"></script>
 <script src="saga-book.js?v=202612316900"></script>
 <script src="saga-book-2.js?v=202612316900"></script>
+<script src="saga-book-3.js?v=202612317200"></script>
+<script src="saga-book-4.js?v=202612317200"></script>
 <script src="saga-novel.js?v=202612317000"></script>
 <script src="saga.js?v=202612317000"></script>
 <script src="lives.js?v=202612311300"></script>
 <script src="party.js?v=202612317000"></script>
-<script src="tourney.js?v=202612400073"></script>
-<script src="home.js?v=202612316000"></script>
-<script src="pick.js?v=202612400073"></script>
+<script src="tourney.js?v=202612400074"></script>
+<script src="door.js?v=202612317100"></script>
+<script src="home.js?v=202612317000"></script>
+<script src="pick.js?v=202612400074"></script>
 <script src="walk-steps.js?v=202612316000"></script>
 <script src="walk.js?v=202612316000"></script>
-<script src="app.js?v=202612317000"></script>
+<script src="app.js?v=202612317200"></script>
 </body>
 </html>

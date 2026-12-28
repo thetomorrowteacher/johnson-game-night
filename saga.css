@@ -204,7 +204,7 @@ body.saga-on{overflow:hidden}
 }
 @keyframes sgPush{to{scale:1.16}}@keyframes sgCut{from{scale:1.12}}
 @keyframes sgPan{from{transform:scale(1.14) translateX(-4%)}to{transform:scale(1.14) translateX(4%)}}@keyframes sgPull{from{transform:scale(1.22)}to{transform:scale(1.03)}}@keyframes sgTilt{from{transform:scale(1.14) translateY(4%)}to{transform:scale(1.14) translateY(-4%)}}
-@keyframes sgW{from{opacity:0;transform:translateY(.35em)}}@keyframes sgSlam{from{opacity:0;transform:scale(1.9) rotate(-4deg)}}
+@keyframes sgW{from{opacity:0;transform:translateY(.35em)}}@keyframes sgSlam{from{opacity:0;transform:scale(1.12)}}
 @keyframes sgTalk{0%,100%{transform:none}50%{transform:translateY(-1.4%) scale(1.012,1.022) rotate(.7deg)}}@keyframes sgNod{0%,60%,100%{transform:none}75%{transform:translateY(1.2%) rotate(-1.1deg)}}
 @keyframes sgDash{from{opacity:0;transform:translateX(-90vw) skewX(-12deg)}}@keyframes sgHop{to{transform:translateY(-3%)}}@keyframes sgHug{from{opacity:0;transform:translateX(calc((var(--i) - 1.5)*22vw))}}@keyframes sgRise{from{opacity:0;transform:translateY(60vh)}}@keyframes sgSpin{from{opacity:0;transform:rotateY(180deg) scale(.6)}}
 @keyframes sgCard{from{opacity:0;transform:translateY(12vh) rotate(3deg)}}@keyframes sgWon{40%{transform:scale(1.09) rotate(-1.4deg)}to{transform:scale(1.03)}}@keyframes sgLost{to{opacity:.35;transform:translateY(3vh) scale(.94)}}@keyframes sgBeat{50%{transform:scaleY(1.7)}}

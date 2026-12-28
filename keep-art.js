@@ -8,8 +8,8 @@
 window.GN_KEEP_ART=(function(){
 "use strict";
 const INK="#15130e",GOLD="#ffc62e",CREAM="#fff6dc",BODY="'Comic Neue','Figtree',sans-serif",SHOUT="'Bangers','Bowlby One','Arial Black',sans-serif";
-const NAME={ennis:"Ennis",coral:"Coral",essence:"Esse",eden:"Eden",sahab:"Sahab",morpheus:"Morpheus",blip:"Blip",chair:"The Chair",mama:"Big Mama",six:"Six O'Clock",weather:"The weather man",odessa:"Miss Odessa",banneker:"Mr. Banneker"};
-const COLOR={ennis:"#F5C518",coral:"#ff5a4d",essence:"#5fd35f",eden:"#5aaaf0",sahab:"#fff2dc",morpheus:"#43e0ff",blip:"#ff7ac0",chair:"#e9dcc0",mama:"#ff9d4d",six:"#e0a848",weather:"#c3c3cf",odessa:"#c99bff",banneker:"#ffd98a"};
+const NAME={ennis:"Ennis",coral:"Coral",essence:"Esse",eden:"Eden",sahab:"Sahab",morpheus:"Morpheus",blip:"Blip",chair:"The Chair",mama:"Big Mama",six:"Six O'Clock",weather:"The weather man",odessa:"Miss Odessa",banneker:"Mr. Banneker",dell:"Miss Dell",pearl:"Miss Pearl",rewind:"DJ Rewind",winnie:"Miss Winnie",loretta:"Cousin Loretta"};
+const COLOR={ennis:"#F5C518",coral:"#ff5a4d",essence:"#5fd35f",eden:"#5aaaf0",sahab:"#fff2dc",morpheus:"#43e0ff",blip:"#ff7ac0",chair:"#e9dcc0",mama:"#ff9d4d",six:"#e0a848",weather:"#c3c3cf",odessa:"#c99bff",banneker:"#ffd98a",dell:"#ff8a5c",pearl:"#b9c8ff",rewind:"#ff7ad9",winnie:"#ffd45e",loretta:"#8fe08a"};
 const TONE={night:["#2b2a6b","#6f5bd6"],gold:["#e0762a","#ffd45e"],wonder:["#12707f","#6fe8da"],dream:["#7a2f9c","#ffa6dc"],cold:["#1d4468","#7fb2d6"],dread:["#160f1e","#5a3b52"],danger:["#8f1220","#ff6a3c"]};
 const tone=t=>TONE[t]||TONE.night;
 const ED=p=>window.GN_EDITION?GN_EDITION.art(p):p,SH=()=>window.GN_SAGA_SHOTS,AV=()=>window.GN_AV;

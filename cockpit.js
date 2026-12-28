@@ -203,8 +203,8 @@ function film(done,part){
   if(filming)return;filming=true;const v=getFilm(),o=mk("div","cpit-film"),c=mk("p","cpit-cap"),s=mk("button","cpit-skip","Skip");s.type="button";c.setAttribute("aria-live","polite");
   let shown="",mark=-1,still=0,ran=false,wait=0;const sync=()=>{if(!part)document.dispatchEvent(new Event("gn:aboard"))};
   const end=ok=>{if(!filming)return;filming=false;clearInterval(wait);v.pause();v.volume=1;document.removeEventListener("keydown",key,true);if(v.error)reelV=null;o.classList.add("out");setTimeout(()=>o.remove(),ok?450:0);done(ok);sync()};
-  const key=e=>{if(e.key==="Tab"||e.key==="f"||e.key==="F"||e.metaKey||e.ctrlKey)return;e.preventDefault();e.stopPropagation();if(e.repeat)return;end(true)};
-  o.append(v,c,s);document.body.append(o);s.onclick=()=>end(true);document.addEventListener("keydown",key,true);s.focus({preventScroll:true});sync();
+  const key=e=>{if(e.key==="Tab"||e.key==="f"||e.key==="F"||e.metaKey||e.ctrlKey)return;e.preventDefault();e.stopPropagation();if(e.repeat)return;quit()},quit=()=>window.GN_GO?GN_GO.skip(()=>end(true)):end(true);
+  o.append(v,c,s);document.body.append(o);s.onclick=quit;document.addEventListener("keydown",key,true);s.focus({preventScroll:true});sync();
   v.onended=()=>end(true);v.muted=!FX.isOn();try{v.currentTime=part?part.from:0}catch(e){}if(part)v.volume=0;
   const p=v.play();if(p)p.catch(()=>{if(!filming)return;v.muted=true;v.play().catch(()=>end(false))});
   wait=setInterval(()=>{const t=v.currentTime,l=SAID.find(q=>t>=q[0]&&t<q[1]),w=l?l[2]:"";v.muted=!FX.isOn();

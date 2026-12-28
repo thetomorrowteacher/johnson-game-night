@@ -11,6 +11,9 @@ window.GN_SAGA_NOVEL=(function(){
 const W=1920,H=1080,still=matchMedia("(prefers-reduced-motion: reduce)").matches,NS="http://www.w3.org/2000/svg";
 const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,mk=(t,c)=>{const e=document.createElement(t);if(c)e.className=c;return e};
 let box=null,deck=null,live=null,sheet=null,up=0,raf=0,voice=null,pass=null,nth=0,run=0;
+/* The pace of a comic book, in milliseconds: look at the picture before anybody talks (a little longer on the first one of a page), a breath after every
+   line, and time with the whole page before it turns, more when more is on it. The last page before a decision or a game rests too. */
+const BREATH={look:750,first:500,after:850,page:1300,each:350,last:1500};
 const cam={x:W/2,y:H/2,s:0,from:null,to:null,t0:0,ms:0,drift:0},tweens=new Set();
 
 /* ---------- the clock ---------- */
@@ -47,18 +50,18 @@ async function turn(d){
   const el=mk("div","nov-page"),svg=document.createElementNS(NS,"svg");svg.setAttribute("viewBox","0 0 "+W+" "+H);el.append(d.c,svg);
   const lids=d.quads.map(q=>{const e=document.createElementNS(NS,"polygon");e.setAttribute("points",poly(q,7));svg.append(e);return e}),old=sheet;
   sheet={el,lids,d};deck.append(el);go(null,700);
-  if(old){el.style.transform="translateX("+W*1.06+"px)";await tween(760,x=>{el.style.transform="translateX("+W*1.06*(1-x)+"px)";old.el.style.transform="translateX("+-W*1.06*x+"px)";old.el.style.opacity=1-x*.4});old.el.remove()}
-  else await tween(600,x=>{box.style.opacity=x});
+  if(old){el.style.transform="translateX("+W*1.06+"px)";await tween(1150,x=>{el.style.transform="translateX("+W*1.06*(1-x)+"px)";old.el.style.transform="translateX("+-W*1.06*x+"px)";old.el.style.opacity=1-x*.4});old.el.remove()}
+  else await tween(900,x=>{box.style.opacity=x});
 }
 /* ---------- the narrator ---------- */
 const hush=()=>{if(voice){voice.pause();voice.onended=null;voice=null}};
 const wait=(ms,me)=>new Promise(ok=>{const t=setTimeout(fin,ms);function fin(){clearTimeout(t);if(pass===fin)pass=null;ok()}pass=fin;if(me!==run)fin()});
 /* a line with a recording takes as long as the recording, any other line as long as it takes to read */
-function read1(src,ms,me){
+function read1(src,ms,me,gap){
   if(!src)return wait(ms,me);
   return new Promise(ok=>{let t=setTimeout(fin,ms),over=false;const v=voice=new Audio(src);
     function fin(){if(over)return;over=true;clearTimeout(t);if(v===voice)hush();if(pass===fin)pass=null;ok()}pass=fin;if(me!==run)return fin();
-    v.onended=()=>{clearTimeout(t);t=setTimeout(fin,220)};v.play().then(()=>{clearTimeout(t);if(!over)t=setTimeout(fin,30000)}).catch(()=>{})});
+    v.onended=()=>{clearTimeout(t);t=setTimeout(fin,gap||BREATH.after)};v.play().then(()=>{clearTimeout(t);if(!over)t=setTimeout(fin,30000)}).catch(()=>{})});
 }
 function openBox(){
   if(box)return;box=mk("div","saga-novel");box.setAttribute("role","region");box.setAttribute("aria-label","The story");deck=mk("div","nov-deck");live=mk("p","nov-live");live.setAttribute("aria-live","polite");
@@ -70,11 +73,11 @@ async function read(pages,o){
     const d=await next;if(me!==run||!box)return;next=pages[n+1]?draw(pages[n+1],o):null;await turn(d);
     for(let i=0;i<d.panels.length;i++){
       if(me!==run||!box)return;const p=d.panels[i],lid=sheet.lids[i];
-      go(d.quads[i],i?950:800,1);if(o.tone)o.tone(p,i,d.panels.length);await wait(still?0:i?260:300,me);if(me!==run||!box)return;
-      if(o.cue)o.cue(p);live.textContent=(p.eyebrow?p.eyebrow+". ":"")+(p.say||p.t||p.title||"");tween(420,x=>{lid.style.opacity=1-x});
-      const words=p.say||p.t||[p.title,p.sub].filter(Boolean).join(". ");if(p.cue==="knock"||p.beat)await wait(650,me);await read1(o.on()&&o.voice(p),p.hold||o.ms(words),me);
+      go(d.quads[i],i?1350:1200,1);if(o.tone)o.tone(p,i,d.panels.length);await wait(still?0:450,me);if(me!==run||!box)return;
+      if(o.cue)o.cue(p);live.textContent=(p.eyebrow?p.eyebrow+". ":"")+(p.say||p.t||p.title||"");tween(650,x=>{lid.style.opacity=1-x});
+      const words=p.say||p.t||[p.title,p.sub].filter(Boolean).join(". ");await wait(BREATH.look+(i?0:BREATH.first)+(p.cue==="knock"||p.beat?600:0),me);if(me!==run||!box)return;await read1(o.on()&&o.voice(p),p.hold||o.ms(words),me,o.gap&&o.gap(p));
     }
-    if(me!==run||!box)return;go(null,1000);await wait(still?500:pages[n+1]?950:900,me);
+    if(me!==run||!box)return;go(null,1500);await wait((still?0:1500)+(pages[n+1]?BREATH.page+BREATH.each*(d.panels.length-1):BREATH.last),me);
   }
 }
 /* everything there is to see is seen, and the page stands still */

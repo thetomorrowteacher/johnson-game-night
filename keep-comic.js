@@ -33,7 +33,7 @@ async function panel(g,b,c,q,style,S){
   /* the place, in the light of the moment */
   if(f.k==="title"||!A.bg&&f.k==="pick"){K.rays(g,x0,y0,W,H,x0+W/2,y0+H*.62,t[0],t[1],14,A.r*6);g.globalAlpha=.55;g.fillStyle=t[0];g.fillRect(x0,y0,W,H);g.globalAlpha=1}
   else if(f.art){K.cover(g,A.bg,x0,y0,W,H,.5,.42,1)}
-  else{const chair=f.bg==="chair";K.cover(g,A.bg,x0,y0,W,H,chair||f.k==="stop"?.5:.2+A.r*.6,chair?.4:f.k==="stop"?.24:.55,chair||f.k==="stop"?1:1.08+A.r*.5);
+  else{const chair=f.bg==="chair";K.cover(g,A.bg,x0,y0,W,H,chair||f.k==="stop"?.5:.2+A.r*.6,chair?.4:f.k==="stop"?.24:f.bg==="drawn:rock"&&W>H*2?.2:.55,chair||f.k==="stop"?1:1.08+A.r*.5);
     if(f.k!=="stop"){g.globalCompositeOperation="multiply";const s=g.createLinearGradient(0,y0,0,y1);s.addColorStop(0,t[1]);s.addColorStop(1,t[0]);g.globalAlpha=chair?.3:.55;g.fillStyle=s;g.fillRect(x0,y0,W,H);g.globalAlpha=1;g.globalCompositeOperation="source-over"}}
   if(A.figs.length&&["danger","gold"].includes(f.tone))K.rush(g,x0,y0,W,H,x0+W/2,y0+H*.6,r,f.tone==="gold"?"rgba(255,246,200,.55)":"rgba(20,4,10,.5)");
   const o={max:S,min:S*.62},n=A.figs.length,todo=[];
@@ -42,6 +42,9 @@ async function panel(g,b,c,q,style,S){
   if(A.pic)[].concat(f.pic).forEach((p,i)=>{const im=[].concat(A.pic)[i];if(!im)return;const pw=W*p.w,ph=pw*(im.naturalHeight||im.height)/(im.naturalWidth||im.width);
     /* rain and snow fill the panel, everything else fits in it */
     if(p.x==null)return K.cover(g,im,x0,y0,W,H,.5,.5,1);
+    /* somebody down to the shoulders stands on the panel's edge (foot), a bridge goes from one side to the other (wide) */
+    if(p.foot||/sahab-close/.test(p.src)){const h=Math.min(H*(W>H*2?.82:.72),W*.92*ph/pw),v=h*pw/ph;g.save();g.shadowColor="rgba(8,4,20,.5)";g.shadowBlur=S;g.drawImage(im,x0+W*p.x-v/2,y1-h+2,v,h);g.restore();return}
+    if(p.wide){const h=Math.min(H*.7,ph*W/pw);return g.drawImage(im,x0-4,y0+H*p.y-h/2,W+8,h)}
     const k=p.w>1?1:Math.min(1,H*.86/ph);g.save();g.translate(x0+W*p.x,y0+H*p.y);g.rotate(p.tilt||0);g.shadowColor="rgba(8,4,20,.5)";g.shadowBlur=S;g.drawImage(im,-pw*k/2,-ph*k/2,pw*k,ph*k);g.restore()});
   if(f.k==="cap"){
     const dark=f.bg==="chair";

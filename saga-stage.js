@@ -70,6 +70,7 @@ const S={
   cap(){note(semi(12),0,.9,{vol:.05,at:.05});note(semi(19),.06,.9,{vol:.03,at:.05})},
   cut(){air(0,.32,{f:900,to:240,vol:.07,at:.02,kind:"lowpass"});note(70,.02,1.1,{to:32,vol:.26})},
   title(){boom(0,.34);[0,7,12,15].forEach((s,i)=>note(semi(12+s),.03*i,2.4,{vol:.05,type:"sawtooth",cut:1100,at:.04}));rec("transition-epic",{vol:.3})},
+  knock(){[0,.27,.54].forEach(w=>{boom(w,.34);air(w,.05,{f:900,to:300,vol:.12,kind:"lowpass"});note(150,w,.09,{to:80,vol:.12})})},
   question(){run([24,31],.16,.5,{vol:.07,type:"triangle",cut:2200});air(0,.4,{f:500,to:3000,vol:.04,at:.3})},
   strip(){run([31,36],.09,.2,{vol:.05,type:"triangle"})},
   tick(){note(semi(43),0,.05,{vol:.035,type:"triangle"});air(0,.03,{f:2400,q:5,vol:.05})},

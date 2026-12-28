@@ -8,6 +8,7 @@
    GN_FEEL.of(o)          the feeling of a decision: o.feel, or read from its words, or o.or when the words say nothing
    GN_FEEL.start(box, name, sound)  -> {at(0 to 1), release()}   the heartbeat and the pulse, for one decision
    GN_FEEL.alive(el, o)   the drawing in a picture starts to move. o: {act, talk}. Gives back the puppet, or null
+   GN_FEEL.soft(on)       the calm story (saga.js): never more than gentle, and no frights, while it is on
    GN_FEEL.scare(shots)   puts tonight's one small fright in a tense scene, unless the host has turned them off
 
    Comfort, kept on this device: mode "full", "gentle" (softer heart and pulse, no shaking) or "still" (no heartbeat, nothing moves), and scare true or false (it starts true).
@@ -28,11 +29,12 @@ const EMO={
   comedy:{tone:"gold",act:"comedy",mood:"smile",cue:"comedy"}
 };
 let set={mode:"full",scare:true};try{set=Object.assign(set,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
-let eased=false;
-const mode=()=>reduce?"still":eased&&set.mode==="full"?"gentle":set.mode;
+let eased=false,low=false;
+const mode=()=>reduce?"still":(eased||low)&&set.mode==="full"?"gentle":set.mode;
 const mark=()=>{if(document.body)document.body.classList.toggle("feel-still",mode()==="still")};
 function put(o){Object.assign(set,o);eased=false;try{localStorage.setItem(KEY,JSON.stringify(set))}catch(e){}mark()}
 function calm(){eased=true;mark()}
+function soft(on){low=!!on;mark()}
 
 /* ---------- which feeling is it? ---------- */
 const WORDS=[
@@ -80,5 +82,5 @@ function scare(shots){
   l.splice(at,0,{k:"cap",text:f.set,tone:"dread",feel:"suspense",mood:"worry",face:{id:f.then[0]}},{k:"scare",who:f.who,text:f.pop,tone:"dread"},{k:"say",who:f.then[0],text:f.then[1],tone:"gold",feel:"surprise",mood:"shock"});return l;
 }
 if(document.body)mark();else document.addEventListener("DOMContentLoaded",mark);
-return {EMO,of,tense,level,start,swell,alive,scare,calm,put,get mode(){return mode()},get eased(){return eased},get still(){return mode()==="still"},get scares(){return !!set.scare},get set(){return set}};
+return {EMO,of,tense,level,start,swell,alive,scare,calm,soft,put,get mode(){return mode()},get eased(){return eased},get still(){return mode()==="still"},get scares(){return !!set.scare},get set(){return set}};
 })();

@@ -456,5 +456,7 @@ function play(id,o){
   c.raf=requestAnimationFrame(loop);
   return true;
 }
-return {play,stop,setPlace,has:id=>!!T[id],playing:()=>!!cur,data:T,frame,reel,warm};
+/* a game with more than one way to play says when its film fits (film() in games/*.js) */
+function has(id){const p=(window.GN_PLUGINS||{})[id];return !!T[id]&&!(p&&p.film&&!p.film())}
+return {play,stop,setPlace,has,playing:()=>!!cur,data:T,frame,reel,warm};
 })();

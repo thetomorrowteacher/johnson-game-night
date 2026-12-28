@@ -3,7 +3,8 @@
    somebody in the dark who heard all of it, and one question that only tonight can answer.
      keep(g,e,stops,fin)    what is worth remembering of a night. saga.js saves it in the season (last), so it moves to another TV with the season
      from(night,e)          the same from keep.js's logbook, for a night that was played before this file existed
-     shots(o)               the shots for scene(): {n, e, end, log, last, road, line, chair, final, short, games, place, turn}. Empty on the very first night
+     shots(o)               the shots for scene(): {n, e, end, log, last, road, line, chair, final, calm, note, games, place, turn}. calm: only what somebody has to know tonight,
+                            and note is the ending again in plain words. Empty on the very first night
      hook(n, road)          the question for tonight
    The narrator's own lines (HOOK and SAID) never change, so they can get a voice: tools/saga-lines.js lists them. */
 window.GN_SAGA_RECAP=(function(){
@@ -94,18 +95,21 @@ function three(s){if(s.length<4)return s;const i=s.findIndex((x,k)=>k&&k<s.lengt
 function shots(o){
   if(!o.e||!o.log)return [];const e=o.e,l=o.last||{},out=[],add=x=>x&&out.push(x),name="“"+e.t+"”";
   add({k:"title",eyebrow:SAID.on,title:SAID.show,sub:SAID.sub,cue:"win",tone:"gold",ms:3600,dash:1,say:[TELL.title]});
-  if(!o.short){
-    add({k:"cap",eyebrow:name,text:brief(e.open[0],95),say:[brief(e.open[0],95)],mood:"look",tone:"night",move:"push"});
+  if(o.calm)add({k:"cap",eyebrow:name,text:brief(e.open[0],95),say:[brief(e.open[0],95)],mood:"look",tone:"night"});
+  else add({k:"cap",eyebrow:name,text:brief(e.open[0],95),say:[brief(e.open[0],95)],mood:"look",tone:"night",move:"push"});
+  if(!o.calm){
     three((l.s||[]).filter(s=>o.games[s[0]])).forEach(([g,won],i,a)=>add({k:"cap",at:{game:g},row:1,mood:won?"win":"lose",tone:won?"gold":"cold",eyebrow:o.games[g].name,text:(o.place[g]||o.games[g].name)+(won?i===a.length-1&&i?". Ours too!":". Ours!":". That one got away."),ms:2300,say:[(won?TELL.won:TELL.lost)(o.games[g].name)],cue:won?"reward":"lose",dash:won?1:0,move:"crash"}));
     if(!(l.s||[]).length&&o.log.of)add({k:"cap",row:1,mood:o.log.won*2>o.log.of?"win":"lose",text:o.log.won+" of "+o.log.of+(o.log.won===1?" stops was ours.":" stops were ours."),say:[TELL.stops[o.log.won===o.log.of?0:o.log.won?1:2]],hold:1,ms:2600});
-    if(l.p){add({k:"cap",at:{},eyebrow:l.p.q,text:"We said “"+l.p.a.replace(/[.]$/,"")+(/[?!…]$/.test(l.p.a)?"”":".”")+(l.p.t?" "+brief(l.p.t,95):""),mood:"sure",tone:"wonder",say:[at(TELL.pick,o.n)],hold:1});
-      if(l.p.no.length&&!(o.line||[]).length)add({k:"cap",eyebrow:"Not everybody agreed",text:RIVAL[o.n%RIVAL.length].replaceAll("{n}",l.p.no[0]),say:[at(TELL.rival,o.n)],hold:1,mood:"worry",face:o.faceOf(l.p.no[0]),tone:"danger",move:"crash",cue:"question",dash:1})}
+  }
+  if(l.p){add({k:"cap",at:{},eyebrow:l.p.q,text:"We said “"+l.p.a.replace(/[.]$/,"")+(/[?!…]$/.test(l.p.a)?"”":".”")+(l.p.t?" "+brief(l.p.t,95):""),mood:"sure",tone:"wonder",say:[at(TELL.pick,o.n)],hold:1});
+      if(!o.calm&&l.p.no.length&&!(o.line||[]).length)add({k:"cap",eyebrow:"Not everybody agreed",text:RIVAL[o.n%RIVAL.length].replaceAll("{n}",l.p.no[0]),say:[at(TELL.rival,o.n)],hold:1,mood:"worry",face:o.faceOf(l.p.no[0]),tone:"danger",move:"crash",cue:"question",dash:1})}
+  if(!o.calm){
     add((l.scar||o.turn)&&{k:"cap",at:{},eyebrow:at(SAID.but,o.n),text:brief(l.scar||o.turn,125),say:[at(SAID.but,o.n),l.scar?TELL.scar:brief(o.turn,125)],hold:l.scar?1:0,mood:"shock",tone:"danger",cue:"danger",move:"dutch"});
     if(!o.final)add({k:"cap",at:{},say:[at(SAID.one,o.n)+".",e.fin[0]],hold:1,eyebrow:at(SAID.one,o.n),text:e.fin[0]+(o.log.fin!=null?" We said “"+e.fin[o.log.fin?3:1].replace(/[.]$/,"")+".”":""),mood:"worry",tone:"dread",cue:"question",move:"creep"});
   }
   /* black, quiet, and then how it ended */
-  add(o.end&&{k:"cap",at:{},eyebrow:o.short?name:o.final||"",text:brief(o.end,150),say:[brief(o.end,150)],mood:o.good?"win":"think",who2:o.crew,cue:"reveal",beat:!o.short,tone:o.good?"gold":"cold",move:"crane"});
-  if(!o.short){(o.line||[]).slice(0,1).forEach(x=>add(Object.assign({at:{},tone:"wonder",say:[x.text]},x)));
+  add(o.end&&{k:"cap",at:{},eyebrow:o.calm?"How it ended":o.final||"",note:o.calm?o.note:"",text:brief(o.end,150),say:[brief(o.end,150)],mood:o.good?"win":"think",who2:o.crew,cue:"reveal",beat:!o.calm,tone:o.good?"gold":"cold",move:"crane"});
+  if(!o.calm){(o.line||[]).slice(0,1).forEach(x=>add(Object.assign({at:{},tone:"wonder",say:[x.text]},x)));
     add(o.chair&&{k:"cap",at:{room:"chair"},say:[at(SAID.dark,o.n)+"."],hold:1,eyebrow:at(SAID.dark,o.n),text:"“"+o.chair+"”"+(l.owed?" And now we owe it a favor.":""),plain:1,tone:"dread",cue:"watch",move:"creep"})}
   add({k:"cap",at:{},eyebrow:at(SAID.now,o.n),text:hook(o.n,o.road),say:(/^But |tonight/i.test(hook(o.n,o.road))?[]:[at(SAID.now,o.n)+"…"]).concat(hook(o.n,o.road)),mood:"sure",tone:"danger",cue:"reveal",beat:false,dash:1,move:"crash"});
   return out;

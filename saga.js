@@ -102,7 +102,7 @@ const aboard=()=>G().n>13||fav()>=5;
    until then it is read as a caption. tools/saga-lines.js writes the script for recording. */
 const lineId=(who,text)=>{let h=2166136261;const s=who+"|"+text;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return who+"-"+h.toString(36)};
 const spoken=id=>{const v=window.GN_SAGA_VOICES;return v&&v[id]?"voice/cast/"+id+".mp3":null};
-const readMs=s=>{const n=String(s).split(/\s+/).length;return calm()?Math.max(3400,1700+n*400):Math.max(1900,900+n*290)};
+const readMs=s=>{const n=String(s).split(/\s+/).length;return calm()?Math.max(4000,2200+n*430):Math.max(1900,900+n*290)};
 /* Big musical moments come from the ship's own score, everything else from saga-stage.js. */
 const cue=(name,s)=>{const S=window.GN_SCORE,n={hit:"",reward:"good",danger:"danger",transition:"course",lose:"bad"}[name];if(!A.FX.isOn())return;if(n!=null)return n&&ST.play(n);if(ST.has&&ST.has(name))return ST.play(name);if(S&&S.has("story")&&["intro","win","reveal"].includes(name)){S.cue("story",name,s||3);if(name==="intro")ST.play("title")}};
 /* The story has songs of its own (score.js: story, static, credits, victory). A scene holds one while it is on, low, under the voices; when the last scene is over
@@ -121,6 +121,8 @@ function setHush(v,tone,feel){
    shots: {k:"say",who,text} somebody talks · {k:"cap",text,eyebrow} the story is told · {k:"title",eyebrow,title,sub} a card.
    Skip and next work from the TV and from every phone. */
 let stage=null;const FILM=window.GN_FILM;
+/* Skip on the TV: with more people in the room, they are asked first (go.js) */
+const leave=end=>window.GN_GO?GN_GO.skip(end):end();
 const mini=()=>!!(window.GN_MINI&&GN_MINI.playing&&GN_MINI.playing());
 const busy=()=>!!stage||!!sheet||mini();
 /* what is behind the people: a room of the ship, a game's world, a place in time, or the Chair's room */
@@ -238,10 +240,10 @@ function scene(shots,o){
       const room=L.far.querySelector("img.saga-bg"),from=room&&ANGLE(room.getAttribute("src"),chat&&s.k==="say"&&!set.querySelector(".pair")?sides[s.who+(s.alt?"2":"")]:2);if(from&&room.getAttribute("src")!==from)room.src=from;
       FILM.light(box,tone,!!set.querySelector(".r"));if(!FE.still)FILM.move(L,slow?"creep":FILM.moveOf(s,{room:o.room,first:!i,last:i===shots.length-1}),ms);
       if(i+1===big&&!o.room&&ms>1500)up=setTimeout(()=>ST.riser(1.3),ms-1350);
-      if(src&&A.FX.isOn()){const t0=Date.now(),tell=url=>{const v=voice=new Audio(url);v.onended=()=>{if(v!==voice)return;if(told.length)return tell(told.shift());clearTimeout(t);t=setTimeout(next,Math.max(o.recap?250:350,s.hold?t0+ms-Date.now():0))};v.onerror=()=>{};v.play().then(()=>{if(v===voice){clearTimeout(t);t=setTimeout(next,20000)}}).catch(()=>{})};tell(src)}
+      if(src&&A.FX.isOn()){const t0=Date.now(),tell=url=>{const v=voice=new Audio(url);v.onended=()=>{if(v!==voice)return;if(told.length)return tell(told.shift());clearTimeout(t);t=setTimeout(next,Math.max(o.recap?700:slow?1100:350,s.hold?t0+ms-Date.now():0))};v.onerror=()=>{};v.play().then(()=>{if(v===voice){clearTimeout(t);t=setTimeout(next,20000)}}).catch(()=>{})};tell(src)}
       t=setTimeout(next,ms);
     };
-    const key=e=>{if(e.key==="Enter"||e.key===" "||e.key==="ArrowRight"){e.preventDefault();e.stopPropagation();next()}else if(e.key==="Escape"){e.preventDefault();e.stopPropagation();end()}};
+    const key=e=>{if(e.key==="Enter"||e.key===" "||e.key==="ArrowRight"){e.preventDefault();e.stopPropagation();next()}else if(e.key==="Escape"){e.preventDefault();e.stopPropagation();if(!e.repeat)leave(end)}};
     document.addEventListener("keydown",key,true);box.addEventListener("click",next);
     if(window.GN_GO)off=GN_GO.add({opts:shots.length>1?[{label:"Next",run:next},{label:o.recap?"Skip the recap":"Skip scene",run:end}]:[{label:"Skip scene",run:end}]});
     const watch=setInterval(()=>{if(A.H!==h||!T())end()},500);
@@ -263,10 +265,10 @@ function novel(pages){
   return new Promise(done=>{
     const h=A.H;let off=null,over=false;const fin=()=>{if(over)return;over=true;clearInterval(watch);document.removeEventListener("keydown",key,true);if(off)off();stage=null;if(REC())REC().keep(1);done()};
     const next=()=>NV.skip(),end=()=>{NV.skip(true);fin()};
-    const key=e=>{if(e.key==="Enter"||e.key===" "||e.key==="ArrowRight"){e.preventDefault();e.stopPropagation();next()}else if(e.key==="Escape"){e.preventDefault();e.stopPropagation();end()}};document.addEventListener("keydown",key,true);
+    const key=e=>{if(e.key==="Enter"||e.key===" "||e.key==="ArrowRight"){e.preventDefault();e.stopPropagation();next()}else if(e.key==="Escape"){e.preventDefault();e.stopPropagation();if(!e.repeat)leave(end)}};document.addEventListener("keydown",key,true);
     if(window.GN_GO)off=GN_GO.add({opts:[{label:"Next",run:next},{label:"Skip ahead",run:end}]});
     const watch=setInterval(()=>{if(A.H!==h||!T()){shut();fin()}},500);stage={end,next};song="story";
-    NV.read(pages,{title:ep().t,cast:crew().slice(0,8).map(p=>[p.name,A.AV.norm(p.av,p.name)]),on:()=>A.FX.isOn(),voice:told,ms:t=>readMs(t)+300,
+    NV.read(pages,{title:ep().t,cast:crew().slice(0,8).map(p=>[p.name,A.AV.norm(p.av,p.name)]),on:()=>A.FX.isOn(),voice:told,ms:t=>readMs(t)+300,gap:p=>p.q||p.beat?1100:850,
       tone:(p,i,n)=>{ST.under(p.tone||"night");ST.level(.12+.3*i/n);setHush(.3,p.tone||"night")},cue:p=>p.cue?cue(p.cue,4):ST.play("cap")}).then(fin,e=>{console.error("novel",e);shut();fin()});
   });
 }
@@ -727,7 +729,7 @@ function credits(o,e,w){
     b.append(roll,mk("p","cine-skip","Skip: Enter, or use your phone"));document.body.append(b);
     const voices=REC()?REC().clips(null).slice(0,6):[];let au=null;const speak=()=>{const c=voices.shift();if(!c||!A.FX.isOn())return;au=new Audio(c.url);au.onended=()=>setTimeout(speak,900);au.play().catch(()=>{})};setTimeout(speak,1500);
     let over=false,t=0;const end=()=>{if(over)return;over=true;clearTimeout(t);clearInterval(w8);if(au)au.pause();document.removeEventListener("keydown",key,true);if(off)off();stage=null;setHush(1);b.classList.add("out");setTimeout(()=>b.remove(),reduce?0:400);done()};
-    const key=e2=>{if(["Enter"," ","Escape"].includes(e2.key)){e2.preventDefault();e2.stopPropagation();end()}};document.addEventListener("keydown",key,true);
+    const key=e2=>{if(["Enter"," ","Escape"].includes(e2.key)){e2.preventDefault();e2.stopPropagation();if(!e2.repeat)leave(end)}};document.addEventListener("keydown",key,true);
     const off=window.GN_GO?GN_GO.add({label:"Skip the credits",run:end}):null,w8=setInterval(()=>{if(A.H!==h||!T())end()},500);stage={end};
     const secs=Math.min(48,Math.max(18,roll.offsetHeight/innerHeight*9+8));roll.style.setProperty("--s",secs+"s");
     if(reduce){let y=0;const step=()=>{y+=innerHeight*.8;if(y>roll.offsetHeight-innerHeight*.4)return end();b.scrollTop=y;t=setTimeout(step,6000)};t=setTimeout(step,6000)}else t=setTimeout(end,secs*1000);

@@ -59,8 +59,7 @@ function make(){
     const layer=(fn,c,z,wide,high,y)=>{const t=keep(canvasTex(1024,256,(g,w,h)=>{g.fillStyle="#000";g.fillRect(0,0,w,h);g.fillStyle=g.strokeStyle="#fff";fn(g,h)}));t.colorSpace=T.NoColorSpace;t.wrapS=T.RepeatWrapping;t.repeat.x=1200/wide;
       const q=keep(new T.PlaneGeometry(1200,high,1,4)),n=q.attributes.position,col=[],a=new T.Color(c),b=new T.Color(W.sky[2]);for(let i=0;i<n.count;i++){const f=a.clone().lerp(b,clamp((.5-n.getY(i)/high-.35)/.65,0,1));col.push(f.r,f.g,f.b)}q.setAttribute("color",new T.Float32BufferAttribute(col,3));
       const m=new T.Mesh(q,keep(new T.MeshBasicMaterial({alphaMap:t,vertexColors:true,transparent:true,depthWrite:false,fog:false})));m.position.set(120,y,z);m.renderOrder=z<-40?-3:-2;world.add(m);return m};
-    farLayer=layer(W.farS,W.far,-70,130,32,1);const nearLayer=layer(W.nearS,W.near,-30,74,16,0);
-    if(deep)deep.build(S,W,id,nearLayer);
+    farLayer=layer(W.farS,W.far,-70,130,32,1);layer(W.nearS,W.near,-30,74,16,0);
     const tex=keep(canvasTex(256,256,g=>{g.fillStyle="#fff";g.fillRect(0,0,256,256);g.strokeStyle="rgba(0,0,0,.13)";g.lineWidth=5;WD.TEX[W.tex](g)}));tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=4;const face=live1.face=keep(new T.MeshBasicMaterial({map:tex,vertexColors:true}));
     /* the painted ground (worlds/ground), once it has loaded. Every other tile is mirrored, so no seam shows */
     const gi=new Image();gi.onload=()=>{if(live1.face!==face)return;const p=keep(new T.Texture(gi));p.colorSpace=T.SRGBColorSpace;p.wrapS=p.wrapT=T.MirroredRepeatWrapping;p.repeat.set(.8,.8);p.anisotropy=8;p.needsUpdate=true;face.map=p;face.needsUpdate=true};gi.src="worlds/ground/"+(GROUND[id]||id)+".webp";
@@ -89,6 +88,8 @@ function make(){
     /* a gate is one post with a flag that goes up and turns green */
     L.gates.slice(1).forEach(x=>{const s=L.solids.find(q=>x>=q.x&&x<=q.x+q.w),g=grp(world,x,s?s.y:0,-1.3),m=keep(new T.MeshBasicMaterial({color:"#ffffff"}));cube(g,.12,3.5,.12,live1.basic(W.day?"#6a6a80":"#d0d4e8"),0,1.75,0);const f=cube(g,1.1,.7,.05,m,.6,1.2,0);gates.push({m,f})});
     boss=S.stage.boss?makeBoss(S):null;
+    /* the painted layers take over from the plain near one (renderOrder -2) once they have loaded */
+    if(deep)deep.build(S,W,id,world.children.find(q=>q.renderOrder===-2));
   }
   /* everything in a stage that moves by itself */
   function moveStage(S,dt){

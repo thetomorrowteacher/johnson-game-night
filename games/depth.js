@@ -35,7 +35,7 @@ const LAYERS=[
   {id:"back",z:-36,gap:17,cells:[0,1,2],high:17,base:-8.5,up:.86,haze:.62,dim:.95,order:-2.6,seed:11,from:3},
   {id:"mid",z:-12,gap:15.5,cells:[2,0,1],high:11.5,base:-4.6,up:.7,haze:.34,dim:.74,order:-2.4,seed:37,from:4},
   {id:"low",z:5.4,gap:11,cells:[3,4],high:2.7,up:1,haze:.04,dim:.42,order:5,seed:71,front:1,from:2,vary:.24},
-  {id:"post",z:6.6,gap:47,cells:[5],high:13,up:1,haze:.02,dim:.3,order:6,seed:5,front:1,from:2,vary:.1,run:1}
+  {id:"post",z:6.6,gap:47,cells:[5],high:11,up:1,haze:.02,dim:.3,order:6,seed:5,front:1,from:2,vary:.1,run:1}
 ];
 const VERT="varying vec2 vU,vC;uniform vec4 cell;void main(){vC=uv;vU=cell.xy+uv*cell.zw;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}";
 const FRAG="varying vec2 vU,vC;uniform sampler2D map;uniform vec3 air;uniform float haze,dim,see,soft,sink;void main(){vec4 c=texture2D(map,vU,soft);float f=smoothstep(0.,.34,vC.y),a=c.a*see*mix(1.,smoothstep(0.,.2,vC.y),sink);if(a<.004)discard;gl_FragColor=vec4(mix(c.rgb*dim,air,mix(haze,mix(1.,haze,f),sink)),a);\n#include <colorspace_fragment>\n}";
@@ -74,7 +74,7 @@ function make(T){
         /* the front stands on the lower edge of the picture, so nobody sees where it ends */
         const y=l.front?Math.min(floor,c.y-1.2)-(l.run?.6:0):c.y*l.up+l.base-(1-o.k)*2;m.position.set(o.x,y,l.z);
         if(l.front){let want=.94*calm;const hw=h*s.w*.46,top=y+h*s.h*.96;
-          for(let j=0;j<who.length;j+=3){const k=far/P.z,x=P.x+(who[j]-P.x)*k,yy=P.y+(who[j+1]-P.y)*k,r=who[j+2]*k;if(Math.abs(x-o.x)<hw+r&&yy-r*.8<top){want=Math.min(want,.14);break}}
+          for(let j=0;j<who.length;j+=3){const k=far/P.z,x=P.x+(who[j]-P.x)*k,yy=P.y+(who[j+1]-P.y)*k,r=who[j+2]*k;if(Math.abs(x-o.x)<hw+r&&yy-r*.8<top){want=l.run?0:.1;break}}
           const v=(u||m.material.uniforms).see;v.value+=(want-v.value)*Math.min(1,dt*(want<v.value?11:3.5));m.visible=v.value>.01}
       }
     }

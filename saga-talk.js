@@ -167,6 +167,7 @@ const PLACE={
  heist:["The floor of the ship","What we need is under there.","We'd have to be ant sized."],
  rush:["The street before sunrise","Somebody's got to wake the sun up.","It only gets up for a band."],
  capcity:["A city in the clouds, made of stories","The towers are shrinking, a floor at a time.","They only grow when somebody tells it good."],
+ front:["A hotel on a comet","Every door's shut, and everybody's got a fake name.","Our people are in there. We just have to recognize them."],
  rent:["The town that goes in a circle","Every deed in town just went blank.","Somebody's got to own it. Better us than the Static."],
  pot:["Big Mama's kitchen, on Titan","There's one pot, and it belongs to everybody.","Somebody's been in it. I'm not saying who."],
  chairs:["The long table","There's nine people who need to get home.","Nobody remembers who sat where."]

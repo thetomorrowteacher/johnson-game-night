@@ -19,6 +19,7 @@ window.GN_GOAL={
   lawn:"Grow plants and throw slippers to keep the sleepwalkers off the porch.",
   court:"Argue a silly case out loud and win over the jury.",
   capcity:"Pick an answer and make everybody believe it, even when it's wrong.",
+  front:"Hide behind a made-up page, then guess who is behind everybody else's.",
   rent:"Buy streets and charge rent. The richest player wins.",
   heist:"Talk each other past the guards and get out with the snack.",
   rush:"Play your part in the band, right on the beat.",

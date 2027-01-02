@@ -65,6 +65,7 @@ button.ct-card{cursor:pointer;min-height:64px}.ct-card p{margin:0;font-weight:70
 .ru-sky{--sun:0;position:relative;height:21vh;min-height:110px;border-radius:var(--r);overflow:hidden;background:linear-gradient(#0d0a3a,#3a1a7a 55%,#c8327a 85%,#ff9a3c)}
 .ru-sky svg{position:absolute;inset:0;width:100%;height:100%}.ru-sun{transform:translateY(calc((1 - var(--sun))*215px));transition:transform .5s linear}
 .ru-sky::after{content:"";position:absolute;inset:0;background:#0a0630;opacity:calc(.5 - var(--sun)*.5);pointer-events:none}
+.ru-street{position:absolute;inset:0;z-index:1;width:100%;height:100%;display:block}.ru-sky.deep .ru-sun~path{display:none}
 .ru-band{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:14px;align-items:end}
 .ru-man{--v:0;display:grid;gap:6px;text-align:center;color:#fff;max-width:260px;width:100%;justify-self:center}.ru-man b{font-weight:800;line-height:1.1;font-size:clamp(.85rem,1.1vw,1.3rem)}.ru-man .gk-shot{border-bottom:9px solid;border-image:repeating-linear-gradient(90deg,#ff3d8b 0 14px,#ffd91f 14px 28px,#12c8b8 28px 42px,#ff7a1f 42px 56px) 9}
 .ru-man.star .gk-shot{box-shadow:0 0 0 5px #ffd91f,0 0 44px #ffd91f}.ru-man.off{opacity:.5}

@@ -86,7 +86,10 @@ function cpu(pid){const x=X();if(x&&K.H.phase==="corner"&&K.cpu.soon(pid,"c"+x.t
 function pub(){const x=X();if(!x)return null;const o={};Object.entries(x.sum||{}).forEach(([k,s])=>o[k]=s.n?Math.round(s.h/s.n*100):null);return {room:x.room,idx:x.idx,tries:x.tries,part:x.part,star:x.star,lives:x.lives,max:x.max,startsAt:x.startsAt,endsAt:x.endsAt,snap:now(),done:x.done,last:x.last,score:x.score,sum:o,help:x.easy?1:0}}
 
 /* ---------- drawing on the TV ---------- */
-function sky(v){const s=document.createElement("div");s.className="ru-sky";s.style.setProperty("--sun",v.toFixed(3));s.innerHTML='<svg viewBox="0 0 900 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g class="ru-sun"><circle cx="450" cy="260" r="150" fill="#ff8a1f" opacity=".35"/><circle cx="450" cy="260" r="112" fill="#ffd91f"/>'+Array.from({length:16},(_,i)=>`<path d="M450 260L${(450+215*Math.cos(i*Math.PI/8-.07)).toFixed(0)} ${(260+215*Math.sin(i*Math.PI/8-.07)).toFixed(0)}L${(450+215*Math.cos(i*Math.PI/8+.07)).toFixed(0)} ${(260+215*Math.sin(i*Math.PI/8+.07)).toFixed(0)}Z" fill="#ffb51f"/>`).join("")+'</g><path d="M0 216Q120 196 230 214T470 210T700 214T900 204V260H0Z" fill="#0b6f86"/><path d="M0 236H900" stroke="#7ff0ff" stroke-width="4" stroke-dasharray="60 34" opacity=".6"/></svg>';return s}
+/* the street the band comes down (games/depth.js). It moves as well as the band holds the beat, and stands still when they lose it */
+let road=null;const street={go:0,sun:0,beat:null,bpm:100,dark:false};
+function hour(v,won){const x=X(),p=K.H.phase,l=x.last,t=(now()-x.startsAt)/beatMs(x);street.sun=Math.max(0,Math.min(1,v));street.bpm=B.bpm(R(x),x.idx);street.dark=R(x).mod==="dark";street.beat=p==="rush"&&t>0?t:null;street.go=p==="rush"?t<0?.3:t<4?.8:Math.min(1,.12+acc(x)*1.05):p==="result"?won?.7:0:l&&l.ok?.35:0}
+function sky(v,won){const s=document.createElement("div");s.className="ru-sky";s.style.setProperty("--sun",v.toFixed(3));s.innerHTML='<svg viewBox="0 0 900 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g class="ru-sun"><circle cx="450" cy="260" r="150" fill="#ff8a1f" opacity=".35"/><circle cx="450" cy="260" r="112" fill="#ffd91f"/>'+Array.from({length:16},(_,i)=>`<path d="M450 260L${(450+215*Math.cos(i*Math.PI/8-.07)).toFixed(0)} ${(260+215*Math.sin(i*Math.PI/8-.07)).toFixed(0)}L${(450+215*Math.cos(i*Math.PI/8+.07)).toFixed(0)} ${(260+215*Math.sin(i*Math.PI/8+.07)).toFixed(0)}Z" fill="#ffb51f"/>`).join("")+'</g><path d="M0 216Q120 196 230 214T470 210T700 214T900 204V260H0Z" fill="#0b6f86"/><path d="M0 236H900" stroke="#7ff0ff" stroke-width="4" stroke-dasharray="60 34" opacity=".6"/></svg>';if(window.GN_DEPTH){road=road||GN_DEPTH.street({who:()=>K.H.roster.slice(0,8).map(p=>({av:(K.avOf(p.pid)||p).av,color:GN_AV.color?GN_AV.color((K.avOf(p.pid)||p).av):"#ffd91f"})),now:()=>street});s.classList.add("deep");hour(v,won);road.put(s)}return s}
 function renderHost(main,side){
   const h=K.H,x=X(),el=K.el;if(!x)return;const r=R(x),step=el("ol",{class:"ru-road"},...STRETCH.map((s,i)=>el("li",{class:i<x.done.length?"done":i===x.idx&&h.phase!=="result"?"on":"",text:s})));
   if(h.phase==="rush"){
@@ -102,7 +105,7 @@ function renderHost(main,side){
   }
   if(h.phase==="result"){
     const won=x.lives>0,best=Math.max(...Object.values(x.score)),top=Object.keys(x.score).filter(i=>x.score[i]===best)[0];
-    main.append(el("p",{class:"verdict "+(won?"win":"lose"),text:won?"The sun came up!":"Still dark out"}),el("p",{class:"reveal-line",text:won?"It took its time, and it came up dancing. Nobody on "+r.name+" has gone home yet.":"The drums went quiet one by one. The sun rolled over and pulled the covers up."}),sky(won?1:x.done.length/B.SECS*.8),
+    main.append(el("p",{class:"verdict "+(won?"win":"lose"),text:won?"The sun came up!":"Still dark out"}),el("p",{class:"reveal-line",text:won?"It took its time, and it came up dancing. Nobody on "+r.name+" has gone home yet.":"The drums went quiet one by one. The sun rolled over and pulled the covers up."}),sky(won?1:x.done.length/B.SECS*.8,won),
       el("div",{class:"hs-two"},Q.shot(top,won?"win":"lose","med",K.nameOf(top)+" · "+B.INFO[x.part[top]].name),el("div",{class:"panel"},el("h3",{text:"The road"}),el("ul",{class:"turn-log"},...STRETCH.map((s,i)=>el("li",{class:x.done[i]?"k-got":"k-buzz"},el("span",{text:s}),el("b",{text:x.done[i]?"✓ "+x.done[i].a+"%":"✗"})))))));
     const sb=K.scoreboard();sb.append(el("p",{class:"sub",style:"font-size:.82rem",text:"Up to +3 for how well you held your part on each stretch, +2 each for waking the sun."}));side.append(sb);const l=Q.lesson(ID);if(l)side.append(l);K.resultFooter(main);
   }
@@ -113,7 +116,7 @@ function paint(x,t){
   const s=document.getElementById("ruSay");if(!s)return;const ms=beatMs(x),b=(t-x.startsAt)/ms,bar=Math.floor(b/4),c=B.call(R(x),x.idx);
   const say=b<-4?STRETCH[x.idx]:b<0?String(4-Math.floor(b+4)):bar>=B.BARS[x.idx]?"Hey!":c?(bar%2?"YOUR TURN!":"Listen…"):x.idx===3&&bar>=6?"BRING IT HOME!":STRETCH[x.idx];
   if(say!==saidAt||s.textContent!==say){saidAt=say;s.textContent=say;s.classList.toggle("hot",say==="YOUR TURN!"||say==="BRING IT HOME!")}
-  const k=document.querySelector(".ru-sky");if(k)k.style.setProperty("--sun",sun(x).toFixed(3));
+  const k=document.querySelector(".ru-sky");if(k)k.style.setProperty("--sun",sun(x).toFixed(3));if(road){hour(sun(x));road.look()}
   document.querySelectorAll(".ru-man").forEach(m=>{const q=x.sum[m.dataset.p],v=q?q.r:0;m.style.setProperty("--v",v.toFixed(2));m.classList.toggle("off",b>8&&v<.3)});
 }
 

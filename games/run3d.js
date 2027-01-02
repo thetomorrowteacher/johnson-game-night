@@ -28,6 +28,8 @@ function make(){
   const M4=new T.Matrix4(),Q=new T.Quaternion(),E3=new T.Euler(),V3=(x,y,z)=>new T.Vector3(x,y,z),C=new T.Color();
   /* ---------- a stage: painted sky, two layers of quiet shapes, plain ground ---------- */
   const world=grp(scene);let look=null,built="",sky=null,trash=[],live1=null;
+  /* scenery in layers that slide past each other (games/depth.js) */
+  const deep=window.GN_DEPTH?GN_DEPTH.make(T):null;if(deep)scene.add(deep.root);
   const plane=(p,w,h,m,x,y,z)=>put(p,G("Plane",1,1),m,x,y,z,null,[w,h,1]);
   function text(s,w,h,color){return new T.MeshBasicMaterial({map:canvasTex(256,Math.round(256*h/w),(g,W,H)=>{g.font=H*.7+'px "Bowlby One","Arial Black",sans-serif';g.textAlign="center";g.textBaseline="middle";g.fillStyle=color;g.fillText(s,W/2,H*.54)}),transparent:true,fog:false})}
   const keep=o=>{trash.push(o);return o},tint=(a,b,k)=>"#"+C.set(a).lerp(new T.Color(b),k).getHexString();
@@ -88,6 +90,8 @@ function make(){
     L.gates.slice(1).forEach(x=>{const s=L.solids.find(q=>x>=q.x&&x<=q.x+q.w),g=grp(world,x,s?s.y:0,-1.3),m=keep(new T.MeshBasicMaterial({color:"#ffffff"}));cube(g,.12,3.5,.12,live1.basic(W.day?"#6a6a80":"#d0d4e8"),0,1.75,0);const f=cube(g,1.1,.7,.05,m,.6,1.2,0);gates.push({m,f})});
     if(PARTS&&S.L.traps)PARTS.build(S,W,id,{keep,basic:live1.basic,world,ground:(x,y)=>{const f=L.solids.filter(s=>x>=s.x&&x<=s.x+s.w&&s.y<=y).map(s=>s.y);return f.length?Math.max(...f):0}});
     boss=S.stage.boss?makeBoss(S):null;
+    /* the painted layers take over from the plain near one (renderOrder -2) once they have loaded */
+    if(deep)deep.build(S,W,id,world.children.find(q=>q.renderOrder===-2));
   }
   /* presses, blades, doors and the rest (games/run-parts3d.js). Square Up has none of those */
   const PARTS=window.GN_RUNPARTS?GN_RUNPARTS.make({T,G,put,cube,grp,glow,canvasTex,reduce}):null;
@@ -350,6 +354,7 @@ function make(){
     const ground=(x,y)=>{let v=null;for(const s of fl)if(x>s.x&&x<s.x+s.w&&s.y<=y+.3&&(v==null||s.y>v))v=s.y;return v};
     S.order.forEach(p=>{const q=men[p];if(q)pose(q,S.players[p],S,dt,ground)});drawCat(S);records(S);
     moveStage(S,dt);
+    if(deep)deep.tick(S,cam,dt,L3?L3.level():0);
     S.bots.forEach(b=>{const near=Math.abs(b.x-S.cam.x)<30;if(!near)return;const g=thing(b,MAKE[b.k]),u=g.userData;g.position.set(b.x,b.y,0);if(u.ball)faceWay(u.ball,u.ways,b.v>0,u.ball.scale.y);if(u.pic){faceWay(u.pic,u.ways,b.v>0,u.pic.scale.y);if(!reduce&&b.k!=="hop")u.pic.rotation.z=S.calm>0?0:Math.sin(S.t*(b.k==="fly"?5:11)+b.x*2)*.05;u.pic.material.color.set(S.calm>0?"#7fb8ff":u.tint||"#ffffff")}else g.rotation.y=b.k!=="hop"&&b.k!=="fly"&&b.k!=="scrap"?(b.v<0?-.5:.5):b.k==="hop"?(b.v<0?-.35:.35):0;if(u.spin)u.spin.rotation.y=S.t*22;if(u.roll)u.roll.rotation.z-=b.v*dt*2;if(b.k==="hop")g.scale.y=b.y>b.y0+.05?1.100:.92+.08*Math.sin(b.t*8);if(PARTS)PARTS.bot(b,g,S)});
     if(PARTS&&S.shots)S.shots.forEach(b=>{const g=thing(b,g=>PARTS.shot(g));g.position.set(b.x,b.y,0);g.scale.x=b.v>0?-1:1});
     S.balls.forEach(b=>{if(b.big){const g=thing(b,g=>(SHOW.BIG[b.prop]||SHOW.BIG.ball)(showKit,g));g.position.set(b.x,b.y,.2);g.scale.x=b.vx<0?-1:1;if(g.userData.roll)g.userData.roll.rotation.z-=dt*9;return}const g=thing(b,g=>{put(g,G("Sphere",.27,14,10),"#5ab8ff",0,0,0);put(g,G("Torus",.27,.025,5,18),glow("#0b1a3a"),0,0,0);put(g,G("Torus",.27,.025,5,18),glow("#0b1a3a"),0,0,0,[0,Math.PI/2,0])});g.position.set(b.x,b.y,0);g.rotation.z-=dt*12});
@@ -372,7 +377,7 @@ function make(){
     /* a slow TV loses the glow first, then gets fewer dots instead of a slow game */
     if(performance.now()-t0>24){if(++slow>40&&L3&&L3.level()<3){L3.step();slow=0}else if(slow>40&&ratio>.6){ratio=Math.max(.6,ratio*.8);R.setPixelRatio(ratio);w=0;slow=0}}else slow=Math.max(0,slow-1);
   }
-  return {el:box,start,draw,burst,focus(p){focus=p},info:()=>Object.assign({ratio},R.info.render)};
+  return {el:box,start,draw,burst,focus(p){focus=p},info:()=>Object.assign({ratio,deep:deep&&deep.info()},R.info.render)};
 }
 return {load};
 })();

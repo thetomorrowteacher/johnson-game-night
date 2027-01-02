@@ -84,7 +84,7 @@ function openPane(o){
   bar.append(num,dots);box.append(top,bar,mid);document.body.append(box);document.body.classList.add("wk-on");const me=pane={o,box};
   function finish(){if(pane!==me)return;closePane();o.end()}
   function hello(){
-    box.classList.add("hello");const h=mk("h2","","First time playing "+o.name+"?");h.tabIndex=-1;
+    box.classList.add("hello");const h=mk("h2","","First time playing "+o.name.replace(/\?$/,"")+"?");h.tabIndex=-1;
     mid.append(h,mk("p","wk-say",goal(o.g)),btn("btn-big","Show me how",()=>{fx("swoosh");step(0)}),mk("p","wk-small",list.length+(list.length===1?" quick step":" quick steps")+". You can't mess anything up."),btn("btn-chalk","I know this one",()=>finish()));h.focus({preventScroll:true});if(o.at)o.at(0)}
   function step(i){
     box.classList.remove("hello");const st=list[i],last=i+1===list.length;pips.forEach((p,n)=>p.className=n<i?"on":n===i?"now":"");num.textContent="Step "+(i+1)+" of "+list.length;mid.textContent="";

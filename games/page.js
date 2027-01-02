@@ -272,6 +272,8 @@ window.GN_PLUGINS[ID]={
   startPhase:"crew",cardPhases:[],
   init(core){K=core;window.__spHost=()=>({H:K.H,S,view,wire})},
   auto(ph){const x=X();if(!x||ph!=="crew")return null;const on=x.order.filter(p=>!drone(p)&&!seat(p)&&here(p));return {secs:90,all:on.length>0&&on.every(p=>x.ready[p]),wait:2500,label:"Starting",next:"Open the book",go:begin}},
+  /* Fix controls: a new pad, same counters, so the TV doesn't take it for a press. hello: that phone may have started from zero, so the TV listens first */
+  fresh(){if(!pad)return;const o=pad;pad=makePad();pad.round=o.round;pad.face.append(...o.face.childNodes);o.box.remove();me.x=me.y=me.jh=me.ph=0},hello(pid){delete heard[pid]},
   cfgRows,deal,pub,onAct,renderHost,renderPlayer,live,screens:()=>screens(!(ui&&ui.arr)),
   onTell(s){if(line)line.signal(s)},
   scene(ph){return ph==="crew"?["Which page are you on?","Same Page"]:ph==="play"?[chOf(X()).name,"Same Page"]:ph==="result"?["Final score","Same Page"]:null},

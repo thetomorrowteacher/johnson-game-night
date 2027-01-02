@@ -277,6 +277,9 @@ window.GN_PLUGINS[ID]={
   init(core){K=core;Q.init(core)},
   /* a saved game goes on where it stopped */
   thaw(x){if(!x||!x.startsAt)return;const d=now()-(x.ballAt||x.startsAt)-1500;if(d>0){x.startsAt+=d;x.nextAt+=d;if(x.ballAt)x.ballAt+=d;if(x.winAt)x.winAt+=d}},
+  /* somebody new comes in halfway: an empty card. Every ball that was already called still counts, so they can catch up. */
+  join(x,pid){if(!x||x.ids.includes(pid))return;x.ids.push(pid);x.score[pid]=0;x.plate[pid]=0;x.marks[pid]=S.ONE;
+    if(x.ch)x.ch.u.push({id:pid,name:K.nameOf(pid),pids:[pid],h:x.ch.max});const d=x.done[x.done.length-1];if(d&&!(pid in d.left)){d.left[pid]=5;d.pts[pid]=0}},
   auto(ph){const x=X();return ph==="round"&&x?{secs:10,label:last(x)?"Who won":"Next card",next:last(x)?"See who won":"Next card",go:next}:null},
   cfgRows,deal,pub,onAct,cpu,renderHost,renderPlayer,cine,
   scene(ph){const x=K&&K.H?X():K&&K.P&&K.P.state&&K.P.state.ext;if(!x||!x.pat)return null;return {call:[S.PAT[x.pat].name,hall(x).name],round:["Check that card",hall(x).name],result:["Lights on","Holler!"]}[ph]||null},

@@ -147,6 +147,7 @@ body:not(.staged) #cast{display:none}
 .staged[data-stage=versus] #vHost .tv-grid{grid-template-columns:minmax(0,1fr);padding-inline:20vw}.staged[data-stage=versus] #hostSide{display:none!important}
 .staged[data-stage=versus] #vHost .duel-opt{background:rgba(9,8,20,.82)}
 .staged[data-game=floor][data-stage=line] #vHost .floor-grid{max-width:none;width:46vw;height:31vh;aspect-ratio:auto;margin:0}
+.staged[data-game=floor][data-stage=line] #vHost .panel .floor-grid{width:100%}
 .staged[data-game=floor][data-stage=line] #vHost .big-msg{font-size:clamp(1.4rem,2.8vw,2.6rem)}
 .staged[data-game=floor][data-stage=line] #vHost .floor-picks{flex-direction:row;flex-wrap:wrap}
 .staged[data-game=floor] #cast.m-line{--h:36vh}

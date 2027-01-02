@@ -152,9 +152,9 @@ lawn:[
   {t:"Answer the Wake-up Call",s:"The Big Yawn puts the whole garden to sleep. Everybody gets the same question, and half of you have to get it right.",seq:{rows:[["pick",["Mars","A sandwich","Tuesday"]]],go:["Mars"]},ok:"EVERYBODY'S UP!",no:"Which one is a planet?"}
 ],
 court:[
-  {t:"Two sides and a jury",s:"Somebody did something silly. If you're on a side, pick an exhibit on your phone, show it, and argue it out loud.",seq:{rows:[["pick",["The spoon","A blurry photo","One sock"]],["big",["Show it to the court"]]],go:[["The spoon","A blurry photo","One sock"],"Show it to the court"]},ok:"Now sell it!",no:"Pick an exhibit first, then show it."},
-  {t:"Sounds made up? Object",s:"Some exhibits are shaky. If the other side's story sounds made up, hit it. Be sure: a wrong one costs the judge's patience.",seq:{rows:[["card",["“The goat saw it.”"]],["bad",["OBJECTION!"]]],go:["OBJECTION!"]},ok:"Thrown out!",no:"Hit the red button."},
-  {t:"On the jury? Do you buy it?",s:"Tap if you believe it or not. Every case also has a silly house rule. This one: nobody says “um”.",seq:{rows:[["card",["“Um, it wasn't me.”"]],["big",["I buy it","I don't buy it"]],["key",["They broke the house rule"]]],go:["They broke the house rule"]},ok:"Caught. The jury votes at the end.",no:"They said “um”! Look at the last button."}
+  {t:"Pick your evidence",s:"One side says they did it, the other side says they didn't. On your turn, pick a card and show it. TRUE is worth 1 point. MADE UP is worth 2, if nobody catches you.",seq:{rows:[["pick",["TRUE: gravy on the sleeve","MADE UP: the goat saw it"]],["big",["Show it to the court"]]],go:[["TRUE: gravy on the sleeve","MADE UP: the goat saw it"],"Show it to the court"]},ok:"Now argue it out loud!",no:"Pick a card first, then show it."},
+  {t:"Made up? Object!",s:"When the other side talks, ask yourself: true, or made up? Catch a made up one and it's thrown out. Be wrong, and it costs the room a chance.",seq:{rows:[["card",["“The goat saw it.”"]],["bad",["OBJECTION!"]]],go:["OBJECTION!"]},ok:"It was made up. Thrown out!",no:"Hit the red button."},
+  {t:"On the jury? Just vote",s:"If nobody objects, the jury votes. Do you believe it? The side with more points wins.",seq:{rows:[["card",["“There's gravy on the sleeve.”"]],["big",["I believe it","No way"]]],go:[["I believe it","No way"]]},ok:"That's all there is to it.",no:"Tap one of the two."}
 ],
 heist:[
   {t:"Say what you see",s:"Your phone shows one part of the map: guards, walls, keys or traps. Nobody else sees yours, so talk.",hold:{face:["Only you see","A GUARD ON THE LEFT","Say it out loud"]},ok:"Now they know."},
@@ -166,6 +166,11 @@ rush:[
   {t:"Hold the long ones",s:"A long note has a tail. Keep your thumb down until the tail is gone.",press:"Blow",ok:"Beautiful."},
   {t:"Call and answer",s:"When it says Listen, wait one bar. Then give it right back. You heard: high, high, low.",seq:{rows:[["big",["Low","High"]]],go:["High","High","Low"]},ok:"Right back at them.",no:"High, high, low."}
 ],
+goods:[
+  {t:"Tap it, then tap its shelf",s:"One shelf already has two sodas on it. Tap the loose soda, then tap the shelf with the two sodas.",seq:{rows:[["pick",["Soap","Soda"]],["big",["Shelf with two sodas","Shelf with one candle"]]],go:["Soda","Shelf with two sodas"]},ok:"Three sodas on one shelf. Sold! Now you can see what was behind them.",no:"Pick up the soda first, then tap the shelf with two sodas."},
+  {t:"Get the tip",s:"A customer on the TV wants chips. The first person to sell chips gets $25 extra.",seq:{rows:[["card",[["Wanted: chips","+$25"]]],["pick",["One more soap","One more bag of chips"]]],go:["One more bag of chips"]},ok:"You beat everybody to it. That's a $25 tip.",no:"Soap sells too, but the tip is on the chips."},
+  {t:"Stuck? Shake it",s:"No room on any shelf? Shake the whole store, and everything lands somewhere new.",seq:{rows:[["big",["Shake the shelves"]]],go:["Shake the shelves"]},ok:"You get three shakes each shift. Most money when the doors open wins the shift."}
+],
 pot:[
   {t:"Leave it, or take it",s:"The money in the pot belongs to everybody. Every Sunday your phone makes you a secret offer. Leave this one alone.",seq:{rows:[["card",[["$100","In an open jar"]]],["big",["Leave it alone","Take $100"]]],go:["Leave it alone"]},ok:"The pot grows when nobody takes anything.",no:"Not this time! Leave it alone."},
   {t:"Now take it",s:"It's yours to keep, if nobody works out that it was you. But the pot loses double.",seq:{rows:[["card",[["$100","In an open jar"]]],["big",["Leave it alone","Take $100"]]],go:["Take $100"]},ok:"You got $100. The pot lost $200. The TV only says “1 hand went in.”",no:"Go on, just for practice. Take it."},
@@ -175,6 +180,15 @@ capcity:[
   {t:"Take the chair",s:"You get a question. Pick an answer, even if you have to guess. Only your phone will say if it's right.",seq:{rows:[["pick",["An elephant","A kangaroo","A frog"]]],go:[["An elephant","A kangaroo","A frog"]]},ok:"Right or wrong, now you have to sell it."},
   {t:"Tell them how you know it",s:"Hold the card to see if you were right. If you weren't, make something up. Keep the same face either way.",hold:{face:["Only you can see this","YOU'RE WRONG.","Sell it anyway"]},ok:"Somebody's auntie always told them something."},
   {t:"Cap or no cap?",s:"When somebody else is in the chair, you vote. They say their cousin is a whale doctor, and they can't stop smiling. They made that up.",seq:{rows:[["pick",["No cap","That's cap"]]],go:["That's cap"]},ok:"You read it right. That's a floor for you.",no:"“No cap” means you believe them. Look at that smile."}
+],
+front:[
+  {t:"You're somebody else tonight",s:"Your phone gives you a made-up page. Pick who you want to be. Nobody else sees it.",seq:{rows:[["pick",["Fresh Laces","Island Time"]]],go:[["Fresh Laces","Island Time"]]},ok:"That's you now. Tell nobody."},
+  {t:"Don't sound like you",s:"Say you're always cold, and everybody knows it. Which answer hides you best?",seq:{rows:[["pick",["It's freezing in here","Peas and rice, please"]]],go:["Peas and rice, please"]},ok:"They'll never know.",no:"Everybody would know that's you! Try the other one."},
+  {t:"Then guess who's who",s:"After three questions, you put a name on every page. Every right guess is a point, and so is every person you fool.",seq:{rows:[["big",["I'm ready"]]],go:["I'm ready"]},ok:"Let's go."}
+],
+says:[
+  {t:"Guess what most people said",s:"We asked 100 neighbors. Which answer do you think most of them gave for “something with wheels”?",seq:{rows:[["pick",["A car","A suitcase","An office chair"]]],go:["A car"]},ok:"41 of them said it.",no:"Think of the first thing anybody would say."},
+  {t:"Three misses and it's gone",s:"Your team has missed twice. One more, and the other team can steal the points. Pick the safe one.",seq:{rows:[["pick",["A bike","A pirate ship","A piano"]]],go:["A bike"]},ok:"22 said that. Still your board.",no:"Not one neighbor said that. Try the obvious one."}
 ],
 bingo:[
   {t:"Find it on your card, and tap it",s:"The TV just called B 7. This is your B column. Got it?",seq:{rows:[["tile",[["4","B"],["7","B"],["12","B"]]]],go:["7"]},ok:"That's a mark. If you miss one, it still counts later.",no:"Look for the 7."},

@@ -18,6 +18,9 @@ window.GN_GOAL={
   lawn:"Grow plants and throw slippers to keep the sleepwalkers off the porch.",
   court:"Argue a silly case out loud and win over the jury.",
   capcity:"Pick an answer and make everybody believe it, even when it's wrong.",
+  front:"Hide behind a made-up page, then guess who is behind everybody else's.",
+  says:"Guess what most people said. Three misses and the other team can steal it.",
+  bingo:"Fill the shape on your card first, then holler.",
   rent:"Buy streets and charge rent. The richest player wins.",
   heist:"Talk each other past the guards and get out with the snack.",
   rush:"Play your part in the band, right on the beat.",
@@ -34,8 +37,8 @@ window.GN_GOAL={
   floor:"Win quick trivia battles and take over the whole board.",
   ladder:"Change one letter at a time until you reach the last word.",
   buckets:"Shoot hoops with your phone. Most points wins.",
-  pot:"Leave the money alone, or sneak some. Then work out who did.",
-  bingo:"Fill the shape on your card first, then holler."
+  goods:"Everybody gets the same messy store. Put three of a kind on one shelf to sell them.",
+  pot:"Leave the money alone, or sneak some. Then work out who did."
 };
 window.GN_PICK=(function(){
 "use strict";

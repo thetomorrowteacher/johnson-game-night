@@ -311,6 +311,8 @@ window.GN_PLUGINS[ID]={
   startPhase:"pick",cardPhases:[],
   init(core){K=core;window.__bwHost=()=>({H:K.H,S,view,wire})},
   auto(ph){const x=X();if(!x||ph!=="pick")return null;const on=x.order.filter(p=>!drone(p)&&!seat(p)&&here(p));return {secs:90,all:on.length>0&&on.every(p=>x.ready[p]),wait:2500,label:"Starting",next:"Start the fight",go:begin}},
+  /* Fix controls: a new pad, same counters, so the TV doesn't take it for a press. hello: that phone may have started from zero, so the TV listens first */
+  fresh(){if(!pad)return;const o=pad;pad=makePad();pad.round=o.round;pad.face.append(...o.face.childNodes);o.box.remove();me.x=me.y=me.jh=me.ah=0},hello(pid){delete heard[pid]},
   cfgRows,deal,pub,onAct,renderHost,renderPlayer,live,
   onTell(s){if(line)line.signal(s)},
   scene(ph){return ph==="pick"?["Who's fighting?","Square Up"]:ph==="fight"?[stageOf(X()).name,"Square Up"]:ph==="result"?["Final score","Square Up"]:null},

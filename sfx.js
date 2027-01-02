@@ -48,6 +48,7 @@
     court:{intro:[["drum-roll",.4,.35,2.4,3]],transition:[["ship-door",0,.35]],danger:[["crowd-gasp",0,.4]],caught:[["drum-roll",0,.45,3.4,4.07],["crowd-gasp",HIT+.1,.45]]},
     front:{intro:[["glitch-static",.3,.25],["ship-pass-by",1.2,.3]],transition:[["ship-door",0,.3]],danger:[["crowd-ohhh",0,.35]],reward:[["tada",0,.28]],win:[["party-cheer",.4,.5],["win-firework",.6,.4]]},
     says:{intro:[["drum-roll",.2,.3,2.2,3],["crowd-ovation",2.2,.3]],transition:[["transition-fast",0,.3]],danger:[["crowd-ohhh",0,.4]],reward:[["tada",0,.28]],win:[["party-cheer",.4,.5],["win-firework",.6,.4]]},
+    bingo:{intro:[["crowd-ovation",.4,.3]],transition:[["transition-magic",0,.3]],win:[["crowd-victory",.3,.5],["win-firework",.6,.4]]},
     rent:{intro:[["ship-pass-by",.2,.3]],transition:[["transition-fast",0,.3]],danger:[["crowd-ohhh",0,.35]],reward:[["tada",0,.28]],win:[["party-cheer",.4,.5],["win-firework",.6,.4]],lose:[["sad-trombone",.4,.35]]},
     goods:{intro:[["ship-door",.2,.3],["crumble",.9,.25]],transition:[["transition-air",0,.3]],danger:[["ship-door",0,.3]],reward:[["tada",0,.25]],win:[["party-cheer",.4,.5],["win-firework",.6,.4]],lose:[["sad-trombone",.4,.35]]},
     pot:{intro:[["ship-door",.3,.3]],transition:[["transition-air",0,.3]],danger:[["crowd-gasp",0,.38]],reward:[["tada",0,.25]],win:[["party-cheer",.4,.5],["win-firework",.6,.4]]},

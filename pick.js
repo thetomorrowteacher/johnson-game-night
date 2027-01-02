@@ -20,6 +20,7 @@ window.GN_GOAL={
   capcity:"Pick an answer and make everybody believe it, even when it's wrong.",
   front:"Hide behind a made-up page, then guess who is behind everybody else's.",
   says:"Guess what most people said. Three misses and the other team can steal it.",
+  bingo:"Fill the shape on your card first, then holler.",
   rent:"Buy streets and charge rent. The richest player wins.",
   heist:"Talk each other past the guards and get out with the snack.",
   rush:"Play your part in the band, right on the beat.",

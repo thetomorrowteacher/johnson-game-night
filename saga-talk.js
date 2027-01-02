@@ -172,6 +172,7 @@ const PLACE={
  rent:["The town that goes in a circle","Every deed in town just went blank.","Somebody's got to own it. Better us than the Static."],
  goods:["Miss Opal's, in the asteroid belt","One corner store, and nothing's where it goes.","The last snacks before Jupiter. Let's help."],
  pot:["Big Mama's kitchen, on Titan","There's one pot, and it belongs to everybody.","Somebody's been in it. I'm not saying who."],
+ bingo:["The hall on Saturn's rings","Somebody turned off the loudest room in space.","The lights only come back if we holler."],
  chairs:["The long table","There's nine people who need to get home.","Nobody remembers who sat where."]
 };
 const WRONG=[

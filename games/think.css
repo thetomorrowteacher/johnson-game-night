@@ -1,0 +1,53 @@
+/* Don't Overthink It (tk-): a parchment card in a desert library at night. Colours come from the think line in story.css. so- is shared. */
+.tk-head{display:flex;align-items:center;gap:10px 22px;min-height:3.4rem;flex-wrap:wrap}.tk-head .eyebrow{font-size:clamp(.95rem,1.3vw,1.5rem);background:var(--veil2);padding:.45em .9em;border-radius:99px}
+.tk-head .timer{color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.7);line-height:1}.tk-head .btn-big{width:auto;margin-left:auto}
+.tk-count{margin:0;font-family:var(--display);font-size:clamp(1.5rem,2.7vw,3rem);line-height:1;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.7)}
+.tk-card{display:grid;gap:clamp(14px,2vw,30px);align-items:center;padding:clamp(18px,2.4vw,38px);border-radius:20px;color:var(--ink);background:radial-gradient(ellipse at 30% 20%,#fffaf0,#f6e6c4 78%,#ead2a2);box-shadow:inset 0 0 0 3px #c99a4a,inset 0 0 0 9px #fbf0d8,0 18px 40px rgba(0,0,0,.5)}
+.tk-words{display:grid;gap:clamp(12px,1.8vh,22px);min-width:0}
+.tk-q{margin:0;font-weight:800;line-height:1.16;font-size:clamp(1.3rem,2.5vw,3rem);text-wrap:balance}.tk-q.long{font-size:clamp(1.1rem,1.8vw,2.1rem);text-wrap:pretty}
+.tk-pic svg{display:block;width:100%;height:auto;max-height:34vh;margin:auto}
+.tk-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.tk-opts>div{display:flex;align-items:center;gap:.6em;min-width:0;padding:.5em .7em;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 2px #d8b878;font-weight:800;line-height:1.1;font-size:clamp(1.1rem,1.8vw,2.2rem)}.tk-opts.wide>div{font-size:clamp(1rem,1.45vw,1.75rem)}
+.tk-opts.line{grid-template-columns:repeat(4,1fr)}.tk-opts.line>div{justify-content:center}.tk-ans{display:flex;align-items:center;gap:clamp(14px,1.6vw,28px)}.tk-ans .tk-blank{flex:none;max-width:55%}
+.tk-opts i{flex:none;font-style:normal;color:#8a5a12}.tk-opts i:empty{display:none}.tk-opts span{min-width:0;overflow-wrap:anywhere}
+.tk-opts .off{opacity:.45}.tk-opts .yes,.tk-blank.yes{background:#17694a;color:#fff;box-shadow:0 0 0 4px #ffd06a;opacity:1}.tk-opts .yes i{color:#ffe3a0}
+.tk-blank{margin:0;justify-self:start;padding:.45em .9em;border-radius:12px;font-weight:800;font-size:clamp(1rem,1.5vw,1.8rem);color:#6a4410;box-shadow:inset 0 0 0 3px #d8b878}.tk-blank.yes{font-family:var(--display);font-weight:400;font-size:clamp(1.8rem,3.4vw,4rem);line-height:1}
+.tk-why{margin:0;font-weight:700;line-height:1.25;font-size:clamp(1.05rem,1.6vw,1.95rem);color:#3c2c12;text-wrap:pretty}
+/* the people and their lamps */
+.tk-crew{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end}
+.tk-p{position:relative;margin:0;width:clamp(96px,11vw,190px);text-align:center;--pw:100%}
+.tk-p .av{display:block;width:78%;height:auto;margin:0 auto}.tk-p.bad .av{filter:saturate(.55) brightness(.8)}
+.tk-p figcaption{display:grid;padding:.25em .5em;border-radius:12px;background:var(--veil2);color:#fff;line-height:1.15;font-size:clamp(.85rem,1.15vw,1.35rem)}.tk-p figcaption b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tk-p small{color:#ffe3a0;font-weight:700;font-size:.86em}
+.tk-p.done figcaption{box-shadow:0 0 0 3px var(--sky)}.tk-p.good figcaption{box-shadow:0 0 0 3px #6fe0a8}.tk-p.good small{color:#a8ffcf}.tk-p.bad small{color:#ffc9a8}
+.tk-crew.small{gap:8px 12px}.tk-crew.small .tk-p{width:clamp(78px,7.6vw,128px)}.tk-crew.tiny{gap:6px 8px}.tk-crew.tiny .tk-p{width:clamp(62px,5.5vw,92px)}.tk-crew.tiny .tk-p .av{width:62%}.tk-crew.tiny figcaption{font-size:clamp(.72rem,.85vw,1rem)}
+.tk-lamp{display:inline-block;width:2.2em;flex:none}.tk-lamp svg{display:block;width:100%;height:auto;overflow:visible}.tk-lamp .fl{opacity:0}.tk-lamp.on .fl{opacity:1}.tk-lamp.on{filter:drop-shadow(0 0 10px rgba(255,190,70,.9))}.tk-lamp:not(.on){filter:grayscale(.5) brightness(.75)}
+.tk-p>.tk-lamp{position:absolute;right:0;bottom:calc(2.4em + 4px);width:36%;z-index:1}
+/* the way up */
+.tk-side{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:end}
+.tk-tower{list-style:none;margin:0;padding:10px;display:grid;gap:5px;border-radius:18px;background:var(--veil2)}
+.tk-tower li{display:grid;place-items:center;width:clamp(54px,5.4vw,96px);min-height:clamp(22px,4.1vh,46px);border-radius:8px;background:rgba(255,255,255,.1);color:#d8cdb4;font-weight:800;font-size:clamp(.9rem,1.25vw,1.5rem);line-height:1}
+.tk-tower .been{background:#7a5420;color:#ffe3a0}.tk-tower .at{background:var(--sky);color:#1b1208;box-shadow:0 0 22px rgba(255,200,90,.75)}
+.tk-tower .big{width:clamp(28px,3vw,54px);padding:4px 0}
+.tk-pot{display:grid;justify-items:center;text-align:center;font-weight:800}.tk-pot b{font-family:var(--display);font-weight:400;font-size:clamp(3rem,6vw,7rem);line-height:1;color:#8a4a08}.tk-pot small{font-size:clamp(.9rem,1.1vw,1.25rem)}
+.tk-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.tk-two>div{display:grid;gap:6px;align-content:start;padding:clamp(14px,1.8vw,28px);border-radius:18px;background:var(--card);color:var(--ink)}.tk-two b{font-family:var(--display);font-weight:400;font-size:clamp(1.4rem,2.5vw,2.8rem);line-height:1.05}.tk-two span{font-weight:700;font-size:clamp(1rem,1.35vw,1.6rem);line-height:1.25}.tk-two .hot{background:linear-gradient(#ffd97e,#f2ab3c)}
+/* phones */
+.tk-me{display:flex;align-items:center;gap:10px;padding:6px 16px 6px 10px;border-radius:99px;background:var(--veil2);color:#fff;font-weight:800;line-height:1.15}.tk-me .tk-lamp{width:34px}.tk-me b{margin-left:auto;color:#ffe3a0;font-size:1.2rem}
+.tk-phone{display:grid;gap:14px}.tk-fl{color:var(--sky);font-size:1.05rem}
+.tk-ask{margin:0;color:#fff;font-weight:800;font-size:1.4rem;line-height:1.22;text-wrap:pretty}.tk-ask.long{font-size:1.16rem}
+.tk-phone .tk-pic{padding:12px;border-radius:16px;background:#fbf0d8}.tk-phone .tk-pic svg{max-height:26vh}
+.tk-tap{display:grid;gap:10px}.tk-tap.two{grid-template-columns:1fr 1fr}.tk-tap button{min-height:56px;font-size:1.12rem;line-height:1.15;color:#fff;width:100%}.tk-tap button.on{background:var(--sky);color:#1b1208;box-shadow:0 0 0 3px #fff}
+.tk-form{display:grid;gap:12px}.tk-form input{font-size:1.6rem;font-weight:800;text-align:center;padding:14px;border-radius:14px;width:100%}
+.tk-phone .btn-big:disabled{opacity:.5}
+.tk-mine{margin:0;justify-self:start;padding:.4em .8em;border-radius:12px;background:var(--card);color:var(--ink);font-weight:800;font-size:1.3rem}
+.tk-told{display:grid;gap:4px;padding:16px;border-radius:18px;background:var(--card);color:var(--ink)}.tk-told b{font-family:var(--display);font-weight:400;font-size:1.9rem;line-height:1.1}.tk-told p{margin:4px 0 0;font-weight:700;line-height:1.3}.tk-told small{font-weight:800;color:var(--muted)}
+@media (min-width:860px){
+body.tv[data-game=think] .wrap{max-width:1720px;padding-inline:28px}
+.tv #vHost .tv-grid:has(.tk-side){grid-template-columns:minmax(0,1fr) clamp(250px,23vw,420px);align-items:end}
+.tv .tk-card.has-pic{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}.tv .tk-card.has-pic .tk-q{font-size:clamp(1.25rem,2.1vw,2.6rem)}.tv .tk-card.has-pic .tk-q.long{font-size:clamp(1.05rem,1.6vw,1.9rem)}
+.tv .tk-head .timer{font-size:clamp(1.9rem,min(4vw,6.4vh),4.4rem)}.tv .tk-card{min-height:min(40vh,480px);padding-block:clamp(14px,2.9vh,38px)}.tv .tk-crew:not(.small,.tiny) .tk-p{width:clamp(90px,min(11vw,16vh),190px)}.tv .tk-card.has-wide{gap:clamp(8px,1.6vh,22px)}.tv .tk-words{gap:clamp(8px,1.5vh,20px)}.tv .tk-card.has-wide .tk-pic svg{max-height:17vh}.tv .tk-card.has-wide.open .tk-pic svg{max-height:11vh}.tv .tk-card.has-pic.open .tk-pic svg{max-height:30vh}.tv .tk-card:not(.has-pic,.has-wide) .tk-q:not(.long){font-size:clamp(1.4rem,min(2.9vw,5vh),3.5rem)}
+}
+@media (prefers-reduced-motion:no-preference){
+.tk-lamp.on .fl{transform-origin:50% 60%;animation:tkFlame 1.3s ease-in-out infinite alternate}.tk-lamp.puff{animation:tkPuff .7s ease-out}.tk-lamp.flare{animation:tkFlare .8s ease-out}
+.tk-opts .yes,.tk-blank.yes{animation:tkPop .35s ease-out}.tk-why{animation:tkIn .5s .25s both ease-out}
+}
+@keyframes tkFlame{from{transform:scale(.94,.9) rotate(-2deg)}to{transform:scale(1.03,1.08) rotate(3deg)}}@keyframes tkPuff{0%{filter:brightness(2.4)}100%{filter:grayscale(.5) brightness(.75)}}@keyframes tkFlare{0%{transform:scale(.6)}55%{transform:scale(1.5)}}@keyframes tkPop{from{transform:scale(.9)}}@keyframes tkIn{from{opacity:0;transform:translateY(8px)}}

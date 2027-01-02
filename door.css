@@ -38,3 +38,11 @@ body:not(.tv) header.top:has(#roomBtn:not([hidden])) #saveBtn{display:none}
 @media (max-width:700px){.late-bar{flex-wrap:wrap;width:auto;left:12px;right:12px;transform:none}}
 body:not(.tv):has(.exit-btn.asking) header.top .logo{visibility:hidden}
 .tut-pin{top:74px}   /* under the floating Home button */
+/* the game's name in the header: whole and on one line, or not at all. When it doesn't fit it wraps to a second line that the fixed height cuts off. */
+header.top .round-tag{flex:0 1 auto;min-width:0;display:flex;flex-wrap:wrap;justify-content:flex-end;height:1.5em;line-height:1.5em;overflow:hidden;white-space:nowrap}
+header.top .round-tag::before{content:"";width:1px;height:1.5em}
+header.top .conn{white-space:nowrap;flex:none}
+/* with the room button in a round the other buttons are pictures only, so the name and the chances have room. The lobby is wide enough for the words. */
+body.tv:not(.staged):not(:has(.lob-go)) header.top:has(#roomBtn:not([hidden])) .fs-label{display:none}
+@media (max-width:1500px){body.tv:not(:has(.lob-go)) header.top:has(#roomBtn:not([hidden])) .fs-label{display:none}}
+body:has(#dock:not([hidden])) :is(.cine-skip,.saga-chan,.saga-bug){top:76px}   /* "Skip: tap here" sits under the floating Home button */

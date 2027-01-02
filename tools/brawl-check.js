@@ -2,7 +2,7 @@
      node tools/brawl-check.js [fights per arena]
    It fails if a fight never ends, a number stops being a number, or somebody ends up inside the floor. */
 const fs=require("fs"),path=require("path"),vm=require("vm");
-global.window=global;["run-moves","run-stages","run-more","run-sim","brawl-stages","brawl-sim","brawl-cpu"].forEach(f=>vm.runInThisContext(fs.readFileSync(path.join(__dirname,"../games/"+f+".js"),"utf8"),{filename:f}));
+global.window=global;["run-moves","run-stages","run-parts","run-more","run-sim","brawl-stages","brawl-sim","brawl-cpu"].forEach(f=>vm.runInThisContext(fs.readFileSync(path.join(__dirname,"../games/"+f+".js"),"utf8"),{filename:f}));
 const B=GN_BRAWL,AV=Object.keys(B.F),N=+process.argv[2]||4,win={},seen={},bad=[];
 const line=(...a)=>console.log(a.map((x,i)=>String(x).padEnd(i?9:22)).join(""));line("arena","mode","seconds","each life","KOs","self","supers");
 for(const st of GN_BRAWLSTAGES.LIST)for(const mode of ["last","teams","records"]){

@@ -10,15 +10,15 @@ const shuf=l=>{const a=l.slice();for(let i=a.length-1;i>0;i--){const j=Math.floo
 /* ---------- the questions, out of Run the Block's box ---------- */
 const TOPICS=[["mix","Everything"],["snow","Easy"],["schools","School"],["lab","Science"],["numbers","Numbers"],["culture","Culture"],["tour","World"]];
 function quizzer(topic){
-  const all=(window.GN_TRIVIA&&(GN_TRIVIA.ALL||GN_TRIVIA.CATS))||{},l=((window.GN_TRIVIA&&GN_TRIVIA.LEVELS)||[]).find(q=>q.id===topic),ids=(l&&Array.isArray(l.cats)&&l.cats[0]!=="*"?l.cats:Object.keys(all)).filter(k=>all[k]),used=new Set();let bag=[];
+  const all=(window.GN_TRIVIA&&(GN_TRIVIA.ALL||GN_TRIVIA.CATS))||{},l=((window.GN_TRIVIA&&GN_TRIVIA.LEVELS)||[]).find(q=>q.id===topic),ids=(l&&Array.isArray(l.cats)&&l.cats[0]!=="*"?l.cats:Object.keys(all)).filter(k=>all[k]);let bag=[];
   const four=(a,pool)=>{const o=shuf([a,...shuf([...new Set(pool)].filter(x=>x!==a)).slice(0,3)]);return {o,a:o.indexOf(a)}},pairs=s=>s.split("|").map(q=>{const i=q.indexOf(":");return [q.slice(0,i),q.slice(i+1)]});
   const one=()=>{
     if(!ids.length){const a=2+rnd(9),b=2+rnd(9);return Object.assign({p:a+" × "+b,big:1,c:"Quick Math"},four(String(a*b),[a*b+1,a*b-1,a*b+a,a*b+10].map(String)))}
-    if(!bag.length)bag=shuf(ids);const k=bag.pop(),C=all[k],c=C.name,fresh=n=>{let f=[...Array(n).keys()].filter(i=>!used.has(k+i));if(!f.length){[...Array(n).keys()].forEach(i=>used.delete(k+i));f=[...Array(n).keys()]}const i=f[rnd(f.length)];used.add(k+i);return i};
-    if(C.kind==="quiz"){const [q,a,w]=C.qs[fresh(C.qs.length)];return Object.assign({p:q,c},four(a,w))}
-    if(C.kind==="text"){const P=pairs(C.pairs),[q,a]=P[fresh(P.length)];return Object.assign({p:C.ask(q),c},four(a,P.map(x=>x[1])))}
-    if(C.kind==="emoji"||C.kind==="emojiText"){const P=C.kind==="emoji"?C.items:pairs(C.pairs),[q,a]=P[fresh(P.length)];return Object.assign({p:q,big:1,c},four(a,P.map(x=>x[1])))}
-    if(C.kind==="letter"){const w=C.words.split("|"),s=w[fresh(w.length)],i=rnd(s.length);return Object.assign({p:s.slice(0,i)+"_"+s.slice(i+1),big:1,c},four(s[i],"ABCDEFGHIKLMNOPRSTUW".split("")))}
+    if(!bag.length)bag=shuf(ids);const k=bag.pop(),C=all[k],c=C.name,fresh=l=>window.GN_TRIVIA.pick?GN_TRIVIA.pick(k,l):rnd(l.length);
+    if(C.kind==="quiz"){const [q,a,w]=C.qs[fresh(C.qs.map(x=>x[0]))];return Object.assign({p:q,c},four(a,w))}
+    if(C.kind==="text"){const P=pairs(C.pairs),[q,a]=P[fresh(P.map(x=>x[0]))];return Object.assign({p:C.ask(q),c},four(a,P.map(x=>x[1])))}
+    if(C.kind==="emoji"||C.kind==="emojiText"){const P=C.kind==="emoji"?C.items:pairs(C.pairs),[q,a]=P[fresh(P.map(x=>x[0]))];return Object.assign({p:q,big:1,c},four(a,P.map(x=>x[1])))}
+    if(C.kind==="letter"){const w=C.words.split("|"),s=w[fresh(w)],i=rnd(s.length);return Object.assign({p:s.slice(0,i)+"_"+s.slice(i+1),big:1,c},four(s[i],"ABCDEFGHIKLMNOPRSTUW".split("")))}
     const op=rnd(3),a=op===2?2+rnd(11):5+rnd(45),b=op===2?2+rnd(11):op===1?1+rnd(a-1):5+rnd(45),r=op===2?a*b:op===1?a-b:a+b;return Object.assign({p:a+" "+["+","−","×"][op]+" "+b,big:1,c},four(String(r),[r+1,r-1,r+10,r+2,r-2,r+3].filter(x=>x>=0).map(String)));
   };
   return ()=>{for(let i=0;i<9;i++){const q=one();if(q.o.length===4&&q.a>=0)return q}return one()};

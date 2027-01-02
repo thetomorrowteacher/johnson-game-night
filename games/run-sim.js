@@ -62,7 +62,7 @@ function make(o){
     L.solids.forEach(q=>{if(q.k==="ground")for(let x=q.x+7;x<q.x+q.w-3;x+=2)if(clear(x))at.push([x,q])});
     for(let i=0,k=0;i<want&&at.length;k++){const j=Math.floor((i+.5)/want*at.length),[x,q]=at.splice(Math.min(j,at.length-1),1)[0];if(!clear(x)){if(k>90)break;continue}const kind=["crawl","fly",far>.25?"dash":"hop",far>.4?"spike":"crawl","hop",far>.6?"gun":"crawl"][i++%6];S.bots.push({k:kind,x,y:q.y+(kind==="fly"?1.9:0),y0:q.y+(kind==="fly"?1.9:0),a:Math.max(q.x+4.4,x-2.6),b:Math.min(q.x+q.w-.8,x+2.6),v:-1,t:x%3,vy:0,hp:1})}}
   const movers=S.movers=L.movers.map(m=>({...m,k:"mover",x0:m.x,y0:m.y,h:.5,dx:0,dy:0})),thin=S.thin=L.thin.map(s=>({...s,y0:s.y,use:0,gone:0,dy:0}));
-  const springs=S.springs=L.springs.map(s=>({...s,hit:0})),cat=S.cat={x:0,y:0,mode:"follow",t:0,nap:false,next:20,spring:0,face:1,dx:0,dy:0,vx:0};
+  const springs=S.springs=L.springs.map(s=>({...s,hit:0})),cat=S.cat={x:0,y:0,small:.64,mode:"follow",t:0,nap:false,next:20,spring:0,face:1,dx:0,dy:0,vx:0};
   Object.assign(cat,{form:"",ft:0,lives:0,turn:Math.max(0,n)});S.calm=0;S.fx=[];
   const inShield=(x,y)=>on().some(p=>p.shield>0&&Math.hypot(p.x-x,p.y+.7-y)<2.8);
   /* what charges a special move */
@@ -287,7 +287,7 @@ function make(o){
     if(S.t>cat.next&&!S.won&&!S.stars.some(s=>!s.got)){cat.mode="fetch";cat.t=0;ev("fetch",cat.x,cat.y);return}
     if(Math.abs(f.x-cat.x)>24){cat.x=f.x-8;cat.y=f.y;cat.vx=0}
     /* trots along behind, easing in and out instead of starting and stopping */
-    const back=cat.form==="big"?f.x+4.2*f.face:f.x-1.7*f.face;[cat.x,cat.vx]=glide(cat.x,cat.vx,near(cat.x,back,.35)&&Math.abs(cat.vx)<.4?cat.x:back,.3,dt);cat.vx=clamp(cat.vx,-15,15);if(Math.abs(cat.vx)>.6)cat.face=cat.vx<0?-1:1;if(f.on)cat.y+=(f.y-cat.y)*Math.min(1,dt*9);
+    const back=cat.form==="big"?f.x+4.2*f.face:f.x-2.1*f.face;[cat.x,cat.vx]=glide(cat.x,cat.vx,near(cat.x,back,.35)&&Math.abs(cat.vx)<.4?cat.x:back,.3,dt);cat.vx=clamp(cat.vx,-15,15);if(Math.abs(cat.vx)>.6)cat.face=cat.vx<0?-1:1;if(f.on)cat.y+=(f.y-cat.y)*Math.min(1,dt*9);
   }
   /* ---------- the bosses. Each has its own list of moves; these are the moves. ---------- */
   function go(mode){const b=S.boss;b.mode=mode;b.t=0;b.k=0;b.hits=0;b.fakes=null;b.open=mode==="stuck"||mode==="hot"?1:0;b.take=Math.ceil(b.max*(mode==="hot"?.4:.25));S.pull=S.wind=0}   // take: the most one opening can cost the boss, so every crew sees the whole fight

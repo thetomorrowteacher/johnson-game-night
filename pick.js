@@ -17,6 +17,7 @@ window.GN_GOAL={
   court:"Argue a silly case out loud and win over the jury.",
   rent:"Buy streets and charge rent. The richest player wins.",
   heist:"Talk each other past the guards and get out with the snack.",
+  cake:"One thing in the case is cake. Spot it, and watch out for the Baker.",
   rush:"Play your part in the band, right on the beat.",
   chairs:"Share your clues and put all nine guests in the right chairs.",
   ride:"Look around with your phone, zap the bugs and get everybody home.",

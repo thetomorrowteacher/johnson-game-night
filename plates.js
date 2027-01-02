@@ -9,13 +9,13 @@ window.GN_PLATES=(function(){
 const ALL=new Set(("buckets buckets-moon buckets-mars buckets-jupiter chess copycat court dnd dnd-pyramid dnd-bluehole escape escape-kitchen escape-studio escape-nassau floor glitch ladder mafia racer ride rules runback spades taboo uno wave brawl rent lawn page "+
 "chairs chairs-train chairs-picnic chairs-blackout chairs-wedding chairs-birthday chairs-act chairs-masks chairs-faces chairs-other "+
 "rush rush-shack rush-hill rush-market rush-alley rush-rain rush-bridge rush-moon rush-scrap rush-sunrise "+
-"heist heist-desk heist-fridge heist-garden heist-dollhouse heist-aquarium heist-piano heist-cake heist-toolbox heist-vault "+
+"cake heist heist-desk heist-fridge heist-garden heist-dollhouse heist-aquarium heist-piano heist-cake heist-toolbox heist-vault "+
 "sort sort-pantry sort-records sort-lockers sort-zoo sort-junkanoo sort-school sort-time sort-mirror sort-dark sort-core "+
 "p-bluff p-beale p-reef p-trench p-europa p-dunes p-cloud p-jungle p-shrooms p-library p-academy p-volcano p-yard p-dome p-carnival p-storm p-crystal p-market p-snow p-stadium p-temple p-circuit p-neon p-arcade p-harbor p-snowtrain p-haunt").split(" "));
 /* beam: [left %, width %, lean in degrees, color]. lamp: [left %, top %, size in vw, color] */
 const SEA="rgba(150,240,255,.3)",SUN="rgba(255,214,140,.34)";
 const FX={
-  brawl:{lamp:[[50,30,40,"#ffb07a"]]},rent:{lamp:[[22.6,18,14,"#ffc46a"]]},lawn:{mist:"#6a78b8",lamp:[[73,22,15,"#ffc46a"]]},
+  brawl:{lamp:[[50,30,40,"#ffb07a"]]},cake:{lamp:[[50,38,22,"#ffd9a0"]]},rent:{lamp:[[22.6,18,14,"#ffc46a"]]},lawn:{mist:"#6a78b8",lamp:[[73,22,15,"#ffc46a"]]},
   court:{beam:[[2,15,24,SUN],[74,16,-24,SUN]]},"dnd-bluehole":{beam:[[40,9,12,SEA],[52,7,-4,SEA],[62,10,-16,SEA]]},"p-reef":{beam:[[24,9,10,SEA],[48,8,-3,SEA],[68,9,-14,SEA]]},"heist-aquarium":{beam:[[34,10,8,SEA],[58,8,-8,SEA]]},
   "p-library":{beam:[[42,16,0,SUN]]},"p-dome":{beam:[[50,14,-18,SUN]]},"p-trench":{mist:"#1b6f9a",beam:[[48,6,2,"rgba(120,220,255,.2)"]]},
   mafia:{mist:"#6f8fb8",lamp:[[14.5,32,13,"#ffb44a"],[91,35,9,"#ffc46a"]]},copycat:{mist:"#3fae9a"},rules:{mist:"#d98aa0",lamp:[[50,38,24,"#35d0c0"]]},"p-haunt":{mist:"#7fb48a",lamp:[[12,30,12,"#ffc46a"]]},"p-jungle":{mist:"#3aa07a"},"p-shrooms":{mist:"#b07ad8"},"p-snowtrain":{mist:"#7f8fc0"},

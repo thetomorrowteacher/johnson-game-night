@@ -162,6 +162,11 @@ racer:()=>svg(lg("a","#050318","#7a1f78",1,"#1f0c4e")+lg("rd","#2a2468","#0c0826
   ${[[300,610,"#ffd23a",1],[1300,600,"#ff5a8a",.9],[560,560,"#7dff8a",.55]].map(([x,y,c,s],i)=>`<g class="w-bob" style="animation-delay:-${i}s"><g transform="translate(${x} ${y}) scale(${s})"><path d="M-120 20L-30 -26H40L130 14L40 34H-90Z" fill="${c}"/><ellipse cx="10" cy="-20" rx="34" ry="17" fill="#8feaff"/><path d="M-120 20L-150 -28L-84 6Z" fill="${c}"/><path d="M-126 22L-230 30L-126 34Z" fill="#8ff4ff" opacity=".8"/></g></g>`).join("")}`),
 /* Ride Out: a living room with the front wall gone and a track running out of it */
 /* Get Off My Lawn: the front yard at three in the morning, seen from the street, with the porch light on */
+/* Cut It Out!: the Museum of Real Things on Callisto, with Jupiter in the window and five cases in the hall */
+cake:()=>svg(lg("a","#3a1230","#150610")+rg("glow","#ffd9a0",.5),
+  `${back}<path d="M520 560V300Q800 60 1080 300V560Z" fill="#0b0a1c" stroke="#f0c05a" stroke-width="18"/><circle cx="800" cy="330" r="150" fill="#d9a06a"/><path d="M655 300H945M652 345H948M672 390H928" stroke="#a8643a" stroke-width="18"/>
+  ${R(5,i=>`<circle cx="${160+i*320}" cy="560" r="170" fill="url(#glow)"/><path d="M${80+i*320} 640V470H${240+i*320}V640Z" fill="#ffe9c8" opacity=".2" stroke="#fff4e4" stroke-width="5"/><path d="M${64+i*320} 640H${256+i*320}V800H${64+i*320}Z" fill="#6b2444" stroke="#f0c05a" stroke-width="7"/>`)}
+  <path d="M0 800H1600V900H0Z" fill="#240a1c"/>`),
 lawn:()=>svg(lg("a","#221c52","#ff9f7a",1,"#7a4a94")+rg("moon","#fff3c8",.8)+rg("glow","#ffd06a",.95)+lg("gr","#4f9a4a","#23562e",1),
   `${back}${stars(80,380)}<circle cx="1290" cy="170" r="260" fill="url(#moon)"/><circle cx="1290" cy="170" r="74" fill="#fff6d4"/>
   ${[[60,.9],[330,1.15],[1240,1.05],[1500,.95]].map(([x,s],i)=>`<g transform="translate(${x} 610) scale(${s})" stroke="${INK}" stroke-width="7" stroke-linejoin="round"><path d="M-110 0V-130L0 -220L110 -130V0Z" fill="${["#5a4a92","#74508e","#4f4f96","#6a4a86"][i]}"/><path d="M-66 -96h44v50h-44ZM22 -96h44v50h-44Z" fill="#2a2458"/></g>`).join("")}

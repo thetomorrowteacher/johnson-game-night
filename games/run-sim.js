@@ -131,7 +131,7 @@ function make(o){
   function forms(dt){
     if(!cat.form)return;cat.ft-=dt;if(cat.ft<=0){ev("unform",cat.x,cat.y);cat.form="";return}
     if(cat.mode!=="follow")return;const f=front(),hit=(x,y,r)=>S.bots.forEach(b=>{if(!b.dead&&near(b.x,x,r)&&b.y<y+r*1.3&&b.y>y-1)breakBot(b,f,"move")});
-    if(cat.form==="big"){hit(cat.x,cat.y,1.8);if(f&&S.boss&&!cat.hit&&!S.boss.open&&S.boss.t>.6&&S.boss.mode!=="enter"&&S.boss.hp>0){cat.hit=1;S.shake=.5;daze(f,1)}}
+    if(cat.form==="big"){hit(cat.x,cat.y,2.1);if(f&&S.boss&&!cat.hit&&!S.boss.open&&S.boss.t>.6&&S.boss.mode!=="enter"&&S.boss.hp>0){cat.hit=1;S.shake=.5;daze(f,1)}}
     if(cat.form==="copy")copies().forEach(([x,y])=>{hit(x,y,1.1);for(const q of up())if(q.st==="bub"&&q.bt>.4&&near(q.x,x,1.6)&&q.y-y<5){ev("save",q.x,q.y);drop(q,q.x,q.y);break}});
   }
   const boxes=walls,solidNow=s=>!s.gone&&beatOn(s,S.t),floors=()=>[...walls(),...thin.filter(solidNow),...movers,...S.steps,...(cat.mode==="board"&&cat.deck?[cat.deck]:[])];
@@ -287,7 +287,7 @@ function make(o){
     if(S.t>cat.next&&!S.won&&!S.stars.some(s=>!s.got)){cat.mode="fetch";cat.t=0;ev("fetch",cat.x,cat.y);return}
     if(Math.abs(f.x-cat.x)>24){cat.x=f.x-8;cat.y=f.y;cat.vx=0}
     /* trots along behind, easing in and out instead of starting and stopping */
-    const back=cat.form==="big"?f.x+3.4*f.face:f.x-2.1*f.face;[cat.x,cat.vx]=glide(cat.x,cat.vx,near(cat.x,back,.35)&&Math.abs(cat.vx)<.4?cat.x:back,.3,dt);cat.vx=clamp(cat.vx,-15,15);if(Math.abs(cat.vx)>.6)cat.face=cat.vx<0?-1:1;if(f.on)cat.y+=(f.y-cat.y)*Math.min(1,dt*9);
+    const back=cat.form==="big"?f.x+4.2*f.face:f.x-2.1*f.face;[cat.x,cat.vx]=glide(cat.x,cat.vx,near(cat.x,back,.35)&&Math.abs(cat.vx)<.4?cat.x:back,.3,dt);cat.vx=clamp(cat.vx,-15,15);if(Math.abs(cat.vx)>.6)cat.face=cat.vx<0?-1:1;if(f.on)cat.y+=(f.y-cat.y)*Math.min(1,dt*9);
   }
   /* ---------- the bosses. Each has its own list of moves; these are the moves. ---------- */
   function go(mode){const b=S.boss;b.mode=mode;b.t=0;b.k=0;b.hits=0;b.fakes=null;b.open=mode==="stuck"||mode==="hot"?1:0;b.take=Math.ceil(b.max*(mode==="hot"?.4:.25));S.pull=S.wind=0}   // take: the most one opening can cost the boss, so every crew sees the whole fight

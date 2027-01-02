@@ -240,14 +240,14 @@ function make(){
       n=FRAMES[m.split("-")[0]]||1,cell=n>1&&m.slice(0,4)!=="walk",h=cell?CELL:m==="nap"?.75:posed?1.3:1.150;
     if(p.ok){if(catP.material.map!==p.tex){catP.material.map=p.tex;catP.material.needsUpdate=true}
       frame(catP,n===1?null:n===5?dy>0?1:2:n===4?3:n===3?cat.st>.26?0:cat.st>.12?1:2:m.startsWith("dash")?Math.floor(Math.abs(c.x)*.7)%2:Math.floor(c.deck?S.t*9:Math.abs(c.x)*(cell?1.9:2.2))%6,n,p.asp/n);cat.h=h;cat.n=n;cat.cell=cell;cat.asp=p.asp}
-    coil.visible=pad;coil.scale.y=pad?(c.spring>0?1.900:1+Math.sin(S.t*6)*.05):1;zz.visible=!!(c.nap&&c.set);zz.position.y=1.300+Math.sin(S.t*2)*.12;
+    coil.visible=pad;{const q=1/(cat.k||c.small||1);coil.scale.set(c.small?q:1,(pad?(c.spring>0?1.900:1+Math.sin(S.t*6)*.05):1)*(c.small?q:1),c.small?q:1)}zz.visible=!!(c.nap&&c.set);zz.position.y=1.300+Math.sin(S.t*2)*.12;
     /* one of that cat's forms: the line round Sahab takes its colour, and what goes with it appears */
-    const F=c.form?MV.form(c.form):null,want=F?(c.form==="big"?2.35:1.2):1;cat.k=mix(cat.k||1,want,Math.min(1,.12));catP.material.userData.u.band.value.set(F?F.c:"#ffffff");
+    const F=c.form?MV.form(c.form):null,sm=c.small||0,want=sm?(c.form==="big"?2.35:F?.74:sm):F?(c.form==="big"?2.35:1.2):1;/* in Run It Back she is cat sized (Big Sahab stays big), without the thick line the people have, and always behind them */catP.material.userData.u.on.value=sm&&!F?0:1;cat.k=mix(cat.k||want,want,Math.min(1,.12));catP.material.userData.u.band.value.set(F?F.c:"#ffffff");
     Object.keys(WEAR).forEach(k=>{WEAR[k].g.visible=c.form===k&&!c.nap&&!posed});if(WEAR[c.form])WEAR[c.form].tick(S.t,(cat.h||1.150)*(c.form==="big"?.5:.8));cat.scale.setScalar(cat.k);
-    const lift=pad?.76*coil.scale.y:0,H1=cat.h||1.15;catP.scale.set(H1*(cat.asp||1)/(cat.n||1),H1,1);catP.position.set(0,H1/2+lift-(cat.cell?H1*FEET:0),c.deck?-.9:.12);cat.position.set(c.x+(c.deck?c.deck.w*.36:0),c.y,.1);
+    const lift=pad?.76*coil.scale.y:0,H1=cat.h||1.15;catP.scale.set(H1*(cat.asp||1)/(cat.n||1),H1,1);catP.position.set(0,H1/2+lift-(cat.cell?H1*FEET:0),c.deck?-.9:.12);cat.position.set(c.x+(c.deck?c.deck.w*.36:0),c.y,sm?-.5:.1);
     deckG.visible=!!c.deck;if(c.deck){deckG.position.set(c.x,c.y,0);deckG.scale.x=c.deck.w}
     /* Copycat: two more of the same cat, running along */
-    const cp=c.form==="copy"&&!c.nap?S.copies():[];twins.forEach((q,i)=>{const a=cp[i];q.visible=!!a&&p.ok;if(a){q.material=catP.material;q.scale.copy(catP.scale);q.position.set(a[0],a[1]+catP.position.y,.05-i*.1)}});
+    const cp=c.form==="copy"&&!c.nap?S.copies():[];twins.forEach((q,i)=>{const a=cp[i];q.visible=!!a&&p.ok;if(a){q.material=catP.material;const z=sm?cat.k:1;q.scale.copy(catP.scale).multiplyScalar(z);q.position.set(a[0],a[1]+catP.position.y*z,(sm?-.5:.05)-i*.1)}});
   }
 
   /* ---------- bots, balls, steps, records, stars ---------- */

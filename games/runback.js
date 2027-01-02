@@ -311,6 +311,16 @@ window.GN_PLUGINS[ID]={
   startPhase:"gear",cardPhases:[],
   init(core){K=core;window.__rbHost=()=>({H:K.H,S,view,wire})},
   auto(ph){const x=X();if(!x||ph!=="gear")return null;const on=x.order.filter(here);return {secs:90,all:on.length>0&&on.every(p=>x.ready[p]),wait:2500,label:"Starting",next:"Start the run",go:begin}},
+  /* somebody gets in while it is going (app.js, continueGame). x: the saved round, d: everything that was saved */
+  join(x,pid,d){
+    if(!x)return;const keys=Object.keys(POWERS),on=x.order.filter(p=>(x.st||{})[p]!=="bench").length,taken=Object.values(x.col||{}),c=window.GN_AV.color(avId(pid));
+    x.order.push(pid);x.power[pid]=OWN[K.avOf(pid).av]||keys[x.order.length%4];x.ready[pid]=1;x.st[pid]=on<SIM.CAP?"on":"bench";x.rec[pid]=x.bops[pid]=x.saves[pid]=0;
+    x.col[pid]=taken.includes(c)?SPARE.find(q=>!taken.includes(q))||"#ffffff":c;
+    /* on the ground beside the one in front, or on the bench when the screen is full */
+    const m=d.more;if(m&&m.players){const f=m.order.map(p=>m.players[p]).filter(p=>p.st==="on").sort((a,b)=>b.safe[0]-a.safe[0])[0];m.order.push(pid);m.players[pid]=Object.assign({st:f?x.st[pid]:"bench"},f?{safe:f.safe.slice()}:{})}
+  },
+  /* Fix controls: a new pad, same counters, so the TV doesn't take it for a press. hello: that phone may have started from zero, so the TV listens first */
+  fresh(){if(!pad)return;const o=pad;pad=makePad();pad.round=o.round;pad.face.append(...o.face.childNodes);o.box.remove();me.x=me.h=0},hello(pid){delete heard[pid]},
   cfgRows,deal,pub,onAct,renderHost,renderPlayer,live,
   onTell(s){if(line)line.signal(s)},
   scene(ph){return ph==="gear"?["Pick your power","Run It Back"]:ph==="run"?[stageOf(X()).name,"Run It Back"]:ph==="result"?["Final score","Run It Back"]:null},

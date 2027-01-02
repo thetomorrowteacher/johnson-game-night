@@ -189,6 +189,8 @@ window.GN_PLUGINS[ID]={
   startPhase:"heist",cardPhases:["heist","between","result"],
   init(core){K=core;Q.init(core);setInterval(tick,150)},
   auto(ph){return ph==="between"?{secs:9,label:"Next room",next:"Go",go:()=>{if(K.H.phase==="between")startRoom()}}:null},
+  /* somebody gets in while it is going (app.js, continueGame). x: the saved round, d: everything that was saved */
+  join(x,pid){if(!x)return;x.score[pid]=0;[x.layers,x.dirs].forEach(m=>{const k=Object.keys(m||{}).sort((a,b)=>m[a].length-m[b].length)[0];if(k!=null&&!m[k].includes(pid))m[k].push(pid)})},
   cfgRows,deal,pub,onAct,cpu,renderHost,renderPlayer,cine,
   scene(ph){const x=K&&K.H?X():(K&&K.P&&K.P.state&&K.P.state.ext);if(!x||!x.room)return null;const n=PL[x.room].name;return {heist:["Room "+(x.idx+1),n],between:["Through the gap",n],result:["The way home","The Smallest Heist"]}[ph]||null},
   music(ph){const x=K.H&&X();return ph==="heist"?[x&&x.lives===1?"tense":"lobby",.13]:["party",.25]}

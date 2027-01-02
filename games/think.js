@@ -256,6 +256,8 @@ window.GN_PLUGINS[ID]={
   startPhase:"ask",cardPhases:[],
   init(core){K=core;Q.init(core);setInterval(tick,200)},
   auto(ph){const x=X();return x&&ph==="show"?{secs:Math.min(14,Math.round(8+PZ(x).why.length/22)),label:x.top?"Who won":x.n>=x.qs.length-2?"The last stairs":"Next floor",next:"Next",go:next}:null},
+  /* somebody gets in while it is going (app.js, continueGame). x: the saved round, d: everything that was saved */
+  join(x,pid){if(!x)return;x.lit[pid]=!x.relight||x.n<1;x.run[pid]=0;x.pts[pid]=0;x.far[pid]=-1;if(x.res)x.res[pid]={}},
   cfgRows,deal,pub,onAct,cpu,live,renderHost,renderPlayer,cine,
   scene(ph){return ph==="result"?["The big lamp","Don't Overthink It"]:ph==="choice"?["The last stairs","Don't Overthink It"]:null},
   music(ph){const x=X()||K.P&&K.P.state&&K.P.state.ext;return ph==="result"?["party",.28]:ph==="choice"||x&&x.top?["tense",.18]:["lobby",.12]}

@@ -9,7 +9,7 @@ const SB_URL="https://hyxiagexyptzvetqjmnj.supabase.co";   // PFLX Applications 
 const SB_KEY="sb_publishable_BtN0DbvxdMjshCpuc7mS_g_izfzJJ5j";
 window.GN_FN=SB_URL+"/functions/v1/";   // for the scripts beside this one
 const SRV="pflx";   // rooms and seats saved before the server move are ignored
-const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false}}):null;
+const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false},realtime:{heartbeatIntervalMs:10000}}):null;
 const SITE=location.origin+location.pathname.replace(/index\.html$/,"");
 const C=window.GN_CONTENT||{};
 const FX=window.GN_FX||{play(){},vibrate(){},confetti(){},countUp(e,a,b){e.textContent=String(b)},unlock(){},isOn(){return false},setOn(){},setQuiet(){}};
@@ -933,6 +933,8 @@ function leaveLive(){
   if(ch){try{sb.removeChannel(ch)}catch(e){}ch=null}
   if(mode==="player"&&MINI&&P)MINI.phone(null,()=>{},P.pid);H=null;P=null;$("conn").hidden=true;if(GO){GO.stopVote();GO.paint(null)}
 }
+/* Drop the whole connection, not only the room: after a wifi hiccup the old one can look open for a minute while nothing gets through. */
+function hangUp(){const c=ch;ch=null;if(c){try{sb.removeChannel(c)}catch(e){}}try{sb.realtime.disconnect()}catch(e){}}
 function setConn(on){$("conn").hidden=false;$("conn").classList.toggle("on",on);$("conn").lastChild.textContent=on?"Live":"Reconnecting…"}
 
 /* =====================================================================
@@ -1004,6 +1006,7 @@ const EV={
   again(p){const q=H&&people().find(x=>x.pid===p.pid);if(q)startOver()},   // start over with everybody, from a phone
   seat(p){   // "that's my seat": this phone plays, and the other one with the same name steps back
     if(!H)return;if(H.out)H.out.delete(p.pid);const q=people().find(x=>x.pid===p.pid);if(!q)return;
+    if(p.as){if(inPlay()&&!inRoster(q.pid)){(H.want=H.want||{})[q.pid]=String(p.as);comeBack()}return}   // "jump": a new seat. Otherwise the seat they pointed at
     if(!inPlay()){H.known.delete(q.pid);H.known.add(q.pid);return}   // the last one in keeps the place
     const r=seatFor(q,true);if(!r)return;(H.out=H.out||new Set()).add(r.pid);reseat(q,r)
   }
@@ -1025,19 +1028,30 @@ function resumeRoom(h){
      night:h.night||{},banked:h.banked||Object.assign({},h.scores),bankN:h.bankN||0,unsent:h.unsent||[],tour:h.tour||null,run:h.run||null,level:null,cpu:h.cpu||[],cpuOn:h.cpuOn||[]};
   ANN.preload();if(H.tour&&!H.tour.done&&GAMES[H.tour.plan[H.tour.i]])setGame(H.game=H.tour.plan[H.tour.i]);
   freshRound();
-  ch=channelFor(H.code,"host");
+  hostWire();hostDown=0;hostWires=0;
+  clearInterval(hostBeat);hostBeat=setInterval(broadcast,4000);
+  clearInterval(hostKeep);hostKeep=setInterval(()=>{if(H)api({action:"touch",code:H.code,hostToken:H.hostToken}).catch(()=>{})},10*60*1000);
+  clearInterval(hostTick);hostTick=setInterval(()=>{hostClockTick();hostAuto();autoSave();comeBack();leakTick();if(CPU)CPU.tick();if(GO)GO.sync();hostLine()},250);
+  mode="host";setTag((H.tour&&TOUR&&TOUR.open()?"The family trip":GAMES[H.game].name)+" · Room "+H.code);show("vHost");renderHost();setTimeout(()=>watchTut(H&&H.game,true),900);
+}
+/* The TV's line to the phones. If the room closes it or the wifi blinks, the phones still see the TV but the TV stops hearing their buttons, so it lays a new one by itself. */
+let hostDown=0,hostWires=0;
+function hostLine(now){
+  if(!H||!ch||mode!=="host")return;if(!now){if(ch.state==="joined"){hostDown=0;hostWires=0;return}if(!hostDown)hostDown=Date.now();if(Date.now()-hostDown<Math.min(60e3,(ch.state==="closed"?3e3:8e3)*2**hostWires))return}
+  hostWires++;hostDown=Date.now();hangUp();setConn(false);hostWire();
+}
+addEventListener("online",()=>{if(mode==="host"&&H&&ch&&ch.state!=="joined")hostLine(true)});
+function hostWire(){
+  const c=ch=channelFor(H.code,"host");
   ch.on("presence",{event:"sync"},()=>{noteJoins();renderHost()})
     .on("presence",{event:"join"},()=>broadcast())
-    .on("broadcast",{event:"hello"},()=>{broadcast();if(KEEP&&H&&H.phase==="lobby"&&H.tour&&H.tour.done)KEEP.tell(H.tour.saga)});
+    .on("broadcast",{event:"hello"},({payload})=>{const PG=H&&PLUG[H.game];if(PG&&PG.hello)PG.hello((payload||{}).pid);broadcast();if(KEEP&&H&&H.phase==="lobby"&&H.tour&&H.tour.done)KEEP.tell(H.tour.saga)});
   Object.keys(EV).forEach(k=>ch.on("broadcast",{event:k},({payload})=>EV[k](payload||{})));
   ch.subscribe(status=>{
+      if(c!==ch)return;
       if(status==="SUBSCRIBED"){setConn(true);ch.track({host:true});broadcast()}
       else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED")setConn(false);
     });
-  clearInterval(hostBeat);hostBeat=setInterval(broadcast,4000);
-  clearInterval(hostKeep);hostKeep=setInterval(()=>{if(H)api({action:"touch",code:H.code,hostToken:H.hostToken}).catch(()=>{})},10*60*1000);
-  clearInterval(hostTick);hostTick=setInterval(()=>{hostClockTick();hostAuto();autoSave();comeBack();leakTick();if(CPU)CPU.tick();if(GO)GO.sync()},250);
-  mode="host";setTag((H.tour&&TOUR&&TOUR.open()?"The family trip":GAMES[H.game].name)+" · Room "+H.code);show("vHost");renderHost();setTimeout(()=>watchTut(H&&H.game,true),900);
 }
 function hostClockTick(){
   if(!H||!H.clock)return;
@@ -1145,6 +1159,11 @@ function people(){
 }
 function inRoster(pid){return !!H&&H.roster.some(r=>r.pid===pid)}
 function nameOf(pid){const r=H&&H.roster.find(x=>x.pid===pid);return r?r.name:(H&&H.names[pid])||"Someone"}
+/* Seats somebody new could take in the middle of this round: the ones whose phone is gone, and the computer's. Only said when somebody is waiting. */
+function openSeats(){
+  if(mode!=="host"||!H||!inPlay())return null;const l=people(),here=new Set(l.map(p=>p.pid)),PG=PLUG[H.game];if(l.every(p=>inRoster(p.pid)))return null;
+  return {seats:H.roster.filter(r=>r.cpu||!here.has(r.pid)).map(r=>r.pid),jump:!!(PG&&PG.join&&H.roster.length<30)};
+}
 function publicState(){
   const showSecret=H.phase==="result"||(H.phase==="guess"&&H.showWord);
   return {ed:GN_EDITION.id(),code:H.code,game:H.game,epoch:H.epoch,phase:H.phase,round:H.round,roster:H.roster,order:H.order,voteRound:H.voteRound,rv:Object.keys(H.rv),again:H.tries>0,checks:H.game==="glitch"&&H.clock?Object.fromEntries(Object.entries(H.checks).map(([i,c])=>[i,{y:Object.values(c).filter(Boolean).length,n:Object.values(c).filter(v=>!v).length,by:Object.keys(c)}])):null,
@@ -1157,7 +1176,7 @@ function publicState(){
     ext:PLUG[H.game]&&PLUG[H.game].pub?PLUG[H.game].pub():null,
     night:H.phase==="lobby"||H.phase==="result"?nightRows():null,cup:H.phase==="lobby"||H.phase==="result"?cupPublic():undefined,
     tour:TOUR?TOUR.pub():null,keep:H.phase==="lobby"&&SAVE&&SAVE.empty()?1:undefined,up:UP&&(H.phase==="lobby"||H.phase==="result")?UP.pub():undefined,gear:GEAR?GEAR.pub():undefined,gearNow:GEAR?GEAR.now():undefined,sahab:CAT?CAT.pub():undefined,go:GO?GO.pub():null,mini:MINI?MINI.pub():null,walk:WALK.pub(),saga:SAGA&&SAGA.pub&&seasonOn()?SAGA.pub():null,
-    scores:H.roster.map(r=>[r.pid,H.scores[r.pid]||0])};
+    open:openSeats()||undefined,scores:H.roster.map(r=>[r.pid,H.scores[r.pid]||0])};
 }
 function broadcast(){if(ch&&H)ch.send({type:"broadcast",event:"state",payload:publicState()}).catch(()=>{})}
 function setPhase(p){const prev=H.phase;H.phase=p;if(TOUR&&p==="result")TOUR.settle();if(p==="result"&&H.saveId){if((saves()[H.game]||{}).id===H.saveId)putSave(H.game,null);H.saveId=null}if(p==="result")GN_EDITION.played();if(p==="result"||p==="lobby")bank(p==="result");H.epoch=Math.max(Date.now(),(H.epoch||0)+1);H.rv={};if(p==="talk")H.checks={};H.lastSec=null;H.clock=newClock(buildSeq(H.game,p,H.order));H.endsAt=H.clock.endsAt;broadcast();renderHost();saveHost();Music.sync();if(mode==="host"){if(p==="result"&&SAVE){SAVE.flush();ch.send({type:"broadcast",event:"keep",payload:{x:SAVE.pack()}}).catch(()=>{})}phaseFx(p,prev);if(SAGA&&SAGA.phase&&seasonOn())SAGA.phase(H.game,p,H.round)}}
@@ -1682,14 +1701,26 @@ function comeBack(){
   H.roster.forEach(r=>{if(r.cpu||here.has(r.pid))delete goneAt[r.pid];else goneAt[r.pid]=goneAt[r.pid]||Date.now()});
   if(seating||saving||dealing||$("vHost").hidden||WALK.playing()||CINE.playing()||midScene())return;
   for(const p of l){const r=!inRoster(p.pid)&&seatFor(p);if(r){reseat(p,r);return}}
+  /* somebody tapped their way in: a seat they pointed at, or a new one in a game that can take one more */
+  for(const pid in H.want||{}){
+    const as=H.want[pid],p=l.find(q=>q.pid===pid),o=openSeats();delete H.want[pid];if(!p||inRoster(pid)||!o)continue;
+    if(as==="jump"&&o.jump){reseat(p,null);return}if(o.seats.includes(as)){reseat(p,H.roster.find(r=>r.pid===as),true);return}
+  }
 }
-async function reseat(p,r){
+/* the TV lets everybody in who is waiting: a new chair when the game has one, or else a computer player gets up */
+function letIn(){
+  const o=openSeats();if(!o)return;const cpu=o.seats.filter(id=>H.roster.some(r=>r.pid===id&&r.cpu));H.want=H.want||{};
+  people().filter(p=>!inRoster(p.pid)).forEach(p=>{const as=o.jump?"jump":cpu.shift();if(as)H.want[p.pid]=as});comeBack();
+}
+/* r: the seat they get, or null for a new one. all: they become that player whatever it was called before */
+async function reseat(p,r,all){
   if(seating||saving||dealing||!inPlay())return;seating=true;const h=H,g=H.game,mine=H.saveId,was=saves()[g],keep=was&&!was.auto&&was.id!==mine?was:null;
   try{
-    [H.scores,H.banked,H.run&&H.run.at,H.run&&H.run.from,H.tour&&H.tour.base].forEach(o=>{if(o&&r.pid in o){o[p.pid]=o[r.pid];delete o[r.pid]}});H.names[p.pid]=p.name;if(r.cpu)r.name=p.name;
+    if(r)[H.scores,H.banked,H.run&&H.run.at,H.run&&H.run.from,H.tour&&H.tour.base].forEach(o=>{if(o&&r.pid in o){o[p.pid]=o[r.pid];delete o[r.pid]}});H.names[p.pid]=p.name;if(r&&(r.cpu||all))r.name=p.name;if(r&&all)r.av=p.av;const force=r?{[r.pid]:p}:{};
     await saveExit(p.name);if(H!==h||H.phase!=="lobby")return;if(CPU)CPU.seat(true);
     {const s=saves()[g];if(s)putSave(g,Object.assign(s,{auto:true}))}   // nobody asked for this save, so it goes when the round goes
-    await continueGame(g);if(H!==h||!inPlay())return;if(keep){putSave(g,keep);H.saveId=null}
+    /* the round must not stay behind in the lobby because the server hiccuped */
+    for(let i=0;i<3&&H===h&&H.phase==="lobby";i++){if(i)await pause(1200*i);await continueGame(g,{force,add:r?null:p})}if(H!==h||!inPlay())return;if(keep){putSave(g,keep);H.saveId=null}
     FX.play("join");
   }finally{seating=false;renderHost()}
 }
@@ -1752,18 +1783,23 @@ async function saveExit(by,from){
   finally{saving=false}
 }
 /* Who from the saved game is here now: {old seat: phone}. */
-function matchSave(s){
-  const free=phones(),m={},low=n=>String(n||"").toLowerCase(),take=(r,f)=>{if(m[r.pid])return;const i=free.findIndex(f);if(i>=0)m[r.pid]=free.splice(i,1)[0]};
+function matchSave(s,force){
+  const m=Object.assign({},force),taken=Object.values(m).map(p=>p.pid),free=phones().filter(p=>!taken.includes(p.pid)),low=n=>String(n||"").toLowerCase(),take=(r,f)=>{if(m[r.pid])return;const i=free.findIndex(f);if(i>=0)m[r.pid]=free.splice(i,1)[0]};
   s.who.forEach(r=>take(r,p=>p.pid===r.pid));s.who.forEach(r=>{if(isFamily(r.av))take(r,p=>p.av===r.av)});s.who.forEach(r=>{if(!isFamily(r.av))take(r,p=>low(p.name)===low(r.name))});return m;
 }
-async function continueGame(g){
-  const s=saves()[g],PG=PLUG[g];if(!s||!H||dealing||saving||H.phase!=="lobby")return;const m=matchSave(s);if(Object.keys(m).length<GAMES[g].min)return;
+/* o: {force: {old seat: phone}, add: somebody new} when a round only stops for a second to let somebody in. Then the others keep their seats, here or not. */
+async function continueGame(g,o){
+  const s=saves()[g],PG=PLUG[g];if(!s||!H||dealing||saving||H.phase!=="lobby")return;const m=matchSave(s,o&&o.force);if(!o&&Object.keys(m).length<GAMES[g].min)return;
   dealing=true;H.err="";renderHost();const h=H;
   try{
     const map=Object.fromEntries(Object.entries(m).map(([o,p])=>[o,p.pid])),swap=t=>t.replace(/"((?:[^"\\]|\\.)*)"/g,(q,id)=>map[id]?JSON.stringify(map[id]):q);
     const text=swap(s.text),here=new Set(phones().map(p=>p.pid)),known=id=>s.code===H.code||here.has(id);
     let d=thawText(text,s.at,Date.now()-s.at+3000);
     if(d.h.ext){delete d.h.ext.busy;delete d.h.ext.resolving}
+    /* a person who sits down in a computer player's seat plays for themselves */
+    {const real=new Set(people().map(p=>p.pid)),b=d.h.ext&&d.h.ext.bots;d.h.roster.forEach(r=>{if(r.cpu&&real.has(r.pid)){if(Array.isArray(b))d.h.ext.bots=d.h.ext.bots.filter(q=>q!==r.pid);else if(b&&typeof b==="object")delete b[r.pid]}})}
+    if(o&&o.add&&!d.h.roster.some(r=>r.pid===o.add.pid)&&PG&&PG.join){
+      const p=o.add,same=d.h.roster.some(r=>r.name.toLowerCase()===p.name.toLowerCase());d.h.roster.push({pid:p.pid,name:same?p.name+" 2":p.name,av:p.av});(d.h.order||[]).push(p.pid);if(d.cards)d.cards[p.pid]={on:true,ok:1};PG.join(d.h.ext,p.pid,d)}
     if(PG&&PG.thaw)PG.thaw(d.h.ext,d.cards,d.more);
     let round=H.round+1;const auth={code:H.code,hostToken:H.hostToken};
     if(g==="flaugin"){const c=JSON.parse(swap(JSON.stringify(s.deal)));round=(await api(Object.assign({action:"redeal",playerIds:d.h.roster.map(r=>r.pid).filter(known),pack:(PACKS[d.h.packId]||{name:""}).name,hint:d.h.hint!==false},c,auth))).round}
@@ -1880,12 +1916,27 @@ function startPlayer(pin,me){
   setTimeout(()=>{if(P&&!P.state){P.slow=true;renderPlayer()}},7000);
 }
 /* The line to the big screen. It can be laid again without losing anything on the phone: after the phone slept, or when the TV hasn't been heard for a while (it speaks every four seconds). */
-function rewire(){if(!P||P.closed||!sb)return;const pin=P.pin;if(ch){try{sb.removeChannel(ch)}catch(e){}ch=null}setConn(false);wire(pin,{pid:P.pid,name:P.name});P.wires=(P.wires||0)+1}
+function rewire(){if(!P||P.closed||!sb)return;const pin=P.pin;hangUp();setConn(false);wire(pin,{pid:P.pid,name:P.name});P.wires=(P.wires||0)+1}
 setInterval(()=>{if(mode!=="player"||!P||P.closed||document.hidden)return;const quiet=Date.now()-Math.max(P.heard||0,P.wiredAt);if(quiet>Math.min(60e3,11e3*2**(P.wires||0)))rewire()},1500);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&mode==="player"&&P&&!P.closed){P.wires=0;const p=P,at=Date.now();setTimeout(()=>{if(P===p&&(p.heard||0)<at)rewire()},5000)}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&mode==="player"&&P&&!P.closed){P.wires=0;const p=P,at=Date.now();if(ch)ch.send({type:"broadcast",event:"hello",payload:{pid:P.pid}}).catch(()=>{});setTimeout(()=>{if(P===p&&(p.heard||0)<at)rewire()},1800)}});
+addEventListener("online",()=>{if(mode==="player"&&P&&!P.closed){P.wires=0;rewire()}});
+/* Fix controls: lets go of everything, draws the pad again and lays both lines to the TV again, while the round goes on. Still stuck? A second tap within a quarter of a minute loads the page again, which comes straight back to the same seat. */
+let fixedAt=0;
+function fixControls(){
+  if(!P||P.closed)return;if(Date.now()-fixedAt<15e3){fixBtn("Loading again…");const pin=P.pin;setTimeout(()=>{location.href=location.pathname+"?pin="+pin},60);return}
+  fixedAt=Date.now();const p=P,s=P.state,at=Date.now(),PG=s&&PLUG[s.game];if(window.GN_STEADY)GN_STEADY.letGo();
+  if(PG&&PG.fresh)try{PG.fresh()}catch(e){}
+  P.wires=0;rewire();if(window.GN_LINK)setTimeout(()=>GN_LINK.renew(true),700);FX.vibrate(30);FX.play("pop");fixBtn("Fixing…");
+  if(s&&s.roster.some(r=>r.pid===p.pid)&&P.card&&!P.fetching&&s.phase!=="result"&&s.phase!=="lobby"){P.card=null;fetchCard()}else renderPlayer();
+  let n=0;const t=setInterval(()=>{const ok=P===p&&(p.heard||0)>at;if(ok||P!==p||++n>40){clearInterval(t);fixBtn(ok?"Controls are fresh":P===p?"Still looking for the TV. Tap to load again":"",ok?2600:0)}},200);
+}
+/* what the button says, as a small note under it */
+let fixT=0;function fixBtn(t,ms){const n=$("fixNote");clearTimeout(fixT);n.textContent=t;n.hidden=!t;if(ms)fixT=setTimeout(()=>{n.hidden=true},ms)}
+$("fixBtn").onclick=fixControls;
+setInterval(()=>{const s=mode==="player"&&P&&!P.closed&&!$("vPlayer").hidden&&P.state,play=!!s&&s.phase!=="lobby"&&s.phase!=="result"&&s.roster.some(r=>r.pid===P.pid);$("fixBtn").hidden=!play;if(!play&&Date.now()-fixedAt>9e3)$("fixNote").hidden=true},400);
 function wire(pin,me){
   P.wiredAt=Date.now();
-  ch=channelFor(pin,me.pid);
+  const c=ch=channelFor(pin,me.pid);
   ch.on("broadcast",{event:"state"},({payload})=>onState(payload))
     .on("broadcast",{event:"gobar"},({payload})=>paintGo((payload||{}).b))
     .on("broadcast",{event:"mini"},({payload})=>{if(payload&&"m" in payload)paintMini(payload.m)})   // without m it is another phone's tap
@@ -1894,8 +1945,10 @@ function wire(pin,me){
     .on("broadcast",{event:"closed"},()=>{if(P){P.closed=true;paintGo(null);paintMini(null);WALK.close();renderPlayer()}})
     .on("broadcast",{event:"tell"},({payload})=>{const p=payload||{},s=P&&P.state;if(s&&p.pid===P.pid&&PLUG[s.game]&&PLUG[s.game].onTell)PLUG[s.game].onTell(p.data)})   // TV -> this phone only
     .on("broadcast",{event:"mic"},({payload})=>{const p=payload||{};if(P&&p.pid===P.pid&&window.GN_MICS)GN_MICS.answer(p.s)})   // the TV answers this phone's microphone (saga-mics.js)
+    .on("broadcast",{event:"fresh"},()=>{if(P&&!P.closed&&P.state&&P.state.roster.some(r=>r.pid===P.pid)){fixedAt=0;fixControls();fixedAt=0}})   // the TV refreshes everybody's controls
     .on("presence",{event:"sync"},()=>{if(P&&(!P.state||P.state.phase==="lobby"))renderPlayer()})
     .subscribe(status=>{
+      if(c!==ch)return;
       if(status==="SUBSCRIBED"){setConn(true);ch.track({pid:me.pid,name:me.name,av:myAv(me.name)});ch.send({type:"broadcast",event:"hello",payload:{pid:me.pid}}).catch(()=>{})}
       else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED")setConn(false);
     });
@@ -1931,6 +1984,7 @@ function onState(s){
     ||(!!s.rv&&s.rv.includes(P.pid)!==(prev.rv||[]).includes(P.pid))
     ||(s.game==="rules"&&JSON.stringify([s.log,s.solved,s.guesses])!==JSON.stringify([prev.log,prev.solved,prev.guesses]))
     ||(s.game==="agenda"&&JSON.stringify([s.lean,s.leaks])!==JSON.stringify([prev.lean,prev.leaks]))
+    ||(!inRound&&JSON.stringify(s.open)!==JSON.stringify(prev.open))
     ||(!!PLUG[s.game]&&JSON.stringify(s.ext)!==JSON.stringify(prev.ext));
   if(changed){
     const PG=PLUG[s.game];
@@ -2035,9 +2089,16 @@ function renderPlayerInner(){
   }
   if(!inRound){
     v.append(el("p",{class:"big-msg",text:G.name+" round "+s.round+" is underway."}),hello);
-    const seat=s.roster.find(r=>r.name===P.name||isFamily(r.av)&&r.av===myAv(P.name)),say=event=>()=>{if(ch&&P)ch.send({type:"broadcast",event,payload:{pid:P.pid}}).catch(()=>{});FX.play("pop")};
+    const seat=s.roster.find(r=>r.name===P.name||isFamily(r.av)&&r.av===myAv(P.name)),say=(event,as)=>e=>{if(ch&&P)ch.send({type:"broadcast",event,payload:{pid:P.pid,as}}).catch(()=>{});FX.play("pop");if(as&&e.currentTarget)e.currentTarget.textContent="Getting you in…"};
     if(seat)v.append(el("p",{class:"sub",text:"You already have a seat in this round."}),el("button",{class:"btn-big",text:"Put me back in",onclick:say("seat")}));
-    else v.append(el("p",{class:"sub",text:"You'll be in the next round. Or start this one over, so you can play too."}),againBtn("btn-big","Start over with me in it",say("again")));
+    else{
+      const o=s.open||{},of=id=>s.roster.find(r=>r.pid===id),l=(o.seats||[]).map(of).filter(Boolean),out=l.filter(r=>!r.cpu),cpu=l.filter(r=>r.cpu),any=o.jump||l.length;
+      v.append(el("p",{class:"sub",text:any?"No need to wait. Get in right now, and the round keeps its score.":"You'll be in the next round. Or start this one over, so you can play too."}));
+      if(o.jump)v.append(el("button",{class:"btn-big",text:"Jump in now",onclick:say("seat","jump")}));
+      if(out.length)v.append(el("p",{class:"sub",text:"Got kicked out? Tap your seat."}),...out.map(r=>el("button",{class:o.jump?"btn-felt":"btn-big",text:"I was "+r.name,onclick:say("seat",r.pid)})));
+      if(!o.jump)v.append(...cpu.slice(0,3).map((r,i)=>el("button",{class:i||out.length?"btn-felt":"btn-big",text:"Take over for "+r.name,onclick:say("seat",r.pid)})));
+      v.append(againBtn(any?"btn-chalk":"btn-big","Start over with me in it",say("again")));
+    }
     v.append(el("div",{class:"row"},swap,change));return;
   }
   if(s.game==="rules")return renderPlayerRules(v,s,draft,hadFocus,openDetails);
@@ -2452,18 +2513,19 @@ if(TOUR)TOUR.init({people,CPU,cfg,get H(){return H},get mode(){return mode},GAME
 /* the room for door.js: who is where, and what the buttons do */
 function doorRoom(){
   if(mode==="host"&&H&&$("vHome").hidden){
-    const l=people(),here=new Set(l.map(p=>p.pid)),play=inPlay(),who=[],fam=AV?AV.LIST.filter(a=>a.role):[];
+    const l=people(),here=new Set(l.map(p=>p.pid)),play=inPlay(),o=openSeats(),who=[],fam=AV?AV.LIST.filter(a=>a.role):[];
     if(play){H.roster.forEach(r=>who.push({pid:r.pid,name:r.name,av:r.av,s:r.cpu?"cpu":here.has(r.pid)?"in":"out"}));l.filter(p=>!inRoster(p.pid)).forEach(p=>who.push({pid:p.pid,name:p.name,av:p.av,s:"late"}))}
     else phones().forEach(p=>who.push({pid:p.pid,name:p.name,av:p.av,s:p.cpu?"cpu":"here"}));
     fam.filter(a=>!who.some(p=>p.av===a.id)).forEach(a=>who.push({pid:"",name:a.name,av:a.id,s:"no"}));
-    return {tv:true,code:H.code,live:$("conn").classList.contains("on"),play,round:H.round,trip:!!H.tour,old:play&&!!saves()[H.game]&&!saves()[H.game].auto&&saves()[H.game].id!==H.saveId,who,out:who.filter(p=>p.s==="out").map(p=>p.name),
+    return {tv:true,code:H.code,live:$("conn").classList.contains("on"),play,round:H.round,trip:!!H.tour,can:!!(o&&(o.jump||o.seats.some(id=>H.roster.some(r=>r.pid===id&&r.cpu)))),old:play&&!!saves()[H.game]&&!saves()[H.game].auto&&saves()[H.game].id!==H.saveId,who,out:who.filter(p=>p.s==="out").map(p=>p.name),
       busy:seating||saving||dealing||WALK.playing()||CINE.playing()||TUT.playing()||l.some(p=>!inRoster(p.pid)&&(p.av&&H.roster.some(r=>isFamily(p.av)&&r.av===p.av)))};
   }
   if(mode==="player"&&P&&!P.closed&&!$("vPlayer").hidden){const s=P.state;return {code:P.pin,me:P.name,live:$("conn").classList.contains("on"),play:!!s&&s.phase!=="lobby"&&s.phase!=="result",out:[],who:[]}}
   return null;
 }
 if(window.GN_DOOR)GN_DOOR.init({room:doorRoom,home:goHome,card:()=>joinCard(H?H.code:P.pin),face:p=>avEl(p.av,p.s==="no"||p.s==="out"?"think":"idle","sm",p.name),fx:n=>FX.play(n),
-  again:()=>{if(mode==="host")startOver();else if(ch&&P)ch.send({type:"broadcast",event:"again",payload:{pid:P.pid}}).catch(()=>{})},again1:()=>{if(P){P.wires=0;rewire()}},
+  again:()=>{if(mode==="host")startOver();else if(ch&&P)ch.send({type:"broadcast",event:"again",payload:{pid:P.pid}}).catch(()=>{})},again1:fixControls,letIn,
+  freshAll:()=>{if(ch&&H)ch.send({type:"broadcast",event:"fresh",payload:{}}).catch(()=>{});setTimeout(()=>{if(H)hostLine(true)},1500)},
   save:()=>{if(ch&&P&&P.state)ch.send({type:"broadcast",event:"saveexit",payload:{pid:P.pid,round:P.state.round}}).catch(()=>{})},
   change:async()=>{if(inPlay()){await saveExit();if(inPlay()&&!H.err)await saveExit();if(inPlay())return}if(H&&H.phase==="result")setPhase("lobby");pickRoom()}});
 PICK.init({FX,name:g=>GAMES[g]?GAMES[g].name:"",rating:g=>ratingWidget(g,false)});

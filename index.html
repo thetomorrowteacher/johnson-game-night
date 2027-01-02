@@ -927,7 +927,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
   .lad-lane.done{animation:pop .5s ease both}
 }
 </style>
-<link rel="stylesheet" href="story.css?v=202701022500">
+<link rel="stylesheet" href="story.css?v=202701022800">
 <link rel="stylesheet" href="cockpit.css?v=202701022500">
 <link rel="stylesheet" href="cast.css?v=202701022400">
 <link rel="stylesheet" href="tourney.css?v=202612317200">
@@ -946,6 +946,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <link rel="stylesheet" href="games/pot.css?v=202701021400">
 <link rel="stylesheet" href="games/think.css?v=202701021300">
 <link rel="stylesheet" href="games/capcity.css?v=202701021300">
+<link rel="stylesheet" href="games/says.css?v=202701022800">
 <link rel="stylesheet" href="games/rent.css?v=202612314100">
 <link rel="stylesheet" href="games/front.css?v=202701022300">
 <link rel="stylesheet" href="editions.css?v=202612315200">
@@ -1202,6 +1203,19 @@ button.uc{cursor:pointer;transition:transform .12s ease}
           <p class="game-desc">Take the chair, pick an answer, and tell everybody how you know it. Only your phone knows if it's right. Believe them or call cap. Every good story adds floors to your tower, and the tallest one wins.</p>
           <p class="seats">2 to 30 players</p>
           <div class="row"><button data-host="capcity">Host on the TV</button></div>
+        </div>
+      </article>
+      <article class="game-tile" data-game="says" data-kind="words">
+        <div class="game-art parallax" data-parallax aria-hidden="true">
+          <img class="parallax-img" src="tiles/says.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
+          <span class="place-tag">Studio 100, out by the rings</span>
+          <span class="art-tag">We asked 100 neighbors</span>
+        </div>
+        <div class="game-body">
+          <h3 class="game-name">Says <span>Who?</span></h3>
+          <p class="game-desc">Two teams guess what most people would say. Type it on your phone and watch the board flip. Three misses, and the other team can steal it all with one good answer. No rules to learn, and nobody has to judge.</p>
+          <p class="seats">2 to 30 players</p>
+          <div class="row"><button data-host="says">Host on the TV</button></div>
         </div>
       </article>
       <article class="game-tile" data-game="rent" data-kind="cards">
@@ -1629,28 +1643,28 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <script src="bg.js?v=202612311300"></script>
 <script src="fx.js?v=202612312400"></script>
 <script src="haptics.js?v=202612312400"></script>
-<script src="sfx.js?v=202701022300"></script>
+<script src="sfx.js?v=202701022800"></script>
 <script src="kwanzaa.js?v=202612311300"></script>
 <script src="history.js?v=202612311300"></script>
 <script src="today.js?v=202612311300"></script>
 <script src="junkanoo.js?v=202612315200"></script>
 <script src="editions.js?v=202612315200"></script>
 <script src="avatars.js?v=202701022500"></script>
-<script src="plates.js?v=202701022300"></script>
-<script src="worlds.js?v=202701022300"></script>
+<script src="plates.js?v=202701022800"></script>
+<script src="worlds.js?v=202701022800"></script>
 <script src="games/story-worlds.js?v=202612311300"></script>
 <script src="places.js?v=202612314600"></script>
 <script src="save.js?v=202612311300"></script>
 <script src="go.js?v=202612317000"></script>
 <script src="film.js?v=202612311300"></script>
-<script src="world.js?v=202701022300"></script>
+<script src="world.js?v=202701022800"></script>
 <script src="cast.js?v=202701022500"></script>
-<script src="missions.js?v=202701022300"></script>
-<script src="league.js?v=202701022300"></script>
-<script src="score.js?v=202701022300"></script>
-<script src="cockpit.js?v=202701022500"></script>
-<script src="episodes.js?v=202701022300"></script>
-<script src="tutorials.js?v=202701022600"></script>
+<script src="missions.js?v=202701022800"></script>
+<script src="league.js?v=202701022800"></script>
+<script src="score.js?v=202701022800"></script>
+<script src="cockpit.js?v=202701022800"></script>
+<script src="episodes.js?v=202701022800"></script>
+<script src="tutorials.js?v=202701022800"></script>
 <script src="content.js?v=202612311300"></script>
 <script src="levels.js?v=202612314100"></script>
 <script src="content-more.js?v=202612311300"></script>
@@ -1735,6 +1749,9 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <script src="games/front-questions.js?v=202701022300"></script>
 <script src="games/front-sim.js?v=202701022300"></script>
 <script src="games/front.js?v=202701022300"></script>
+<script src="games/says-questions.js?v=202701022800"></script>
+<script src="games/says-sim.js?v=202701022800"></script>
+<script src="games/says.js?v=202701022800"></script>
 <script src="games/rent-boards.js?v=202612314100"></script>
 <script src="games/rent-sim.js?v=202612314100"></script>
 <script src="games/rent3d.js?v=202701022500"></script>
@@ -1756,10 +1773,10 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <script src="boss.js?v=202612311800"></script>
 <script src="side.js?v=202612311800"></script>
 <script src="twists.js?v=202612311300"></script>
-<script src="beats.js?v=202701022300"></script>
-<script src="saga-episodes.js?v=202701022300"></script>
+<script src="beats.js?v=202701022800"></script>
+<script src="saga-episodes.js?v=202701022800"></script>
 <script src="saga-scenes.js?v=202612314100"></script>
-<script src="saga-talk.js?v=202701022300"></script>
+<script src="saga-talk.js?v=202701022800"></script>
 <script src="saga-branches.js?v=202612311300"></script>
 <script src="saga-more.js?v=202612311300"></script>
 <script src="saga-places.js?v=202612311700"></script>
@@ -1786,15 +1803,15 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <script src="saga-book-3.js?v=202612317200"></script>
 <script src="saga-book-4.js?v=202612317200"></script>
 <script src="saga-novel.js?v=202612317000"></script>
-<script src="saga.js?v=202701022500"></script>
+<script src="saga.js?v=202701022800"></script>
 <script src="lives.js?v=202612311300"></script>
 <script src="party.js?v=202612317000"></script>
-<script src="tourney.js?v=202701022500"></script>
+<script src="tourney.js?v=202701022800"></script>
 <script src="door.js?v=202612317100"></script>
 <script src="home.js?v=202612317000"></script>
-<script src="pick.js?v=202701022300"></script>
-<script src="walk-steps.js?v=202701022600"></script>
-<script src="walk.js?v=202612316000"></script>
+<script src="pick.js?v=202701022800"></script>
+<script src="walk-steps.js?v=202701022800"></script>
+<script src="walk.js?v=202701022800"></script>
 <script src="app.js?v=202612317200"></script>
 </body>
 </html>

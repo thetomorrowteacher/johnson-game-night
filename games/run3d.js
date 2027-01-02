@@ -15,14 +15,17 @@ function make(){
   const box=document.createElement("div");box.className="rpg-3d rb-view";const tags=document.createElement("div");tags.className="rpg-labels";
   const R=new T.WebGLRenderer({antialias:true,powerPreference:"high-performance"});let ratio=Math.min(1.5,window.devicePixelRatio||1);R.setPixelRatio(ratio);R.domElement.setAttribute("aria-hidden","true");box.append(R.domElement,tags);
   /* the glow comes from games/look3d.js. It leaves the drawings exactly as Dot coloured them; only what is brighter than white shines */
-  const L3=window.GN_LOOK3D?GN_LOOK3D(T,R,{flat:true,vignette:.26}):null,hot=(c,k)=>L3?new T.Color(c).multiplyScalar(k):c;
+  const F=window.GN_FILM3D&&window.GN_LOOK3D?GN_FILM3D(T,{}):null,L3=window.GN_LOOK3D?GN_LOOK3D(T,R,{flat:true,vignette:.26,film:F}):null,hot=(c,k)=>L3?new T.Color(c).multiplyScalar(k):c;
   const scene=new T.Scene();scene.fog=new T.Fog("#1a1040",60,220);
   const cam=new T.PerspectiveCamera(40,16/9,1,400);
-  const hemi=new T.HemisphereLight(0xffffff,0x444444,2);scene.add(hemi);const sun=new T.DirectionalLight(0xffffff,1.9);sun.position.set(-6,14,10);scene.add(sun);
+  const hemi=new T.HemisphereLight(0xffffff,0x444444,2);scene.add(hemi);const sun=new T.DirectionalLight(0xffffff,1.9);sun.position.set(-6,14,10);scene.add(sun,sun.target);
+  /* the film look (games/film3d.js): stages made of real stuff, with light and shadow on them. Dot's drawings keep their own colours */
+  const DIR=new T.Vector3(-6,11,13),AT=new T.Vector3(),shadeS=F?F.shade(sun,2048):null;if(F){R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap}
+  const STUFF={panel:"metal",brick:"brick",coral:"rock",ice:"ice",stone:"rock",root:"wood",tile:"rock",puff:"paint",grid:"metal",rack:"metal",plank:"wood",swirl:"paint",rivet:"metal"};let stuff="paint";const real=(m,kind,o)=>F.skin(m,kind||stuff,Object.assign({wear:.55},o));
   const dark=c=>{const q=new T.Color(c);return q.r+q.g+q.b<.5||c==="#ffffff"||c==="#fff"};
-  const mats={},geos={},mat=c=>mats[c]||(mats[c]=new T.MeshStandardMaterial({color:c,roughness:.6,metalness:.1})),glow=c=>mats["g"+c]||(mats["g"+c]=new T.MeshBasicMaterial({color:hot(c,dark(c)?1:1.4),fog:false}));
+  const mats={},geos={},mat=c=>{if(mats[c])return mats[c];const m=new T.MeshStandardMaterial({color:c,roughness:.6,metalness:.1});return mats[c]=F?F.skin(m,"paint",{keep:true}):m},glow=c=>mats["g"+c]||(mats["g"+c]=new T.MeshBasicMaterial({color:hot(c,dark(c)?1:1.4),fog:false}));
   const ROUND={Cylinder:[3,24],Sphere:[1,24],Cone:[2,20]},G=(t,...a)=>{const k=t+a;if(geos[k])return geos[k];/* round things are round, gems stay cut */const q=ROUND[t];if(q&&a[q[0]]>6)a[q[0]]=Math.max(q[1],a[q[0]]);if(t==="Sphere")a[2]=Math.max(16,a[2]||0);let g=new T[t+"Geometry"](...a);if(q&&a[q[0]]<7&&g.index){g=g.toNonIndexed();g.computeVertexNormals()}return geos[k]=g},grp=(p,x,y,z)=>{const g=new T.Group();g.position.set(x||0,y||0,z||0);p.add(g);return g};
-  const put=(p,geo,m,x,y,z,r,s)=>{const q=new T.Mesh(geo,typeof m==="string"?mat(m):m);q.position.set(x||0,y||0,z||0);if(r)q.rotation.set(...r);if(s)Array.isArray(s)?q.scale.set(...s):q.scale.setScalar(s);p.add(q);return q};
+  const put=(p,geo,m,x,y,z,r,s)=>{const q=new T.Mesh(geo,typeof m==="string"?mat(m):m);q.position.set(x||0,y||0,z||0);if(r)q.rotation.set(...r);if(s)Array.isArray(s)?q.scale.set(...s):q.scale.setScalar(s);if(F&&q.material.isMeshStandardMaterial)q.castShadow=q.receiveShadow=true;p.add(q);return q};
   const cube=(p,w,h,d,m,x,y,z,r)=>put(p,G("Box",1,1,1),m,x,y,z,r,[w,h,d]);
   const canvasTex=(w,h,fn)=>{const c=document.createElement("canvas");c.width=w;c.height=h;fn(c.getContext("2d"),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t};
   const M4=new T.Matrix4(),Q=new T.Quaternion(),E3=new T.Euler(),V3=(x,y,z)=>new T.Vector3(x,y,z),C=new T.Color();
@@ -48,19 +51,19 @@ function make(){
   function build(S){
     const L=S.L,id=S.stage.side||S.stage.id,W=look=WD.get(S.stage.id);built=S.stage.id;
     world.clear();trash.forEach(o=>o.dispose());trash=[];Object.keys(live2).forEach(k=>{live2[k]=[]});gates.length=0;
-    const own={};live1={basic:c=>own[c]||(own[c]=keep(new T.MeshBasicMaterial({color:c}))),face:null};
+    const own={};stuff=STUFF[W.tex]||"paint";live1={basic:c=>own[c]||(own[c]=keep(F&&c!==W.edge?real(new T.MeshStandardMaterial({color:c})):new T.MeshBasicMaterial({color:F?hot(c,c==="#ffffff"?1:1.15):c}))),face:null};
     sky=keep(canvasTex(2048,1024,(g,w,h)=>{const q=g.createLinearGradient(0,0,0,h*.62);W.sky.forEach((c,i)=>q.addColorStop(i/2,c));g.fillStyle=q;g.fillRect(0,0,w,h);W.land(g);
       /* the landmark sinks into the haze instead of ending on a line */
       const f=g.createLinearGradient(0,h*.42,0,h*.56);f.addColorStop(0,W.sky[2]+"00");f.addColorStop(1,W.sky[2]);g.fillStyle=f;g.fillRect(0,h*.42,w,h)}));
-    paintSky(S.stage.id,id,W);sky.repeat.x=.8;scene.background=sky;scene.fog.color.set(W.sky[2]);hemi.color.set(W.light[0]);hemi.groundColor.set(W.light[1]);sun.color.set(W.light[2]);
+    paintSky(S.stage.id,id,W);sky.repeat.x=.8;scene.background=sky;scene.fog.color.set(W.sky[2]);hemi.color.set(W.light[0]);hemi.groundColor.set(W.light[1]);sun.color.set(W.light[2]);if(F){hemi.intensity=W.day?2:2.1;sun.intensity=W.day?2.7:3;L3.film({cool:C3(W.sky[0]).lerp(C3("#4a6cc8"),.4),warm:C3(W.light[2]),k:.4})}
     /* a layer is one colour that fades into the haze, cut out by a painted shape */
     const layer=(fn,c,z,wide,high,y)=>{const t=keep(canvasTex(1024,256,(g,w,h)=>{g.fillStyle="#000";g.fillRect(0,0,w,h);g.fillStyle=g.strokeStyle="#fff";fn(g,h)}));t.colorSpace=T.NoColorSpace;t.wrapS=T.RepeatWrapping;t.repeat.x=2400/wide;
       const q=keep(new T.PlaneGeometry(2400,high,1,4)),n=q.attributes.position,col=[],a=new T.Color(c),b=new T.Color(W.sky[2]);for(let i=0;i<n.count;i++){const f=a.clone().lerp(b,clamp((.5-n.getY(i)/high-.35)/.65,0,1));col.push(f.r,f.g,f.b)}q.setAttribute("color",new T.Float32BufferAttribute(col,3));
       const m=new T.Mesh(q,keep(new T.MeshBasicMaterial({alphaMap:t,vertexColors:true,transparent:true,depthWrite:false,fog:false})));m.position.set(600,y,z);m.renderOrder=z<-40?-3:-2;world.add(m);return m};
     farLayer=layer(W.farS,W.far,-70,130,32,1);layer(W.nearS,W.near,-30,74,16,0);
-    const tex=keep(canvasTex(256,256,g=>{g.fillStyle="#fff";g.fillRect(0,0,256,256);g.strokeStyle="rgba(0,0,0,.13)";g.lineWidth=5;WD.TEX[W.tex](g)}));tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=4;const face=live1.face=keep(new T.MeshBasicMaterial({map:tex,vertexColors:true}));
+    const tex=keep(canvasTex(256,256,g=>{g.fillStyle="#fff";g.fillRect(0,0,256,256);g.strokeStyle="rgba(0,0,0,.13)";g.lineWidth=5;WD.TEX[W.tex](g)}));tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=4;const face=live1.face=keep(F?real(new T.MeshStandardMaterial({map:tex,vertexColors:true}),"rock",{bump:.35,size:1.4}):new T.MeshBasicMaterial({map:tex,vertexColors:true}));
     /* the painted ground (worlds/ground), once it has loaded. Every other tile is mirrored, so no seam shows */
-    const gi=new Image();gi.onload=()=>{if(live1.face!==face)return;const p=keep(new T.Texture(gi));p.colorSpace=T.SRGBColorSpace;p.wrapS=p.wrapT=T.MirroredRepeatWrapping;p.repeat.set(.8,.8);p.anisotropy=8;p.needsUpdate=true;face.map=p;face.needsUpdate=true};gi.src="worlds/ground/"+(GROUND[id]||id)+".webp";
+    const gi=new Image();gi.onload=()=>{if(live1.face!==face)return;const p=keep(new T.Texture(gi));p.colorSpace=T.SRGBColorSpace;p.wrapS=p.wrapT=T.MirroredRepeatWrapping;p.repeat.set(.8,.8);p.anisotropy=8;p.needsUpdate=true;face.map=p;if(F){face.bumpMap=p;face.bumpScale=5}face.needsUpdate=true};gi.src="worlds/ground/"+(GROUND[id]||id)+".webp";
     L.solids.forEach(s=>{
       if(s.k==="slab")return;
       if(s.k==="belt"){
@@ -70,7 +73,7 @@ function make(){
     });
     if(W.prop)L.solids.forEach((s,i)=>{if(s.k==="ground"&&s.w>8.5&&s.x<L.end){const g=grp(world,s.x+(i%2?1.6:s.w-1.8),s.y,-1.45);WD.PROP[W.prop](kit,g)}});
     S.thin.forEach(s=>{
-      const g=grp(world),beat=s.beat!=null,c=beat?["#5ab8ff","#ff8ac8"][s.beat]:s.crumble?"#c98a5a":W.thin,m=keep(new T.MeshBasicMaterial({color:c,transparent:beat})),e=keep(new T.MeshBasicMaterial({color:beat?"#ffffff":s.crumble?"#ffd0a0":W.edge,transparent:beat}));
+      const g=grp(world),beat=s.beat!=null,c=beat?["#5ab8ff","#ff8ac8"][s.beat]:s.crumble?"#c98a5a":W.thin,m=keep(F&&!beat?real(new T.MeshStandardMaterial({color:c})):new T.MeshBasicMaterial({color:c,transparent:beat})),e=keep(new T.MeshBasicMaterial({color:beat?"#ffffff":s.crumble?"#ffd0a0":W.edge,transparent:beat}));
       if(s.sink){put(g,G("Cylinder",.5,.42,.5,20),m,0,-.25,0,null,[s.w,1,2.2]);cube(g,s.w*.8,.08,.06,e,0,-.05,1.1)}
       else{cube(g,s.w,.34,2.4,m,0,-.17,0);cube(g,s.w,.11,.06,e,0,-.06,1.22)}
       if(s.crumble)[-.28,.02,.3].forEach((x,i)=>cube(g,.07,.3,.06,live1.basic("#7a4a34"),x*s.w,-.2,1.24,[0,0,(i-1)*.5]));
@@ -366,7 +369,8 @@ function make(){
     const fp=focus&&S.players[focus];near2+=((fp?1:0)-near2)*Math.min(1,dt*(fp?9:3.500));if(fp)foc.set(fp.x,fp.y,0);if(near2>.002&&!reduce){pB.set(foc.x-1,foc.y+2.800,8.500);lB.set(foc.x+.4,foc.y+1.500,0);pA.lerp(pB,near2*.75);lA.lerp(lB,near2*.75)}
     if(!reduce){if(ride>.002){pB.set(S.cat.x-9.500,S.cat.y+5,11.500);lB.set(S.cat.x+4.500,S.cat.y+1.600,0);pA.lerp(pB,ride);lA.lerp(lB,ride)}if(swing>.002){pB.set(S.A.mid-7,S.A.y+3,10.500);lB.set(S.A.mid+4,S.A.y+2.600,-1);pA.lerp(pB,swing);lA.lerp(lB,swing)}
       if(S.shake>0){pA.x+=Math.sin(S.t*41)*S.shake*.3;pA.y+=Math.sin(S.t*53)*S.shake*.3}}
-    cam.position.copy(pA);cam.lookAt(lA);cam.updateMatrixWorld();if(sky){sky.offset.x=clamp(.02+c.x/Math.max(400,S.L.end||0)*.16+(ride+swing)*.05,0,.2);sky.repeat.y=Math.min(1,1.6/cam.aspect);sky.offset.y=1-sky.repeat.y}if(L3)L3.render(scene,cam);else R.render(scene,cam);
+    cam.position.copy(pA);cam.lookAt(lA);cam.updateMatrixWorld();if(sky){sky.offset.x=clamp(.02+c.x/Math.max(400,S.L.end||0)*.16+(ride+swing)*.05,0,.2);sky.repeat.y=Math.min(1,1.6/cam.aspect);sky.offset.y=1-sky.repeat.y}if(F){const lv=L3.level();F.time.value=reduce?0:S.t;F.fine.value=lv<3?1:0;if(sun.castShadow!==lv<2)sun.castShadow=lv<2;shadeS.at(AT.set(lA.x+2,lA.y,0),DIR,Math.min(30,Math.max(16,c.hw*1.35)));L3.film({t:S.t})}
+    if(L3)L3.render(scene,cam);else R.render(scene,cam);
 /* names step up out of each other's way when the crew bunches up */
     const put1=[],TG=Math.max(30,w*.026);S.order.map(p=>[men[p],S.players[p]]).filter(([q,m])=>q&&m.st!=="bench").sort((a,b)=>b[1].x-a[1].x).forEach(([q,m])=>{pB.set(m.x,m.y+2.900,q.z).project(cam);const x=(pB.x+1)/2*w,wide=q.wide||(q.wide=q.tag.offsetWidth||70);let y=Math.max(TG+4,(1-pB.y)/2*h),up=0;const full=u=>put1.some(o=>Math.abs(o[0]-x)<(o[2]+wide)/2&&Math.abs(o[1]-y+u*TG)<TG-1);while(full(up)&&y-(up+1)*TG>=TG+4)up++;if(full(up)){up=-1;while(up>-9&&full(up))up--}put1.push([x,y-up*TG,wide]);q.lift=mix(q.lift||0,up*TG,Math.min(1,dt*10));q.tag.hidden=x<-40||x>w+40||!!m.away;q.tag.style.transform=`translate(${x.toFixed(1)}px,${Math.max(TG+4,y-q.lift).toFixed(1)}px) translate(-50%,-100%)`});
     /* a slow TV loses the glow first, then gets fewer dots instead of a slow game */

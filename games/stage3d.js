@@ -23,7 +23,7 @@ function make(){
   const renderer=new T.WebGLRenderer({antialias:true,powerPreference:"high-performance"});
   let ratio=Math.min(1.5,window.devicePixelRatio||1);
   renderer.setPixelRatio(ratio);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
-  const L=window.GN_LOOK3D?GN_LOOK3D(T,renderer,{flat:true,vignette:.3}):null;
+  const F=window.GN_FILM3D&&window.GN_LOOK3D?GN_FILM3D(T,{}):null,L=window.GN_LOOK3D?GN_LOOK3D(T,renderer,{flat:true,vignette:.3,film:F}):null;
   renderer.domElement.setAttribute("aria-hidden","true");
   box.append(renderer.domElement,labels);
   const scene=new T.Scene();const cam=new T.PerspectiveCamera(38,16/9,.1,140);
@@ -38,21 +38,25 @@ function make(){
   const mats={},geos={};
   /* Painted things take the light like painted wood and cloth; steel and gold shine; a rock keeps its hard edges. */
   const METAL={"#f6c21c":1,"#b9c0c8":1};
+  /* what the set pieces are made of (the skins in games/film3d.js), by colour: every set has its own rock, leaves and ground */
+  const MADE={};[["rock","#6d6a62 #3a3446 #5c5470 #1d4a5e #33201f #b9a27c #b9d8ea"],["leaf","#2c6b34 #347a3c #dff0f8 #5d8f8a #3a8f3e"],["wood","#7a4a22 #6b4326 #6b4526 #573619 #4a2f1a #9a7040 #7a5236 #9a6432"],["sand","#e6cf98 #d9bf84"],["grass","#3c6b35 #345e2e #4d5a34"],["rock","#4a4456 #3f3a4b #4a3230 #3d2927 #7d6a92 #6d5b82 #2a6f86 #25637a #7a6240 #e9f4fb #d5e8f4"],["wall","#8f6c38 #c9a566 #b08a4e #a37e44 #5a4d64 #4c4057 #3f3349 #d9d0c2"],["metal","#262f40 #171048 #1a1346 #241a5e #1f1752"]].forEach(([k,l])=>l.split(" ").forEach(c=>{MADE[c]=k}));
   const mat=(c,o)=>{const k=c+JSON.stringify(o||0);if(mats[k])return mats[k];const m=new T.MeshStandardMaterial(Object.assign({color:c,roughness:METAL[c]?.3:.78,metalness:METAL[c]?.72:0},o||{}));
-    return mats[k]=L?L.patch(m,{grain:METAL[c]?.25:.8,bump:METAL[c]?.2:.8,rim:.5,scale:3}):m};
+    const s=F&&!(o&&o.side)&&MADE[c],q=L?L.patch(m,{grain:METAL[c]?.25:s?.3:.8,bump:METAL[c]?.2:s?0:.8,rim:.5,scale:3}):m;return mats[k]=s?F.skin(q,s,{over:true,keep:true,wear:.5,size:s==="rock"?.6:s==="leaf"?.45:s==="wall"||s==="metal"?.55:.7,bump:s==="rock"?.8:1}):q};
   /* a light is brighter than white, so it glows */
   const glow=c=>{const k="g"+c;if(mats[k])return mats[k];const m=new T.MeshBasicMaterial({color:c}),q=m.color,dark=q.r+q.g+q.b<.5||c==="#ffffff"||c==="#fffaee";if(L&&!dark)q.multiplyScalar(1.45);return mats[k]=m};
   /* a box with soft corners */
   function soft(x,y,z){const m=Math.min(x,y,z),rd=Math.min(.09,m*.34);if(m<.035)return new T.BoxGeometry(x,y,z);
     const g=new T.BoxGeometry(1,1,1,5,5,5),p=g.attributes.position,n=g.attributes.normal,v=new T.Vector3(),d=[x/2-rd,y/2-rd,z/2-rd];
     for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const s=[Math.sign(v.x),Math.sign(v.y),Math.sign(v.z)];v.normalize();p.setXYZ(i,d[0]*s[0]+v.x*rd,d[1]*s[1]+v.y*rd,d[2]*s[2]+v.z*rd);n.setXYZ(i,v.x,v.y,v.z)}return g}
-  const hard=g=>{const f=g.index?g.toNonIndexed():g;f.computeVertexNormals();return f};
+  const hard=g=>{const f=g.index?g.toNonIndexed():g;f.computeVertexNormals();if(g.type==="ConeGeometry")f.userData.cone=g;if(g.type==="IcosahedronGeometry")f.userData.st=g.parameters.radius;return f};
   const G=(type,...a)=>{const k=type+a.join();return geos[k]||(geos[k]=type==="Box"?soft(...a):new T[type+"Geometry"](...a))};
   /* round things are round; four and five sided ones stay cut like gems */
   const cut=(type,s,...a)=>{const k="cut"+type+a.join();return geos[k]||(geos[k]=s<6?hard(new T[type+"Geometry"](...a)):new T[type+"Geometry"](...a))};
   const boxG=(x,y,z)=>G("Box",x,y,z),cyl=(a,b,h,s=8)=>cut("Cylinder",s,a,b,h,s<6&&a>.12?s:Math.max(s,20)),cone=(r,h,s=8)=>cut("Cone",s,r,h,s<6?s:22),ball=(r,d=1)=>G("Sphere",r,d>1?32:20,d>1?20:14),stone=r=>geos["st"+r]||(geos["st"+r]=hard(new T.IcosahedronGeometry(r,1))),ring=(r,t,arc)=>G("Torus",r,t,10,30,arc||Math.PI*2);
   const WHITE=glow("#ffffff");
-  function put(par,geo,m,x,y,z,o){const q=new T.Mesh(geo,typeof m==="string"?mat(m):m);q.position.set(x||0,y||0,z||0);if(o){if(o.r)q.rotation.set(...o.r);if(o.s)Array.isArray(o.s)?q.scale.set(...o.s):q.scale.setScalar(o.s)}q.castShadow=!(o&&o.flat);par.add(q);return q}
+  /* standing stones are broken, not turned on a lathe */
+  const crag=g=>{const p=g.parameters,k="crag"+p.radius+"/"+p.height;if(geos[k])return geos[k];const c=new T.ConeGeometry(p.radius,p.height,26,14),a=c.attributes.position,v=new T.Vector3();for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i);const u=.5-v.y/p.height,t=Math.atan2(v.z,v.x),n=1+.20*Math.sin(t*3+u*5)+.13*Math.sin(t*5-u*11)+.09*Math.sin(t*9+u*23)-.10*Math.abs(Math.sin(u*13+t));a.setXYZ(i,v.x*n+Math.sin(u*4)*p.radius*.12*(1-u),v.y,v.z*n)}c.computeVertexNormals();return geos[k]=c};
+  function put(par,geo,m,x,y,z,o){if(F&&MADE[m]==="rock"){if(geo.type==="ConeGeometry"||geo.userData.cone)geo=crag(geo.type==="ConeGeometry"?geo:geo.userData.cone);else if(geo.userData.st)geo=geos["as"+geo.userData.st]||(geos["as"+geo.userData.st]=F.lump(4,7,.75,geo.userData.st))}const q=new T.Mesh(geo,typeof m==="string"?mat(m):m);q.position.set(x||0,y||0,z||0);if(o){if(o.r)q.rotation.set(...o.r);if(o.s)Array.isArray(o.s)?q.scale.set(...o.s):q.scale.setScalar(o.s)}q.castShadow=!(o&&o.flat);par.add(q);return q}
   const grp=(par,x,y,z)=>{const g=new T.Group();g.position.set(x||0,y||0,z||0);par.add(g);return g};
 
   /* The ink line around everybody, like in the drawings: one dark shell for each limb, a little bigger than the limb and seen from behind. */
@@ -300,7 +304,7 @@ function make(){
     o=o||{};const k="tuft"+(o.wide||1);let g=geos[k];if(!g){const v=[],ix=[],nn=[];for(let i=0;i<5;i++){const a=i*1.256,x=Math.cos(a),z=Math.sin(a),w=.035*(o.wide||1);v.push(x*.03-z*w,0,z*.03+x*w, x*.03+z*w,0,z*.03-x*w, x*.13,.3+(i%2)*.1,z*.13);nn.push(0,1,0,0,1,0,0,1,0);ix.push(i*3,i*3+1,i*3+2)}g=geos[k]=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(v,3));g.setAttribute("normal",new T.Float32BufferAttribute(nn,3));g.setIndex(ix)}
     const q=new T.InstancedMesh(g,mat(c,{side:T.DoubleSide}),n),M=new T.Object3D(),C=new T.Color();for(let i=0;i<n;i++){const a=rand()*6.3,d=r0+Math.sqrt(rand())*(r1-r0),z=(.6+rand()*.9)*(o.s||1);M.position.set(Math.cos(a)*d,0,Math.sin(a)*d);M.rotation.y=rand()*6;M.scale.set(z,z*(.7+rand()*.7),z);M.updateMatrix();q.setMatrixAt(i,M.matrix);q.setColorAt(i,C.setScalar(.75+rand()*.5))}q.receiveShadow=true;world.add(q)}
   const palm=(x,z,s)=>{const g=grp(world,x,0,z);for(let i=0;i<5;i++)put(g,cyl(.1,.13,.55,6),"#9a7040",i*i*.03,.27+i*.5,0,{r:[0,0,-i*.06]});for(let i=0;i<7;i++){const a=i/7*6.28;put(g,cone(.16,1.5,4),"#3a8f3e",.5+Math.cos(a)*.6,2.55,Math.sin(a)*.6,{r:[Math.sin(a)*1.9,0,-Math.cos(a)*1.9],s:[1,1,.4]})}g.scale.setScalar(s)};
-  const light=(hc,hg,hi,sc,si,px,py,pz)=>{hemi.color.set(hc);hemi.groundColor.set(hg);hemi.intensity=hi;sun.color.set(sc);sun.intensity=si;sun.position.set(px,py,pz)};
+  const light=(hc,hg,hi,sc,si,px,py,pz)=>{hemi.color.set(hc);hemi.groundColor.set(hg);hemi.intensity=hi;sun.color.set(sc);sun.intensity=si;sun.position.set(px,py,pz);if(F){hemi.intensity*=.96;sun.intensity*=1.35;L.film({cool:new T.Color(hg).lerp(new T.Color("#4a6cc8"),.5),warm:sc,k:.5})}};
   const SETS={
     forest(){sky("#0f2547","#3d6b57",14,34);light("#cfe6ff","#23402a",1.5,"#ffe9b8",2.4,-6,11,7);floor("#3c6b35");tufts(700,"#4d8a3f",1.5,13);tufts(60,"#e8c85a",3,11,{s:.6});patches(26,"#345e2e",9);patches(10,"#7a6240",4);around(30,8,15,(x,z,s)=>tree(x,z,s),front);around(9,5.5,8,(x,z,s)=>rock(x,z,s*.7),front);torch(-4.6,-2.6);torch(4.6,-2.6);lamp("#ffb13b",0,3,-3,24)},
     cave(){sky("#07060c","#1e1a2b",10,26);light("#9aa4ff","#1a1420",1.05,"#b9c4ff",1.5,4,12,6);floor("#4a4456");tufts(140,"#6a6190",3,11,{wide:1.6});patches(26,"#3f3a4b",9);around(26,7,11,(x,z,s)=>put(world,cone(.8*s,3.4*s,6),"#3a3446",x,1.6*s,z),front);around(12,5,9,(x,z,s)=>put(world,cone(.35*s,1.6*s,5),"#5c5470",x,7-.6*s,z-3,{r:[Math.PI,0,0]}));around(9,5,8,(x,z,s)=>{put(world,cone(.16*s,.9*s,4),glow("#6fe0ff"),x,.4,z,{r:[.2,0,.3],flat:1})},front);torch(-4.4,-3);torch(4.4,-3);lamp("#6fe0ff",-5,2.4,-3,30);lamp("#ffb13b",4,2.6,-2,26)},
@@ -383,7 +387,7 @@ function make(){
     actors.forEach(A=>{v3.set(A.root.position.x,A.root.position.y+(A.down?.6:A.h),A.root.position.z).project(cam);A.lb.style.transform=`translate(-50%,-100%) translate(${((v3.x+1)/2*w).toFixed(1)}px,${((1-v3.y)/2*h).toFixed(1)}px)`;A.lb.style.zIndex=String(1000-Math.round(v3.z*900))});
   }
   function drawFloats(dt){for(let i=floats.length-1;i>=0;i--){const f=floats[i];f.t+=dt;if(f.t>1250){f.d.remove();floats.splice(i,1);continue}v3.set(f.x,f.y+f.t/1250*1.1,f.z).project(cam);f.d.style.transform=`translate(-50%,-50%) translate(${(v3.x+1)/2*w}px,${(1-v3.y)/2*h}px)`;f.d.style.opacity=f.t>850?String(1-(f.t-850)/400):"1"}}
-  function draw(dt){size();step(dt);if(L)L.render(scene,cam);else renderer.render(scene,cam);place();drawFloats(dt)}
+  function draw(dt){size();step(dt);if(F){F.fine.value=L.level()<3?1:0;L.film({t:clock/1000})}if(L)L.render(scene,cam);else renderer.render(scene,cam);place();drawFloats(dt)}
   let manual=false;
   function loop(now){
     requestAnimationFrame(loop);if(manual)return;const raw=now-last;last=now;if(!box.isConnected||document.hidden)return;

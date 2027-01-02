@@ -152,9 +152,9 @@ lawn:[
   {t:"Answer the Wake-up Call",s:"The Big Yawn puts the whole garden to sleep. Everybody gets the same question, and half of you have to get it right.",seq:{rows:[["pick",["Mars","A sandwich","Tuesday"]]],go:["Mars"]},ok:"EVERYBODY'S UP!",no:"Which one is a planet?"}
 ],
 court:[
-  {t:"Two sides and a jury",s:"Somebody did something silly. If you're on a side, pick an exhibit on your phone, show it, and argue it out loud.",seq:{rows:[["pick",["The spoon","A blurry photo","One sock"]],["big",["Show it to the court"]]],go:[["The spoon","A blurry photo","One sock"],"Show it to the court"]},ok:"Now sell it!",no:"Pick an exhibit first, then show it."},
-  {t:"Sounds made up? Object",s:"Some exhibits are shaky. If the other side's story sounds made up, hit it. Be sure: a wrong one costs the judge's patience.",seq:{rows:[["card",["“The goat saw it.”"]],["bad",["OBJECTION!"]]],go:["OBJECTION!"]},ok:"Thrown out!",no:"Hit the red button."},
-  {t:"On the jury? Do you buy it?",s:"Tap if you believe it or not. Every case also has a silly house rule. This one: nobody says “um”.",seq:{rows:[["card",["“Um, it wasn't me.”"]],["big",["I buy it","I don't buy it"]],["key",["They broke the house rule"]]],go:["They broke the house rule"]},ok:"Caught. The jury votes at the end.",no:"They said “um”! Look at the last button."}
+  {t:"Pick your evidence",s:"One side says they did it, the other side says they didn't. On your turn, pick a card and show it. TRUE is worth 1 point. MADE UP is worth 2, if nobody catches you.",seq:{rows:[["pick",["TRUE: gravy on the sleeve","MADE UP: the goat saw it"]],["big",["Show it to the court"]]],go:[["TRUE: gravy on the sleeve","MADE UP: the goat saw it"],"Show it to the court"]},ok:"Now argue it out loud!",no:"Pick a card first, then show it."},
+  {t:"Made up? Object!",s:"When the other side talks, ask yourself: true, or made up? Catch a made up one and it's thrown out. Be wrong, and it costs the room a chance.",seq:{rows:[["card",["“The goat saw it.”"]],["bad",["OBJECTION!"]]],go:["OBJECTION!"]},ok:"It was made up. Thrown out!",no:"Hit the red button."},
+  {t:"On the jury? Just vote",s:"If nobody objects, the jury votes. Do you believe it? The side with more points wins.",seq:{rows:[["card",["“There's gravy on the sleeve.”"]],["big",["I believe it","No way"]]],go:[["I believe it","No way"]]},ok:"That's all there is to it.",no:"Tap one of the two."}
 ],
 heist:[
   {t:"Say what you see",s:"Your phone shows one part of the map: guards, walls, keys or traps. Nobody else sees yours, so talk.",hold:{face:["Only you see","A GUARD ON THE LEFT","Say it out loud"]},ok:"Now they know."},
@@ -180,6 +180,10 @@ front:[
   {t:"You're somebody else tonight",s:"Your phone gives you a made-up page. Pick who you want to be. Nobody else sees it.",seq:{rows:[["pick",["Fresh Laces","Island Time"]]],go:[["Fresh Laces","Island Time"]]},ok:"That's you now. Tell nobody."},
   {t:"Don't sound like you",s:"Say you're always cold, and everybody knows it. Which answer hides you best?",seq:{rows:[["pick",["It's freezing in here","Peas and rice, please"]]],go:["Peas and rice, please"]},ok:"They'll never know.",no:"Everybody would know that's you! Try the other one."},
   {t:"Then guess who's who",s:"After three questions, you put a name on every page. Every right guess is a point, and so is every person you fool.",seq:{rows:[["big",["I'm ready"]]],go:["I'm ready"]},ok:"Let's go."}
+],
+says:[
+  {t:"Guess what most people said",s:"We asked 100 neighbors. Which answer do you think most of them gave for “something with wheels”?",seq:{rows:[["pick",["A car","A suitcase","An office chair"]]],go:["A car"]},ok:"41 of them said it.",no:"Think of the first thing anybody would say."},
+  {t:"Three misses and it's gone",s:"Your team has missed twice. One more, and the other team can steal the points. Pick the safe one.",seq:{rows:[["pick",["A bike","A pirate ship","A piano"]]],go:["A bike"]},ok:"22 said that. Still your board.",no:"Not one neighbor said that. Try the obvious one."}
 ],
 rent:[
   {t:"Roll, then buy the street",s:"Your phone is your wallet. The board is on the TV. Land on an open street and you can buy it.",seq:{rows:[["big",["🎲 Roll"]],["big",["Buy it for $140"]]],go:["🎲 Roll","Buy it for $140"]},ok:"That's yours. Anybody who lands there pays you.",no:"Roll first, then buy."},

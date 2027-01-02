@@ -41,6 +41,7 @@ const FILES={
   taboo:{main:46.08,peak:46.08,intro:3,sting:4,win:.01},
   capcity:{main:46.08,peak:46.08,intro:3,sting:4,win:.01},
   uno:{main:39.33,peak:19.66,intro:3,sting:4,win:.01},
+  goods:{main:39.33,peak:19.66,intro:3,sting:4,win:.01},
   wave:{main:60.66,peak:20.22,intro:3,sting:4,win:.01},
   runback:{main:64,peak:21.33,intro:3,sting:4,win:.01},
   buckets:{main:58.52,peak:19.5,intro:3,sting:4,win:.01},
@@ -77,7 +78,7 @@ const BEAT={
   runback:{main:60/90,peak:60/90},
   floor:{main:60/90,peak:60/90},
   buckets:{main:60/98.43,peak:60/98.43},
-  uno:{main:60/97.65,peak:60/97.65},
+  uno:{main:60/97.65,peak:60/97.65},goods:{main:60/97.65,peak:60/97.65},
   sort:{main:0.55479,peak:0.54856},
   court:{main:0.77762,peak:0.77731},
   heist:{main:0.65228,peak:0.65225},
@@ -145,6 +146,8 @@ const SUITES={
     k:"x.........x.....",s:"........x.......",h:"....x.......x...",x:["vinyl","................"]},
   spades:{bpm:141.2,root:48,scale:MINOR,prog:[0,0,5,6],motif:[[0,4,2],[2,3,2],[4,2,3],[8,0,2],[11,2,1],[12,4,4]],lead:"vibes",chord:"keys",bass:"808",swing:0,air:"grill",spark:"laugh",
     k:"x.....x...x.....",s:"........x.......",h:"x.x.x.xxx.x.xxxx",x:["bongo","..x.......x....."]},
+  goods:{bpm:97.65,root:50,scale:MINOR,prog:[0,5,6,4],motif:[[0,0,1],[3,2,1],[4,4,2],[8,4,1],[10,2,1],[12,0,3]],lead:"chip",chord:"stab",bass:"chipb",swing:0,air:"grid",spark:"blip",
+    k:"x...x...x...x...",s:"....x.......x...",h:"..x...x...x...x.",x:["tick8","x.xxx.x.x.xxx.x."]},
   uno:{bpm:97.65,root:50,scale:MINOR,prog:[0,5,6,4],motif:[[0,0,1],[2,2,1],[4,4,1],[6,7,1],[8,4,2],[12,2,2]],lead:"chip",chord:"stab",bass:"chipb",swing:0,air:"grid",spark:"blip",
     k:"x...x...x...x...",s:"....x.......x...",h:"..x...x...x...x.",x:["tick8","x.xxx.x.x.xxx.x."]},
   floor:{bpm:90,root:50,scale:MINOR,prog:[0,5,2,6],motif:[[0,0,3],[3,2,3],[6,4,2],[8,6,4],[12,4,4]],lead:"brass",chord:"strings",bass:"synth",swing:0,air:"city",spark:"siren",
@@ -355,7 +358,7 @@ function lap(b,end){const sr=b.sampleRate,L=Math.round(end*sr),n=Math.min(Math.r
 /* files that were replaced get a new number here */
 const V={aintme:3,pot:3,sort:3,court:3,heist:3,chairs:3,ride:3};
 /* A game without a song of its own borrows one: Square Up has the song of the loud story bosses, and Same Page has the Chair's, the one that grows with every round */
-const SAME={aintme:"heist",pot:"heist",brawl:"loud",arcade:"loud",page:"showdown",front:"copycat",think:"rules",says:"taboo",capcity:"taboo"};
+const SAME={goods:"uno",aintme:"heist",pot:"heist",brawl:"loud",arcade:"loud",page:"showdown",front:"copycat",think:"rules",says:"taboo",capcity:"taboo"};
 function load(id,name){const k=id+"-"+name;if(!bufs[k]){const e=bufs[k]={b:null};e.p=fetch("music/games/"+(SAME[id]||id)+"-"+name+".mp3?v="+(V[id]||2)).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>C.decodeAudioData(b)).then(b=>{if(BED.includes(name))lap(b,FILES[id][name]);return e.b=b}).catch(()=>null)}return bufs[k].p}
 /* fetch a game's other recordings one by one while people are joining, and let go of the last game's */
 async function stock(id){Object.keys(bufs).forEach(k=>{if(!["story",id,ask&&real(ask[0]),held&&held[0]].includes(k.split("-")[0]))delete bufs[k]});for(const n of Object.keys(FILES[id]||{})){if(!cur||cur.id!==id)return;await load(id,n)}}

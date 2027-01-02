@@ -6,6 +6,7 @@ window.GN_GOAL={
   dnd:"Work as one team, roll the big die, and beat the boss.",
   glitch:"Compare stories and find the person whose case file is a little off.",
   escape:"Put everybody's clues together and open 5 locks before time runs out.",
+  aintme:"Do the jobs together, and find the one who's messing them up on purpose.",
   mafia:"Find the Opps and vote them out before they get everybody.",
   think:"One puzzle a floor, and every floor is harder. Keep your lamp lit to the top.",
   rules:"Test words at the gate and be first to figure out its secret rule.",
@@ -16,6 +17,7 @@ window.GN_GOAL={
   racer:"Be first over the finish line. Your phone is the wheel.",
   lawn:"Grow plants and throw slippers to keep the sleepwalkers off the porch.",
   court:"Argue a silly case out loud and win over the jury.",
+  capcity:"Pick an answer and make everybody believe it, even when it's wrong.",
   front:"Hide behind a made-up page, then guess who is behind everybody else's.",
   rent:"Buy streets and charge rent. The richest player wins.",
   heist:"Talk each other past the guards and get out with the snack.",
@@ -32,7 +34,8 @@ window.GN_GOAL={
   wave:"One person gives a clue. Everybody guesses where it lands on the scale.",
   floor:"Win quick trivia battles and take over the whole board.",
   ladder:"Change one letter at a time until you reach the last word.",
-  buckets:"Shoot hoops with your phone. Most points wins."
+  buckets:"Shoot hoops with your phone. Most points wins.",
+  pot:"Leave the money alone, or sneak some. Then work out who did."
 };
 window.GN_PICK=(function(){
 "use strict";

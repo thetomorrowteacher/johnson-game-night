@@ -16,7 +16,7 @@ body:not(.tv) header.top:has(#roomBtn:not([hidden])) #saveBtn{display:none}
 #dock svg{width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#dock .dock-room svg path{fill:currentColor;stroke:none}
 #dock.asking .dock-home,#dock .warn{background:#ff7a59;color:#1d0b05}
 #dock button:focus-visible,.room-sheet button:focus-visible,.late-bar button:focus-visible{outline:3px solid #fff;outline-offset:3px}
-@media (max-width:760px){#dock:not(.asking) .dock-home span{display:none}#dock .dock-home{padding:6px 11px}}#dock .dock-fix{padding:6px 11px}
+@media (max-width:760px),(max-height:500px){#dock:not(.asking) .dock-home span{display:none}#dock .dock-home{padding:6px 11px}}#dock .dock-fix{padding:6px 11px}
 
 .room-sheet{position:fixed;inset:0;margin:auto;width:min(1080px,calc(100vw - 32px));max-height:calc(100dvh - 24px);overflow:auto;padding:clamp(18px,3vh,36px);border:0;border-radius:26px;background:#17102f;color:#fff8e6;font-family:var(--body);box-shadow:0 0 0 2px rgba(255,248,230,.25),0 30px 80px rgba(0,0,0,.6)}
 .room-sheet::backdrop{background:rgba(5,3,20,.78)}

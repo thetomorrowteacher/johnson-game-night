@@ -12,24 +12,24 @@ window.GN_CAST=(function(){
 const AV=window.GN_AV,DIR="worlds/story/cast/";
 const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-/* [picture, which way it looks: 1 right, -1 left, 0 at us]. "@mood" is a body from avatars/<id>/. A third number shrinks
-   the ones that crouch or fly, so everybody stays the same size. */
+/* [picture, which way it looks: 1 right, -1 left, 0 at us]. "@mood" is a body from avatars/<id>/. How tall each one
+   is drawn comes from avatars.js (size and tall), so everybody keeps their own height in every pose. */
 const POSES={
   ennis:{listen:[["ennis-turnarounds-03",1],["ennis-turnarounds-12",0],["ennis-actions-04",0]],talk:[["ennis-actions-02",-1],["@talk",0]],peek:[["ennis-turnarounds-10",0],["ennis-turnarounds-12",0]],think:[["ennis-actions-04",0],["@think",0]],
-    shock:[["ennis-actions-08",-1],["@shock",0]],point:[["@point",0]],win:[["@surge",0],["@leap",1,0.9],["@win",0],["@power",0]],lose:[["@lose",0]],back:[["ennis-turnarounds-05",0]],side:[["ennis-turnarounds-03",1]],sleuth:[["ennis-costumes-03",0]],sit:[["ennis-pilot-04",0]],
-    power:[["@surge",0],["@land",0,0.72]],guard:[["@guard",1,0.86]],run:[["@run",0]],
+    shock:[["ennis-actions-08",-1],["@shock",0]],point:[["@point",0]],win:[["@surge",0],["@leap",1],["@win",0],["@power",0]],lose:[["@lose",0]],back:[["ennis-turnarounds-05",0]],side:[["ennis-turnarounds-03",1]],sleuth:[["ennis-costumes-03",0]],sit:[["ennis-pilot-04",0]],
+    power:[["@surge",0],["@land",0]],guard:[["@guard",1]],run:[["@run",0]],
     bust:[["ennis-extra-medium-close-04",0],["ennis-extra-medium-close-05",1],["ennis-expressions-05",0],["ennis-expressions-06",0],["ennis-off-camera-dialogue-01",0]],gulp:[["ennis-extra-medium-close-06",0],["ennis-off-camera-dialogue-03",0]]},
   coral:{listen:[["coral-turnarounds-03",1],["coral-turnarounds-04",1],["coral-actions-07",0]],talk:[["coral-actions-02",1],["@talk",0]],peek:[["coral-turnarounds-09",0],["coral-actions-07",0]],think:[["@think",0],["coral-actions-07",0]],
-    shock:[["coral-actions-08",1],["@shock",0]],point:[["@point",0]],win:[["@surge",0],["@leap",1,0.7],["coral-game-reactions-02",0],["coral-actions-05",0]],lose:[["@lose",0]],back:[["coral-turnarounds-05",0]],side:[["coral-turnarounds-03",1]],sleuth:[["coral-costumes-03",0]],sit:[["coral-seated-04",0]],
-    power:[["@surge",0],["@land",0,0.76]],guard:[["@guard",1,1]],run:[["@run",1]],
+    shock:[["coral-actions-08",1],["@shock",0]],point:[["@point",0]],win:[["@surge",0],["@leap",1],["coral-game-reactions-02",0],["coral-actions-05",0]],lose:[["@lose",0]],back:[["coral-turnarounds-05",0]],side:[["coral-turnarounds-03",1]],sleuth:[["coral-costumes-03",0]],sit:[["coral-seated-04",0]],
+    power:[["@surge",0],["@land",0]],guard:[["@guard",1]],run:[["@run",1]],
     bust:[["coral-dialogue-extended-04",0],["coral-dialogue-extended-05",1],["coral-expressions-04",0],["coral-dialogue-02",1],["coral-expressions-06",0]],gulp:[["coral-dialogue-extended-06",0],["coral-expressions-03",0]]},
   eden:{listen:[["eden-turnarounds-07",-1],["@idle",0],["eden-turnarounds-01",0]],talk:[["@talk",0]],peek:[["@think",0],["eden-turnarounds-01",0]],think:[["@think",0],["eden-turnarounds-07",-1]],
-    shock:[["@shock",0]],point:[["@point",0]],win:[["@surge",0],["@leap",0,1.1],["eden-actions-06",0],["eden-game-night-02",0]],lose:[["@lose",0]],back:[["eden-turnarounds-05",0]],side:[["eden-turnarounds-07",-1]],sleuth:[["eden-costumes-03",0]],sit:[["eden-pilot-01",-1]],
-    power:[["@surge",0],["@land",0,0.72]],guard:[["@guard",-1,0.72]],run:[["@run",0]],
+    shock:[["@shock",0]],point:[["@point",0]],win:[["@surge",0],["@leap",0],["eden-actions-06",0],["eden-game-night-02",0]],lose:[["@lose",0]],back:[["eden-turnarounds-05",0]],side:[["eden-turnarounds-07",-1]],sleuth:[["eden-costumes-03",0]],sit:[["eden-pilot-01",-1]],
+    power:[["@surge",0],["@land",0]],guard:[["@guard",-1]],run:[["@run",0]],
     bust:[["eden-narrative-portraits-04",0],["eden-narrative-portraits-05",1],["eden-expressions-05",0],["eden-expressions-04",0],["eden-dialogue-off-camera-04",0]],gulp:[["eden-narrative-portraits-06",0],["eden-expressions-03",0]]},
   essence:{listen:[["essence-turnarounds-07",-1],["essence-actions-07",0],["essence-turnarounds-01",0]],talk:[["essence-actions-02",1],["@talk",0]],peek:[["essence-actions-07",0],["@think",0]],think:[["@think",0],["essence-turnarounds-07",-1]],
-    shock:[["essence-actions-08",1],["@shock",0]],point:[["@point",0]],win:[["@surge",0],["@leap",-1,0.76],["essence-game-night-02",0],["essence-actions-05",0]],lose:[["@lose",0]],back:[["essence-turnarounds-05",0]],side:[["essence-turnarounds-07",-1]],sleuth:[["essence-costumes-03",0]],sit:[["essence-pilot-04",0]],
-    power:[["@surge",0],["@land",0,0.72]],guard:[["@guard",0,1]],run:[["@run",0]],
+    shock:[["essence-actions-08",1],["@shock",0]],point:[["@point",0]],win:[["@surge",0],["@leap",-1],["essence-game-night-02",0],["essence-actions-05",0]],lose:[["@lose",0]],back:[["essence-turnarounds-05",0]],side:[["essence-turnarounds-07",-1]],sleuth:[["essence-costumes-03",0]],sit:[["essence-pilot-04",0]],
+    power:[["@surge",0],["@land",0]],guard:[["@guard",0]],run:[["@run",0]],
     bust:[["essence-narrative-portraits-04",0],["essence-narrative-portraits-05",-1],["essence-cinematic-03",1],["essence-glasses-modes-03",1],["essence-dialogue-off-camera-02",1]],gulp:[["essence-narrative-portraits-06",0],["essence-dialogue-off-camera-04",0]]}
 };
 /* Guests are drawn from the chest up in nine moods; they get legs here so they can stand with everyone else. */
@@ -46,7 +46,7 @@ function paint(p,r,pose,dir,salt){
     const L=fam[pose]||fam.listen,want=L.length>1&&dir?L.filter(x=>x[1]).concat(L)[hash(r.pid+salt)%L.length]:L[hash(r.pid+salt)%L.length];
     const src=want[0][0]==="@"?AV.src(id,want[0].slice(1),true):DIR+want[0]+".webp";
     let i=p.body.querySelector("img");if(!i){p.body.textContent="";i=mk("img");i.alt="";i.draggable=false;p.body.append(i)}
-    if(i.getAttribute("src")!==src)i.src=src;p.body.style.setProperty("--k",want[2]||1);
+    const m=want[0][0]==="@"&&want[0].slice(1),k=()=>p.body.style.setProperty("--k",(m?AV.size(id,m,i.naturalHeight):/bust|gulp/.test(pose)?1:AV.tall(id)).toFixed(4));i.onload=k;if(i.getAttribute("src")!==src)i.src=src;else if(i.complete)k();
     p.body.style.setProperty("--flip",dir&&want[1]&&want[1]!==dir?-1:1);p.root.classList.remove("guest");
   }else{
     const k=pose+"|"+id;if(p.k===k)return;p.k=k;p.root.classList.add("guest");
@@ -152,7 +152,7 @@ function update(H,seg){
     if((fresh||Math.abs(far)>8)&&!reduce&&mode==="line"&&!out&&AV.isFamily(AV.norm(r.av,r.name))){
       const from=fresh?(x<50?x-64:x+64):was,run=!fresh&&Math.abs(far)>34,len=fresh?1500:Math.max(420,Math.abs(far)*(run?13:24)),av=AV.norm(r.av,r.name);
       clearTimeout(p.walk);if(p.strip)p.strip.remove();
-      const w=p.strip=mk("i",run?"av-run":"av-walk");w.style.backgroundImage=`url("${AV.src(av,(run?"run-r run-l":"walk walk-l").split(" ")[x>from?0:1],true)}")`;
+      const w=p.strip=mk("i",run?"av-run":"av-walk");w.style.backgroundImage=`url("${AV.src(av,(run?"run-r run-l":"walk walk-l").split(" ")[x>from?0:1],true)}")`;w.style.height=100*(run?AV.cell(av,"run"):AV.tall(av))+"%";
       p.root.classList.remove("enter","walking");p.root.append(w);p.walk=setTimeout(()=>{p.walk=0;w.remove();p.root.classList.remove("walking");st.removeProperty("--t")},len);
       st.setProperty("--wf",1);  /* Dot drew the walk and the run in both directions */
       if(fresh){st.setProperty("--t","0ms");st.setProperty("--x",from+"%");st.setProperty("--s",sc.toFixed(3));st.setProperty("--y",y.toFixed(1)+"vh")}

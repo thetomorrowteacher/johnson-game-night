@@ -1,6 +1,6 @@
 /* Run It Back (id "runback"): the whole crew runs the same side-scrolling stage on the TV, and every phone is a controller.
-   games/run-stages.js and games/run-more.js hold the thirty-two stages, games/run-sim.js the rules, games/run-cpu.js the computer players, games/run-worlds.js the looks
-   and games/run3d.js draws it all. link.js carries button presses straight from phone to TV.
+   games/run-stages.js and games/run-more.js hold the thirty-two stages, games/run-parts.js what they are built from, games/run-sim.js the rules, games/run-cpu.js the computer players, games/run-worlds.js the looks
+   and games/run3d.js draws it all, with games/run-parts3d.js for the traps, doors and chases. link.js carries button presses straight from phone to TV.
    A press says the whole state of the pad: how far left or right, is Jump down, and how many times Jump and the power have been pressed,
    so a lost message never loses a jump. */
 (function(){
@@ -24,7 +24,9 @@ const clock=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
 /* ---------- on the TV ---------- */
 let S=null,view=null,noView=false,raf=0,last=0,acc=0,simKey="",hudAt=0,postAt=0,goAt=0,heard={},wire=null,ui=null,fxAt={};
 function cfgRows(box,c,set,segRow){
-  box.append(segRow("How tough",[["chill","Chill"],["regular","Regular"]],c.tough,set("tough"),c.tough==="regular"?"Getting hit costs records. If everybody's down at once, it's back to the last gate, and you only get three chances for the whole run.":"Slower bots, you bounce right back, and every gate fills your three chances up again."))}
+  box.append(segRow("How tough",[["regular","Regular"],["chill","Chill"]],c.tough,set("tough"),c.tough==="regular"?"Getting hit costs records. If everybody's down at once, it's back to the last gate, and you get three chances. Every third gate and every golden tape gives one back.":"For little ones: slower bots, slower traps, you bounce right back, and every gate fills your three chances up again."))}
+/* golden tapes: three are hidden in every stage, and the ones you found stay found */
+const tapeWord=n=>n+(n===1?" golden tape":" golden tapes"),tapesOf=id=>((SV()&&SV().get(ID,{}).tapes)||{})[id]||[],tapeCount=id=>tapesOf(id).filter(Boolean).length;
 const stageNo=id=>ST.LIST.findIndex(s=>s.id===id),stageOf=x=>ST.get(x&&x.stage);
 async function deal(ids){
   const order=K.shuffle(ids),r=await K.api({action:"dealCards",code:K.H.code,hostToken:K.H.hostToken,game:ID,cards:Object.fromEntries(K.H.roster.map(p=>[p.pid,{ok:1}]))});
@@ -104,7 +106,7 @@ function push(){
   x.time=S.t;x.wipes=S.wipes;if(x.lives!==S.lives){x.lives=S.lives;news=1}if(news)tell();
 }
 /* ---------- what it sounds like. Recordings from sfx/run.mp3 (see sfx.js), and the small built-in sounds until those have loaded ---------- */
-const LOUD={jump:"hop",double:"hop",stomp:"stomp",break:"crunch",rec:"record",spring:"boing",hurt:"ouch",fall:"ouch",tough:"popb",save:"popb",pop:"popb",slam:"slam",power:"zap",boost:"solve",star:"accept",bounce:"dribble",bosshit:"crunch",spit:"thud",gate:"join",drum:"boing",crumble:"crunch",ready:"accept",nine:"popb",unform:"swoosh",tink:"popb",wave:"thud",beam:"zap",blink:"popb",aim:"tick",tag:"join",hot:"accept"};
+const LOUD={jump:"hop",double:"hop",stomp:"stomp",break:"crunch",rec:"record",spring:"boing",hurt:"ouch",fall:"ouch",tough:"popb",save:"popb",pop:"popb",slam:"slam",power:"zap",boost:"solve",star:"accept",bounce:"dribble",bosshit:"crunch",spit:"thud",gate:"join",drum:"boing",crumble:"crunch",ready:"accept",nine:"popb",unform:"swoosh",tink:"popb",wave:"thud",beam:"zap",blink:"popb",aim:"tick",tag:"join",hot:"accept",lamp:"accept",open:"solve",shut:"slam",tape:"solve",crack:"popb",chase:"slam",crash:"crunch",rise:"buzzer",shoot:"thud"};
 /* each world: [the sound of the place, how loud, what it's like underfoot, what comes out of its vents, what its springs sound like] */
 const FEEL={yard:["engine-hum-loop",.1,"metal","steam"],bluff:["run-roof",.34,"wood","steam"],cay:["run-beach",.4,"sand","steam","drum"],europa:["run-ice",.36,"ice","steam"],kesh:["wind-loop",.13,"sand","steam"],polly:["run-jungle",.36,"sand","geyser"],io:["run-kitchen",.3,"metal","fire"],cloud:["wind-loop",.17,"sand","steam"],console:["run-computer",.3,"metal","steam"],vault:["cockpit-loop",.42,"metal","steam"],
   train:["run-train",.36,"wood","steam"],deep:["run-deep",.42,"sand","geyser","geyser"],sugar:["run-candy",.3,"sand","geyser"],juke:["run-swamp",.38,"wood","steam"],tock:["run-clock",.32,"metal","steam"],lagos:["engine-hum-loop",.12,"metal","steam"]};
@@ -122,6 +124,8 @@ const HEAR={
   ready:()=>rec("chime",.35,1.5),nine:()=>rec("shield",.45,1.5),
   gear:pid=>rec(S.players[pid]&&S.players[pid].tool==="shield"?"shield":"chime",.4,1.2),
   slam:pid=>pid?0:rec("thud",.75,wob(.08)),aim:()=>rec("warn",.35),hot:()=>rec("chime",.4,.8),
+  /* doors, lamps, rooms, and what chases you */
+  lamp:()=>rec("chime",.4,1.5),open:()=>rec("chime",.5,1),shut:()=>rec("thud",.8,.8),warp:()=>rec("glitch-warble",.25,wob()),crack:()=>rec("shield",.4,1.2),tape:()=>rec("chime",.6,1.3),shake:()=>rec("warn",.2,1.3),shatter:()=>rec("crumble",.35,wob()),rev:()=>rec("warn",.3,.8),shoot:()=>rec("thud",.3,1.5),chase:()=>rec("collapse",.5,1.1),crash:()=>rec("collapse",.7,.9),rise:()=>rec("warn",.5,.7),press:()=>rec("thud",.45,.9),
   bosshit:()=>{voice(.4,1.3,{len:.5});return 0}
 };
 function sound(k,x,y,pid,now){
@@ -139,8 +143,8 @@ function events(now){
   const list=S.ev.splice(0);
   for(const [k,x,y,pid] of list){
     sound(k,x,y,pid,now);
-    if(view){if(k==="rec")view.burst(x,y,["#ffd23a","#fff"],5,3);else if(k==="break"||k==="stomp")view.burst(x,y,["#e8803a","#c9d0e8","#ffd23a"],9,5);else if(k==="crumble")view.burst(x,y,["#c98a5a","#ffd0a0"],8,3);else if(k==="hurt"||k==="save"||k==="pop")view.burst(x,y+.8,["#9fe6ff","#fff"],8,4);else if(k==="slam")view.burst(x,y+.1,["#ffffff","#ffe9b0"],14,6);else if(k==="bosshit")view.burst(x,y,["#fff","#ffd23a","#ff8a4a"],16,7);else if(k==="land")view.burst(x,y,["#aab6e0"],3,1.500);else if(k==="boost")view.burst(x,y,["#ffd23a","#fff6b0"],18,6)}
-    if(S.players[pid]){const f=k==="hurt"||k==="fall"?"h":k==="tough"||k==="nine"?"k":k==="rec"?"r":k==="stomp"||k==="break"?"s":k==="bosshit"?"b":k==="ready"?"y":k==="special"?"x":"";if(f)feelIt(pid,f)}
+    if(view){if(k==="rec")view.burst(x,y,["#ffd23a","#fff"],5,3);else if(k==="break"||k==="stomp")view.burst(x,y,["#e8803a","#c9d0e8","#ffd23a"],9,5);else if(k==="crumble")view.burst(x,y,["#c98a5a","#ffd0a0"],8,3);else if(k==="hurt"||k==="save"||k==="pop")view.burst(x,y+.8,["#9fe6ff","#fff"],8,4);else if(k==="slam")view.burst(x,y+.1,["#ffffff","#ffe9b0"],14,6);else if(k==="bosshit")view.burst(x,y,["#fff","#ffd23a","#ff8a4a"],16,7);else if(k==="land")view.burst(x,y,["#aab6e0"],3,1.500);else if(k==="tape")view.burst(x,y,["#ffd23a","#fff6b0","#ffffff"],22,6);else if(k==="lamp")view.burst(x,y+1,["#7dff8a","#ffffff"],8,3);else if(k==="crack")view.burst(x,y,["#c9d0e8","#ffffff"],10,5);else if(k==="warp")view.burst(x,y,["#c08bff","#ffffff"],8,4);else if(k==="shatter"||k==="crash")view.burst(x,y+.4,["#c9d0e8","#ffd0a0"],k==="crash"?26:8,k==="crash"?8:4);else if(k==="boost")view.burst(x,y,["#ffd23a","#fff6b0"],18,6)}
+    if(S.players[pid]){const f=k==="hurt"||k==="fall"?"h":k==="tough"||k==="nine"?"k":k==="rec"||k==="tape"?"r":k==="stomp"||k==="break"?"s":k==="bosshit"?"b":k==="ready"?"y":k==="special"?"x":"";if(f)feelIt(pid,f)}
     else if(k==="boss"||k==="bossdown")S.order.forEach(p=>feelIt(p,k==="boss"?"B":"w"));
     if(k==="special")closeUp(pid,now);
     else if(k==="form")catCard(pid);
@@ -148,6 +152,11 @@ function events(now){
     else if(k==="nine"){if(view)view.burst(x,y,["#fff0a8","#fff"],10,5)}
     else if(k==="unform"){if(view)view.burst(x,y+.8,["#ffffff","#c9d0e8"],8,3)}
     else if(k==="gate"){big("Gate "+S.gate,1100);K.cue("reward","accept")}
+    else if(k==="shut"){big("Break every bot!",1200);K.cue("danger","buzzer")}
+    else if(k==="open"){if(view)view.burst(x,y,["#7dff8a","#fff"],14,5)}
+    else if(k==="chase")big("Run!",1300);
+    else if(k==="rise")big("Climb!",1300);
+    else if(k==="tape"){const n=S.tapes.filter(q=>q.by).length;big(n>2?"All three golden tapes!":"Golden tape!",1300)}
     else if(k==="tag")big("Tag! "+K.nameOf(pid)+"'s in",1000);
     else if(k==="tough"){if(view)view.burst(x,y,["#ffd23a","#fff"],10,5)}
     else if(k==="gear"){if(view)view.burst(x,y,["#7df0ff","#c08bff","#fff"],14,6);const c=ui&&ui.chips&&ui.chips[pid];if(c&&c.g){c.g.classList.remove("go");void c.g.offsetWidth;c.g.classList.add("go")}}
@@ -160,7 +169,7 @@ function events(now){
   }
 }
 function finish(clear){
-  const x=X();if(!x||K.H.phase!=="run")return;if(S)push();x.clear=!!clear;x.gate=S?S.gate:0;const rp={},best=(k,n)=>{const m=Math.max(...x.order.map(p=>x[k][p]));if(m>0)x.order.filter(p=>x[k][p]===m).forEach(p=>{rp[p]=(rp[p]||0)+n})};
+  const x=X();if(!x||K.H.phase!=="run")return;if(S)push();x.clear=!!clear;if(S&&S.tapes.some(q=>q.by)){const a=S.tapes.map(q=>q.by?1:0);x.tapes=a.reduce((n,v)=>n+v,0);if(SV())SV().patch(ID,d=>{const t=d.tapes=d.tapes||{},o=t[x.stage]||[];t[x.stage]=a.map((v,i)=>v||o[i]?1:0)})}x.gate=S?S.gate:0;const rp={},best=(k,n)=>{const m=Math.max(...x.order.map(p=>x[k][p]));if(m>0)x.order.filter(p=>x[k][p]===m).forEach(p=>{rp[p]=(rp[p]||0)+n})};
   if(clear){x.order.forEach(p=>{rp[p]=3});if(!x.magnet){if(SV())SV().patch(ID,d=>{d.magnet=true});x.won=1}if(SV()){const b=SV().beat(ID,x.stage),was=b&&b.best;if(SV().best(ID,x.stage,sum(x,"rec"))&&was)x.top=1}}
   best("rec",2);best("saves",1);best("bops",1);
   cancelAnimationFrame(raf);raf=0;hush();K.addScores(rp);K.H.reveal={rp};K.setPhase("result");if(clear)K.FX.confetti(180);
@@ -176,17 +185,17 @@ function tipNow(f){
   const b=S.boss;if(b)return BOSSTIP[b.mode]||"";
   const h=f&&S.L.hints.filter(q=>f.x>=q[0]&&f.x<q[0]+14).pop(),s=h?h[1]:"gate"+S.gate;
   if(tip.s!==s){tip={s,t:S.t}}
-  return S.t-tip.t<6.5?h?h[1]:S.stage.tips[S.gate]:"";
+  return S.t-tip.t<6.5?h?h[1]:S.gate===0?S.stage.tips[0]:S.gate===S.L.gates.length-1?S.stage.tips[1]:"":"";
 }
 function hud(){
   const x=X();if(!ui||!ui.bar||!ui.bar.isConnected||!S)return;const f=S.front(),end=S.A.a,b=S.boss;
-  ui.zone.textContent=b?S.stage.boss.name:S.stage.zones[S.gate];ui.tip.textContent=tipNow(f);
+  ui.zone.textContent=b?S.stage.boss.name:ST.zone(S.stage,S.gate);ui.tip.textContent=tipNow(f);
   /* the bar at the top of the page already shows the hearts, unless the game fills the screen */
   const top=document.getElementById("tourHud");ui.lives.hidden=!!(top&&top.offsetParent);
   if(ui.lv!==S.lives){ui.lv=S.lives;ui.lives.textContent="♥".repeat(Math.max(0,S.lives))+"♡".repeat(Math.max(0,S.max-Math.max(0,S.lives)));ui.lives.setAttribute("aria-label",S.lives+" chances left")}
   ui.bar.hidden=!!b;ui.boss.hidden=!b;
   if(b)ui.hp.style.width=Math.max(0,b.hp/b.max*100)+"%";else{if(f)ui.fill.style.width=Math.min(100,Math.max(0,f.x/end*100))+"%"}
-  const tot=S.order.reduce((a,p)=>a+S.players[p].rec,0);ui.tot.textContent=tot+(tot===1?" record":" records")+" · "+clock(S.t);
+  const tot=S.order.reduce((a,p)=>a+S.players[p].rec,0);ui.tot.textContent=tot+(tot===1?" record":" records")+" · "+(S.tapes.some(q=>q.by)?tapeWord(S.tapes.filter(q=>q.by).length)+" · ":"")+clock(S.t);
   S.order.forEach(p=>{const c=ui.chips[p],m=S.players[p];if(!c)return;c.n.textContent=m.rec;if(c.g)c.g.classList.toggle("used",!m.g);const full=m.mt>=1;c.m.style.width=Math.round(m.mt*100)+"%";c.d.classList.toggle("full",full);if(c.st!==m.st){c.st=m.st;c.d.className="rb-chip "+m.st+(full?" full":"");c.s.textContent=m.st==="bub"?"In a bubble":m.st==="bench"?"Up next":""}});
 }
 function renderHost(main,side){
@@ -197,7 +206,7 @@ function renderHost(main,side){
       el("div",{class:"rb-gear"},...x.order.map(p=>{const q=POWERS[x.power[p]],d=el("div",{class:x.ready[p]?"on":""},K.pic(p,x.ready[p]?"power":"idle"),el("b",{text:K.nameOf(p)}),el("span",{text:x.ready[p]?q.name:"Choosing…"}),GEAR()?GEAR().chip(p,"act"):null);d.style.setProperty("--p",q.c);return d})),
       el("button",{class:"btn-big",text:n<x.order.length?"Start anyway":"Let's run",onclick:begin}));
     if(window.GN_RUN3D&&!view&&!noView)GN_RUN3D.load().then(v=>{view=v;noView=!v;if(K.H&&K.H.game===ID)K.renderHost()});
-    side.append(el("div",{class:"panel"},el("h3",{text:"How it goes"}),el("ul",{class:"turn-log"},...["Everybody runs together. Fall behind and you ride in a bubble.","Touch a teammate's bubble to pop them out.","Everybody has a special move. Records, bots and rescues fill it up.",x.max+" chances. You lose one when everybody's in a bubble at once.",x.order.length>SIM.CAP?"Eight run at a time. The rest tag in when somebody gets bubbled, and at every gate.":"Sahab runs with you. That cat is a springboard and a hoverboard.",x.magnet?"You won Magnet Pull last time: records fly to you.":"Beat "+stageOf(x).boss.name+" to win Magnet Pull for the next run."].map(t=>el("li",{text:t})))));return;
+    side.append(el("div",{class:"panel"},el("h3",{text:"How it goes"}),el("ul",{class:"turn-log"},...["Everybody runs together. Fall behind and you ride in a bubble.","Touch a teammate's bubble to pop them out.","Everybody has a special move. Records, bots and rescues fill it up.",x.max+" chances. You lose one when everybody's in a bubble at once. Golden tapes give one back.",x.order.length>SIM.CAP?"Eight run at a time. The rest tag in when somebody gets bubbled, and at every gate.":"Sahab runs with you. That cat is a springboard and a hoverboard.",tapeCount(x.stage)>=3?"You found all three golden tapes here.":"Three golden tapes are hidden in here. You have "+tapeCount(x.stage)+".",x.magnet?"You won Magnet Pull last time: records fly to you.":"Beat "+stageOf(x).boss.name+" to win Magnet Pull for the next run."].map(t=>el("li",{text:t})))));return;
   }
   if(ph==="run"){
     if(noView){main.append(el("p",{class:"big-msg",text:"This screen can't draw 3D"}),el("p",{class:"sub",text:"Run It Back needs a newer browser on the TV. Try it in Chrome on a laptop."}),el("button",{class:"btn-big",text:"Go back",onclick:()=>finish(false)}));return}
@@ -211,6 +220,7 @@ function renderHost(main,side){
   if(ph==="result"){
     const r=rank(x);
     main.append(el("p",{class:"verdict win",text:x.clear?stageOf(x).boss.name+" is done!":x.lives<=0?"Out of chances":"Good run, crew"}),el("p",{class:"sub",text:x.clear?"You cleared "+stageOf(x).name+" in "+clock(x.time)+" with "+sum(x,"rec")+" records. "+after(x):"You got "+sum(x,"rec")+" records and made it to gate "+(x.gate||0)+" of "+stageOf(x).name+"."}));
+    if(x.tapes)main.append(el("p",{class:"sub",text:"You found "+tapeWord(x.tapes)+". "+(tapeCount(x.stage)>=3?"That's all three in "+stageOf(x).name+"!":"There are three in every stage.")}));
     if(x.won)main.append(el("p",{class:"rb-prize"},el("b",{text:"New power: Magnet Pull."}),document.createTextNode(" From now on, records near you fly right to you.")));
     main.append(el("div",{class:"bk-faces"},...r.slice(0,6).map(p=>K.pic(p,"win","xl full"))));
     const sb=K.scoreboard();sb.append(el("p",{class:"sub",style:"font-size:.82rem",text:"Finish the run: +3 for everybody. Most records: +2. Most rescues: +1. Most bots: +1."}));main.append(sb);K.resultFooter(main);
@@ -291,8 +301,8 @@ window.GN_PLUGINS=window.GN_PLUGINS||{};
 window.GN_PLUGINS[ID]={
   config:{name:"Run It Back",min:1,ladder:true,local:false,seg:null,timer:0,timerLabel:"",
     sub:{host:"Open a room. Everybody's on the TV, and your phone is the controller."},
-    rules:["Everybody runs the same world on the TV. Slide your left thumb to run, and tap Jump. Hold it to go higher.","Pick one power: Drop a Step, I Got You, Heavy Drop or Bounce Pass.","Your gear button works once in every part of the stage. Change what you carry in Your gear, on your phone.","Get hit or fall and you float in a bubble. A teammate can touch it to pop you out.","Everybody has a special move of their own. Records, bots, rescues and hits on the boss fill it up.","Catch the star Sahab brings and that cat turns into something else for a while: big, magnetic, three cats at once, or a cat with nine lives to share.","Sahab runs with you. Stand on that cat to bounce, and ride when the cat turns into a hoverboard.","Eight run at once. Bigger crews tag in at the gates.","You get three chances. Everybody in a bubble at once costs one.","Sixteen worlds, and every one has a Side B. The stages get harder as you go. Every world has its own boss, and "+ST.VILLAIN+" is the big one."]},
-  defaults:{tough:"chill",stage:""},upgrades:UPS,
+    rules:["Everybody runs the same world on the TV. Slide your left thumb to run, and tap Jump. Hold it to go higher.","Pick one power: Drop a Step, I Got You, Heavy Drop or Bounce Pass.","Your gear button works once in every part of the stage. Change what you carry in Your gear, on your phone.","Every stage has locked doors, ambush rooms, climbs and chases. Light the lamps to open a door, and break every bot to get out of a room.","Look for two roads: the high one is harder and pays better. Three golden tapes are hidden in every stage.","Get hit or fall and you float in a bubble. A teammate can touch it to pop you out.","Everybody has a special move of their own. Records, bots, rescues and hits on the boss fill it up.","Catch the star Sahab brings and that cat turns into something else for a while: big, magnetic, three cats at once, or a cat with nine lives to share.","Sahab runs with you. Stand on that cat to bounce, and ride when the cat turns into a hoverboard.","Eight run at once. Bigger crews tag in at the gates.","You get three chances. Everybody in a bubble at once costs one. Every third gate and every golden tape gives one back.","Sixteen worlds, and every one has a Side B. The stages get harder as you go. Every world has its own boss, and "+ST.VILLAIN+" is the big one."]},
+  defaults:{tough:"regular",stage:""},upgrades:UPS,
   /* for tournaments: thirty-two stages to pick from, our own chances, and what counts as a win */
   levels:ST.LIST.map(q=>({id:q.id,name:q.name,say:q.say,place:q.place,set:{stage:q.id}})),tour:{set:{},own:true},won(){const x=X();return !!(x&&x.clear)},
   /* a computer player picks its power like anybody else. During the run the loop above drives it */

@@ -111,7 +111,8 @@ runback:[
   {t:"Tap Jump. Hold to go higher",s:"Right thumb jumps. A quick tap is a hop, a long press is a big jump.",press:"Jump",ok:"Way up there."},
   {t:"You also have one power",s:"You pick it before the run. The button fills back up after you use it.",seq:{rows:[["pick",[["Drop a Step","A step under your feet"],["I Got You","A bubble around everybody close"],["Heavy Drop","Slam the floor"],["Bounce Pass","A ball that breaks bots"]]]],go:[["Drop a Step","I Got You","Heavy Drop","Bounce Pass"]]},ok:"Locked in."},
   {t:"Your special move",s:"This one is all yours. It fills up while you play, faster when you help. When it says Ready, tap it and watch the TV.",seq:{rows:[["power",[["Special move","Ready!"]]]],go:["Special move"]},ok:"That's you!"},
-  {t:"In a bubble? Shout",s:"If you get hit, you float in a bubble until somebody touches it. If everybody is in a bubble at once, that costs a chance.",seq:{rows:[["bad",["Pop your teammate"]]],go:["Pop your teammate"]},ok:"They're back."}
+  {t:"In a bubble? Shout",s:"If you get hit, you float in a bubble until somebody touches it. If everybody is in a bubble at once, that costs a chance.",seq:{rows:[["bad",["Pop your teammate"]]],go:["Pop your teammate"]},ok:"They're back."},
+  {t:"Doors, rooms and chases",s:"A shut door opens when every lamp is lit, so split up and touch them. If the doors lock behind you, break every bot. If a giant record rolls up, run!",seq:{rows:[["pick",["Lamp 1","Lamp 2"]]],go:["Lamp 1","Lamp 2"]},ok:"The door is open.",no:"Touch lamp 1, then lamp 2."}
 ],
 brawl:[
   {t:"Slide your thumb to move",s:"Watch your fighter on the TV, not your phone. Your left thumb moves you. Slide down to guard.",slide:{ends:["◀","▶"],to:92,look:"run"},ok:"There you go."},

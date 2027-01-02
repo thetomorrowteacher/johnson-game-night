@@ -168,6 +168,11 @@ rent:[
   {t:"One secret bid",s:"When somebody passes on a street, everybody bids once. Nobody sees your number until the end.",slide:{ends:["$0","$200"],to:60,look:"bar"},ok:"Bid's in. Keep a straight face."},
   {t:"Make a deal",s:"Trade streets or cash with anybody, any time. They get it on their phone.",seq:{rows:[["pick",["You want ▲ Peach Court"]],["pick",["You add $150"]],["big",["Send the offer"]]],go:["You want ▲ Peach Court","You add $150","Send the offer"]},ok:"Now watch their face.",no:"Pick what you want, add cash, then send it."}
 ],
+think:[
+  {t:"Answer in secret",s:"Everybody gets the same puzzle. Tap your answer, then lock it in. What comes next: 2, 4, 6, ?",seq:{rows:[["pick",["7","8","10"]]],go:["8"]},ok:"Right. Your lamp stays lit, and that's a point.",no:"It goes up by two each time."},
+  {t:"Keep your lamp lit",s:"A miss puts your lamp out, but you keep playing. How do you light it again?",seq:{rows:[["pick",["Two right in a row","Ask nicely","You can't"]]],go:["Two right in a row"]},ok:"Two right in a row, and it's lit. That works once.",no:"Nope. You do it by getting puzzles right."},
+  {t:"At the top you choose",s:"Three sure points, or a try at the pot? Miss the last one and you get nothing from the pot. Try it: go for the pot.",seq:{rows:[["pick",["Take 3","Go for the pot"]]],go:["Go for the pot"]},ok:"Brave. Now go climb.",no:"Good choice too. For practice, tap the pot."}
+],
 chairs:[
   {t:"Read your clue out loud",s:"Nine people need their own chairs back. Your phone has a clue nobody else can see.",seq:{rows:[["card",["Pearl sits by the window."]],["big",["I read it out"]]],go:["I read it out"]},ok:"Now listen for the others.",no:"Read it to the room, then tap the button."},
   {t:"Tap a guest, then a chair",s:"It's one table for everybody, so anybody can move anybody. Pearl sits by the window.",seq:{rows:[["pick",["Pearl"]],["tile",[["🪑","window"],["🪑 ","kitchen"]]]],go:["Pearl","🪑"]},ok:"Pearl's home.",no:"Tap Pearl first, then the chair by the window."},

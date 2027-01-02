@@ -158,7 +158,7 @@ function renderHost(main,sd){
     main.append(el("div",{class:"tk-head"},el("p",{class:"eyebrow",text:"The last stairs"}),timer(x)),
       el("p",{class:"big-msg",text:Q.list(x.up.slice(0,4).map(nm).concat(x.up.length>4?[(x.up.length-4)+" more"]:[]))+(x.up.length>1?" have a choice":" has a choice")}),
       el("div",{class:"tk-two"},el("div",null,el("b",{text:"Take "+SURE}),el("span",{text:SURE+" sure points, and you're done."})),el("div",{class:"hot"},el("b",{text:"Go for the pot"}),el("span",{text:x.pot+" points, shared by everybody who gets the top one right. Miss it and you get nothing."}))),
-      x.dark?el("p",{class:"so-note",text:"Every lamp is out, so whoever got the furthest goes up."}):x.up.length<ids().length?el("p",{class:"so-note",text:"Everybody else can still play the top one for a point."}):null,people(x));
+      x.dark?el("p",{class:"so-note",text:"Every lamp is out, so whoever got the furthest goes up."}):x.up.length<ids().length?el("p",{class:"so-note",text:"Everybody else can still play the top one for a point."}):"",people(x));
     side(sd,x);return;
   }
   if(ph==="result"){

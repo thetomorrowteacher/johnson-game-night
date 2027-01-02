@@ -6,7 +6,7 @@
    To add one: save the file, put its name in ALL, and list it in FX if something should move. Loaded before worlds.js. */
 window.GN_PLATES=(function(){
 "use strict";
-const ALL=new Set(("aintme aintme-boiler aintme-tray aintme-drop buckets buckets-moon buckets-mars buckets-jupiter chess copycat court dnd dnd-pyramid dnd-bluehole escape escape-kitchen escape-studio escape-nassau floor glitch ladder mafia racer ride rules runback spades taboo uno wave brawl rent pot lawn page front think capcity goods "+
+const ALL=new Set(("says aintme aintme-boiler aintme-tray aintme-drop buckets buckets-moon buckets-mars buckets-jupiter chess copycat court dnd dnd-pyramid dnd-bluehole escape escape-kitchen escape-studio escape-nassau floor glitch ladder mafia racer ride rules runback spades taboo uno wave brawl rent pot lawn page front think capcity goods "+
 "chairs chairs-train chairs-picnic chairs-blackout chairs-wedding chairs-birthday chairs-act chairs-masks chairs-faces chairs-other "+
 "rush rush-shack rush-hill rush-market rush-alley rush-rain rush-bridge rush-moon rush-scrap rush-sunrise "+
 "heist heist-desk heist-fridge heist-garden heist-dollhouse heist-aquarium heist-piano heist-cake heist-toolbox heist-vault "+

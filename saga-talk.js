@@ -143,6 +143,7 @@ const PLACE={
  copycat:["Planet Polly","The snacks are free.","The parrots talk back."],
  glitch:["Neo Memphis, 2147","There's a case nobody's solved.","It never stops raining."],
  agenda:["The Core Hub","The mail came. It's got our names on it.","Everybody's got a secret."],
+ think:["A tower with a question on every floor","The lamp at the top has been dark for five hundred years.","One floor at a time. Nobody has to know everything."],
  rules:["The gate at Kesh","It's the shortest way through.","It only says yes and no."],
  taboo:["Say Less City","The whole city runs on whispers.","The alarms can hear you."],
  wave:["Morpheus' dream","It's quiet in there. And pink.","Nobody's come out the same."],

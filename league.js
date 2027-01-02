@@ -127,6 +127,9 @@ const LESSONS={
   mafia:["Pirates and sailors kept a night watch in shifts, so somebody was always awake while the rest slept.",
     "Being loud is not proof, and being quiet is not either. Look for what somebody did, not how they acted.",
     "Junkanoo is a real Bahamian street parade, held before sunrise on Boxing Day and New Year's Day."],
+  think:["In 1732 Muhammad al-Kishnawi, a scholar from Katsina, in what is now Nigeria, wrote about number squares where every row adds up to the same total. He told his readers to never give up on a hard one.",
+    "Ahmad Baba of Timbuktu wrote more than 40 books. A library there has his name today, and it keeps over 18,000 old handwritten books and papers.",
+    "The Ishango bone was found in Central Africa and may be about 20,000 years old. Somebody cut 168 small lines in it, in three rows, and people still argue about what they were counting."],
   rules:["Scientists work like this: guess the rule, test it, and pay the most attention when the test says no.",
     "A test that could prove you wrong teaches you more than ten that agree with you.",
     "Computers sort your email the same way this gate does, by checking every message against a rule."]

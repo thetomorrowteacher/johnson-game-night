@@ -8,7 +8,7 @@ window.GN_UP=(function(){
 "use strict";
 let A=null;
 const LIST=[
-  {id:"heart",icon:"♥",name:"Extra Heart",say:"The crew starts every game with one more chance",max:2},
+  {id:"heart",icon:"♥",name:"Extra Heart",say:"The crew starts every game with one more chance. In Run the Block you pick the hearts yourselves",max:2},
   {id:"clock",icon:"⏳",name:"Slow the Clock",say:"Everybody gets a little more time",max:3},
   {id:"loud",icon:"📣",name:"Loud Voice",say:"Your vote counts twice when we pick the way",max:1},
   {id:"finish",icon:"★",name:"Big Finish",say:"One more point for you at every stop of a trip",max:3},

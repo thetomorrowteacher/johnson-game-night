@@ -35,7 +35,7 @@ const CATS={
  math:{name:"Quick Math",kind:"math"},
  letter:{name:"Missing Letter",kind:"letter",words:"BANANA|PIZZA|SCHOOL|MONKEY|PENCIL|ROCKET|TURTLE|WINDOW|GARDEN|PLANET|DOCTOR|BASKET|COOKIE|DRAGON|TIGER|ZEBRA|PIRATE|CASTLE|SPIDER|JUNGLE|BUTTER|SUMMER|WINTER|ORANGE|PURPLE|YELLOW|SILVER|FAMILY|FRIEND|BREAKFAST|HOLIDAY|BIRTHDAY|MEMPHIS|BAHAMAS|THAILAND|SNACK|CHURCH|COUSIN|GRANDMA|TEACHER"}
 };
-if(window.GN_TRIVIA){Object.assign(CATS,GN_TRIVIA.CATS);GN_TRIVIA.ALL=CATS} /* games/lawn-seat.js asks from the same list */
+if(window.GN_TRIVIA){Object.assign(CATS,GN_TRIVIA.CATS);if(GN_TRIVIA.grow)GN_TRIVIA.grow(CATS);GN_TRIVIA.ALL=CATS} /* games/lawn-seat.js asks from the same list */
 const CAT_IDS=Object.keys(CATS);
 /* the categories of the level being played, or all of them */
 const catsNow=()=>{const l=K.H.level,c=l&&l.cats?l.cats.filter(k=>CATS[k]):[];return c.length?c:CAT_IDS};
@@ -43,25 +43,24 @@ let K=null;
 const X=()=>K.H&&K.H.ext;
 const shuf=a=>K.shuffle(a);
 
+/* the next question of a category, one that hasn't been asked for the longest time (floor-trivia2.js) */
+const fresh=(cat,list)=>window.GN_TRIVIA&&GN_TRIVIA.pick?GN_TRIVIA.pick(cat,list):K.rnd(list.length);
 /* Build one clue: {p: prompt, emoji: bool, opts: [4], ans: index} */
-function makeClue(catId,used){
+function makeClue(catId){
   const C=CATS[catId];
   const pick4=(answer,pool)=>{const d=shuf(pool.filter(x=>x!==answer)).slice(0,3);const opts=shuf([answer,...d]);return {opts,ans:opts.indexOf(answer)}};
   if(C.kind==="emoji"||C.kind==="emojiText"){
     const items=C.kind==="emoji"?C.items:C.pairs.split("|").map(s=>{const i=s.indexOf(":");return [s.slice(0,i),s.slice(i+1)]});
-    let pool=items.map((_,i)=>i).filter(i=>!used.has(catId+":"+i));if(!pool.length){[...used].forEach(k=>{if(k.startsWith(catId+":"))used.delete(k)});pool=items.map((_,i)=>i)}
-    const i=pool[K.rnd(pool.length)];used.add(catId+":"+i);
+    const i=fresh(catId,items.map(x=>x[0]));
     const [e,name]=items[i];return Object.assign({p:e,emoji:true},pick4(name,items.map(x=>x[1])));
   }
   if(C.kind==="text"){
     const pairs=C.pairs.split("|").map(s=>s.split(":"));
-    let pool=pairs.map((_,i)=>i).filter(i=>!used.has(catId+":"+i));if(!pool.length){[...used].forEach(k=>{if(k.startsWith(catId+":"))used.delete(k)});pool=pairs.map((_,i)=>i)}
-    const i=pool[K.rnd(pool.length)];used.add(catId+":"+i);
+    const i=fresh(catId,pairs.map(x=>x[0]));
     const [q,a]=pairs[i];return Object.assign({p:C.ask(q),emoji:false},pick4(a,[...new Set(pairs.map(x=>x[1]))]));
   }
   if(C.kind==="quiz"){
-    let pool=C.qs.map((_,i)=>i).filter(i=>!used.has(catId+":"+i));if(!pool.length){[...used].forEach(k=>{if(k.startsWith(catId+":"))used.delete(k)});pool=C.qs.map((_,i)=>i)}
-    const i=pool[K.rnd(pool.length)];used.add(catId+":"+i);
+    const i=fresh(catId,C.qs.map(x=>x[0]));
     const [q,a,wrong]=C.qs[i];const opts=shuf([a,...wrong]);return {p:q,emoji:false,opts,ans:opts.indexOf(a)};
   }
   if(C.kind==="math"){
@@ -72,15 +71,19 @@ function makeClue(catId,used){
     const opts=shuf([...near].map(String));return {p:a+" "+op+" "+b,emoji:false,opts,ans:opts.indexOf(String(r))};
   }
   if(C.kind==="letter"){
-    const words=C.words.split("|");const w=words[K.rnd(words.length)];const i=K.rnd(w.length);const L=w[i];
+    const words=C.words.split("|");const w=words[fresh(catId,words)];const i=K.rnd(w.length);const L=w[i];
     const others=shuf("ABCDEFGHIJKLMNOPRSTUWY".split("").filter(c=>c!==L)).slice(0,3);const opts=shuf([L,...others]);
     return {p:w.slice(0,i)+"_"+w.slice(i+1),emoji:false,opts,ans:opts.indexOf(L)};
   }
 }
 
+/* Hearts: 1 to 5, picked before the game, the same for everybody however many play. The Extra Heart upgrade adds none here.
+   Somebody who had switched chances off before there was a choice gets 1, which plays the same. */
+const heartsOf=c=>{const n=Number(c&&c.hearts);return n>=1&&n<=5?Math.floor(n):c&&c.chances==="off"?1:3};
 function cfgRows(box,c,set,segRow){
+  const hearts=heartsOf(c);
+  box.append(segRow("Hearts for each player",[1,2,3,4,5].map(n=>[n,n+" \u2665"]),hearts,set("hearts"),hearts===1?"Lose one duel and you're off the block.":"Lose a duel and you lose a heart but keep your squares. Lose your last one and you're off the block."));
   box.append(segRow("Clock for each player",[[20,"20 sec"],[30,"30 sec"],[45,"45 sec"],[60,"1 min"]],c.clock,set("clock"),"Like a chess clock: it only runs on your turn. Pass costs 3 seconds."));
-  GN_LIVES.row(box,c,set,segRow,"Lose a duel and you lose a chance but keep your squares. Lose your last one and you're off the block.");
   box.append(segRow("Game length",[[0,"Last one standing"],[6,"6 duels"],[10,"10 duels"]],c.duels,set("duels"),"With a duel limit, whoever owns the most squares wins."));
   box.append(segRow("Wrong answer",[[1500,"1½ sec freeze"],[3000,"3 sec freeze"],[0,"No freeze"]],c.freeze,set("freeze")));
 }
@@ -106,8 +109,8 @@ async function deal(ids){
   K.H.round=r.round;
   K.H.ext={grid:layout(order.length),cells:order.slice(),from:order.map(()=>null),cat, /* from: who each square was taken from, null while its first owner still has it */
     wins:{},duels:0,maxDuels:c.duels||0,clockMs:(c.clock||30)*1000,freeze:c.freeze==null?1500:c.freeze,
-    ch:GN_LIVES.on(c)?GN_LIVES.make(order.map(p=>({id:p,name:K.nameOf(p)})),order.length>14?1:order.length>8?2:GN_TOUR.full()):null,
-    used:new Set(),challenger:null,lastChallengers:[],duel:null,last:null,spin:0};
+    ch:GN_LIVES.make(order.map(p=>({id:p,name:K.nameOf(p)})),heartsOf(c)),
+    challenger:null,lastChallengers:[],duel:null,last:null,spin:0};
   pickChallenger();
 }
 function pickChallenger(){
@@ -122,7 +125,7 @@ function startDuel(def){
   x.duel={a:ch,b:def,cat,clk:{[ch]:x.clockMs,[def]:x.clockMs},active:ch,clue:null,wrong:[],lockUntil:0,passUntil:0,startAt:Date.now()+3500,at:Date.now(),over:null,n:0};
   K.setPhase("duel");K.FX.play("whoosh");
 }
-function nextClue(){const d=X().duel;d.clue=Object.assign(makeClue(d.cat,X().used),{id:++d.n});d.wrong=[];d.passUntil=0;d.lockUntil=0}
+function nextClue(){const d=X().duel;d.clue=Object.assign(makeClue(d.cat),{id:++d.n});d.wrong=[];d.passUntil=0;d.lockUntil=0}
 function onAct(p){
   const x=X();if(!x)return;const ph=K.H.phase;
   if(p.type==="pick"&&ph==="floor"&&p.pid===x.challenger)return startDuel(String(p.target));
@@ -322,7 +325,7 @@ window.GN_PLUGINS=window.GN_PLUGINS||{};
 window.GN_PLUGINS[ID]={
   config:{name:"Run the Block",min:3,local:false,seg:null,timer:0,timerLabel:"",
     sub:{host:"Open a room. Everyone gets a square and a category on the TV."},
-    rules:["Everyone owns a square on the TV, and every square has a category.","The randomizer picks a challenger, who battles a neighbor in the NEIGHBOR's category.","Duels use chess clocks: answer right on your phone and your clock stops while theirs runs. Pass and lose 3 seconds.","Run out of time and you're off the block. The winner takes all your squares, then can keep going or go back to the randomizer.","Last one standing runs the block. Each duel win: +1. Running the block: +5."]},
+    rules:["Everyone owns a square on the TV, and every square has a category.","The randomizer picks a challenger, who battles a neighbor in the NEIGHBOR's category.","Duels use chess clocks: answer right on your phone and your clock stops while theirs runs. Pass and lose 3 seconds.","Run out of time and you lose a heart. Lose your last one and the winner takes all your squares. The winner can keep going or go back to the randomizer.","Last one standing runs the block. Each duel win: +1. Running the block: +5."]},
   defaults:{clock:30,duels:0,freeze:1500},
   get levels(){return window.GN_TRIVIA?GN_TRIVIA.LEVELS:[]},
   startPhase:"floor",cardPhases:["floor","duel","duelEnd","result"],

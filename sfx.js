@@ -51,7 +51,9 @@
     rush:{intro:[["crowd-ovation",.4,.3]],transition:[["transition-fast",0,.3]],danger:[["crowd-ohhh",0,.35]],win:[["crowd-victory",.3,.5],["win-firework",.6,.4]]},
     chairs:{transition:[["transition-magic",0,.25]],danger:[["powerdown",0,.3]],lose:[["powerdown",0,.4]]},
     ladder:{transition:[["transition-stutter",0,.35]],lose:[["powerdown",0,.4]],intro:[["tech-text-glitch",.2,.35]]},
+    capcity:{intro:[["drum-roll",.2,.3,2.2,3],["crowd-ovation",2.2,.3]],transition:[["transition-fast",0,.3]],danger:[["crowd-ohhh",0,.4]],reward:[["tada",0,.28]],win:[["party-cheer",.4,.5],["win-firework",.6,.4]]},
     taboo:{win:[["crowd-laugh-clap",.3,.9],["win-firework",.6,.4]],transition:[["transition-tech",0,.6]],intro:[["ship-comms",.2,.25],["laugh",1.6,.22]]},
+    think:{transition:[["transition-air",0,.3]],intro:[["gong",.3,.35]],danger:[["gong",0,.4]],reward:[["tada",0,.28]],win:[["tada",.3,.4],["win-firework",.7,.35]]},
     rules:{transition:[["transition-air",0,.35]],intro:[["gong",.3,.4]],caught:[["drum-roll",0,.45,3.4,4.07]]},
     floor:{win:HORN,transition:[["transition-fast",0,.35]],danger:[["ship-alarm",0,.18,1.9]]}
   };
@@ -102,7 +104,7 @@
     taboo:{accept:DING,buzzer:BUZZ,tick:BEEP},floor:{accept:DING,buzzer:BUZZ,tick:BEEP},rules:{accept:DING,buzzer:BUZZ},
     ladder:{tick:BEEP,reject:["hud-reject",{vol:.35}]},uno:{tick:BEEP,buzzer:["crowd-ohhh",{vol:.35}]},wave:{accept:["yippee",{vol:.35}]},
     agenda:{tick:TICK},escape:{tick:TICK,buzzer:["alarm-ring",{vol:.35}],accept:["hud-target-lock",{vol:.4}]},
-    racer:{boing:["boing",{vol:.35,len:1.2}]},court:{tick:TICK,buzzer:BUZZ},rent:{tick:TICK,buzzer:BUZZ},pot:{tick:TICK,buzzer:BUZZ},lawn:{tick:TICK,buzzer:BUZZ},heist:{tick:BEEP,accept:["hud-target-lock",{vol:.35}]},rush:{tick:BEEP},chairs:{tick:TICK,accept:DING,buzzer:BUZZ},sort:{tick:BEEP,accept:["hud-target-lock",{vol:.4}],boing:["boing",{vol:.25,len:1}]},buckets:{boing:["boing",{vol:.3,len:1}]},runback:{boing:["boing",{vol:.25,len:.8}]}};
+    racer:{boing:["boing",{vol:.35,len:1.2}]},court:{tick:TICK,buzzer:BUZZ},capcity:{tick:TICK,accept:DING,buzzer:BUZZ},think:{tick:TICK,accept:DING,buzzer:BUZZ},rent:{tick:TICK,buzzer:BUZZ},pot:{tick:TICK,buzzer:BUZZ},lawn:{tick:TICK,buzzer:BUZZ},heist:{tick:BEEP,accept:["hud-target-lock",{vol:.35}]},rush:{tick:BEEP},chairs:{tick:TICK,accept:DING,buzzer:BUZZ},sort:{tick:BEEP,accept:["hud-target-lock",{vol:.4}],boing:["boing",{vol:.25,len:1}]},buckets:{boing:["boing",{vol:.3,len:1}]},runback:{boing:["boing",{vol:.25,len:.8}]}};
   /* What gets a joke instead, now and then: [sound bites, seconds between two]. */
   const JOKE={floor:{reject:[FAH]},taboo:{buzzer:[["fahhh","bruh","fahhh-original"],20]},escape:{reject:[["bruh","fahhh","metal-pipe"],25]},ladder:{lose:[["what-the-sigma","huh"]]}};
   const play=FX.play,setGame=FX.setGame;FX.setGame=id=>{game=id;setGame(id);if(ONLY[3].includes(id))pull(3)};

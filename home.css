@@ -46,6 +46,17 @@ body:has(.saga-rec.on,.saga-ask-rec) header.top .logo{visibility:hidden}
 /* last night's recording waits beside the picker, not on top of it */
 body:has(.trip) .saga-save{top:2.4vh;bottom:auto}
 
+/* the room's microphone (room-mic.js): the button in the recording sign, and the box that picks one */
+.saga-rec button{min-height:32px;margin-right:-6px;padding:0 12px;border-radius:99px;background:#3a2f66;color:#fff8e6;box-shadow:none;font-weight:800;font-size:.9rem}.saga-rec button.on{background:#c8102e;color:#fff}
+.room-b{max-width:min(22rem,80vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.room-b[hidden]{display:none}
+.room-box{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;margin:auto;padding:24px;border:0;border-radius:20px;background:#120b2c;color:#fff8e6;box-shadow:inset 0 0 0 4px #ffc62e;text-align:left}
+.room-box::backdrop{background:rgba(5,3,15,.75)}
+.room-box[open]{display:flex;flex-direction:column;gap:14px}.room-box h2{margin:0;font-size:1.6rem;color:#fff}.room-box p{margin:0;font-weight:600;line-height:1.4}
+.room-box label{display:flex;flex-direction:column;gap:6px;font-weight:800}.room-box select{width:100%;min-height:48px;padding:0 12px;border:0;border-radius:12px;background:#fff8e6;color:#15130e;font:inherit;font-weight:700}
+.room-bar{flex:none;height:16px;border-radius:99px;overflow:hidden;background:#2b2150}.room-bar i{display:block;height:100%;background:#6be38a;transform:scaleX(0);transform-origin:0 50%}.room-box :is(label,.room-bar)[hidden]{display:none}
+.room-row{display:flex;flex-wrap:wrap;gap:12px}.room-row button{flex:1 1 180px;min-height:52px}.room-yes{border:0;border-radius:99px;background:#ffc62e;color:#15130e;font:inherit;font-weight:800;box-shadow:none}.room-yes:disabled{opacity:.5}
+.room-box :is(button,select):focus-visible{outline:3px solid #fff;outline-offset:3px}
+
 /* the phone's microphone */
 .mic-card{position:fixed;z-index:98;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:18px;border-radius:20px;display:flex;flex-direction:column;gap:10px;background:#120b2c;color:#fff8e6;box-shadow:inset 0 0 0 4px #ffc62e,0 14px 50px rgba(0,0,0,.6)}
 .mic-card b{font-size:1.25rem;line-height:1.2}.mic-card p{margin:0;font-weight:600;line-height:1.4}

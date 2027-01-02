@@ -61,7 +61,7 @@ window.GN_ARC.show=function(){
   }
   function person(p,x,y,size){
     const f=info[p.pid],l=look(p),c=cut(sheet(f,l[0]),l[1],l[2],{c:f.color})||cut(sheet(f,f.fam?"stop-r":"stand-r"),0,f.fam?3:2,{c:f.color}),sq=!f.fam&&p.duck?.66:1;
-    if(p.st==="down"&&!reduce())g.globalAlpha=clamp(p.down*1.4,0,1);put(c,x,y,size,{sy:sq,a:p.st==="down"?clamp(p.down*1.4,.05,1):1});g.globalAlpha=1;
+    if(p.st==="down"&&!reduce())g.globalAlpha=clamp(p.down*1.4,0,1);put(c,x,y,size*(f.fam&&window.GN_AV&&GN_AV.cell?GN_AV.cell(f.av,l[0]):1),{sy:sq,a:p.st==="down"?clamp(p.down*1.4,.05,1):1});g.globalAlpha=1;
     if(p.inv>.2&&p.st==="on"&&p.inv<9){g.save();g.globalAlpha=Math.min(.75,p.inv);g.strokeStyle="#bff3ff";g.lineWidth=5;oval(x,y-size*.4,size*.34,size*.5);g.stroke();g.fillStyle="rgba(150,230,255,.14)";g.fill();g.restore()}
     return size*.86*sq;
   }

@@ -122,7 +122,7 @@ const LINES={ // Morpheus, by place
   flaugin:"Red alert in the lounge. One of you is lying to me.",agenda:"Crew meeting. Everybody says it's about dinner. It isn't.",chess:"I can build a battlefield. You bring the nerve.",spades:"The grill's already lit on the Moon.",uno:"I found an old arcade cabinet. It bites.",copycat:"Planet Polly. Watch who repeats you.",taboo:"Say less down there. They fine you by the word.",wave:"This one's my own dream. Wipe your feet.",floor:"Forty floors up, and every roof is taken.",ladder:"Straight into the motherboard. One letter at a time.",buckets:"Four worlds, four gravities, one ball."};
 function build(){
   if(box)return;box=mk("div","cpit");box.id="cpit";box.hidden=true;
-  const seat=(who,c)=>`<div class="cpit-seat ${c}"><img src="${GN_EDITION.art("cockpit/"+who+".webp")}" alt="">${SEAT}</div>`;
+  const seat=(who,c)=>`<div class="cpit-seat ${c}" data-who="${who}"><img src="${GN_EDITION.art("cockpit/"+who+".webp")}" alt="">${SEAT}</div>`;
   box.innerHTML=`${SHELL}<div class="cpit-badge">${TT}</div><div class="cpit-year"><div><time></time><span aria-hidden="true"><small>Year</small><b></b></span></div><p class="cpit-count"></p></div><img class="cpit-logo" src="logo.png" alt="Adventures with the Johnsons">
 <div class="cpit-msgs"></div>
 <div class="cpit-hud" aria-live="polite"><p class="cpit-eye"></p><h1 class="cpit-name"></h1><p class="cpit-place"></p><p class="cpit-desc"></p><p class="cpit-seats"></p></div>

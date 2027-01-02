@@ -220,6 +220,8 @@ window.GN_PLUGINS[ID]={
   startPhase:"pick",cardPhases:[],
   init(core){K=core;Q.init(core);setInterval(tick,200)},
   auto(ph){const x=X();return x&&ph==="reveal"?{secs:16,label:x.n>=x.of-1?"The skyline":"Next turn",next:"Next",go:next}:null},
+  /* somebody gets in while it is going (app.js, continueGame). x: the saved round, d: everything that was saved */
+  join(x,pid){if(x)x.floors[pid]=0},
   cfgRows,deal,pub,onAct,onTell,cpu,renderHost,renderPlayer,cine,
   scene(ph){return {pick:["In the chair","Cap City"],tale:["Tell it","Cap City"],vote:["Cap or no cap","Cap City"],reveal:["The truth","Cap City"],result:["The skyline","Cap City"]}[ph]||null},
   music(ph){return ph==="vote"?["tense",.2]:ph==="result"?["party",.3]:["lobby",ph==="tale"?.07:.14]}

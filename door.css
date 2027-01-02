@@ -16,7 +16,7 @@ body:not(.tv) header.top:has(#roomBtn:not([hidden])) #saveBtn{display:none}
 #dock svg{width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#dock .dock-room svg path{fill:currentColor;stroke:none}
 #dock.asking .dock-home,#dock .warn{background:#ff7a59;color:#1d0b05}
 #dock button:focus-visible,.room-sheet button:focus-visible,.late-bar button:focus-visible{outline:3px solid #fff;outline-offset:3px}
-@media (max-width:760px){#dock:not(.asking) .dock-home span{display:none}#dock .dock-home{padding:6px 11px}}
+@media (max-width:760px){#dock:not(.asking) .dock-home span{display:none}#dock .dock-home{padding:6px 11px}}#dock .dock-fix{padding:6px 11px}
 
 .room-sheet{position:fixed;inset:0;margin:auto;width:min(1080px,calc(100vw - 32px));max-height:calc(100dvh - 24px);overflow:auto;padding:clamp(18px,3vh,36px);border:0;border-radius:26px;background:#17102f;color:#fff8e6;font-family:var(--body);box-shadow:0 0 0 2px rgba(255,248,230,.25),0 30px 80px rgba(0,0,0,.6)}
 .room-sheet::backdrop{background:rgba(5,3,20,.78)}
@@ -47,11 +47,12 @@ body.tv:not(.staged):not(:has(.lob-go)) header.top:has(#roomBtn:not([hidden])) .
 @media (max-width:1500px){body.tv:not(:has(.lob-go)) header.top:has(#roomBtn:not([hidden])) .fs-label{display:none}}
 body:has(#dock:not([hidden])) :is(.cine-skip,.saga-chan,.saga-bug){top:76px}   /* "Skip: tap here" sits under the floating Home button */
 /* Fix controls, on a phone while a round is on: beside Home on a pad that fills the phone, in the top row everywhere else */
-.fix-btn svg{width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:760px),(max-height:500px){.fix-btn .fs-label{display:none}}
 body:has(:is(.rb-pad,.sr-pad,.ro-phone)):not(.tv) #fixBtn{position:fixed;z-index:45;top:max(12px,env(safe-area-inset-top));right:calc(max(12px,env(safe-area-inset-right)) + 52px);min-width:42px;min-height:42px;justify-content:center;border-radius:99px;background:rgba(20,12,44,.85);color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.55)}
 body:not(.tv) #vPlayer :is(.rb-pad,.sr-pad)>.rb-top{padding-right:106px}body:not(.tv) #vPlayer .ro-phone .ro-top{right:max(118px,calc(env(safe-area-inset-right) + 114px))}
 body:has(.sr-pad.cock):not(.tv) #fixBtn{right:calc(max(8px,env(safe-area-inset-right)) + 156px)}
+/* on those pads Home stays a picture at any width, so Fix fits beside it; while Home asks to be tapped again it needs that room */
+body:has(:is(.rb-pad,.sr-pad,.ro-phone)):not(.tv) header.top #exitBtn:not(.asking) .fs-label{display:none!important}body:has(:is(.rb-pad,.sr-pad,.ro-phone)):not(.tv):has(#exitBtn.asking) #fixBtn{visibility:hidden}
 .fix-note{position:fixed;z-index:97;top:calc(max(12px,env(safe-area-inset-top)) + 50px);right:max(12px,env(safe-area-inset-right));max-width:min(300px,calc(100vw - 24px));margin:0;padding:8px 14px;border-radius:16px;background:#17102f;color:#fff8e6;box-shadow:0 0 0 2px rgba(255,248,230,.5);font-family:var(--body);font-weight:700;font-size:1rem;pointer-events:none}
 .fix-note[hidden]{display:none}
 @media (max-width:350px){body:not(.tv):has(#fixBtn:not([hidden])) header.top .logo{visibility:hidden}}

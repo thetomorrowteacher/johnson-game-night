@@ -1920,20 +1920,20 @@ function rewire(){if(!P||P.closed||!sb)return;const pin=P.pin;hangUp();setConn(f
 setInterval(()=>{if(mode!=="player"||!P||P.closed||document.hidden)return;const quiet=Date.now()-Math.max(P.heard||0,P.wiredAt);if(quiet>Math.min(60e3,11e3*2**(P.wires||0)))rewire()},1500);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&mode==="player"&&P&&!P.closed){P.wires=0;const p=P,at=Date.now();if(ch)ch.send({type:"broadcast",event:"hello",payload:{pid:P.pid}}).catch(()=>{});setTimeout(()=>{if(P===p&&(p.heard||0)<at)rewire()},1800)}});
 addEventListener("online",()=>{if(mode==="player"&&P&&!P.closed){P.wires=0;rewire()}});
-/* Fix controls: lets go of everything, draws the pad again and lays both lines to the TV again, while the round goes on. Still stuck? A second tap within a quarter of a minute loads the page again, which comes straight back to the same seat. */
-let fixedAt=0;
+/* Fix controls: lets go of everything, draws the pad again and lays both lines to the TV again, while the round goes on. Still stuck? A second tap within a quarter of a minute loads the page again, which comes straight back to the same seat. So does any tap while the TV still cannot be heard. */
+let fixedAt=0,fixStuck=0;
 function fixControls(){
-  if(!P||P.closed)return;if(Date.now()-fixedAt<15e3){fixBtn("Loading again…");const pin=P.pin;setTimeout(()=>{location.href=location.pathname+"?pin="+pin},60);return}
+  if(!P||P.closed)return;if(fixStuck||Date.now()-fixedAt<15e3){fixBtn("Loading again…");const pin=P.pin;setTimeout(()=>{location.href=location.pathname+"?pin="+pin},60);return}
   fixedAt=Date.now();const p=P,s=P.state,at=Date.now(),PG=s&&PLUG[s.game];if(window.GN_STEADY)GN_STEADY.letGo();
   if(PG&&PG.fresh)try{PG.fresh()}catch(e){}
   P.wires=0;rewire();if(window.GN_LINK)setTimeout(()=>GN_LINK.renew(true),700);FX.vibrate(30);FX.play("pop");fixBtn("Fixing…");
   if(s&&s.roster.some(r=>r.pid===p.pid)&&P.card&&!P.fetching&&s.phase!=="result"&&s.phase!=="lobby"){P.card=null;fetchCard()}else renderPlayer();
-  let n=0;const t=setInterval(()=>{const ok=P===p&&(p.heard||0)>at;if(ok||P!==p||++n>40){clearInterval(t);fixBtn(ok?"Controls are fresh":P===p?"Still looking for the TV. Tap to load again":"",ok?2600:0)}},200);
+  let n=0;const t=setInterval(()=>{const ok=P===p&&(p.heard||0)>at;if(ok||P!==p||++n>40){clearInterval(t);if(!ok&&P===p)fixStuck=at;fixBtn(ok?"Controls are fresh":P===p?"Still looking for the TV. Tap to load again":"",ok?2600:0)}},200);
 }
 /* what the button says, as a small note under it */
 let fixT=0;function fixBtn(t,ms){const n=$("fixNote");clearTimeout(fixT);n.textContent=t;n.hidden=!t;if(ms)fixT=setTimeout(()=>{n.hidden=true},ms)}
 $("fixBtn").onclick=fixControls;
-setInterval(()=>{const s=mode==="player"&&P&&!P.closed&&!$("vPlayer").hidden&&P.state,play=!!s&&s.phase!=="lobby"&&s.phase!=="result"&&s.roster.some(r=>r.pid===P.pid);$("fixBtn").hidden=!play;if(!play&&Date.now()-fixedAt>9e3)$("fixNote").hidden=true},400);
+setInterval(()=>{const s=mode==="player"&&P&&!P.closed&&!$("vPlayer").hidden&&P.state,play=!!s&&s.phase!=="lobby"&&s.phase!=="result"&&s.roster.some(r=>r.pid===P.pid);$("fixBtn").hidden=!play;if(fixStuck&&(!P||(P.heard||0)>fixStuck)){fixStuck=0;fixBtn(P?"Controls are fresh":"",P?2600:0)}if(!play&&Date.now()-fixedAt>9e3)$("fixNote").hidden=true},400);
 function wire(pin,me){
   P.wiredAt=Date.now();
   const c=ch=channelFor(pin,me.pid);
@@ -2095,7 +2095,7 @@ function renderPlayerInner(){
       const o=s.open||{},of=id=>s.roster.find(r=>r.pid===id),l=(o.seats||[]).map(of).filter(Boolean),out=l.filter(r=>!r.cpu),cpu=l.filter(r=>r.cpu),any=o.jump||l.length;
       v.append(el("p",{class:"sub",text:any?"No need to wait. Get in right now, and the round keeps its score.":"You'll be in the next round. Or start this one over, so you can play too."}));
       if(o.jump)v.append(el("button",{class:"btn-big",text:"Jump in now",onclick:say("seat","jump")}));
-      if(out.length)v.append(el("p",{class:"sub",text:"Got kicked out? Tap your seat."}),...out.map(r=>el("button",{class:o.jump?"btn-felt":"btn-big",text:"I was "+r.name,onclick:say("seat",r.pid)})));
+      if(out.length)v.append(el("p",{class:"sub",text:"Got kicked out? Tap your seat."}),...out.map((r,i)=>el("button",{class:o.jump||i?"btn-felt":"btn-big",text:"I was "+r.name,onclick:say("seat",r.pid)})));
       if(!o.jump)v.append(...cpu.slice(0,3).map((r,i)=>el("button",{class:i||out.length?"btn-felt":"btn-big",text:"Take over for "+r.name,onclick:say("seat",r.pid)})));
       v.append(againBtn(any?"btn-chalk":"btn-big","Start over with me in it",say("again")));
     }

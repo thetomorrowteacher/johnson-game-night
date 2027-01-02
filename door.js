@@ -23,14 +23,14 @@ function face(b){
 }
 
 /* ---------- the floating copy ---------- */
-const covered=b=>{const r=b.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;if(!r.width||y<0||y>innerHeight)return true;const e=document.elementFromPoint(x,y);return !!e&&!b.contains(e)&&!(dock&&dock.contains(e))};
+const covered=b=>{const r=b.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;if(!r.width||y<0||y>innerHeight)return true;const e=document.elementsFromPoint(x,y).find(n=>!(dock&&dock.contains(n)));return !!e&&!b.contains(e)};
 function float(){
   const pick=document.querySelector(".pick"),trip=document.querySelector(".trip:not(.out)"),b=$("exitBtn"),home=!$("vHome").hidden;
   const need=!pick&&!document.querySelector("dialog[open],.trans.on")&&(home?!!trip:covered(b));
   if(!need){if(dock)dock.hidden=true;return}
-  if(!dock){dock=mk("div");dock.id="dock";const r=btn("dock-room","",open),h=btn("dock-home","",()=>{A.home();float()});h.innerHTML=HOME;h.append(mk("span","","Home"));dock.append(r,h)}
+  if(!dock){dock=mk("div");dock.id="dock";const r=btn("dock-room","",open),h=btn("dock-home","",()=>{A.home();float()});h.innerHTML=HOME;h.append(mk("span","","Home"));const f=btn("dock-fix","",()=>$("fixBtn").click());f.innerHTML=$("fixBtn").querySelector("svg").outerHTML;f.setAttribute("aria-label","Fix my controls");f.title="Fix my controls";dock.append(r,f,h)}
   const top=document.querySelector("dialog[open]")||document.body;if(dock.parentNode!==top)top.append(dock);
-  dock.hidden=false;face(dock.firstChild);if(home||!A.room()||!A.room().tv)dock.firstChild.hidden=true;
+  dock.hidden=false;face(dock.firstChild);dock.children[1].hidden=$("fixBtn").hidden;if(home||!A.room()||!A.room().tv)dock.firstChild.hidden=true;
   const l=b.querySelector(".fs-label").textContent,s=dock.lastChild.lastChild;if(s.textContent!==l)s.textContent=l;dock.classList.toggle("asking",b.classList.contains("asking"));
 }
 
@@ -50,7 +50,7 @@ function fill(){
     box.append(mk("h3","",r.play?"Who's in this round":"Who's here"),rows(r));
     const miss=r.who.some(p=>p.s==="late");
     if(miss&&r.can)act.append(btn("btn-big","Let them in now",()=>{close();A.letIn()}));
-    if(r.play)act.append(btn("btn-felt","Refresh everybody's controls",()=>{close();A.freshAll()}));
+    if(r.play)act.append(btn("btn-felt","Fix everybody's controls",()=>{close();A.freshAll()}));
     if(r.play)act.append(twice(miss&&!r.can?"btn-big":"btn-felt","Start over with everybody","Tap again to start over",()=>A.again()));
     if(!r.trip)act.append(btn("btn-felt",r.play?r.old?"Change the game, replace the old save":"Save it and change the game":"Change the game",()=>{close();A.change()}));
     act.append(btn("btn-felt",r.play?"Save it and go home":"Go home",()=>{close();A.home()}));

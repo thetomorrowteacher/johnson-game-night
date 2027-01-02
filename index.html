@@ -924,7 +924,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
   .lad-lane.done{animation:pop .5s ease both}
 }
 </style>
-<link rel="stylesheet" href="story.css?v=202701021400">
+<link rel="stylesheet" href="story.css?v=202701021600">
 <link rel="stylesheet" href="cockpit.css?v=202612317100">
 <link rel="stylesheet" href="cast.css?v=202612316100">
 <link rel="stylesheet" href="tourney.css?v=202612317200">
@@ -938,7 +938,8 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <link rel="stylesheet" href="games/ride.css?v=202612311300">
 <link rel="stylesheet" href="games/brawl.css?v=202612314100">
 <link rel="stylesheet" href="games/lawn.css?v=202612314100">
-<link rel="stylesheet" href="games/story-games.css?v=202701021500">
+<link rel="stylesheet" href="games/story-games.css?v=202701021700">
+<link rel="stylesheet" href="games/aintme.css?v=202701021600">
 <link rel="stylesheet" href="games/pot.css?v=202701021400">
 <link rel="stylesheet" href="games/think.css?v=202701021300">
 <link rel="stylesheet" href="games/capcity.css?v=202701021300">
@@ -1027,6 +1028,19 @@ button.uc{cursor:pointer;transition:transform .12s ease}
           <p class="game-desc">A family escape room. Every phone gets different secret clues, so you have to talk and put the pieces together to crack 5 locks before time runs out. Three rooms: Big Mama's Moon Kitchen, Soulsville Station and Nassau Treasure.</p>
           <p class="seats">2 to 30 players</p>
           <div class="row"><button data-host="escape">Host on the TV</button></div>
+        </div>
+      </article>
+      <article class="game-tile" data-game="aintme" data-kind="talk">
+        <div class="game-art parallax" data-parallax aria-hidden="true">
+          <img class="parallax-img" src="tiles/aintme.jpg" alt="" width="1200" height="700" loading="lazy" decoding="async">
+          <span class="place-tag">The Grand Meridian, 2199</span>
+          <span class="art-tag">One of you isn't helping</span>
+        </div>
+        <div class="game-body">
+          <h3 class="game-name">Ain't <span>Me</span></h3>
+          <p class="game-desc">Work the night shift together and fill the pot with gold. But one of you is the Snake, and messes the jobs up on purpose. Follow the tracks, talk it out, and name the Snake at the end to get the gold.</p>
+          <p class="seats">3 to 30 players</p>
+          <div class="row"><button data-host="aintme">Host on the TV</button></div>
         </div>
       </article>
       <article class="game-tile" data-game="mafia" data-kind="talk">
@@ -1598,28 +1612,28 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <script src="bg.js?v=202612311300"></script>
 <script src="fx.js?v=202612312400"></script>
 <script src="haptics.js?v=202612312400"></script>
-<script src="sfx.js?v=202701021400"></script>
+<script src="sfx.js?v=202701021600"></script>
 <script src="kwanzaa.js?v=202612311300"></script>
 <script src="history.js?v=202612311300"></script>
 <script src="today.js?v=202612311300"></script>
 <script src="junkanoo.js?v=202612315200"></script>
 <script src="editions.js?v=202612315200"></script>
 <script src="avatars.js?v=202612311300"></script>
-<script src="plates.js?v=202701021400"></script>
-<script src="worlds.js?v=202701021400"></script>
+<script src="plates.js?v=202701021600"></script>
+<script src="worlds.js?v=202701021600"></script>
 <script src="games/story-worlds.js?v=202612311300"></script>
 <script src="places.js?v=202612314600"></script>
 <script src="save.js?v=202612311300"></script>
 <script src="go.js?v=202612317000"></script>
 <script src="film.js?v=202612311300"></script>
-<script src="world.js?v=202701021400"></script>
+<script src="world.js?v=202701021600"></script>
 <script src="cast.js?v=202612316100"></script>
-<script src="missions.js?v=202701021400"></script>
-<script src="league.js?v=202701021400"></script>
-<script src="score.js?v=202701021400"></script>
-<script src="cockpit.js?v=202701021400"></script>
-<script src="episodes.js?v=202701021400"></script>
-<script src="tutorials.js?v=202701021500"></script>
+<script src="missions.js?v=202701021600"></script>
+<script src="league.js?v=202701021600"></script>
+<script src="score.js?v=202701021600"></script>
+<script src="cockpit.js?v=202701021600"></script>
+<script src="episodes.js?v=202701021600"></script>
+<script src="tutorials.js?v=202701021700"></script>
 <script src="content.js?v=202612311300"></script>
 <script src="levels.js?v=202612314100"></script>
 <script src="content-more.js?v=202612311300"></script>
@@ -1647,8 +1661,10 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <script src="games/sort-cards.js?v=202612316100"></script>
 <script src="games/sort.js?v=202612316100"></script>
 <script src="games/story-kit.js?v=202612311300"></script>
-<script src="games/court-cases.js?v=202701021500"></script>
-<script src="games/court.js?v=202701021500"></script>
+<script src="games/aintme-jobs.js?v=202701021600"></script>
+<script src="games/aintme.js?v=202701021600"></script>
+<script src="games/court-cases.js?v=202701021700"></script>
+<script src="games/court.js?v=202701021700"></script>
 <script src="games/heist-maps.js?v=202612311300"></script>
 <script src="games/heist.js?v=202612311300"></script>
 <script src="games/rush-band.js?v=202612311300"></script>
@@ -1719,10 +1735,10 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <script src="boss.js?v=202612311800"></script>
 <script src="side.js?v=202612311800"></script>
 <script src="twists.js?v=202612311300"></script>
-<script src="beats.js?v=202701021400"></script>
-<script src="saga-episodes.js?v=202701021400"></script>
+<script src="beats.js?v=202701021600"></script>
+<script src="saga-episodes.js?v=202701021600"></script>
 <script src="saga-scenes.js?v=202612314100"></script>
-<script src="saga-talk.js?v=202701021400"></script>
+<script src="saga-talk.js?v=202701021600"></script>
 <script src="saga-branches.js?v=202612311300"></script>
 <script src="saga-more.js?v=202612311300"></script>
 <script src="saga-places.js?v=202612311700"></script>
@@ -1749,14 +1765,14 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <script src="saga-book-3.js?v=202612317200"></script>
 <script src="saga-book-4.js?v=202612317200"></script>
 <script src="saga-novel.js?v=202612317000"></script>
-<script src="saga.js?v=202701021400"></script>
+<script src="saga.js?v=202701021600"></script>
 <script src="lives.js?v=202612311300"></script>
 <script src="party.js?v=202612317000"></script>
-<script src="tourney.js?v=202701021400"></script>
+<script src="tourney.js?v=202701021600"></script>
 <script src="door.js?v=202612317100"></script>
 <script src="home.js?v=202612317000"></script>
-<script src="pick.js?v=202701021400"></script>
-<script src="walk-steps.js?v=202701021500"></script>
+<script src="pick.js?v=202701021600"></script>
+<script src="walk-steps.js?v=202701021700"></script>
 <script src="walk.js?v=202612316000"></script>
 <script src="app.js?v=202612317200"></script>
 </body>

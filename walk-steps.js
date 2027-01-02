@@ -161,6 +161,11 @@ rush:[
   {t:"Hold the long ones",s:"A long note has a tail. Keep your thumb down until the tail is gone.",press:"Blow",ok:"Beautiful."},
   {t:"Call and answer",s:"When it says Listen, wait one bar. Then give it right back. You heard: high, high, low.",seq:{rows:[["big",["Low","High"]]],go:["High","High","Low"]},ok:"Right back at them.",no:"High, high, low."}
 ],
+pot:[
+  {t:"Leave it, or take it",s:"The money in the pot belongs to everybody. Every Sunday your phone makes you a secret offer. Leave this one alone.",seq:{rows:[["card",[["$100","In an open jar"]]],["big",["Leave it alone","Take $100"]]],go:["Leave it alone"]},ok:"The pot grows when nobody takes anything.",no:"Not this time! Leave it alone."},
+  {t:"Now take it",s:"It's yours to keep, if nobody works out that it was you. But the pot loses double.",seq:{rows:[["card",[["$100","In an open jar"]]],["big",["Leave it alone","Take $100"]]],go:["Take $100"]},ok:"You got $100. The pot lost $200. The TV only says “1 hand went in.”",no:"Go on, just for practice. Take it."},
+  {t:"Talk, then vote",s:"Who did it? Two votes or more can cut somebody, and what they took goes back. Coral looks nervous.",seq:{rows:[["pick",["I trust y'all","Coral","Unc"]]],go:["Coral"]},ok:"Caught! Get cut three times and the game's over. Most money at the end wins.",no:"Look who's nervous: Coral."}
+],
 capcity:[
   {t:"Take the chair",s:"You get a question. Pick an answer, even if you have to guess. Only your phone will say if it's right.",seq:{rows:[["pick",["An elephant","A kangaroo","A frog"]]],go:[["An elephant","A kangaroo","A frog"]]},ok:"Right or wrong, now you have to sell it."},
   {t:"Tell them how you know it",s:"Hold the card to see if you were right. If you weren't, make something up. Keep the same face either way.",hold:{face:["Only you can see this","YOU'RE WRONG.","Sell it anyway"]},ok:"Somebody's auntie always told them something."},

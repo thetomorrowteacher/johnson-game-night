@@ -55,7 +55,7 @@ function toon(id,mood){const key=id+(mood||"");if(cut[key])return cut[key].ok?cu
 /* dress: the costume of the place, worn unless the face matters more. The rest of the time nobody holds the same face for two scenes. */
 let dress="",sceneNo=0;const CALM=["","think","win","power"];
 function person(i,x,y,s,o){o=o||{};const who=CAST[i],strong=o.shock?"shock":o.sad?"lose":o.mad||o.sly?"point":"";
-  if(who&&dress&&!strong){const im=bodyPic(who+"/"+dress);if(im){const k=im.naturalWidth/im.naturalHeight,h=640,w=h*k;on(x,y+44+Math.sin(U*2.4+i*1.7)*4,s,(o.look||0)*.03+(o.rot||0),()=>{g.save();g.shadowColor="rgba(0,0,0,.55)";g.shadowBlur=18;g.drawImage(im,0,0,im.naturalWidth,im.naturalHeight*.6,-w/2,170-h*.6,w,h*.6);g.restore();if(o.over)o.over(FAM[i])},o.a);return}}
+  if(who&&dress&&!strong){const im=bodyPic(who+"/"+dress);if(im){const k=im.naturalWidth/im.naturalHeight,h=640*(window.GN_AV?GN_AV.size(who,dress,im.naturalHeight):1),w=h*k;on(x,y+44+Math.sin(U*2.4+i*1.7)*4,s,(o.look||0)*.03+(o.rot||0),()=>{g.save();g.shadowColor="rgba(0,0,0,.55)";g.shadowBlur=18;g.drawImage(im,0,0,im.naturalWidth,im.naturalHeight*.6,-w/2,170-h*.6,w,h*.6);g.restore();if(o.over)o.over(FAM[i])},o.a);return}}
   const pic=who&&toon(who,strong||(o.talk?"win":CALM[(i+sceneNo)%4]));
   if(pic){const hop=o.shock?-14:0,t=o.talk?Math.abs(Math.sin(U*9))*.035:0,lean=(o.look||0)*.03+(o.mad?.05:0)+(o.rot||0);
     on(x,y+40+Math.sin(U*2.4+i*1.7)*4+hop,s,lean,()=>{g.save();if(o.sad)g.globalAlpha*=.6;g.scale(1-t*.5,1+t);const h=366,w=h*pic.width/pic.height;g.shadowColor="rgba(0,0,0,.55)";g.shadowBlur=18;g.drawImage(pic,-w/2,170-h,w,h);g.restore();if(o.over)o.over(FAM[i])},o.a);return}
@@ -352,7 +352,7 @@ function racer(i,x,y,s,rot,fire){const c=["#ffc62e","#e8343c","#38c04a","#2f8fe8
 /* the whole body, feet at y, for anything that runs and jumps. Falls back to the bust until the picture is in. */
 const full={};
 function bodyPic(k){let im=full[k];if(!im){im=full[k]=new Image();im.src=GN_EDITION.art("avatars/"+k+".webp")}return im.complete&&im.naturalWidth?im:null}
-function body(i,x,y,h,mood,rot,a){if(!CAST[i])return;const k=CAST[i]+"/"+mood;let im=full[k];if(!im){im=full[k]=new Image();im.src=GN_EDITION.art("avatars/"+k+".webp")}if(!g||!im.complete||!im.naturalWidth)return;const w=h*im.naturalWidth/im.naturalHeight;on(x,y,1,rot||0,()=>g.drawImage(im,-w/2,-h,w,h),a)}
+function body(i,x,y,h,mood,rot,a){if(!CAST[i])return;const k=CAST[i]+"/"+mood;let im=full[k];if(!im){im=full[k]=new Image();im.src=GN_EDITION.art("avatars/"+k+".webp")}if(!g||!im.complete||!im.naturalWidth)return;h*=window.GN_AV?GN_AV.size(CAST[i],mood,im.naturalHeight):1;const w=h*im.naturalWidth/im.naturalHeight;on(x,y,1,rot||0,()=>g.drawImage(im,-w/2,-h,w,h),a)}
 function vinyl(x,y,r){on(x,y,1,0,()=>{g.scale(Math.max(.15,Math.abs(Math.cos(U*3+x))),1);disc(0,0,r,"#1a1020","#ffd23a",7);disc(0,0,r*.4,"#ffd23a")})}
 /* a basketball, a hoop (the net swings as k runs out), and a shot flying from one point to another */
 function ballAt(x,y,r,rot,gold){on(x,y,1,rot,()=>{const q=g.createRadialGradient(-r*.35,-r*.4,r*.1,0,0,r);q.addColorStop(0,gold?"#fff6c8":"#ffc58a");q.addColorStop(.55,gold?"#ffc62e":"#e9701c");q.addColorStop(1,gold?"#a86a00":"#8a3208");disc(0,0,r,q);g.save();g.beginPath();g.arc(0,0,r,0,TAU);g.clip();g.strokeStyle=INK;g.lineWidth=r*.09;g.beginPath();g.moveTo(-r,0);g.lineTo(r,0);g.moveTo(0,-r);g.lineTo(0,r);g.moveTo(-r*.75,-r);g.quadraticCurveTo(-r*.1,0,-r*.75,r);g.moveTo(r*.75,-r);g.quadraticCurveTo(r*.1,0,r*.75,r);g.stroke();g.restore();disc(0,0,r,null,INK,r*.1)})}

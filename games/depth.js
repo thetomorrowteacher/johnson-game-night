@@ -59,21 +59,22 @@ function make(T){
   const see=(x,y,r)=>who.push(x,y,r);
   function tick(S,cam,dt,level){
     root.visible=!!tex;if(!tex)return;const c=S.cam,P=cam.position,tan=Math.tan(cam.fov*Math.PI/360);
-    who.length=0;S.order.forEach(p=>{const q=S.players[p];see(q.x,q.y+1.1,1.5)});[S.bots,S.balls,S.haz,S.stars,S.steps].forEach(a=>a&&a.forEach(q=>{if(!q.got)see(q.x+(q.w||0)/2,(q.y||0)+.5,1.1+(q.w||0)/2)}));if(S.cat)see(S.cat.x,S.cat.y+.6,1);
+    who.length=0;S.order.forEach(p=>{const q=S.players[p];see(q.x,q.y+1.1,1.5)});[S.bots,S.balls,S.haz,S.stars,S.steps].forEach(a=>a&&a.forEach(q=>{if(!q.got)see(q.x+(q.w||0)/2,(q.y||0)+.5,1.1+(q.w||0)/2)}));const L=S.L||{};[S.shots,L.traps,L.jets,L.bars,L.doors,...(L.doors||[]).map(q=>q.lamps)].forEach(a=>a&&a.forEach(q=>{if(Math.abs(q.x-c.x)<26)see(q.x,(q.y||0)+.9,1.3+(q.r||0)*.6)}));
+    if(S.cat)see(S.cat.x,S.cat.y+.6,1);
     const boss=!!S.boss||S.A&&!fight&&c.x>S.A.a-20,calm=clamp((P.z-9.2)/3,0,1);if(S.boss&&S.boss.cx!=null)see(S.boss.cx,S.boss.cy+1.8,3.4);
     for(const l of layers){
       const far=P.z-l.z,off=level>=l.from||l.front&&(reduce||far<2.5)||l.run&&(fight||boss);
       if(off){if(l.on.size)l.on.forEach((m,i)=>rest(l,i,m));continue}
       const edge=s=>{ray.set(s,0,.5).unproject(cam).sub(P);return ray.z>-.04?P.x+s*95:P.x+clamp(ray.x*-far/ray.z,-95,95)};
       const [i0,i1]=span(l,edge(-1),edge(1),l.high*.7);l.on.forEach((m,i)=>{if(i<i0||i>i1)rest(l,i,m)});
-      ray.set(0,0,-1).applyQuaternion(cam.quaternion);const floor=P.y+ray.y/Math.max(.2,-ray.z)*far-tan*far*1.03;
+      ray.set(0,0,-1).applyQuaternion(cam.quaternion);const straight=clamp((-ray.z-.93)/.05,0,1),floor=P.y+ray.y/Math.max(.2,-ray.z)*far-tan*far*1.03;
       for(let i=i0;i<=i1;i++){
         let m=l.on.get(i);spot(l,i,o);const s=size[o.cell],h=Math.min(l.high*o.k/s.h,l.front&&!l.run?7.5:99),u=m?m.material.uniforms:null;
         if(!m){m=piece(l);l.on.set(i,m);m.visible=true;const v=m.material.uniforms;v.map.value=tex;v.see.value=l.front?0:1;/* only the part of the cell with paint in it is drawn: empty picture costs a slow TV as much as a full one */
           const sw=Math.min(1,s.w+.06),sh=Math.min(1,s.h+.04),x=(o.cell%3+.5)/3,d=(o.flip?-1:1)*sw/3;v.cell.value.set(x-d/2,o.cell<3?.5:0,d,sh/2);m.scale.set(h*sw,h*sh,1)}
-        /* the front stands on the lower edge of the picture, so nobody sees where it ends */
+        /* the front stands on the lower edge of the picture, so nobody sees where it ends. It clears when the camera swings round */
         const y=l.front?Math.min(floor,c.y-1.2)-(l.run?.6:0):c.y*l.up+l.base-(1-o.k)*2;m.position.set(o.x,y,l.z);
-        if(l.front){let want=.94*calm;const hw=h*s.w*.46,top=y+h*s.h*.96;
+        if(l.front){let want=.94*calm*straight;const hw=h*s.w*.46,top=y+h*s.h*.96;
           for(let j=0;j<who.length;j+=3){const k=far/P.z,x=P.x+(who[j]-P.x)*k,yy=P.y+(who[j+1]-P.y)*k,r=who[j+2]*k;if(Math.abs(x-o.x)<hw+r&&yy-r*.8<top){want=l.run?0:.1;break}}
           const v=(u||m.material.uniforms).see;v.value+=(want-v.value)*Math.min(1,dt*(want<v.value?11:3.5));m.visible=v.value>.01}
       }

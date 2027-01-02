@@ -63,6 +63,11 @@ mafia:[
   {t:"At night, tap one name",s:"Everybody taps somebody, so nobody can tell who's who. You're Big Mama tonight. Pick anyone to keep safe.",seq:{rows:[["pick",["Your cousin","Your uncle","You"]]],go:[["Your cousin","Your uncle","You"]]},ok:"Done. Phone face down."},
   {t:"In the morning, talk, then vote",s:"The TV says who's gone. Talk about who's acting off, then vote somebody out. The Family wins when every Opp is out.",seq:{rows:[["pick",["Your cousin: “Who, me?”","Your uncle: “I was asleep.”"]],["key",["Skip (no one)"]]],go:[["Your cousin: “Who, me?”","Your uncle: “I was asleep.”","Skip (no one)"]]},ok:"Votes stay secret until the reveal."}
 ],
+aintme:[
+  {t:"Hold to see your card",s:"One of you is the Snake, and messes the jobs up on purpose. Everybody else wants them done right.",hold:{face:["Your secret card","IT AIN'T YOU","The Snake is somebody else"]},ok:"Keep that to yourself."},
+  {t:"Do the job together",s:"Every job is different, and the TV tells you what to do. In the lift, you said out loud that you'd load 5 bags.",seq:{rows:[["key",["3","5","9"]]],go:["5"]},ok:"Just like you said. Did everybody else?",no:"You told them 5."},
+  {t:"Lock in a name",s:"The job went wrong. The tracks say the Snake is your cousin or your uncle, and your uncle helped. Who is it?",seq:{rows:[["pick",["Your cousin","Your uncle"]],["big",["Lock it in"]]],go:["Your cousin","Lock it in"]},ok:"Got them. Name the Snake at the end and the gold is yours.",no:"Your uncle helped. Tap the other one, then Lock it in."}
+],
 spades:[
   {t:"You have a partner",s:"Your partner sits across from you. Each round, everybody plays one card, and the best card wins all four. That's called a book."
     ,seq:{rows:[["card",["9♥","K♥","4♥","J♥"]]],go:["K♥"]},ok:"The King is highest, so that seat wins the book.",no:"Same suit, so the highest one wins."},
@@ -161,10 +166,20 @@ rush:[
   {t:"Hold the long ones",s:"A long note has a tail. Keep your thumb down until the tail is gone.",press:"Blow",ok:"Beautiful."},
   {t:"Call and answer",s:"When it says Listen, wait one bar. Then give it right back. You heard: high, high, low.",seq:{rows:[["big",["Low","High"]]],go:["High","High","Low"]},ok:"Right back at them.",no:"High, high, low."}
 ],
+pot:[
+  {t:"Leave it, or take it",s:"The money in the pot belongs to everybody. Every Sunday your phone makes you a secret offer. Leave this one alone.",seq:{rows:[["card",[["$100","In an open jar"]]],["big",["Leave it alone","Take $100"]]],go:["Leave it alone"]},ok:"The pot grows when nobody takes anything.",no:"Not this time! Leave it alone."},
+  {t:"Now take it",s:"It's yours to keep, if nobody works out that it was you. But the pot loses double.",seq:{rows:[["card",[["$100","In an open jar"]]],["big",["Leave it alone","Take $100"]]],go:["Take $100"]},ok:"You got $100. The pot lost $200. The TV only says “1 hand went in.”",no:"Go on, just for practice. Take it."},
+  {t:"Talk, then vote",s:"Who did it? Two votes or more can cut somebody, and what they took goes back. Coral looks nervous.",seq:{rows:[["pick",["I trust y'all","Coral","Unc"]]],go:["Coral"]},ok:"Caught! Get cut three times and the game's over. Most money at the end wins.",no:"Look who's nervous: Coral."}
+],
 capcity:[
   {t:"Take the chair",s:"You get a question. Pick an answer, even if you have to guess. Only your phone will say if it's right.",seq:{rows:[["pick",["An elephant","A kangaroo","A frog"]]],go:[["An elephant","A kangaroo","A frog"]]},ok:"Right or wrong, now you have to sell it."},
   {t:"Tell them how you know it",s:"Hold the card to see if you were right. If you weren't, make something up. Keep the same face either way.",hold:{face:["Only you can see this","YOU'RE WRONG.","Sell it anyway"]},ok:"Somebody's auntie always told them something."},
   {t:"Cap or no cap?",s:"When somebody else is in the chair, you vote. They say their cousin is a whale doctor, and they can't stop smiling. They made that up.",seq:{rows:[["pick",["No cap","That's cap"]]],go:["That's cap"]},ok:"You read it right. That's a floor for you.",no:"“No cap” means you believe them. Look at that smile."}
+],
+front:[
+  {t:"You're somebody else tonight",s:"Your phone gives you a made-up page. Pick who you want to be. Nobody else sees it.",seq:{rows:[["pick",["Fresh Laces","Island Time"]]],go:[["Fresh Laces","Island Time"]]},ok:"That's you now. Tell nobody."},
+  {t:"Don't sound like you",s:"Say you're always cold, and everybody knows it. Which answer hides you best?",seq:{rows:[["pick",["It's freezing in here","Peas and rice, please"]]],go:["Peas and rice, please"]},ok:"They'll never know.",no:"Everybody would know that's you! Try the other one."},
+  {t:"Then guess who's who",s:"After three questions, you put a name on every page. Every right guess is a point, and so is every person you fool.",seq:{rows:[["big",["I'm ready"]]],go:["I'm ready"]},ok:"Let's go."}
 ],
 rent:[
   {t:"Roll, then buy the street",s:"Your phone is your wallet. The board is on the TV. Land on an open street and you can buy it.",seq:{rows:[["big",["🎲 Roll"]],["big",["Buy it for $140"]]],go:["🎲 Roll","Buy it for $140"]},ok:"That's yours. Anybody who lands there pays you.",no:"Roll first, then buy."},

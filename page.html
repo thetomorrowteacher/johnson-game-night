@@ -70,8 +70,8 @@ body.touch #ring .sp-top{padding:5px 12px 7px;gap:4px 8px}body.touch #ring .sp-i
 <script src="games/page-cpu.js?v=202612314100"></script>
 <script src="games/page-worlds.js?v=202612314100"></script>
 <script src="games/page-screens.js?v=202612314100"></script>
-<script src="games/look3d.js?v=202612320900"></script>
-<script src="games/page3d.js?v=202612320900"></script>
+<script src="games/look3d.js?v=202701022530"></script>
+<script src="games/page3d.js?v=202701022530"></script>
 <script>
 /* the TV and the phone are the same page here, so the line between them is a function call */
 window.GN_LINK=(function(){let tv=null,ph=null;return {can:true,host:(send,on)=>{tv=on;return {signal(){},drop(){},up:()=>true,post(p,t){if(ph)ph(t);return true},stop(){}}},phone:(send,on)=>{ph=on;return {start(){},signal(){},up:true,post(t){if(tv)tv("me",t);return true},stop(){ph=null}}}}})();

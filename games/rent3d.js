@@ -209,7 +209,7 @@ float rdN(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(
   const pics={},img=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
   function pic(av,m){const k=av+m;if(pics[k])return pics[k];const p=pics[k]={tex:null,asp:.5};
     (async()=>{let c;if(AV.isFamily(av)){c=await img(AV.src(av,m,true))}else{const a=AV.LIST.find(a=>a.id===av)||AV.LIST[5],s=AV.el(a.id,m).innerHTML.replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" width="464" height="496" ');c=await img("data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s))}
-      p.asp=(c.naturalWidth||464)/(c.naturalHeight||496);p.bust=!AV.isFamily(av);p.tex=new T.Texture(c);p.tex.colorSpace=T.SRGBColorSpace;p.tex.anisotropy=4;p.tex.needsUpdate=true})().catch(()=>{});return p}
+      p.asp=(c.naturalWidth||464)/(c.naturalHeight||496);p.bust=!AV.isFamily(av);p.k=AV.size(av,m,c.naturalHeight);p.tex=new T.Texture(c);p.tex.colorSpace=T.SRGBColorSpace;p.tex.anisotropy=4;p.tex.needsUpdate=true})().catch(()=>{});return p}
   function token(i,f){
     const g=new T.Group(),m=new T.MeshBasicMaterial({transparent:true,alphaTest:.2,side:T.DoubleSide,fog:false}),p=new T.Mesh(GEO.plane,m);p.visible=false;g.add(p);actors.add(g);
     const base=new T.Mesh(GEO.cyl,new T.MeshBasicMaterial({color:f.color}));base.scale.set(1,.06,1);base.position.y=.04;g.add(base);
@@ -285,7 +285,7 @@ float rdN(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(
       if(!t.hop&&t.at!==t.to&&time-t.sync>.15){t.at=t.s=t.to;if(eye.u===t.i)eye.cut=1}
       if(!t.hop){const p=spot(t),k=still?1:Math.min(1,dt*6);t.x+=(p[0]-t.x)*k;t.z+=(p[2]-t.z)*k}
       if(time>t.until)t.mood=t.jail?"lose":"idle";const pc=pic(t.f.av,t.mood),ok=pc.tex?pc:pic(t.f.av,"idle");if(ok.tex&&t.m.map!==ok.tex){t.m.map=ok.tex;t.m.needsUpdate=true}
-      if(ok.tex){const H=ok.bust?1.25:2.05;t.p.visible=true;t.p.scale.set(H*ok.asp,H,1);t.p.position.y=(ok.bust?.85:.06)+H/2+(t.hop&&!still?Math.abs(Math.sin(time*11))*.16:0);t.base.scale.y=ok.bust?.8:.06;t.base.position.y=t.base.scale.y/2}
+      if(ok.tex){const H=ok.bust?1.25:2.12*ok.k;t.p.visible=true;t.p.scale.set(H*ok.asp,H,1);t.p.position.y=(ok.bust?.85:.06)+H/2+(t.hop&&!still?Math.abs(Math.sin(time*11))*.16:0);t.base.scale.y=ok.bust?.8:.06;t.base.position.y=t.base.scale.y/2}
     });
     const self=toks[eye.u];
     if(eye.go&&eye.go.until&&time>eye.go.until&&(self&&!self.hop)){eye.go=null}

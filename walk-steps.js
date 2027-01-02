@@ -161,6 +161,11 @@ heist:[
   {t:"Your arrow moves everybody",s:"The crew moves as one, and the arrows are split up over the phones. There's a guard on the left. The way out is to the right.",seq:{rows:[["key",["←","→"]]],go:["→"]},ok:"Everybody moves.",no:"There's a guard that way!"},
   {t:"Key, door, gap",s:"Get the key, open the door, reach the gap. A guard or the clock costs one of three chances.",seq:{rows:[["tile",["🔑","🚪","OUT"]]],go:["🔑","🚪","OUT"]},ok:"In and out.",no:"Key first, then the door, then out."}
 ],
+cake:[
+  {t:"Four are real. One is cake.",s:"Five cowbells on the TV. Four look old and scratched. Number 3 is shiny and a little too round. Which one's cake?",seq:{rows:[["tile",["1","2","3","4","5"]]],go:["3"]},ok:"Good eyes. That one would've squished.",no:"Look for the one that's too perfect."},
+  {t:"Get one close look, then lock it in",s:"Your phone shows one case up close for a few seconds. You get one look a round. The first one right scores extra.",seq:{rows:[["big",["Close look at 3","Number 3 is cake"]]],go:["Close look at 3","Number 3 is cake"]},ok:"Locked. No take-backs.",no:"Look first, then lock it in."},
+  {t:"Some rounds, you're the Baker",s:"Your phone tells you which one you baked. It's number 3. Put the blame on a different one, and lie with your whole chest.",seq:{rows:[["tile",["1","2","3","4","5"]]],go:[["1","2","4","5"]]},ok:"You get a point for everybody you fool.",no:"That's the cake! Blame a real one."}
+],
 rush:[
   {t:"Tap when the note hits the line",s:"You're one part of the band. Notes come down your phone, and each side has its own button. You're the drum here: low, high, low.",seq:{rows:[["big",["Low","High"]]],go:["Low","High","Low"]},ok:"That's the beat. The better you play, the louder you get.",no:"Low, then high, then low."},
   {t:"Hold the long ones",s:"A long note has a tail. Keep your thumb down until the tail is gone.",press:"Blow",ok:"Beautiful."},

@@ -21,6 +21,7 @@ window.GN_GOAL={
   front:"Hide behind a made-up page, then guess who is behind everybody else's.",
   rent:"Buy streets and charge rent. The richest player wins.",
   heist:"Talk each other past the guards and get out with the snack.",
+  cake:"One thing in the case is cake. Spot it, and watch out for the Baker.",
   rush:"Play your part in the band, right on the beat.",
   chairs:"Share your clues and put all nine guests in the right chairs.",
   ride:"Look around with your phone, zap the bugs and get everybody home.",

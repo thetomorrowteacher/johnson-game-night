@@ -165,6 +165,7 @@ const PLACE={
  lawn:["Our own front porch","The whole block's walking around asleep.","They're coming for the light. Somebody get a slipper."],
  court:["The Core Hub, courtroom mode","Somebody did something, and it's got to be settled.","The judge is a cat."],
  heist:["The floor of the ship","What we need is under there.","We'd have to be ant sized."],
+ cake:["The Museum of Real Things","Half of what's in here isn't what it says it is.","If it's soft, it isn't ours."],
  rush:["The street before sunrise","Somebody's got to wake the sun up.","It only gets up for a band."],
  capcity:["A city in the clouds, made of stories","The towers are shrinking, a floor at a time.","They only grow when somebody tells it good."],
  front:["A hotel on a comet","Every door's shut, and everybody's got a fake name.","Our people are in there. We just have to recognize them."],

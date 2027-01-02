@@ -1,4 +1,6 @@
 /* What the walkthroughs teach (walk.js plays them). One list per game, three to six steps, each one thing to DO on the phone.
+   Before a first round people get three steps at most: all of them, or the ones named in GN_WALK_FIRST at the bottom. The "?" on a phone has every step.
+   The line that says what to press ("Tap KITCHEN") is made from the control, so `s` only has to say why.
    {t: title, s: what to know, <one control to try>, ok: said when it's done, no: said on a wrong tap}
    The controls:
      seq:{rows:[[look,[item,...]],...],go:[...]}  press the items named in `go`, in order. An entry that is a list takes any of them.
@@ -109,7 +111,8 @@ runback:[
   {t:"Tap Jump. Hold to go higher",s:"Right thumb jumps. A quick tap is a hop, a long press is a big jump.",press:"Jump",ok:"Way up there."},
   {t:"You also have one power",s:"You pick it before the run. The button fills back up after you use it.",seq:{rows:[["pick",[["Drop a Step","A step under your feet"],["I Got You","A bubble around everybody close"],["Heavy Drop","Slam the floor"],["Bounce Pass","A ball that breaks bots"]]]],go:[["Drop a Step","I Got You","Heavy Drop","Bounce Pass"]]},ok:"Locked in."},
   {t:"Your special move",s:"This one is all yours. It fills up while you play, faster when you help. When it says Ready, tap it and watch the TV.",seq:{rows:[["power",[["Special move","Ready!"]]]],go:["Special move"]},ok:"That's you!"},
-  {t:"In a bubble? Shout",s:"If you get hit, you float in a bubble until somebody touches it. If everybody is in a bubble at once, that costs a chance.",seq:{rows:[["bad",["Pop your teammate"]]],go:["Pop your teammate"]},ok:"They're back."}
+  {t:"In a bubble? Shout",s:"If you get hit, you float in a bubble until somebody touches it. If everybody is in a bubble at once, that costs a chance.",seq:{rows:[["bad",["Pop your teammate"]]],go:["Pop your teammate"]},ok:"They're back."},
+  {t:"Doors, rooms and chases",s:"A shut door opens when every lamp is lit, so split up and touch them. If the doors lock behind you, break every bot. If a giant record rolls up, run!",seq:{rows:[["pick",["Lamp 1","Lamp 2"]]],go:["Lamp 1","Lamp 2"]},ok:"The door is open.",no:"Touch lamp 1, then lamp 2."}
 ],
 brawl:[
   {t:"Slide your thumb to move",s:"Watch your fighter on the TV, not your phone. Your left thumb moves you. Slide down to guard.",slide:{ends:["◀","▶"],to:92,look:"run"},ok:"There you go."},
@@ -171,3 +174,5 @@ chairs:[
   {t:"Everybody sitting? Check the table",s:"A wrong check burns the candles down, so agree first. If they go out, that costs one of three chances.",seq:{rows:[["big",["Check the table"]]],go:["Check the table"]},ok:"Supper's served."}
 ]
 };
+/* games with more than three steps: the three to learn before a first round */
+window.GN_WALK_FIRST={chess:[0,1,5],brawl:[0,1,4],runback:[0,1,4],page:[0,1,2],lawn:[1,2,3],rent:[0,1,2],flaugin:[0,1,3],glitch:[0,2,3],uno:[0,1,3],spades:[0,1,2]};

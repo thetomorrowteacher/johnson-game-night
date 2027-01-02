@@ -1,0 +1,48 @@
+/* The room button, the floating way home, the room sheet and the bar for somebody who came in late (door.js). */
+.room-btn svg path{fill:currentColor;stroke:none}.room-btn b{letter-spacing:.08em;font-weight:800}
+.room-btn.warn{background:#ff7a59!important;color:#1d0b05!important}
+header.top .exit-btn .fs-label{display:inline!important}
+/* a phone keeps five buttons: saving the game is in the room sheet there */
+body:not(.tv) header.top:has(#roomBtn:not([hidden])) #saveBtn{display:none}
+@media (max-width:700px),(orientation:landscape) and (max-height:500px){
+  body:not(.tv) header.top .exit-btn:not(.asking) .fs-label{display:none!important}body:not(.tv) header.top:has(#roomBtn:not([hidden])) .conn{display:none}
+  body:not(.tv) header.top>.row{gap:6px!important}body:not(.tv) #roomBtn{padding-inline:9px;gap:5px}
+}
+@media (max-width:389px){body:not(.tv) #sfxBtn{display:none}}
+#dock{position:fixed;z-index:96;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:flex;gap:8px;font-family:var(--body)}
+#dock[hidden]{display:none}
+#dock button{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px;border:0;border-radius:99px;background:rgba(12,8,32,.86);color:#fff8e6;box-shadow:0 0 0 2px rgba(255,248,230,.5);font:inherit;font-weight:800;font-size:clamp(.95rem,1.9vh,1.4rem);cursor:pointer}
+#dock button[hidden]{display:none}#dock b{letter-spacing:.08em}
+#dock svg{width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#dock .dock-room svg path{fill:currentColor;stroke:none}
+#dock.asking .dock-home,#dock .warn{background:#ff7a59;color:#1d0b05}
+#dock button:focus-visible,.room-sheet button:focus-visible,.late-bar button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media (max-width:760px){#dock:not(.asking) .dock-home span{display:none}#dock .dock-home{padding:6px 11px}}
+
+.room-sheet{position:fixed;inset:0;margin:auto;width:min(1080px,calc(100vw - 32px));max-height:calc(100dvh - 24px);overflow:auto;padding:clamp(18px,3vh,36px);border:0;border-radius:26px;background:#17102f;color:#fff8e6;font-family:var(--body);box-shadow:0 0 0 2px rgba(255,248,230,.25),0 30px 80px rgba(0,0,0,.6)}
+.room-sheet::backdrop{background:rgba(5,3,20,.78)}
+.room-sheet[open]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(16px,3vw,40px);align-items:center}
+.room-x{position:absolute;z-index:1;top:12px;right:12px;width:48px;height:48px;display:grid;place-items:center;padding:0;border:0;border-radius:99px;background:#2c2150!important;color:#fff8e6!important;box-shadow:0 0 0 2px rgba(255,248,230,.5)!important;cursor:pointer}
+.room-x svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
+.room-side{display:flex;flex-direction:column;gap:14px;min-width:0}.room-side h3{margin:0;padding-right:52px;color:inherit;font-size:1.5rem;text-transform:none;letter-spacing:0}
+.room-say{margin:0}.room-sheet:not(.tv) .room-side h3{padding-right:0}@media (min-width:701px){.room-sheet:not(.tv) .room-side :is(h3,p){padding-right:56px}}
+.room-who{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.room-who li{display:grid;grid-template-columns:44px 1fr;column-gap:12px;align-items:center;padding:6px 12px;border-radius:14px;background:rgba(255,248,230,.08)}
+.room-who li .av{grid-row:1/3;width:44px;height:44px}.room-who li b{grid-column:2;font-size:1.1rem;line-height:1.2}.room-who li small{grid-column:2;font-size:.95rem;line-height:1.25;opacity:.9}
+.room-who .out,.room-who .late{background:rgba(255,122,89,.24);box-shadow:inset 0 0 0 2px #ff7a59}.room-who .no{opacity:.72}
+.room-act{display:grid;gap:10px}.room-act button{width:100%;min-height:48px}
+@media (max-width:700px){.room-sheet[open]{grid-template-columns:minmax(0,1fr);padding:16px}.room-sheet .qr{max-width:170px;margin-inline:auto}}
+@media (max-height:500px){.room-sheet[open]{padding:12px 16px;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}.room-sheet .join-card{padding:10px;gap:4px}.room-sheet .join-card .pin{font-size:2rem}.room-sheet .qr{max-width:150px;margin-inline:auto}.room-side{gap:8px}.room-act{grid-template-columns:1fr 1fr}.room-act button{padding:8px 10px;font-size:.95rem}}
+
+.late-bar{position:fixed;z-index:94;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 32px);padding:14px 16px 14px 24px;border-radius:22px;background:#17102f;color:#fff8e6;box-shadow:0 0 0 3px #ff7a59,0 16px 40px rgba(0,0,0,.55);font-family:var(--body)}
+.late-bar p{margin:0;font-weight:700;font-size:clamp(1rem,2.2vh,1.4rem)}.late-bar button{flex:none;width:auto}
+@media (max-width:700px){.late-bar{flex-wrap:wrap;width:auto;left:12px;right:12px;transform:none}}
+body:not(.tv):has(.exit-btn.asking) header.top .logo{visibility:hidden}
+.tut-pin{top:74px}   /* under the floating Home button */
+/* the game's name in the header: whole and on one line, or not at all. When it doesn't fit it wraps to a second line that the fixed height cuts off. */
+header.top .round-tag{flex:0 1 auto;min-width:0;display:flex;flex-wrap:wrap;justify-content:flex-end;height:1.5em;line-height:1.5em;overflow:hidden;white-space:nowrap}
+header.top .round-tag::before{content:"";width:1px;height:1.5em}
+header.top .conn{white-space:nowrap;flex:none}
+/* with the room button in a round the other buttons are pictures only, so the name and the chances have room. The lobby is wide enough for the words. */
+body.tv:not(.staged):not(:has(.lob-go)) header.top:has(#roomBtn:not([hidden])) .fs-label{display:none}
+@media (max-width:1500px){body.tv:not(:has(.lob-go)) header.top:has(#roomBtn:not([hidden])) .fs-label{display:none}}
+body:has(#dock:not([hidden])) :is(.cine-skip,.saga-chan,.saga-bug){top:76px}   /* "Skip: tap here" sits under the floating Home button */

@@ -37,6 +37,15 @@ function plan(S,p,me){
   const bub=S.up().filter(q=>q.st==="bub"&&q.bt>.4&&near(q.x,p.x,9)&&q.y-p.y<5.5).sort((a,c)=>Math.abs(a.x-p.x)-Math.abs(c.x-p.x))[0];if(bub&&!want){goal=bub.x;want=1}
   /* no way forward from here? take a few steps back for a running start */
   if(!want&&!b){if(!near(p.x,me.mark==null?-99:me.mark,.7)){me.mark=p.x;me.markT=S.t}else if(goal>p.x+1.5&&S.t-me.markT>1.3){me.backTo=p.x-3.2;me.backT=S.t+.7;me.markT=S.t+1}if(me.backT>S.t)goal=me.backTo}
+  /* a door with lamps, a climb, or a room full of bots */
+  let rise=0;const route=(l,end)=>{const n=l.find(q=>q[1]>p.y+.5);if(n&&(!end||n[1]<end[1]-.3))return n;return end},rm=S.rooms.find(q=>q.on);
+  if(!want&&!b){
+    const d=S.doors.find(d=>!d.open&&p.x>d.a&&p.x<d.x&&p.y<d.y+9),c=S.climbs.find(c=>p.x>c.a-.5&&p.x<c.b&&p.y<c.top-.3);
+    if(d){const off=d.lamps.filter(q=>!q.t||q.t<2&&d.hold);if(off.length){const q=off.length>1&&crew.length>1?off[pid0(p)%off.length]:off.slice().sort((a,c)=>Math.abs(a.x-p.x)+Math.abs(a.y-p.y)*3-Math.abs(c.x-p.x)-Math.abs(c.y-p.y)*3)[0],n=q.y>p.y+1.2?route(q.via,[q.x,q.y]):[q.x,q.y];goal=n[0];want=1;rise=n[1]>p.y+.5?1:0}}
+    else if(c){const n=route(c.nodes,null);if(n){goal=n[0];want=1;rise=1}else{goal=c.b+3;rise=1}}
+    else if(rm){const t=S.bots.filter(o=>o.room===rm&&!o.dead).sort((a,c)=>Math.abs(a.x-p.x)-Math.abs(c.x-p.x))[0];if(t){goal=t.x;want=1}else goal=(rm.a+rm.b)/2}
+    else if(S.chases.some(q=>q.on))goal=p.x+60;
+  }
   let flee=null;
   if(b&&!(bub&&!b.hits)){
     if(weak&&S.t>me.shy)goal=weak.x;
@@ -44,7 +53,7 @@ function plan(S,p,me){
       if(b.mode==="aim"||b.mode==="hop"||b.mode==="slam"||b.mode==="digup"||b.mode==="dig")flee=b.cx}
   }
   const vx=b?(b.cx-(b.lx==null?b.cx:b.lx))/H:0,vy=b?(b.cy-(b.ly==null?b.cy:b.ly))/H:0,dw=b?S.stage.boss.w:0,dh=b?S.stage.boss.h:0;
-  const solids=S.L.solids.filter(s=>s.x<p.x+16&&s.x+s.w>p.x-16),bots=S.bots.filter(q=>near(q.x,p.x,14)),recs=S.recs.filter(r=>!r.by&&near(r.x,p.x,9)&&r.y>p.y-3);
+  const solids=S.walls().filter(s=>s.x<p.x+16&&s.x+s.w>p.x-16),bots=S.bots.filter(q=>near(q.x,p.x,14)&&!(q.wait>.3)),recs=S.recs.filter(r=>!r.by&&near(r.x,p.x,9)&&r.y>p.y-3);
   const fly=S.G<1?1.3:1;
   function sim(c){
     const q={x:p.x,y:p.y,carry:p.carry,vx:p.vx,vy:p.vy,on:p.on,coy:p.coy,buf:0,up:p.up,smash:0,slam:0,safe:p.safe},n=N,air=!p.on;let s=0,did=0,k=0,grab=0,landT=0;
@@ -56,7 +65,7 @@ function plan(S,p,me){
       if(S.touches(q,t+H)&&p.inv<u)return -200+u*20;
       if(cat.mode==="pad"&&cat.set&&near(q.x,cat.x,.95)&&q.vy<=0&&near(q.y,cat.y+.35,.5)){if(hop)return 60-Math.abs(q.x-cat.x);q.vy=21.5*Math.sqrt(S.G);q.on=null}
       for(const g of S.springs)if(near(q.x,g.x,1.15)&&q.vy<=0&&near(q.y,g.y+.4,.5)){q.vy=g.v*Math.sqrt(S.G);q.up=0;q.on=null;q.y=g.y+.75}
-      for(const o of bots){const sp=S.calm>0&&o.k!=="scrap"?0:o.k==="spike"?1.1*S.pace:o.k==="crawl"?1.5*S.pace:o.k==="hop"&&o.y>o.y0+.05?2.5:o.k==="scrap"?1:0;let bx=o.x+o.v*sp*u,by=o.y;if(sp&&o.k!=="scrap"){const w=o.b-o.a;if(bx<o.a)bx=Math.min(o.b,2*o.a-bx);if(bx>o.b)bx=Math.max(o.a,2*o.b-bx)}
+      for(const o of bots){const sp=S.calm>0&&o.k!=="scrap"?0:o.k==="spike"?1.1*S.pace:o.k==="crawl"?1.5*S.pace:o.k==="tank"?(o.hp>1?.9:2.3)*S.pace:o.k==="dash"?o.run>0?7.2*Math.min(1.15,S.pace):o.c>0?u>o.c?6*(1-o.c/u):0:1.2*S.pace:o.k==="hop"&&o.y>o.y0+.05?2.5:o.k==="scrap"?1:0;let bx=o.x+o.v*sp*u,by=o.y;if(sp&&o.k!=="scrap"){const w=o.b-o.a;if(bx<o.a)bx=Math.min(o.b,2*o.a-bx);if(bx>o.b)bx=Math.max(o.a,2*o.b-bx)}
         if(o.k==="fly"){by=o.y0+Math.sin((o.t+u)*1.9)*(S.chill?.6:1.1);bx=o.a+Math.sin((o.t+u)*.8)*1.3}if(o.k==="scrap"){let v=o.vy,y=o.y;for(let z=0;z<k;z+=2){v-=26/30;y+=v/30;if(y<o.y0){y=o.y0;v=Math.abs(v)>4?-v*.7:0}}by=y}
         if(!near(bx,q.x,1)||q.y>by+1.05||q.y+1.5<by+.05)continue;if(o.k!=="spike"&&o.k!=="scrap"&&q.vy<-.5&&q.y>by+.35){return 26+(q.x-p.x)*.4*Math.sign(goal-p.x)+s}if(p.inv<u)return -120+u*20}
       if(b){const run=b.mode==="charge",cx=run?b.cx-b.side*(9.5+b.q)*(S.chill?.85:1)*S.rush*Math.max(0,u-Math.max(0,(b.q?S.fast1:S.fast0)-b.t)):b.cx+vx*u,cy=Math.max(A.y,b.cy+vy*u);
@@ -72,6 +81,9 @@ function plan(S,p,me){
     if(bd&&q.on&&q.on.k==="board")s+=6;
     /* never settle in front of a jet or under an arm */
     if(S.L.jets.some(j=>near(j.x,q.x,.9)&&near(j.y,q.y,2)))s-=4;for(const r of S.L.bars)if(near(r.x,q.x,r.r+.6)&&near(r.y,q.y+.7,r.r+.7))s-=3;
+    for(const h of S.hot()){if(h.k==="press"&&near(h.x,q.x,1.7)&&near(h.y,q.y,2.5))s-=5;if(h.k==="swing"&&near(h.x,q.x,2.4)&&q.y<h.y-h.r+1.5&&q.y>h.y-h.r-3)s-=4;if(h.k==="saw"&&q.x>Math.min(h.x,h.x+h.ax)-1.2&&q.x<Math.max(h.x,h.x+h.ax)+1.2&&near(h.y+h.ay/2,q.y,2+h.ay/2))s-=3}
+    for(const h of S.drips)if(near(h.x,q.x,1)&&q.y<h.y&&q.y>h.fy-1)s-=3;
+    if(rise&&q.on)s+=(q.y-p.y)*3.5;
     const over=goal>p.x+30;return s+(over?(q.x-p.x):-Math.abs(goal-q.x)*(want?1.6:1))+(q.y-p.y)*(goal>p.x+1.5?.25:0);
   }
   const list=p.on||p.coy>0?GROUND:AIR;let best=null,bs=-1e9;for(const c of list){const v=sim(c)-(bd&&p.on&&p.on.k==="board"&&c[1]>=0?4:0)-(c[1]>0?.2:0)-(c[1]>=0?.35:0);recs.forEach(r=>{r.z=0});if(v>bs){bs=v;best=c}}

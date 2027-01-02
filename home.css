@@ -5,10 +5,6 @@
 .way span{font-weight:700;font-size:1rem;line-height:1.3}
 .way.free{background:#ffc46e;box-shadow:0 5px 0 #97611a}
 .way:focus-visible{outline:4px solid #fff;outline-offset:3px}
-.way.free[aria-expanded=true]{box-shadow:0 5px 0 #97611a,0 0 0 4px #fff}
-body:not(.way-free) :is(#freeList,.free-only),body.way-free .ways-only{display:none}
-.free-top{justify-content:center;margin:4px 0 14px}
-#freeList{scroll-margin-top:12px}
 #vHome>.hero-row{margin:0 0 16px}
 /* on a phone the two ways and the PIN are the first screen, whichever way it is held */
 @media (max-width:700px){
@@ -20,13 +16,12 @@ body:not(.way-free) :is(#freeList,.free-only),body.way-free .ways-only{display:n
   .in-ship:not(.cpit-on) .hero{min-height:0;padding:0 16px 8px;border-radius:0}.in-ship:not(.cpit-on) .hero::before,.in-ship:not(.cpit-on) .hero::after,.hero :is(.hero-logo,.hub-presents,.sub){display:none}
   .hero .hub-title{font-size:min(2.6rem,12vh)}.way{padding:14px 18px}.join-hero{padding:14px 18px}
 }
-/* in the cockpit the two ways lie on the desk, and the games come out for free play */
-.cpit-ways{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:1.4vh}
-.cpit-ways .way{padding:1.2vh 2vh;border-radius:1.8vh;gap:.6vh;box-shadow:0 .7vh 0 #0b7f96}
+/* in the cockpit the ways to play lie on the desk */
+.cpit-ways{flex:1;min-height:0;display:grid;grid-template:1fr/1fr 1fr;gap:1.5vh 1.4vh}
+.cpit-ways .way{padding:.6vh 2vh;border-radius:1.6vh;gap:.2vh;box-shadow:0 .7vh 0 #0b7f96}
 .cpit-ways .way.free{box-shadow:0 .7vh 0 #97611a}
-.cpit-ways .way b{font-size:max(18px,min(3.8vh,2.3vw))}.cpit-ways .way span{font-size:max(12px,min(2vh,1.25vw))}
+.cpit-ways .way{padding:1vh 2.6vh;gap:1vh}.cpit-ways .way b{font-size:max(20px,min(4.4vh,2.5vw))}.cpit-ways .way span{font-size:max(13px,min(2.4vh,1.4vw))}
 .cpit-links button{flex:1 1 auto}
-body:not(.way-free) :is(.cpit-reel,.cpit-go),body.way-free .cpit-ways{display:none}
 
 /* the way back, beside full screen */
 .exit-btn[hidden]{display:none}
@@ -91,8 +86,8 @@ body:not(.tv) #vPlayer{overflow-x:clip;overflow-clip-margin:20px}
   body:not(.tv) #vPlayer:has(.ck-phone):not([hidden]){display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 20px;align-content:start;column-count:auto}
   #vPlayer .ck-phone{display:contents}#vPlayer .ck-phone .ck-board{grid-column:1;grid-row:1/span 12;width:calc(100dvh - 62px);align-self:start}#vPlayer:has(.ck-phone)>*,#vPlayer .ck-phone>*{grid-column:2;margin:0}
   /* one big button in the corner, not a wall across the bottom */
-  body:not(.tv) #goBar:not(.vote){left:auto;width:auto;max-width:60vw;background:none;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
-  body:not(.tv) #goBar:not(.vote) button{min-height:48px;padding:0 26px;box-shadow:0 0 0 3px rgba(5,3,20,.75)}
+  body:not(.tv) #goBar:not(.vote):not(.ask){left:auto;width:auto;max-width:60vw;background:none;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+  body:not(.tv) #goBar:not(.vote):not(.ask) button{min-height:48px;padding:0 26px;box-shadow:0 0 0 3px rgba(5,3,20,.75)}
   body.has-go:not(.tv) #vPlayer{padding-bottom:58px}
   /* a vote: the choices side by side */
   #goBar.vote{flex-flow:row wrap;align-content:center;padding:12px 16px}#goBar .gb-title{flex:1 0 100%;font-size:1.4rem}#goBar.vote .gb-card{flex:1 1 0;min-width:0}#goBar.vote .gb-card img{width:72px;height:58px}#goBar.vote .gb-card b{font-size:1.08rem}#goBar.vote .gb-card small{font-size:.9rem}
@@ -109,12 +104,14 @@ body:not(.tv) #vPlayer{overflow-x:clip;overflow-clip-margin:20px}
   .saga-phone.big .saga-opt:is(*,.o1,.o2,.o3){min-height:56px;padding:9px 14px}.saga-phone.big:has(.o3) .saga-po{gap:7px}.saga-phone.big:has(.o3) .saga-opt{min-height:48px;padding:6px 14px}
   .saga-phone .saga-opt small{font-size:.88rem;line-height:1.2}
   /* the walkthroughs: the words and Next on the left, the thing to try on the right */
-  .wk:not(.wait){gap:6px;padding:8px max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left))}
-  .wk .wk-mid{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto auto 1fr auto;gap:6px 20px}
-  .wk .wk-mid>*{grid-column:1}.wk .wk-mid>.wk-stage{grid-column:2;grid-row:1/span 4}.wk h2{font-size:1.4rem;margin:0}.wk-say{font-size:1rem;line-height:1.32}.wk-note{min-height:1.4em;justify-content:flex-start;text-align:left}.wk .wk-next{align-self:end;min-height:48px;padding-block:10px}
+  .wk:not(.wait){display:grid;grid-template:auto minmax(0,1fr)/auto minmax(0,1fr) auto;align-items:center;gap:6px 18px;padding:8px max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left))}
+  .wk-top{display:contents}.wk-eye{grid-area:1/1}.wk-bar{grid-area:1/2}.wk .wk-skip{grid-area:1/3}.wk.wk .wk-mid{grid-area:2/1/3/-1;align-self:stretch}
+  .wk .wk-mid{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto auto auto 1fr auto;gap:5px 20px}.wk.hello .wk-mid{display:flex;max-width:560px}
+  .wk .wk-mid>*{grid-column:1}.wk .wk-mid>.wk-stage{grid-column:2;grid-row:1/span 5}.wk .wk-mid h2{font-size:1.25rem;margin:0}.wk .wk-say{font-size:.95rem;line-height:1.26}.wk-do{padding:.35em .7em;font-size:1rem}.wk .wk-note{min-height:0;justify-content:flex-start;text-align:left;font-size:.95rem}.wk .wk-next{align-self:end;min-height:46px;padding-block:8px}
+  .wk-stage{font-size:14px;padding:0}.i-pick{padding:.5em .9em;min-height:2.9em}.wk-throw{height:15em}.wk .wk-board{width:min(100%,58vh)}
   /* mini games and bosses: the whole height, between Skip on the right and the dare on the left */
   #miniPad{padding:calc(10px + env(safe-area-inset-top)) max(168px,calc(16px + env(safe-area-inset-right))) calc(14px + env(safe-area-inset-bottom)) max(168px,calc(16px + env(safe-area-inset-left)));justify-content:safe center!important}
-  body.has-mini #goBar:not(.vote) button{padding:8px 14px;font-size:.9rem}#dareChip{max-width:136px}
+  body.has-mini #goBar:not(.vote):not(.ask) button{padding:8px 14px;font-size:.9rem}#dareChip{max-width:136px}
   #miniPad .mp-grid.c1:has(>:nth-child(4)){grid-template-columns:1fr 1fr}#miniPad .mp-grid.tall button{min-height:60vh}
   #miniPad .mp-mash{flex:none;height:56vh}#miniPad .mp-q{font-size:1.1rem}#miniPad .mp-order{font-size:1.5rem;padding:10px 16px}
   #miniPad .mp-grid:has(>:nth-child(9)){gap:8px}#miniPad .mp-grid:has(>:nth-child(9)) button{min-height:48px}#miniPad.p-say{gap:6px}#miniPad.p-say .mp-grid{gap:9px}#miniPad.p-say .mp-sub{font-size:1rem}

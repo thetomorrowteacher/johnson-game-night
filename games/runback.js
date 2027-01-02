@@ -74,8 +74,8 @@ function closeUp(pid,now){
   card({pic:K.pic(pid,m.art,"xl full"),over:K.nameOf(pid),title:m.name,sub:"\u201c"+m.cry+"\u201d",c:colOf(pid),cls:stop?"":"quick"},stop?ms:1300);
   rec("shock",.5,.8);rec("chime",.45,1.1,{delay:.12});K.FX.play("whoosh");
 }
-/* Sahab's changes get the same card, smaller, and the game keeps going */
-function catCard(id){const f=MV.form(id);if(!f)return;card({pic:window.GN_AV.el("sahab",f.art,"xl full"),over:"Sahab changed!",title:f.name,sub:f.say,c:f.c,cls:"cat"},2300);rec("chime",.5,1.35);K.FX.play("solve")}
+/* Sahab's changes get a small card in the corner the first time each one comes up in a stage. After that only the sound, so she doesn't pull eyes off the run */
+function catCard(id){const f=MV.form(id);if(!f)return;const first=!cut.seen["cat-"+id];cut.seen["cat-"+id]=1;if(first)card({pic:window.GN_AV.el("sahab",f.art,"xl full"),over:"Sahab changed!",title:f.name,sub:f.say,c:f.c,cls:"cat soft"},2000);rec("chime",first?.5:.3,1.35);K.FX.play("solve")}
 function card(o,ms){
   if(!ui||!ui.cut)return;const b=ui.cut;clearTimeout(ui.ct);b.className="rb-cut "+o.cls;b.style.setProperty("--c",o.c);b.style.setProperty("--t",inkOn(o.c));b.style.setProperty("--ms",ms+"ms");
   b.replaceChildren(el("i"),el("div",{class:"rb-cutpic"},o.pic),el("div",{class:"rb-cuttx"},el("small",{text:o.over}),el("b",{text:o.title}),el("span",{text:o.sub})));void b.offsetWidth;b.classList.add("in");ui.ct=setTimeout(()=>{b.classList.remove("in")},ms);

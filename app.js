@@ -503,7 +503,7 @@ async function goHome(yes){
   if(mode==="local"&&game&&["vPass","vClues","vVote","vGuess"].some(id=>!$(id).hidden)){saveLocal("exitBtn");if(game)return}
   if(mode==="host"&&midScene())return reboot();
   if(mode==="host"){WALK.stop();if(GO)GO.stopVote()}
-  if(TOUR)TOUR.hidePick();
+  if(TOUR)TOUR.hidePick();if(FX.place)FX.place(null);   // the sound of a place stays behind
   if(window.GN_HOME)GN_HOME.home();
   if(mode==="player")leaveLive();       // their seat is remembered; home shows a Rejoin button
   // The TV's room stays open in the background, so everyone stays joined while you pick the next game.
@@ -928,7 +928,7 @@ function channelFor(code,key){
   return sb.channel("flaudjer-"+code.toLowerCase(),{config:{broadcast:{self:false},presence:{key}}});
 }
 function leaveLive(){
-  TUT.stop();WALK.stop();WALK.close();CINE.stop(true);WORLD.set(null);
+  TUT.stop();WALK.stop();WALK.close();CINE.stop(true);WORLD.set(null);if(FX.place)FX.place(null);
   clearInterval(hostBeat);clearInterval(hostTick);clearInterval(hostKeep);clearInterval(pTimer);
   if(ch){try{sb.removeChannel(ch)}catch(e){}ch=null}
   if(mode==="player"&&MINI&&P)MINI.phone(null,()=>{},P.pid);H=null;P=null;$("conn").hidden=true;if(GO){GO.stopVote();GO.paint(null)}

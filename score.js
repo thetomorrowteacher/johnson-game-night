@@ -289,21 +289,18 @@ let air=null,longN=null;
 function wash(A,type,f,q,v,hz2,depth){if(!longN){longN=C.createBuffer(1,C.sampleRate*4,C.sampleRate);const d=longN.getChannelData(0);let b=0;for(let i=0;i<d.length;i++){b=b*.6+(Math.random()*2-1)*.4;d[i]=b*1.6}}
   const s=C.createBufferSource(),b=C.createBiquadFilter(),g=C.createGain();s.buffer=longN;s.loop=true;b.type=type;b.frequency.value=f;b.Q.value=q;g.gain.value=v;s.connect(b);b.connect(g);g.connect(A.out);s.start(0,Math.random()*3);A.n.push(s);
   if(hz2){const l=C.createOscillator(),lg=C.createGain();l.frequency.value=hz2;lg.gain.value=v*depth;l.connect(lg);lg.connect(g.gain);l.start();A.n.push(l)}}
-function drone(A,f,v){const g=C.createGain(),x=lp(240,1,g);g.gain.value=v;g.connect(A.out);[f,f*1.006,f*1.5].forEach(q=>{const o=C.createOscillator();o.type="sawtooth";o.frequency.value=q;o.connect(x);o.start();A.n.push(o)})}
-/* the lowest note of the suite, so the hum of a place is in tune with its music */
-const low=A=>hz((A.id?SUITES[A.id].root:45)%12+24+(A.id&&SUITES[A.id].root%12<5?12:0));
+/* Every one of these has to stay far under the songs: at least 12 dB below a song's quiet scenes (the first number is how loud, measured against them).
+   No steady tones and no low rumble here: on a TV that is a hum that never stops. The places that had only that (hum, city, grid, dream) are
+   silent between their sparks. */
 const AIRS={
-  rain(A){wash(A,"highpass",2600,.5,.09,.13,.3);wash(A,"lowpass",300,.7,.16,.07,.5)},
-  hum(A){drone(A,low(A),.09);wash(A,"bandpass",420,.8,.05,.09,.4)},
-  night(A){wash(A,"lowpass",520,.6,.3,.11,.8);wash(A,"bandpass",4600,22,.12,7,.9)},
-  wind(A){wash(A,"bandpass",520,2.2,.2,.08,.8);wash(A,"bandpass",980,5,.06,.13,.9)},
-  jungle(A){wash(A,"bandpass",5200,18,.12,9,.9);wash(A,"bandpass",3300,24,.09,5,.9);wash(A,"lowpass",400,.6,.1)},
-  city(A){wash(A,"lowpass",260,.7,.3,.06,.4);wash(A,"bandpass",900,1,.03,.1,.6)},
-  dream(A){wash(A,"bandpass",700,1.4,.08,.05,.8);drone(A,low(A)*2,.03)},
-  grill(A){wash(A,"highpass",4200,.5,.035,11,.9);wash(A,"bandpass",520,1.2,.06,.4,.5)},
-  crowd(A){wash(A,"bandpass",760,.7,.16,.07,.8);wash(A,"bandpass",1500,1.6,.05,.31,.9)},
-  grid(A){drone(A,low(A),.05);wash(A,"highpass",6500,.4,.012)}
+  rain:[.2,A=>wash(A,"highpass",2600,.5,.09,.13,.3)],
+  night:[.28,A=>wash(A,"bandpass",4600,22,.12,7,.9)],
+  wind:[.12,A=>{wash(A,"bandpass",520,2.2,.2,.08,.8);wash(A,"bandpass",980,5,.06,.13,.9)}],
+  jungle:[.2,A=>{wash(A,"bandpass",5200,18,.12,9,.9);wash(A,"bandpass",3300,24,.09,5,.9)}],
+  grill:[.25,A=>wash(A,"highpass",4200,.5,.035,11,.9)],
+  crowd:[.05,A=>{wash(A,"bandpass",760,.7,.16,.07,.8);wash(A,"bandpass",1500,1.6,.05,.31,.9)}]
 };
+function breathe(kind,A){const a=AIRS[kind];if(!a)return;const g=C.createGain();g.gain.value=a[0];g.connect(A.out);a[1]({n:A.n,out:g})}
 const rn=(a,b)=>a+Math.random()*(b-a);
 const SPARK={
   horn(t,to){[233,294,349].forEach(f=>osc("sawtooth",f,t,.7,lp(1300,1,env(t,.03,.75,.035,to,.9))))},
@@ -320,7 +317,7 @@ const SPARK={
   blip(t,to){[0,7,12].forEach((n,i)=>osc("square",hz(72+n),t+i*.07,.05,env(t+i*.07,.002,.06,.03,to,.3)))},
   siren(t,to){const o=osc("sine",520,t,2.4,env(t,.5,2.5,.035,to,1));for(let i=0;i<4;i++)o.frequency.linearRampToValueAtTime(i%2?520:760,t+.6*(i+1))}
 };
-function airOn(id){const S=SUITES[id];if(air&&air.id===id)return;airOff();if(!S||!S.air)return;const A=air={id,n:[],out:C.createGain()};A.out.gain.value=.0001;A.out.gain.exponentialRampToValueAtTime(1,C.currentTime+2);A.out.connect(bus);const real=window.GN_FX&&GN_FX.air&&GN_FX.air(id,A.out);if(real){A.real=1;A.n.push(real)}else AIRS[S.air](A);
+function airOn(id){const S=SUITES[id];if(air&&air.id===id)return;airOff();if(!S||!S.air)return;const A=air={id,n:[],out:C.createGain()};A.out.gain.value=.0001;A.out.gain.exponentialRampToValueAtTime(1,C.currentTime+2);A.out.connect(bus);const real=window.GN_FX&&GN_FX.air&&GN_FX.air(id,A.out);if(real){A.real=1;A.n.push(real)}else breathe(S.air,A);
   const again=()=>{A.t=setTimeout(()=>{if(air!==A)return;if(!A.real&&window.GN_FX&&GN_FX.air&&GN_FX.air.has(id)){airOff();return airOn(id)} /* the recording has arrived */if(C.state==="running"&&!(cur&&cur.scene==="peak"))SPARK[S.spark](C.currentTime+.05,A.out);again()},rn(5000,13000))};again()}
 function airOff(){if(!air)return;const A=air;air=null;clearTimeout(A.t);const t=C.currentTime;A.out.gain.cancelScheduledValues(t);A.out.gain.setValueAtTime(Math.max(.0001,A.out.gain.value),t);A.out.gain.exponentialRampToValueAtTime(.0001,t+.8);setTimeout(()=>{A.n.forEach(x=>{try{x.stop()}catch(e){}});A.out.disconnect()},1000)}
 /* ---------- the band ---------- */
@@ -450,7 +447,7 @@ return {go,cue,stop,hold,
   volume(v){if(v===vol)return;vol=v;if(bus){const t=C.currentTime,g=bus.gain;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(v,t+.35)}},SUITES,FILES,
   /* render a cue or a scene to samples (for checking levels) */
   async _bounce(id,what,secs){const keep=[C,bus,wet,echo,noiseB,cur];C=null;const A=window.AudioContext;window.AudioContext=function(){return new OfflineAudioContext(2,44100*secs,44100)};
-    try{ctx();const S=SUITES[id];bus.gain.value=.5;if(what==="air"){AIRS[S.air]({n:[],out:bus});SPARK[S.spark](.6,bus)}else if(CUES[what])CUES[what](S,.05,bus,60/S.bpm/4);else{cur={id,S,scene:what,out:bus,lpf:lp(18000,.7,bus),n:0,t:.05,t0:.05};while(cur.t<secs-1){const x=cur.t;step(x)}}
+    try{ctx();const S=SUITES[id];bus.gain.value=.5;if(what==="air"){breathe(S.air,{n:[],out:bus});SPARK[S.spark](.6,bus)}else if(CUES[what])CUES[what](S,.05,bus,60/S.bpm/4);else{cur={id,S,scene:what,out:bus,lpf:lp(18000,.7,bus),n:0,t:.05,t0:.05};while(cur.t<secs-1){const x=cur.t;step(x)}}
       const b=await C.startRendering();return b}finally{window.AudioContext=A;[C,bus,wet,echo,noiseB,cur]=keep}}
 };
 })();

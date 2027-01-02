@@ -23,10 +23,14 @@ const FILES={
   sort:{main:53.26,peak:17.554,intro:3,sting:4,win:.01},
   court:{main:49.768,peak:24.874,intro:3,sting:4,win:.01},
   heist:{main:41.746,peak:20.872,intro:3,sting:4,win:.01},
+  pot:{main:41.746,peak:20.872,intro:3,sting:4,win:.01},   /* plays the song of The Smallest Heist until it has its own, see SAME */
   chairs:{main:43.894,peak:14.144,intro:3,sting:4,win:.01},
   ladder:{main:43.64,peak:17.455,intro:3,sting:4,win:.01},
+  aintme:{main:41.746,peak:20.872,intro:3,sting:4,win:.01},
   mafia:{main:56.47,peak:22.59,intro:3,sting:4,win:.01},
   brawl:{main:29.782,peak:22.33,sting:4,win:.01},
+  front:{main:53.6,peak:26.8,intro:3,sting:4,win:.01},
+  says:{main:46.08,peak:46.08,intro:3,sting:4,win:.01},
   page:{main:41.162,suspicion:41.146,peak:41.14,sting:4,win:.01},
   racer:{main:64,peak:42.67,intro:7.2,sting:5.42,win:.01},
   ride:{main:39.826,peak:19.518,intro:3,sting:4,win:.01},
@@ -35,7 +39,9 @@ const FILES={
   think:{main:56.89,peak:28.45,intro:3,sting:4,win:.01},
   spades:{main:40.79,peak:27.19,intro:7.9,sting:5.42,win:.01},
   taboo:{main:46.08,peak:46.08,intro:3,sting:4,win:.01},
+  capcity:{main:46.08,peak:46.08,intro:3,sting:4,win:.01},
   uno:{main:39.33,peak:19.66,intro:3,sting:4,win:.01},
+  goods:{main:39.33,peak:19.66,intro:3,sting:4,win:.01},
   wave:{main:60.66,peak:20.22,intro:3,sting:4,win:.01},
   runback:{main:64,peak:21.33,intro:3,sting:4,win:.01},
   buckets:{main:58.52,peak:19.5,intro:3,sting:4,win:.01},
@@ -72,20 +78,21 @@ const BEAT={
   runback:{main:60/90,peak:60/90},
   floor:{main:60/90,peak:60/90},
   buckets:{main:60/98.43,peak:60/98.43},
-  uno:{main:60/97.65,peak:60/97.65},
+  uno:{main:60/97.65,peak:60/97.65},goods:{main:60/97.65,peak:60/97.65},
   sort:{main:0.55479,peak:0.54856},
   court:{main:0.77762,peak:0.77731},
   heist:{main:0.65228,peak:0.65225},
+  pot:{main:0.65228,peak:0.65225},
   chairs:{main:0.91446,peak:0.884},
   ladder:{main:60/110,peak:60/110},
   agenda:{main:60/91.67,peak:60/91.67},
   wave:{main:60/94.96,peak:60/94.96},
   flaugin:{main:60/86,peak:60/86},
   escape:{main:60/91.87,peak:60/91.87},
-  taboo:{main:60/125,peak:60/125},
+  taboo:{main:60/125,peak:60/125},says:{main:60/125,peak:60/125},capcity:{main:60/125,peak:60/125},
   rules:{main:60/67.5,peak:60/67.5},think:{main:60/67.5,peak:60/67.5},
-  mafia:{main:60/85,peak:60/85},
-  copycat:{main:60/107.47,peak:60/107.47},
+  aintme:{main:0.65228,peak:0.65225},mafia:{main:60/85,peak:60/85},
+  copycat:{main:60/107.47,peak:60/107.47},front:{main:60/107.47,peak:60/107.47},
   /* measured on the recordings: the length of one beat. Songs in three count a whole bar as one */
   kwanzaa:{main:0.70972},
   newyear:{main:0.55009},
@@ -130,12 +137,17 @@ const SUITES={
     k:"x..x....x.x.....",s:"....x.......x...",h:"x.xxx.xxx.xxx.xx",x:["bongo","x..ox.o.x..ox.oo"]},
   copycat:{bpm:107.47,root:58,scale:MAJOR,prog:[0,3,4,0],motif:[[0,0,2],[3,2,2],[6,4,2],[8,5,2],[10,4,2],[12,2,4]],lead:"pan",chord:"keys",bass:"upright",swing:.06,air:"jungle",spark:"squawk",
     k:"x..x....x..x....",s:"....x..x....x..x",h:"x.x.x.x.x.x.x.x.",x:["cow","x..x..x...x.x..."]},
+  /* borrows the songs of Copycat until it gets its own */
+  front:{bpm:107.47,root:58,scale:MAJOR,prog:[0,3,4,0],motif:[[0,0,2],[3,2,2],[6,4,2],[8,5,2],[10,4,2],[12,2,4]],lead:"pan",chord:"keys",bass:"upright",swing:.06,air:"hum",spark:"chime",
+    k:"x..x....x..x....",s:"....x..x....x..x",h:"x.x.x.x.x.x.x.x.",x:["cow","x..x..x...x.x..."]},
   taboo:{bpm:125,root:48,scale:MINOR,prog:[0,3,0,4],motif:[[0,0,2],[2,2,1],[4,4,2],[7,3,1],[8,2,2],[12,0,3]],lead:"clav",chord:"stab",bass:"synth",swing:.1,air:"city",spark:"radio",
     k:"x..x..x...x.....",s:"....x.......x...",h:"x.x.x.xxx.x.x.xx",x:["cow","....x.......x..."]},
   wave:{bpm:94.96,root:48,scale:MAJOR,prog:[0,5,3,4],motif:[[0,4,4],[4,2,4],[8,1,4],[12,2,4]],lead:"vibes",chord:"strings",bass:"808",swing:0,air:"dream",spark:"chime",
     k:"x.........x.....",s:"........x.......",h:"....x.......x...",x:["vinyl","................"]},
   spades:{bpm:141.2,root:48,scale:MINOR,prog:[0,0,5,6],motif:[[0,4,2],[2,3,2],[4,2,3],[8,0,2],[11,2,1],[12,4,4]],lead:"vibes",chord:"keys",bass:"808",swing:0,air:"grill",spark:"laugh",
     k:"x.....x...x.....",s:"........x.......",h:"x.x.x.xxx.x.xxxx",x:["bongo","..x.......x....."]},
+  goods:{bpm:97.65,root:50,scale:MINOR,prog:[0,5,6,4],motif:[[0,0,1],[3,2,1],[4,4,2],[8,4,1],[10,2,1],[12,0,3]],lead:"chip",chord:"stab",bass:"chipb",swing:0,air:"grid",spark:"blip",
+    k:"x...x...x...x...",s:"....x.......x...",h:"..x...x...x...x.",x:["tick8","x.xxx.x.x.xxx.x."]},
   uno:{bpm:97.65,root:50,scale:MINOR,prog:[0,5,6,4],motif:[[0,0,1],[2,2,1],[4,4,1],[6,7,1],[8,4,2],[12,2,2]],lead:"chip",chord:"stab",bass:"chipb",swing:0,air:"grid",spark:"blip",
     k:"x...x...x...x...",s:"....x.......x...",h:"..x...x...x...x.",x:["tick8","x.xxx.x.x.xxx.x."]},
   floor:{bpm:90,root:50,scale:MINOR,prog:[0,5,2,6],motif:[[0,0,3],[3,2,3],[6,4,2],[8,6,4],[12,4,4]],lead:"brass",chord:"strings",bass:"synth",swing:0,air:"city",spark:"siren",
@@ -146,6 +158,11 @@ const SUITES={
     k:"x..x....x.x.....",s:"....x.......x...",h:"x.xxx.x.x.xxx.x.",x:["bongo","..x...x...x...x."]},
   court:{bpm:77.1,root:43,scale:MINOR,prog:[0,3,4,0],motif:[[0,0,3],[3,4,3],[6,3,2],[8,2,4],[12,0,4]],lead:"brass",chord:"trem",bass:"upright",swing:.12,air:"hum",spark:"gong",
     k:"x.......x..x....",s:"....x.......x...",h:"x.x.x.x.x.x.x.x.",x:["tom","x.......x.x....."]},
+  pot:{bpm:92,root:48,scale:MINOR,prog:[0,3,5,4],motif:[[0,0,2],[2,2,1],[4,4,2],[7,3,1],[8,2,2],[12,0,4]],lead:"vibes",chord:"keys",bass:"upright",swing:.18,air:"night",spark:"chime",
+    k:"x.....x...x.....",s:"....x.......x...",h:"x.x.x.x.x.x.x.x.",x:["tick8","....x.......x..."]},
+  /* borrows the songs of The Smallest Heist until it gets its own */
+  aintme:{bpm:92,root:48,scale:MINOR,prog:[0,0,3,4],motif:[[0,0,1],[2,2,1],[4,3,1],[6,4,2],[10,3,1],[12,2,3]],lead:"clav",chord:"stab",bass:"upright",swing:.16,air:"night",spark:"creak",
+    k:"x.....x...x.....",s:"............x...",h:"..x...x...x...x.",x:["tick8","x.x.x.x.x.x.x.x."]},
   heist:{bpm:92,root:48,scale:MINOR,prog:[0,0,3,4],motif:[[0,0,1],[2,2,1],[4,3,1],[6,4,2],[10,3,1],[12,2,3]],lead:"clav",chord:"stab",bass:"upright",swing:.16,air:"night",spark:"creak",
     k:"x.....x...x.....",s:"............x...",h:"..x...x...x...x.",x:["tick8","x.x.x.x.x.x.x.x."]},
   /* Rush! is the one game whose band is the family: the four parts are played live in games/rush.js, and this suite only covers the scenes around it */
@@ -153,6 +170,11 @@ const SUITES={
     k:"x...x...x...x...",s:"..x...x...x...xx",h:"x.x.x.x.x.x.x.x.",x:["cow","x..x..x.x..x..x."]},
   chairs:{bpm:131.2,root:50,scale:MINOR,prog:[0,3,5,4],motif:[[0,4,4],[4,2,4],[8,1,4],[12,0,4]],lead:"vibes",chord:"strings",bass:"upright",swing:0,air:"hum",spark:"chime",
     k:"x.......x.......",s:"............x...",h:"....x.......x...",x:["clock","x.......o......."]},
+  /* borrows the songs of Talmbout until it gets its own */
+  capcity:{bpm:125,root:48,scale:DORIAN,prog:[0,3,4,0],motif:[[0,0,2],[3,2,1],[4,4,2],[7,5,1],[8,7,3],[12,4,3]],lead:"vibes",chord:"keys",bass:"upright",swing:.16,air:"city",spark:"chime",
+    k:"x.....x...x.....",s:"....x.......x...",h:"x.xxx.xxx.xxx.xx",x:["cow","......x.......x."]},
+  says:{bpm:125,root:48,scale:MINOR,prog:[0,3,4,3],motif:[[0,4,2],[2,5,2],[4,7,3],[8,5,1],[10,4,2],[12,2,3]],lead:"brass",chord:"keys",bass:"upright",swing:.14,air:"hum",spark:"chime",
+    k:"x.....x...x.x...",s:"....x.......x...",h:"x.x.x.x.x.x.x.x.",x:["cow","....x.......x.x."]},
   rent:{bpm:102,root:51,scale:DORIAN,prog:[0,3,0,4],motif:[[0,4,2],[3,5,1],[4,4,2],[7,2,1],[8,3,3],[12,0,2],[14,2,2]],lead:"brass",chord:"keys",bass:"upright",swing:.16,air:"city",spark:"chime",
     k:"x.....x...x..x..",s:"....x.......x..x",h:"x.x.x.xxx.x.x.x.",x:["cow","..x..x....x..x.."]},
   ladder:{bpm:110,root:53,scale:MAJOR,prog:[0,4,3,0],motif:[[0,0,2],[2,2,2],[4,4,2],[6,6,2],[8,7,4]],lead:"chip",chord:"keys",bass:"synth",swing:.05,air:"grid",spark:"zap",
@@ -336,9 +358,9 @@ const BED=["main","suspicion","peak"],LAP=1.5;
 /* close the loop: the bars after the loop point are laid over the opening bars, so the repeat can't be heard */
 function lap(b,end){const sr=b.sampleRate,L=Math.round(end*sr),n=Math.min(Math.round(LAP*sr),b.length-L);if(n<sr*.2)return;for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++){const k=i/n*Math.PI/2;d[i]=d[i]*Math.sin(k)+d[L+i]*Math.cos(k)}}}
 /* files that were replaced get a new number here */
-const V={sort:3,court:3,heist:3,chairs:3,ride:3,park:3};
+const V={aintme:3,pot:3,sort:3,court:3,heist:3,chairs:3,ride:3,park:3};
 /* A game without a song of its own borrows one: Square Up has the song of the loud story bosses, and Same Page has the Chair's, the one that grows with every round. Front Seat has Ride Out's. */
-const SAME={brawl:"loud",page:"showdown",park:"ride",think:"rules"};
+const SAME={goods:"uno",aintme:"heist",pot:"heist",brawl:"loud",page:"showdown",park:"ride",front:"copycat",think:"rules",says:"taboo",capcity:"taboo"};
 function load(id,name){const k=id+"-"+name;if(!bufs[k]){const e=bufs[k]={b:null};e.p=fetch("music/games/"+(SAME[id]||id)+"-"+name+".mp3?v="+(V[id]||2)).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>C.decodeAudioData(b)).then(b=>{if(BED.includes(name))lap(b,FILES[id][name]);return e.b=b}).catch(()=>null)}return bufs[k].p}
 /* fetch a game's other recordings one by one while people are joining, and let go of the last game's */
 async function stock(id){Object.keys(bufs).forEach(k=>{if(!["story",id,ask&&real(ask[0]),held&&held[0]].includes(k.split("-")[0]))delete bufs[k]});for(const n of Object.keys(FILES[id]||{})){if(!cur||cur.id!==id)return;await load(id,n)}}

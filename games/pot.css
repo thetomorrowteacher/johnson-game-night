@@ -1,0 +1,49 @@
+/* Don't Touch the Pot (games/pot.js): Big Mama's kitchen on Titan. The pot is on the left, what's happening is in the middle, and the table is on the right.
+   Colors come from the theme line in story.css. */
+.tv-grid:has(.pt-kit){grid-template-columns:minmax(0,1fr)}body:has(.pt-kit) .wrap{max-width:1680px}.tv-grid:has(.pt-kit) .gl-board{display:none}
+:is(.pt-kit,.pt-ph){--in:#2f9e6a;--dark:rgba(8,24,26,.88)}
+.pt-kit{display:grid;grid-template-columns:minmax(240px,24vw) minmax(0,1fr) minmax(260px,24vw);gap:24px;align-items:center;min-height:calc(100vh - 110px);animation:none!important}
+.pt-kit.p-receipts{grid-template-columns:minmax(0,1fr);justify-items:center}
+/* what's in the pot */
+.pt-sum{display:flex;flex-direction:column;align-items:center;min-width:0}.pt-pot{width:min(100%,46vh)}.pt-pot svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 16px 20px rgba(0,0,0,.6))}
+.pt-cash{margin:-10px 0 0;padding:8px 26px 12px;border-radius:var(--r);background:var(--dark);color:#fff;text-align:center;border:4px solid var(--sky)}.pt-cash small{display:block;font-weight:800;font-size:clamp(1rem,1.2vw,1.35rem)}.pt-cash b{font-family:var(--display);font-weight:400;font-size:clamp(2.2rem,4vw,4.2rem);line-height:1;color:var(--sky);font-variant-numeric:tabular-nums}
+/* what's happening */
+.pt-mid{display:flex;flex-direction:column;align-items:center;gap:14px;padding:26px 30px 28px;border-radius:calc(var(--r) + 8px);background:var(--card);color:var(--ink);text-align:center;border:6px solid var(--sky);box-shadow:0 14px 34px rgba(0,0,0,.55);min-width:0}.pt-mid>*{margin:0}.pt-mid.wide{width:min(100%,1180px)}
+.pt-mid .eyebrow{text-shadow:none!important;color:var(--lav);font-size:clamp(1rem,1.3vw,1.4rem)}.pt-name{color:var(--ink);font-size:clamp(2rem,3.9vw,4.1rem);line-height:1.02;text-wrap:balance;text-shadow:none!important}
+.pt-say{font-weight:700;font-size:clamp(1.2rem,1.9vw,2rem);line-height:1.25;text-wrap:balance}.pt-ask{font-weight:800;font-size:clamp(1.05rem,1.4vw,1.5rem);line-height:1.25;color:var(--lav)}
+.pt-diff{padding:6px 22px;border-radius:99px;color:#fff;font-weight:800;font-size:clamp(1.3rem,2.1vw,2.2rem);line-height:1.2;background:#0b6e46}.pt-diff.down{background:var(--berry)}
+.pt-hint{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px;padding:10px 18px;border-radius:var(--r);background:var(--soft);font-weight:800;font-size:clamp(1rem,1.3vw,1.4rem)}
+.pt-mid .btn-chalk{color:var(--ink);border-color:var(--line)}.pt-mid .btn-big{width:auto;min-width:min(100%,360px)}.pt-mid .verdict{color:#0b6e46;text-shadow:none!important;animation:none;font-size:clamp(2rem,3.8vw,4rem);line-height:1.05;text-wrap:balance}
+.pt-faces{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center}.pt-faces span{display:flex;align-items:center;gap:8px;font-weight:800;font-size:clamp(1rem,1.35vw,1.5rem);line-height:1.1}
+/* the table */
+.pt-folk{list-style:none;margin:0;padding:0;display:grid;gap:8px;align-self:center}.pt-folk li{display:flex;align-items:center;gap:10px;min-height:58px;padding:5px 14px 5px 8px;border-radius:var(--r);background:var(--dark);color:#fff;border-left:8px solid rgba(255,255,255,.28)}.pt-folk li.ok{border-left-color:#5fe0a0}.pt-folk li.out{opacity:.66}
+.pt-folk .av{flex:none;width:54px;height:54px}.pt-folk li>span:has(>b){flex:1;min-width:0;display:flex;flex-direction:column}.pt-folk b{font-size:clamp(1rem,1.3vw,1.7rem);line-height:1.15;overflow-wrap:anywhere}.pt-folk .so-lives{display:inline-flex;gap:3px;font-size:.98rem;line-height:1.1}.pt-folk em{font-style:normal;font-weight:800;font-size:clamp(1rem,1.15vw,1.4rem);color:#8df0bf;white-space:nowrap}
+.pt-folk.many{grid-template-columns:1fr 1fr;gap:6px}.pt-folk.many li{min-height:0;padding:5px 8px;border-left-width:6px;flex-wrap:wrap}.pt-folk.many em{font-size:.95rem}.pt-folk .more{grid-column:1/-1;border:0;text-align:center;font-weight:800}
+/* the vote */
+.pt-who .gk-shot{width:min(100%,52vh)}.pt-kit .panel{align-self:center}.pt-bars{display:grid;gap:10px}.pt-bars>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center}.pt-bars b{font-size:clamp(1.05rem,1.3vw,1.5rem);line-height:1.15;overflow-wrap:anywhere}.pt-bars em{grid-row:1;grid-column:2;font-style:normal;font-family:var(--display);font-size:1.4rem}.pt-bars i{grid-column:1/-1;height:14px;border-radius:99px;background:var(--soft);overflow:hidden}.pt-bars u{display:block;height:100%;border-radius:99px;background:var(--lav)}.pt-bars .cut u{background:var(--berry)}.pt-bars .trust u{background:#0b6e46}.pt-bars small{grid-column:1/-1;font-weight:700;font-size:1rem;line-height:1.2}.pt-left{margin:16px 0 0;font-weight:800;font-size:clamp(1.05rem,1.3vw,1.5rem)}
+/* the receipts: one line for every Sunday */
+.pt-rec{list-style:none;margin:0;padding:0;width:100%;display:grid;gap:7px}.pt-rec li{display:grid;grid-template-columns:minmax(200px,300px) minmax(0,1fr);gap:16px;align-items:center;min-height:clamp(54px,8.4vh,84px);padding:5px 18px;border-radius:var(--r);background:var(--soft);text-align:left}.pt-rec li:not(.on){opacity:.6}.pt-rec li.new{box-shadow:inset 0 0 0 4px var(--lav)}.pt-rec li.clean.on{background:#d3eddb}
+.pt-rec li>span{display:flex;flex-direction:column}.pt-rec small{font-weight:700;font-size:clamp(.95rem,1vw,1.1rem)}.pt-rec b{font-size:clamp(1.05rem,1.4vw,1.55rem);line-height:1.1}.pt-rec em{font-style:normal;font-weight:800;font-size:clamp(1.05rem,1.4vw,1.5rem)}.pt-rec .pt-faces{justify-content:flex-start}
+.pt-mid .verdict.lose{color:var(--berry)}
+/* the money */
+.pt-champs{display:flex;gap:18px;justify-content:center}.pt-champs .gk-shot{width:min(30vh,20vw)}
+.pt-ledger{width:100%;border-collapse:collapse;font-size:clamp(1rem,1.25vw,1.4rem);font-variant-numeric:tabular-nums}.pt-ledger :is(th,td){padding:7px 10px;text-align:right;border-bottom:1.5px solid var(--line)}.pt-ledger :is(th:first-child){text-align:left;overflow-wrap:anywhere}.pt-ledger thead th{font-size:.95rem;color:var(--muted)}.pt-ledger .top{background:var(--sky-soft)}.pt-ledger td b{font-size:1.15em}
+
+/* ---------- the phones ---------- */
+.pt-ph{display:flex;flex-direction:column;gap:12px;width:100%;max-width:460px;margin-inline:auto;text-align:center}.pt-ph>*{margin:0}
+.pt-offer{padding:16px 18px;border-radius:calc(var(--r) + 4px);background:var(--card);color:var(--ink);border:5px solid var(--sky)}.pt-offer>*{margin:0}.pt-offer .eyebrow{text-shadow:none!important;color:var(--lav)}.pt-offer h2{color:var(--ink);font-size:1.75rem;line-height:1.05;margin:2px 0 8px;text-shadow:none!important}.pt-offer p:not(.eyebrow){font-weight:700;font-size:1.12rem;line-height:1.3}.pt-offer .pt-rule{margin-top:8px;color:var(--berry);font-size:1rem}
+.pt-pick{width:100%;min-height:92px;padding:10px 16px;border-radius:calc(var(--r) + 4px);color:#fff;font-family:var(--display);font-weight:400;font-size:1.65rem;line-height:1.1;background:#0b6e46;box-shadow:inset 0 -7px 0 rgba(0,0,0,.28),0 8px 18px rgba(0,0,0,.4);touch-action:manipulation}.pt-pick.take{background:#a8431f}.pt-pick[aria-pressed=true]{box-shadow:inset 0 0 0 5px #fff}.pt-ph:has(.pt-pick[aria-pressed=true]) .pt-pick[aria-pressed=false]{opacity:.55}
+.pt-pocket{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 16px;border-radius:var(--r);background:var(--dark);color:#fff;text-align:left}.pt-pocket p{margin:0;display:flex;flex-direction:column;justify-content:space-between}.pt-pocket p+p{text-align:right;align-items:flex-end}.pt-pocket small{font-size:.95rem;font-weight:700;line-height:1.2}.pt-pocket b{font-family:var(--display);font-weight:400;font-size:1.7rem;line-height:1.1;color:var(--sky)}.pt-pocket p+p b{color:#fff;font-size:1.35rem}
+.pt-note{padding:12px 16px;border-radius:var(--r);background:var(--sky);color:#1d1206;font-weight:800;font-size:1.15rem;line-height:1.25}
+.pt-ph .vote-grid button[aria-pressed=true]{background:var(--sky);color:#1d1206;border-color:#fff;opacity:1;box-shadow:none}.pt-ph .vote-grid .trust{grid-column:1/-1}.pt-slip{list-style:none;padding:6px 18px;border-radius:var(--r);background:var(--card);color:var(--ink)}.pt-slip li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;font-weight:700;font-size:1.08rem;text-align:left;border-bottom:1.5px dashed var(--line)}.pt-slip .sum{border:0;font-weight:800;font-size:1.3rem}
+@media (max-width:859px){.pt-kit{grid-template-columns:minmax(0,1fr);min-height:0;gap:14px}.pt-pot{width:min(60%,220px)}.pt-rec li{grid-template-columns:1fr;gap:4px}}
+@media (max-height:640px) and (max-width:859px) and (orientation:portrait){.pt-ph{gap:8px}.pt-offer{padding:10px 14px}.pt-offer h2{font-size:1.4rem}.pt-pick{min-height:70px;font-size:1.35rem}}
+/* a phone on its side: the offer on the left, the two buttons on the right */
+@media (orientation:landscape) and (max-height:500px){
+  body:not(.tv) #vPlayer:has(.pt-ph):not([hidden]){column-count:auto}
+  .pt-ph{max-width:none}.pt-ph:has(.pt-offer){display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;align-items:stretch}.pt-ph .pt-offer{grid-row:1/3}.pt-ph:has(.pt-offer) :is(.pt-pocket,.status){grid-column:1/-1}.pt-pick{min-height:64px;font-size:1.3rem}
+}
+@media (prefers-reduced-motion:no-preference){
+  .p-vote .pt-pot{animation:ptShake .5s ease .1s both}.pt-rec li.new{animation:ptIn .45s cubic-bezier(.2,1.4,.4,1) both}.pt-bars u{animation:ptBar .7s ease both;transform-origin:0 50%}
+  @keyframes ptShake{20%{transform:rotate(-4deg)}50%{transform:rotate(3deg)}80%{transform:rotate(-1.5deg)}}@keyframes ptIn{from{transform:translateX(-28px)}}@keyframes ptBar{from{transform:scaleX(0)}}
+}

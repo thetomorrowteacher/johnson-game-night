@@ -159,6 +159,7 @@ function renderHost(main,side){
 
 /* ---------- on the phone ---------- */
 let me=null,line=null,lineRound=0,sentAt=0;
+const seat=()=>SEAT.seat({send,fx:k=>K.FX.play(k),buzz:b=>K.FX.vibrate(b)});
 function connect(s){
   if(!window.GN_LINK||!GN_LINK.can||(line&&lineRound===s.round))return;if(line)line.stop();lineRound=s.round;
   line=GN_LINK.phone(sig=>K.act("rtc",{s:sig}),m=>{let a;try{a=JSON.parse(m)}catch(e){return}if(me&&K.P&&K.P.state&&K.P.state.phase==="ride")me.snap(a)},()=>{});line.start();
@@ -173,7 +174,7 @@ function live(v,s){if(!me||!me.box.isConnected||!riding(s)||!show(s)||me.round!=
 setInterval(()=>{const s=K&&K.P&&!K.P.closed&&K.P.state;if(me&&(!s||!riding(s)||!show(s)||me.round!==s.round)){me.close();me=null}},1000);
 function renderPlayer(v,s){
   const x=s.ext,id=K.P.pid;if(!x)return;
-  if(riding(s)&&show(s)){connect(s);if(!me||me.round!==s.round){if(me)me.close();me=SEAT.seat({send,fx:k=>K.FX.play(k),buzz:b=>K.FX.vibrate(b)});me.round=s.round}v.append(me.box);feed(s);return}
+  if(riding(s)&&show(s)){connect(s);if(!me||me.round!==s.round){if(me)me.close();me=seat();me.round=s.round}v.append(me.box);feed(s);return}
   if(me){me.close();me=null}
   if(s.phase==="board"&&x.order.includes(id)){
     connect(s);const mine=x.votes[id],go=r=>{K.FX.play("vote");K.FX.vibrate(12);K.act("ready",{ride:r})};
@@ -197,6 +198,10 @@ window.GN_PLUGINS[ID]={
   /* computer riders are driven from the ride itself, many times a second */
   cpu(){return null},
   freeze(){return S&&K.H.phase==="ride"&&!S.done?S.keep():null},thaw(x,cards,d){stop();back=d||null},
+  /* somebody gets in while it is going (app.js, continueGame). The ride stays as it was built; they start with nothing missed. A seat between rides or at the board works the same */
+  join(x,pid){if(!x||x.order.includes(pid))return;x.order.push(pid);x.pts[pid]=x.ups[pid]=0},
+  /* Fix controls: a new seat on the phone. hello: that phone may have been away, so the TV gives it time to call back */
+  fresh(){if(!me)return;const o=me;me=seat();me.round=o.round;o.box.replaceWith(me.box);o.close()},hello(pid){if(heard[pid])heard[pid]=performance.now()},
   startPhase:"board",cardPhases:[],
   init(core){K=core;window.__pkHost=()=>({H:K.H,S,R,view,wire});window.__pkPhone=()=>me},
   auto(ph){const x=X();if(!x)return null;if(ph==="board"){const on=x.order.filter(here);return {secs:60,all:on.some(p=>!isCpu(p))&&on.every(p=>x.ready[p]),wait:2500,label:"Gates closing",next:"Start the ride",go:begin}}if(ph==="between")return {all:true,wait:8000,label:"Next ride",next:"Next ride",go:begin};return null},

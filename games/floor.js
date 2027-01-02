@@ -104,7 +104,8 @@ async function deal(ids){
   const cards={};ids.forEach(id=>cards[id]={on:true});
   const r=await K.api({action:"dealCards",code:K.H.code,hostToken:K.H.hostToken,game:ID,cards});
   K.H.round=r.round;
-  K.H.ext={grid:layout(order.length),cells:order.slice(),cat,wins:{},duels:0,maxDuels:c.duels||0,clockMs:(c.clock||30)*1000,freeze:c.freeze==null?1500:c.freeze,
+  K.H.ext={grid:layout(order.length),cells:order.slice(),from:order.map(()=>null),cat, /* from: who each square was taken from, null while its first owner still has it */
+    wins:{},duels:0,maxDuels:c.duels||0,clockMs:(c.clock||30)*1000,freeze:c.freeze==null?1500:c.freeze,
     ch:GN_LIVES.on(c)?GN_LIVES.make(order.map(p=>({id:p,name:K.nameOf(p)})),order.length>14?1:order.length>8?2:GN_TOUR.full()):null,
     used:new Set(),challenger:null,lastChallengers:[],duel:null,last:null,spin:0};
   pickChallenger();
@@ -166,8 +167,9 @@ function tick(){
 function endDuel(winner){
   const x=X();const d=x.duel;spend();d.over={winner,loser:winner===d.a?d.b:d.a};
   const loser=d.over.loser;GN_LIVES.lose(x.ch,[loser]);const hurt=!!x.ch&&GN_LIVES.left(x.ch,loser)>0,took=hurt?0:squares(x,loser);
-  if(!hurt)x.cells=x.cells.map(o=>o===loser?winner:o);x.wins[winner]=(x.wins[winner]||0)+1;x.duels++;
-  x.last={winner,loser,took,cat:d.cat,at:Date.now()};
+  const got=[];if(!hurt){x.from=x.from||x.cells.map(()=>null);x.cells=x.cells.map((o,i)=>{if(o!==loser)return o;got.push(i);x.from[i]=loser;return winner})}
+  x.wins[winner]=(x.wins[winner]||0)+1;x.duels++;
+  x.last={winner,loser,took,got,cat:d.cat,at:Date.now()};
   K.addScores({[winner]:1});
   if(K.mode==="host"){K.FX.play("buzzer");setTimeout(()=>{if(!K.Music.sting("win"))K.FX.play("win");K.FX.confetti(90)},600)}
   if(alive(x).length===1||(x.maxDuels&&x.duels>=x.maxDuels))return finish();
@@ -184,7 +186,7 @@ function finish(){
 }
 function pub(){
   const x=X();if(!x)return null;const d=x.duel;
-  return {grid:x.grid,cells:x.cells,cat:x.cat,challenger:x.challenger,spin:x.spin,wins:x.wins,duels:x.duels,maxDuels:x.maxDuels,last:x.last,champ:x.champ||null,
+  return {grid:x.grid,cells:x.cells,from:x.from,cat:x.cat,challenger:x.challenger,spin:x.spin,wins:x.wins,duels:x.duels,maxDuels:x.maxDuels,last:x.last,champ:x.champ||null,
     nbrs:x.challenger?neighbors(x,x.challenger):[],
     duel:d?{a:d.a,b:d.b,cat:d.cat,active:d.active,clk:{[d.a]:left(d,d.a),[d.b]:left(d,d.b)},snap:Date.now(),startAt:d.startAt,over:d.over,
       clue:d.clue?{id:d.clue.id,p:d.clue.p,emoji:d.clue.emoji,opts:d.clue.opts,ans:d.passUntil||d.over?d.clue.ans:null}:null,
@@ -197,17 +199,18 @@ function colorOf(x,pid){const ids=Object.keys(x.cat);return PAL[ids.indexOf(pid)
 function floorGrid(x,nameFn,opts){
   opts=opts||{};const el=K.el;const {cols,rows}=x.grid;
   const g=el("div",{class:"floor-grid",style:`grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},1fr)`});
-  const shown=new Set();
+  const from=x.from||[],flash=opts.phase==="end"&&x.last&&x.last.got||[];
   x.cells.forEach((o,i)=>{
-    const first=!shown.has(o);shown.add(o);
-    const taken=opts.flash&&x.last&&o===x.last.winner&&opts.flash.includes(i);
-    const cls="floor-cell"+(o===x.challenger&&opts.phase==="floor"?" chal":"")+((opts.hl||[]).includes(o)?" hl":"")+(taken?" taken":"")+(o===opts.me?" me":"");
-    const cell=el("div",{class:cls,style:"--oc:"+colorOf(x,o)+(taken?";animation-delay:"+(opts.flash.indexOf(i)*.12)+"s":"")});
-    if(first){cell.append(el("b",{text:nameFn(o)}),el("small",{text:CATS[x.cat[o]].name}))}
+    const taken=flash.includes(i),won=from[i];
+    const cls="floor-cell"+(o===x.challenger&&opts.phase==="floor"?" chal":"")+((opts.hl||[]).includes(o)?" hl":"")+(won?" won":"")+(taken?" taken":"")+(o===opts.me?" me":"");
+    const cell=el("div",{class:cls,style:"--oc:"+colorOf(x,o)+(taken?";animation-delay:"+(flash.indexOf(i)*.12)+"s":"")});
+    cell.append(el("b",{text:nameFn(o)}),won?el("small",{class:"won-from",style:"--fc:"+colorOf(x,won),text:"from "+nameFn(won)}):el("small",{text:CATS[x.cat[o]].name}));
     g.append(cell);
   });
   return g;
 }
+/* the squares this player holds that used to be somebody else's: [[who from, how many], …] */
+function wonList(x,pid){const m={};(x.from||[]).forEach((f,i)=>{if(f&&x.cells[i]===pid)m[f]=(m[f]||0)+1});return Object.entries(m)}
 /* Phones and the TV can disagree about the time, so phones count from when each update arrived. */
 let snapSeen={};
 function tvNow(d){if(!d||!d.snap||K.H)return Date.now();if(!(d.snap in snapSeen))snapSeen={[d.snap]:Date.now()};return d.snap+(Date.now()-snapSeen[d.snap])}
@@ -247,13 +250,13 @@ function renderHost(main,side){
     return;
   }
   if(h.phase==="duelEnd"){
-    const L=x.last;const flash=x.cells.map((o,i)=>o===L.winner?i:-1).filter(i=>i>=0);
+    const L=x.last;
     main.append(el("p",{class:"verdict win",text:n(L.winner)+" wins the duel!"}),
       el("p",{class:"reveal-line",text:!L.took?GN_LIVES.said(x.ch)+" "+n(L.loser)+" stays on the block with "+GN_LIVES.left(x.ch,L.loser)+" left.":n(L.loser)+" is off the block. "+n(L.winner)+" takes "+L.took+(L.took===1?" square":" squares")+" and now owns "+squares(x,L.winner)+"."}),
       el("div",{class:"row floor-next"},neighbors(x,L.winner).length?el("button",{class:"btn-big",text:n(L.winner)+" keeps going",onclick:()=>afterDuel(true)}):null,
         el("button",{class:"btn-felt",text:"Back to the randomizer 🎰",onclick:()=>afterDuel(false)})),
       el("p",{class:"sub",text:n(L.winner)+" can choose on their phone too."}));
-    side.append(el("div",{class:"panel"},el("h3",{text:"The block now"}),floorGrid(x,n,{phase:"end",flash})));
+    side.append(el("div",{class:"panel"},el("h3",{text:"The block now"}),floorGrid(x,n,{phase:"end"})));
     return;
   }
   if(h.phase==="result"){
@@ -272,6 +275,8 @@ function renderPlayer(v,s){
   const mine=x.cells.includes(me);
   if(s.phase==="result"){v.append(el("p",{class:"verdict "+(x.champ===me?"win":"lose"),text:x.champ===me?"👑 You run the block!":rn(x.champ)+" runs the block!"}),floorGrid(x,rn,{me}),K.myScore(s));return}
   if(s.phase!=="duel")v.append(el("div",{class:"team-pill t-green",style:"background:"+(mine?colorOf(x,me):"#555")},el("span",{text:mine?"Your category: "+CATS[x.cat[me]].name:"You're off the block. Watch!"}),el("b",{text:mine?squares(x,me)+(squares(x,me)===1?" square":" squares"):""})));
+  const won=wonList(x,me);
+  if(s.phase!=="duel"&&won.length)v.append(el("p",{class:"won-list"},el("b",{text:"Blocks you took:"}),...won.map(([pid,k])=>el("span",{style:"--fc:"+colorOf(x,pid),text:rn(pid)+(k>1?" ×"+k:"")}))));
   if(s.phase==="floor"){
     if(x.challenger===me){
       v.append(el("p",{class:"big-msg",text:"You're the challenger!"}),el("p",{class:"sub",text:"Pick a neighbor to battle. You'll play THEIR category."}));

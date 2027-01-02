@@ -3,12 +3,13 @@
    and the switch on the launch screen turns that off. One recorder runs all night and is paused between the good parts
    (keep(seconds) says "this is a good part"), so the file that comes out is already an episode. Pieces are put in this browser's own storage as they come,
    so a closed tab doesn't lose the night. After a refresh or "Stop sharing" the TV offers to go on in a second file. Nothing is uploaded.
+   The room: room-mic.js brings in a microphone on this computer, heard whenever the recorder runs and never in between.
    Reactions: saga-mics.js brings in the sound of the phones that said yes, and this file says when they are heard (react).
    Voices: a phone asks for the microphone only when its owner taps. A clip is at most 6 seconds, goes to the TV over the room, and is only kept until the page closes. */
 window.GN_SAGA_REC=(function(){
 "use strict";
-let A=null,stream=null,rec=null,until=0,react=0,tick=0,ep=null,mode="best",n=0,url=null,name="",ctx=null,out=null,left=false,hearing=false;
-const MICS=()=>window.GN_MICS||null,wanted=()=>!A||A.store.get("saga:recon",true)!==false;
+let A=null,stream=null,rec=null,until=0,react=0,tick=0,ep=null,mode="best",n=0,url=null,name="",ctx=null,out=null,left=false,hearing=false,trouble="";
+const MICS=()=>window.GN_MICS||null,ROOM=()=>window.GN_ROOM||null,wanted=()=>!A||A.store.get("saga:recon",true)!==false;
 const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const can=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia&&window.MediaRecorder);
 const type=l=>l.find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}})||"";
@@ -38,14 +39,16 @@ async function arm(){
   try{const C=window.AudioContext||window.webkitAudioContext;ctx=new C();out=ctx.createMediaStreamDestination();
     /* music and voices together can be louder than a file allows: this holds the peaks down */
     const lim=ctx.createDynamicsCompressor();lim.threshold.value=-6;lim.knee.value=6;lim.ratio.value=12;lim.attack.value=.003;lim.release.value=.2;lim.connect(out);
-    if(stream.getAudioTracks().length)ctx.createMediaStreamSource(new MediaStream(stream.getAudioTracks())).connect(lim);if(ctx.state==="suspended")ctx.resume().catch(()=>{});if(MICS())MICS().into(ctx,lim)}catch(e){ctx=out=null}
-  return true;
+    if(stream.getAudioTracks().length)ctx.createMediaStreamSource(new MediaStream(stream.getAudioTracks())).connect(lim);if(ctx.state==="suspended")ctx.resume().catch(()=>{});if(MICS())MICS().into(ctx,lim);
+    /* a question from the browser that nobody answers doesn't hold up the night */
+    trouble="";if(ROOM())trouble=await Promise.race([ROOM().into(ctx,lim,!!stream.getAudioTracks().length),new Promise(ok=>setTimeout(ok,15000,""))])}catch(e){ctx=out=null}
+  return !!stream;
 }
-function quiet(){hearing=false;if(MICS())MICS().into(null,null);if(ctx)ctx.close().catch(()=>{});ctx=out=null;if(A&&A.H&&A.broadcast)A.broadcast()}
+function quiet(){hearing=false;if(MICS())MICS().into(null,null);if(ROOM())ROOM().into(null,null);if(ctx)ctx.close().catch(()=>{});ctx=out=null;if(A&&A.H&&A.broadcast)A.broadcast()}
 /* Story Mode was just picked. Resolves when the browser has its answer; a no doesn't stop the night. */
 async function ready(){
   if(!can()||!wanted()||stream)return;const full=document.fullscreenElement,ok=await arm();
-  if(!ok)note("Playing without a recording. You can still start it from the button in the corner.");else if(!stream.getAudioTracks().length)note("The picture is being recorded, but not the game's sound. Next time, turn on “Also share tab audio”.");
+  if(!ok)note("Playing without a recording. You can still start it from the button in the corner.");else{const t=[stream.getAudioTracks().length?"":"The picture is being recorded, but not the game's sound. Next time, turn on “Also share tab audio”.",trouble].filter(Boolean).join(" ");if(t)note(t)}
   if(full&&!document.fullscreenElement)document.documentElement.requestFullscreen({navigationUI:"hide"}).catch(()=>{});
 }
 function roll(){const e=window.GN_SAGA&&GN_SAGA.now&&GN_SAGA.now();if(e)start(e)}
@@ -54,12 +57,13 @@ function start(e){
   const t=type(VIDEO);try{rec=new MediaRecorder(out?new MediaStream([stream.getVideoTracks()[0],out.stream.getAudioTracks()[0]]):stream,Object.assign({videoBitsPerSecond:6e6,audioBitsPerSecond:160e3},t?{mimeType:t}:{}))}catch(x){rec=null;return note("This browser couldn't start the recording.")}
   chain=prune().catch(()=>{});n=0;left=true;const meta={type:rec.mimeType||t||"video/webm",name,id:Date.now()};{const s=document.getElementById("sagaSave");if(s)s.remove()}
   rec.ondataavailable=v=>{if(v.data&&v.data.size){n+=v.data.size;put(v.data,meta)}};
-  rec.start(4000);until=react=Date.now()+20000;clearInterval(tick);tick=setInterval(gate,250);dot(true);
+  rec.start(4000);if(ROOM())ROOM().live(true);until=react=Date.now()+20000;clearInterval(tick);tick=setInterval(gate,250);dot(true);
 }
 /* on while something worth keeping is happening, paused when it isn't */
 function gate(){
   if(!rec)return;const busy=mode==="all"||Date.now()<until||A&&(A.CINE.playing()||window.GN_SAGA&&GN_SAGA._.busy());
   try{if(busy&&rec.state==="paused")rec.resume();else if(!busy&&rec.state==="recording"){rec.requestData();rec.pause()}}catch(e){}
+  if(ROOM())ROOM().live(rec.state==="recording");
   /* the phones: only the story, the decisions and the results, also when the whole night is recorded */
   const hear=!!A&&(Date.now()<react||!!(window.GN_SAGA&&GN_SAGA._.busy()));if(hear!==hearing){hearing=hear;if(MICS())MICS().live(hear);if(A.broadcast)A.broadcast()}
   dot(busy);
@@ -67,8 +71,8 @@ function gate(){
 /* game: something in a game, for the picture but not a moment to listen in on */
 function keep(s,game){const t=Date.now()+(s||4)*1000;until=Math.max(until,t);if(!game)react=Math.max(react,t)}
 /* for the phones: null while nothing is being recorded */
-const micPub=rest=>rec&&ctx?{live:hearing?1:0,rest:rest?1:0}:null;
-const halt=()=>new Promise(ok=>{clearInterval(tick);const r=rec;rec=null;dot(null);if(!r||r.state==="inactive")return ok();r.onstop=()=>chain.then(ok);try{if(r.state==="paused")r.resume();r.stop()}catch(e){ok()}});
+const micPub=rest=>rec&&ctx?{live:hearing?1:0,rest:rest?1:0,room:ROOM()&&ROOM().on()?1:0}:null;
+const halt=()=>new Promise(ok=>{clearInterval(tick);const r=rec;rec=null;dot(null);if(ROOM())ROOM().live(false);if(!r||r.state==="inactive")return ok();r.onstop=()=>chain.then(ok);try{if(r.state==="paused")r.resume();r.stop()}catch(e){ok()}});
 async function stop(){
   const had=!!rec;if(had)await halt();if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;paintBtn()}quiet();if(!had&&!left)return;
   offer(false);
@@ -84,18 +88,21 @@ async function offer(old){
   b.append(mk("p","",(old?"There's a recording you haven't saved. ":"Your episode is ready. ")+Math.max(1,Math.round(f.blob.size/1048576))+" MB, only on this computer."),a,x);document.body.append(b);
 }
 let light=null;
-function dot(on){if(on==null){if(light)light.remove();light=null;return}if(!light){light=mk("div","saga-rec");light.append(mk("i"),mk("span"));document.body.append(light)}light.classList.toggle("on",!!on);const c=MICS()&&hearing?MICS().count():0,t="Recording"+(c?" with "+c+(c===1?" phone":" phones"):"");if(light.lastChild.textContent!==t)light.lastChild.textContent=t}
+function dot(on){if(on==null){if(light)light.remove();light=null;return}if(!light){light=mk("div","saga-rec");light.append(mk("i"),mk("span"));document.body.append(light)}light.classList.toggle("on",!!on);const c=MICS()&&hearing?MICS().count():0,t="Recording"+(c?" with "+c+(c===1?" phone":" phones"):"");if(light.children[1].textContent!==t)light.children[1].textContent=t;
+  /* the room mic says so whenever it is heard, and one press turns it off */
+  let b=light.querySelector("button");if(!ROOM()||!ROOM().open()){if(b)b.remove();return}if(!b){b=mk("button");b.type="button";b.onclick=e=>{e.stopPropagation();ROOM().flip();b.blur()};light.append(b)}const o=ROOM().on(),x="Room mic is "+(o?"on":"off");if(b.textContent!==x){b.textContent=x;b.className=o?"on":"";b.setAttribute("aria-label",x+". Press to turn it "+(o?"off":"on"))}}
 /* a season night without a recording: one press starts it, or goes on after a refresh */
 let ask=null;
 function nudge(){
   const t=A&&A.H&&A.H.tour,show=!!(t&&t.season&&!t.done&&A.mode==="host"&&!stream&&can()&&wanted()&&!document.getElementById("vHost").hidden&&!A.CINE.playing()&&!(window.GN_SAGA&&GN_SAGA._.busy())&&!document.querySelector(".tut,.mg,.go-vote,dialog[open]"));
   if(!show){if(ask)ask.remove();ask=null;return}
-  if(ask)return;ask=mk("button","saga-ask-rec","Record this episode");ask.type="button";ask.onclick=async()=>{ask.disabled=true;if(await arm())roll();if(ask)ask.disabled=false};document.body.append(ask);
+  if(ask)return;ask=mk("button","saga-ask-rec","Record this episode");ask.type="button";ask.onclick=async()=>{ask.disabled=true;if(await arm()){roll();if(trouble)note(trouble)}if(ask)ask.disabled=false};document.body.append(ask);
 }
 
 /* ---------- the switch on the launch screen ---------- */
 let btn=null;
-function paintBtn(){if(!btn)return;const on=wanted();btn.setAttribute("aria-pressed",String(on));btn.textContent=on?"Recording: on":"Recording: off"}
+const roomButton=()=>can()&&ROOM()?ROOM().button(wanted()):null;
+function paintBtn(){if(ROOM())ROOM().paint(can()&&wanted());if(!btn)return;const on=wanted();btn.setAttribute("aria-pressed",String(on));btn.textContent=on?"Recording: on":"Recording: off"}
 function button(){
   if(!can())return mk("span","saga-cant","This browser can't record the screen. Chrome or Edge on a computer can.");const w=mk("div","saga-rb");btn=mk("button","saga-rec-b","");btn.type="button";
   const s=mk("button","saga-rec-m","");s.type="button";const pm=()=>{s.textContent=mode==="all"?"Whole night":"Best parts";s.setAttribute("aria-label","What to record: "+s.textContent+". Tap to change.")};mode=A?A.store.get("saga:rec","best"):"best";pm();
@@ -137,5 +144,5 @@ function mic(id,send){
   };
   return w;
 }
-return {init(a){A=a;if(can()&&!matchMedia("(pointer:coarse)").matches)setTimeout(()=>{if(!rec)offer(true)},2500);if(MICS())MICS().init(a.tellMic||(()=>{}));setInterval(nudge,1000)},start,stop,ready,roll,live:()=>!!rec,waiting:()=>left,micPub,keep,button,mic,take,clips,_:{film,wipe,state:()=>rec&&rec.state}};
+return {init(a){A=a;if(can()&&!matchMedia("(pointer:coarse)").matches)setTimeout(()=>{if(!rec)offer(true)},2500);if(MICS())MICS().init(a.tellMic||(()=>{}));if(ROOM())ROOM().init(a,()=>{if(!rec)return;dot(rec.state==="recording");if(A.H&&A.broadcast)A.broadcast()},note);setInterval(nudge,1000)},start,stop,ready,roll,live:()=>!!rec,waiting:()=>left,micPub,keep,button,roomButton,mic,take,clips,_:{film,wipe,state:()=>rec&&rec.state}};
 })();

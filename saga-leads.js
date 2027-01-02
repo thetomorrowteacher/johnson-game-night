@@ -31,8 +31,8 @@ ladder rules think|Backward, it makes sense. It's a code, and there's more of it
 racer lawn buckets|Sahab runs off with it, and she's having the time of her life. We have to catch a cat.`,
 3:`front rent capcity|We're customers now. So we smile, and we keep up the act.
 brawl racer buckets|He knows who we are. So there's no point in being quiet.
-sort think glitch|Now we've got everybody's papers. Somebody has to put them in order.
-pot says lawn|One bill is gone, and one neighbor can breathe. Word gets around, and the neighbors want to help.
+sort goods think glitch|Now we've got everybody's papers. Somebody has to put them in order.
+pot goods says lawn|One bill is gone, and one neighbor can breathe. Word gets around, and the neighbors want to help.
 chess rules agenda|He talks, and we listen for what he leaves out. This is a game of thinking ahead.
 runback lawn buckets|He isn't smiling anymore. So we'd better move.
 says pot spades|Everybody gets a chair, and everybody gets a say. So we go and ask the people.
@@ -153,7 +153,7 @@ copycat rush wave|Blip felt the beat, and now it can't stop. So we follow the mu
 rules chess ladder|No Blip on the wires. So we have to do this the careful way.
 think escape glitch|The fuse is fixed, and there are eleven more. Somebody has to work out which is which.
 floor buckets brawl|Everybody's clapping, and the floor's shaking. Nobody's standing still now.`,
-20:`pot taboo says|We were nice, and now the clerk's being nice too. He'd like us to help somebody first.
+20:`pot goods taboo says|We were nice, and now the clerk's being nice too. He'd like us to help somebody first.
 brawl floor court|The manager's here, and wants to see us prove it.
 wave spades copycat|A little lost moon. It can't tell us where it lives, so we have to listen.
 sort think glitch|We stick to the list. It's a long list, and it's in the wrong order.
@@ -473,6 +473,7 @@ const GO={
   rules:"We land at the Gate of Kesh, and it keeps a secret rule. We're going to play RuleBreakers.",
   taboo:"We land in Say Less City, where some words are not allowed. We're going to play Talmbout.",
   wave:"We're inside Morpheus' own dream. We're going to play Vibe Check.",
+  goods:"We stop at a little corner store in the asteroid belt, and nothing's where it goes. We're going to play Put It Back!",
   aintme:"We check in at a gold hotel, and one of us is up to something. We're going to play Ain't Me.",
   mafia:"We land at Junkanoo Cay, after dark. We're going to play Man Gone.",
   spades:"We land at a cookout on the Moon, and there's a seat for us. We're going to play Spades.",

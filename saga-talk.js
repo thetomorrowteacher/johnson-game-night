@@ -170,6 +170,7 @@ const PLACE={
  front:["A hotel on a comet","Every door's shut, and everybody's got a fake name.","Our people are in there. We just have to recognize them."],
  says:["A game show with the lights still on","A hundred neighbors answered. The answers got scrambled.","All we have to do is know our people."],
  rent:["The town that goes in a circle","Every deed in town just went blank.","Somebody's got to own it. Better us than the Static."],
+ goods:["Miss Opal's, in the asteroid belt","One corner store, and nothing's where it goes.","The last snacks before Jupiter. Let's help."],
  pot:["Big Mama's kitchen, on Titan","There's one pot, and it belongs to everybody.","Somebody's been in it. I'm not saying who."],
  chairs:["The long table","There's nine people who need to get home.","Nobody remembers who sat where."]
 };

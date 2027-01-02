@@ -349,6 +349,8 @@ window.GN_PLUGINS[ID]={
     if(ph==="tally")return {secs:19,label:"Final score",next:"Final score",go:finish};
     return null;
   },
+  /* somebody gets in while it is going (app.js, continueGame). x: the saved round, d: everything that was saved */
+  join(x,pid){if(x)x.teams[x.teams.A.length<=x.teams.B.length?"A":"B"].push(pid)},
   cfgRows,deal,pub,onAct,onTell,cpu,live,renderHost,renderPlayer,cine,
   scene(ph){return {face:["Face to face","Says Who?"],play:["On the board","Says Who?"],steal:["The steal","Says Who?"],board:["The whole board","Says Who?"],fast:["The last five","Says Who?"],tally:["Adding it up","Says Who?"],result:["That's our show","Says Who?"]}[ph]||null},
   music(ph){return ph==="steal"||ph==="fast"?["tense",.2]:ph==="result"?["party",.3]:["lobby",.14]}

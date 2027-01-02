@@ -38,7 +38,7 @@
 .asking.maps .lw-stage .lw-map{bottom:calc(var(--pb) + 270px)}
 body:has(#goBar) .lw-phone{--pb:calc(max(8px,env(safe-area-inset-bottom)) + 78px)}
 @media (orientation:landscape) and (max-height:560px){
-  .lw-phone .lw-top{top:var(--pt);left:calc(var(--pl) + 54px);right:calc(var(--pr) + 100px)}.lw-hint{top:calc(var(--pt) + 48px)}.lw-phone .lw-big{top:33%}
+  .lw-phone .lw-top{top:var(--pt);left:calc(var(--pl) + 54px);right:calc(var(--pr) + 114px)}.lw-hint{top:calc(var(--pt) + 48px)}.lw-phone .lw-big{top:33%}
   .lw-tray{left:134px;right:220px;padding-left:4px;padding-right:4px;background:none}.lw-pad{bottom:calc(var(--pb) + 4px)}.lw-phone .lw-throw{bottom:calc(var(--pb) + 4px)}.lw-phone .lw-ask{left:auto;right:calc(var(--pr) + 114px);transform:none;bottom:calc(var(--pb) + 12px)}.lw-hand{bottom:70px;width:150px;right:-30px}
   .lw-quiz,.lw-call{left:auto;width:min(52%,440px);border-radius:22px 0 0 0;padding-top:8px}.lw-quiz p,.lw-call p{margin:5px 0 7px;min-height:2.3em;font-size:1.05rem}.lw-phone .lw-opts button{min-height:46px}.asking .lw-pad{display:block}.lw-phone .lw-wake{min-height:120px}
   .maps .lw-stage .lw-map{inset:calc(var(--pt) + 48px) 8px calc(var(--pb) + 84px)}.asking.maps .lw-stage .lw-map{right:min(53%,450px);bottom:8px}

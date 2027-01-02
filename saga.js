@@ -436,7 +436,7 @@ async function wrongTurn(o){
    decisions; anything else that was decided goes by what it took (FITS). On the night a new game first shows up, it is the one, at the last stop at the latest.
    Then the page says why: because of what they picked, where that takes us, what we play there, and what it's for tonight. At the first and the last stop, and the
    third of a long trip, the way in is locked (saga-locks.js): open it and there's a spare chance behind the door, or it jams and we go in somewhere else. */
-const FITS={h:["pot","taboo","says","capcity","wave","spades","copycat","dnd","sort","rush","chairs","lawn"],n:["lawn","runback","brawl","racer","buckets","floor","mafia","dnd","rush","heist"],b:["think","page","glitch","rules","ladder","chess","escape","sort","chairs","court","rent"],k:["aintme","pot","capcity","agenda","front","flaugin","spades","uno","mafia","racer","court","heist","rent"]};
+const FITS={h:["pot","taboo","says","capcity","wave","spades","copycat","dnd","sort","rush","chairs","lawn"],n:["goods","lawn","runback","brawl","racer","buckets","floor","mafia","dnd","rush","heist"],b:["goods","think","page","glitch","rules","ladder","chess","escape","sort","chairs","court","rent"],k:["aintme","pot","capcity","agenda","front","flaugin","spades","uno","mafia","racer","court","heist","rent"]};
 const LONG=["dnd","escape","spades","mafia"];
 let gl;const has3d=()=>{if(gl==null)try{gl=!!document.createElement("canvas").getContext("webgl2")}catch(e){gl=false}return gl};
 /* the game the last decision leads to, and the one it comes down to when the lock holds */
@@ -923,7 +923,7 @@ function card(){
   const row=mk("div","saga-cr");
   const kb=window.GN_KEEP&&GN_KEEP.button();if(kb)row.append(kb);
   [["far","The story so far"],["set","Story settings"]].forEach(([id,t])=>{const b=btn(t,()=>{panel=panel===id?"":id;again()});b.setAttribute("aria-expanded",String(panel===id));row.append(b)});
-  c.append(w,row);if(panel==="far")c.append(soFar());if(panel!=="set")return c;
+  const rm=REC()&&REC().roomButton&&REC().roomButton();if(rm)row.append(rm);c.append(w,row);if(panel==="far")c.append(soFar());if(panel!=="set")return c;
   const set=mk("div","saga-cr saga-set2");c.append(set);if(REC()){const r=REC().button();if(r)set.append(r)}
   set.append(btn(slow?"Story: calm":"Story: full",()=>{change(q=>{q.pace=calm()?"full":""});again()},"Calm tells one thing at a time. Full adds side quests, time jumps, other realities, and questions during the games"));
   /* how strong it all feels. The calm story never goes past gentle, and has no frights. */

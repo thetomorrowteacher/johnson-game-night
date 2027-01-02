@@ -32,7 +32,7 @@ racer lawn buckets|Sahab runs off with it, and she's having the time of her life
 3:`front rent capcity|We're customers now. So we smile, and we keep up the act.
 brawl racer buckets|He knows who we are. So there's no point in being quiet.
 sort goods think glitch|Now we've got everybody's papers. Somebody has to put them in order.
-pot goods says lawn|One bill is gone, and one neighbor can breathe. Word gets around, and the neighbors want to help.
+pot says lawn|One bill is gone, and one neighbor can breathe. Word gets around, and the neighbors want to help.
 chess rules agenda|He talks, and we listen for what he leaves out. This is a game of thinking ahead.
 runback lawn buckets|He isn't smiling anymore. So we'd better move.
 says pot spades|Everybody gets a chair, and everybody gets a say. So we go and ask the people.

@@ -117,19 +117,36 @@ function draw(a,m){
     `<path d="M26 44Q26 22 50 22T74 44Q75 66 64 76Q50 85 36 76Q25 66 26 44Z" fill="${a.skin}" stroke="${INK}" stroke-width="3.500"/><path d="M66 32Q72 52 60 77Q73 68 73 44Q72 36 66 32Z" fill="#000" opacity=".2"/>`+
     `${a.hair==="beard"?hairFront(a):""}${eyes(m,a.hair==="shades")}<path d="M50 52Q55 58 48 59" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>${mouth(m)}${a.hair==="beard"?"":hairFront(a)}${GN_EDITION.guest()}${arms(a,m)}</svg>`;
 }
+/* How big everybody is, in one place. Every picture was cut to the same height, so a crouch came out as a giant and the tallest person as the
+   smallest. TALL is each person's height next to Ennis, measured on the lineup Ennis approved. A picture of the whole body is 520 high when the person
+   stands up straight; BASE has the ones that aren't, and FILL how high the picture is next to that same person standing.
+     size(id, mood, high)  how tall to draw a whole-body picture, 1 being Ennis standing. high: the picture's own height, which grows with a holiday hat
+     cell(id, sheet)       the same for the strips of side view frames (run-r, stop-l, fight-r), where everybody is drawn a little differently
+   Guests and Sahab are 1. New art: measure it and add it here, and every game follows. */
+const TALL={ennis:1,coral:.98,eden:.925,essence:.9};
+const FILL={ennis:{power:.98,lose:.97,shock:.95,guard:.86,run:.9,land:.72,leap:.92},
+  coral:{win:1.06,power:.98,lose:.98,shock:.95,run:.92,land:.74,leap:.88,hit:.88},
+  essence:{win:1.03,power:.96,lose:.97,shock:.95,run:.86,land:.66,leap:.76,hit:.55},
+  eden:{win:.98,power:1.15,lose:.97,shock:.93,guard:.8,run:.88,land:.72,leap:1.05,ball:.77,hit:.98}};
+const BASE={ennis:{land:483,lose:504,shock:494},coral:{hit:458,lose:510,shock:494},essence:{hit:322,land:480,lose:504,power:499,shock:494},eden:{ball:458,land:488,lose:504,shock:484,win:510}};
+const CELL={ennis:1.038,coral:1,eden:.94,essence:.955},SHEET={ennis:{special:1.05}};
+const tall=id=>TALL[id]||1;
+function size(id,m,high){if(!TALL[id])return 1;const p=has(BODIES[id],m)||BODY[m]||m,b=/^walk/.test(p)?400:(BASE[id]||{})[p]||520;return TALL[id]*((FILL[id]||{})[p]||1)*(high?high/b:1)}
+const cell=(id,sheet)=>(CELL[id]||1)*((SHEET[id]||{})[String(sheet||"").split("-")[0]]||1);
+function fitTo(s,id,m,i){const set=()=>s.style.setProperty("--k",size(id,m,i&&i.naturalHeight).toFixed(4));set();if(i)i.onload=set}
 const has=(o,k)=>o&&Object.prototype.hasOwnProperty.call(o,k)?o[k]:null;
 function src(id,m,full){return GN_EDITION.art("avatars/"+id+"/"+(full?has(BODIES[id],m)||BODY[m]||m:"face-"+(has(FACES[id],m)||FACE[m]||m))+".webp")}
 /* el(id, mood, size class): an avatar element. Moods: idle talk point think win lose power hit shock, the costumes, and the action poses run land leap guard surge. "walk" is six frames in a row (.av-walk), full body only. Add the class "full" for the whole body. */
 function el(id,mood,cls,name){
   const a=id==="sahab"?SAHAB:by[norm(id,name)],m=mood||"idle";const s=document.createElement("span");s.className="av"+(cls?" "+cls:"");s.style.setProperty("--ac",a.c);
-  if(OWN.includes(a.id)){const full=s.classList.contains("full");s.classList.add("art","m-"+m);if(a===SAHAB)s.classList.add("cat");if(full&&m==="walk"){const w=document.createElement("i");w.className="av-walk";w.style.backgroundImage=`url("${src(a.id,m,true)}")`;s.append(w);return s}const i=document.createElement("img");i.src=src(a.id,m,full);i.alt="";i.draggable=false;s.dataset.id=a.id;s.append(i)}
+  if(OWN.includes(a.id)){const full=s.classList.contains("full");s.classList.add("art","m-"+m);if(a===SAHAB)s.classList.add("cat");if(full&&m==="walk"){const w=document.createElement("i");w.className="av-walk";w.style.backgroundImage=`url("${src(a.id,m,true)}")`;fitTo(s,a.id,m);s.append(w);return s}const i=document.createElement("img");i.src=src(a.id,m,full);i.alt="";i.draggable=false;s.dataset.id=a.id;if(full&&a!==SAHAB)fitTo(s,a.id,m,i);s.append(i)}
   else s.innerHTML=draw(a,FIT_LOOK[m]||m);
   return s;
 }
 /* Costumes and ball poses are only drawn for the family; guests strike a pose instead. */
 const FIT_LOOK={run:"win",land:"point",leap:"win",guard:"point",surge:"power",walk:"idle",hero:"power",royal:"idle",sleuth:"think",champ:"win",shot:"win",ball:"idle"};
 /* Change the pose of an avatar that is already on screen. */
-function pose(s,m){const i=s&&s.dataset.id&&s.querySelector("img");if(!i)return;const u=src(s.dataset.id,m,s.classList.contains("full"));if(i.getAttribute("src")!==u)i.src=u}
+function pose(s,m){const i=s&&s.dataset.id&&s.querySelector("img");if(!i)return;const u=src(s.dataset.id,m,s.classList.contains("full"));if(i.getAttribute("src")!==u){if(s.classList.contains("full")&&s.dataset.id!=="sahab")i.onload=()=>s.style.setProperty("--k",size(s.dataset.id,m,i.naturalHeight).toFixed(4));i.src=u}}
 const isFamily=id=>!!(by[id]&&by[id].role);
 const color=(id,name)=>by[norm(id,name)].c;
 /* The picker on the join screen. */
@@ -139,5 +156,5 @@ function picker(cur,onPick,only){
   LIST.filter(only||(()=>true)).forEach(a=>{const b=document.createElement("button");b.type="button";b.dataset.av=a.id;b.append(el(a.id,"idle"),document.createTextNode(a.name));if(a.role){const r=document.createElement("small");r.textContent=a.role;b.append(r)}b.onclick=()=>{cur=a.id;paint();onPick(a.id)};box.append(b)});
   paint();box.set=id=>{cur=id;paint()};return box;
 }
-return {LIST,FIT,el,src,pose,isFamily,color,norm,guess,picker};
+return {LIST,FIT,el,src,size,cell,tall,pose,isFamily,color,norm,guess,picker};
 })();

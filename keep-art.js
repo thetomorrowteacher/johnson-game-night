@@ -73,7 +73,8 @@ async function close(who,mood,r){
 /* the whole body, also for a guest */
 async function body(p,mood){
   const id=p[1]==="sahab"?"sahab":AV().norm(p[1],p[0]),e=AV().el(id,mood,"xl full",p[0]),i=e.querySelector("img");
-  return {who:id,name:p[0],full:1,img:i?await load(i.getAttribute("src")):await svg(e.innerHTML,580,620)};
+  const im=i?await load(i.getAttribute("src")):await svg(e.innerHTML,580,620);
+  return {who:id,name:p[0],full:1,k:i&&im?AV().size(id,mood,im.naturalHeight):1,img:im};
 }
 const POSE={h:["win","power","hero","win"],n:["run","leap","surge","run"],b:["think","sleuth","point","think"],k:["point","power","hero","win"],win:["win","power","hero","win"],"":["point","win","talk","think"]};
 const FAMILY=["ennis","coral","essence","eden"];
@@ -105,7 +106,7 @@ function cover(g,i,x,y,w,h,fx,fy,z){const iw=i.naturalWidth||i.width,ih=i.natura
 /* somebody, standing on y with their middle at x, h tall and no wider than w. Gives back where their mouth is. */
 function fig(g,f,x,y,h,w,glow){
   if(f.who==="morpheus"){const r=Math.min(h*.36,w*.42),cy=y-h*.5,s=g.createRadialGradient(x,cy,r*.05,x,cy,r);s.addColorStop(0,"#eaffff");s.addColorStop(.35,"#43e0ff");s.addColorStop(.75,"#1b5fae");s.addColorStop(1,"#0a1c4a");g.save();g.lineWidth=r*.05;g.strokeStyle=INK;g.fillStyle=s;g.beginPath();g.arc(x,cy,r*.72,0,7);g.fill();g.stroke();g.strokeStyle="#9ff3ff";g.lineWidth=r*.045;[[1,.3,.4],[.34,1,.2]].forEach(([a,b,t])=>{g.beginPath();g.ellipse(x,cy,r*a,r*b,t+(glow||0),0,7);g.stroke()});g.restore();return {x:x,y:cy,top:cy-r}}
-  const i=f.img;if(!i)return {x,y:y-h*.6,top:y-h};const iw=i.naturalWidth||i.width,ih=i.naturalHeight||i.height,k=Math.min(h/ih,w/iw),dw=iw*k,dh=ih*k,l=x-dw/2,t=y-dh;
+  const i=f.img;if(!i)return {x,y:y-h*.6,top:y-h};const iw=i.naturalWidth||i.width,ih=i.naturalHeight||i.height,k=(f.k?Math.min(h,w*2.5)*f.k/ih:Math.min(h/ih,w/iw)),dw=iw*k,dh=ih*k,l=x-dw/2,t=y-dh;
   g.save();if(!dots.keep){g.shadowColor="rgba(8,4,20,.45)";g.shadowBlur=h*.03;g.shadowOffsetY=h*.012}g.drawImage(i,l,t,dw,dh);g.restore();const m=f.rig;
   return {x:m&&m[7]?l+dw*m[7]/100:x,y:m&&m[8]?t+dh*m[8]/100:t+dh*(f.full?.2:.5),top:t,l,w:dw,h:dh};
 }

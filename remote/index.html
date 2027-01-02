@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Morpheus">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex">
+<title>Morpheus remote</title>
+<style>
+:root{color-scheme:dark;--pad:#1c1c1e;--btn:#1c1c1e;--line:rgba(255,255,255,.12);--ink:#f2f2f7;--dim:#8e8e93;--acc:#ff7a1a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;overscroll-behavior:none}
+body{display:flex;flex-direction:column;gap:18px;padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 16px)}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+.round{width:64px;height:64px;border-radius:50%;background:var(--btn);border:1px solid var(--line);display:grid;place-items:center;flex:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.round:active,.big:active,.chip:active,.app:active{filter:brightness(1.6)}
+.round svg,.big svg{width:28px;height:28px;stroke:#b0b0b8;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.top{display:flex;align-items:center;gap:12px}
+.name{flex:1;height:64px;border-radius:32px;background:var(--btn);border:1px solid var(--line);font-weight:600;font-size:20px;display:flex;align-items:center;justify-content:center;gap:8px}
+.name small{display:block;font-size:12px;font-weight:500;color:var(--dim)}
+#pad{flex:1;min-height:240px;border-radius:44px;background:var(--pad);border:1px solid rgba(255,255,255,.05);position:relative;touch-action:none;display:grid;place-items:center;overflow:hidden}
+#pad .hint{color:#5c5c62;font-size:14px;font-weight:600;letter-spacing:.02em;text-align:center;pointer-events:none;line-height:1.6}
+#dot{position:absolute;width:70px;height:70px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.22),rgba(255,255,255,0) 70%);opacity:0;transition:opacity .2s;pointer-events:none;transform:translate(-50%,-50%)}
+#arrow{position:absolute;inset:0;display:grid;place-items:center;font-size:54px;color:rgba(255,255,255,.5);opacity:0;transition:opacity .25s;pointer-events:none}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.big{width:96px;height:96px;border-radius:50%;background:var(--btn);border:1px solid var(--line);display:grid;place-items:center}
+.big svg{width:36px;height:36px}
+.mid{width:74px;height:74px}
+.strip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.strip::-webkit-scrollbar{display:none}
+.chip{flex:none;height:40px;padding:0 14px;border-radius:20px;background:var(--btn);border:1px solid var(--line);font-size:14px;font-weight:600;white-space:nowrap}
+.app{flex:none;display:grid;justify-items:center;gap:5px;width:70px;background:none;font-size:11px;color:#c7c7cc}
+.app i{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-style:normal;font-size:22px;font-weight:800;color:#fff;background:var(--c)}
+form{display:flex;gap:8px}
+input{flex:1;min-width:0;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--btn);color:var(--ink);padding:0 16px;font-size:16px;-webkit-user-select:text;user-select:text}
+#msg{min-height:18px;text-align:center;font-size:13px;color:var(--dim)}
+#ui:not([hidden]){display:contents}
+.setup{margin:auto;max-width:420px;text-align:center;color:var(--dim)}
+.setup h1{color:var(--ink);font-size:24px}
+@media (max-height:700px){#pad{min-height:190px}.big{width:80px;height:80px}.round{width:56px;height:56px}.name{height:56px}}
+@media (prefers-reduced-motion:reduce){#dot,#arrow{transition:none}}
+</style>
+</head>
+<body>
+<div class="setup" id="setup" hidden>
+  <h1>Morpheus remote</h1>
+  <p>This page needs the family link from Morpheus. On the Mac mini, open Morpheus, go to TV and press Copy family remote link, then open that link on this phone.</p>
+</div>
+<div id="ui" hidden>
+  <div class="top">
+    <button class="round" id="mute" aria-label="Mute"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg></button>
+    <button class="name" id="tv" aria-label="Turn Morpheus TV mode on"><span>Morpheus<small id="sub">Big screen</small></span></button>
+    <button class="round" id="power" aria-label="TV mode on or off"><svg viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/></svg></button>
+  </div>
+  <div id="pad" aria-label="Touch pad: swipe to move, tap to select">
+    <div class="hint">SWIPE TO MOVE<br>TAP TO SELECT</div>
+    <div id="dot"></div><div id="arrow"></div>
+  </div>
+  <div class="row">
+    <button class="big mid" id="pp" aria-label="Play or pause"><svg viewBox="0 0 24 24"><path d="M4 5v14l9-7z"/><path d="M16 5v14M20 5v14"/></svg></button>
+    <button class="big" id="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+    <button class="big mid" id="home" aria-label="Home: show Morpheus"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg></button>
+  </div>
+  <div class="strip" id="apps" aria-label="Open on the big screen"></div>
+  <div class="strip" aria-label="Window and sound">
+    <button class="chip" data-c='{"type":"volume","how":"down"}'>Volume −</button>
+    <button class="chip" data-c='{"type":"volume","how":"up"}'>Volume +</button>
+    <button class="chip" data-c='{"type":"win","how":"pip"}'>Picture in picture</button>
+    <button class="chip" data-c='{"type":"win","how":"full"}'>Full screen</button>
+    <button class="chip" data-c='{"type":"win","how":"dock"}'>Inside Morpheus</button>
+    <button class="chip" data-c='{"type":"win","how":"close"}'>Close app</button>
+    <button class="chip" data-c='{"type":"media","how":"prev"}'>⏮</button>
+    <button class="chip" data-c='{"type":"media","how":"next"}'>⏭</button>
+  </div>
+  <form id="search"><input id="q" type="search" placeholder="Search YouTube on the big screen" aria-label="Search YouTube on the big screen" enterkeyhint="search" maxlength="80"></form>
+  <div class="strip" aria-label="Screens">
+    <button class="chip" data-c='{"type":"life","cmd":"tab","arg":"today"}'>Today</button>
+    <button class="chip" data-c='{"type":"life","cmd":"tab","arg":"family"}'>Family board</button>
+    <button class="chip" data-c='{"type":"life","cmd":"show"}'>Morning show</button>
+    <button class="chip" data-c='{"type":"life","cmd":"mind","arg":"auto"}'>Meditate</button>
+    <button class="chip" data-c='{"type":"life","cmd":"live","arg":"on"}'>Live TV</button>
+  </div>
+  <div id="msg" role="status" aria-live="polite"></div>
+</div>
+<script>
+{
+/* Morpheus family remote. The relay address comes after # in the link Morpheus gives out and never leaves this phone except to ntfy.sh.
+   Every button sends one small message; the Mac mini accepts only a fixed list of commands. */
+const topic = (location.hash.slice(1).match(/^[A-Za-z0-9_-]{24,64}$/) || [])[0];
+const $ = id => document.getElementById(id);
+if (!topic) { $('setup').hidden = false; }
+else {
+  $('ui').hidden = false;
+  try { localStorage.setItem('mph.topic', topic); } catch (e) {}
+  const APPS = [['yt', 'YouTube', '#ff3b30', '▶'], ['nf', 'Netflix', '#e50914', 'N'], ['ytm', 'YT Music', '#ff0033', '♪'], ['chrome', 'Browser', '#4285f4', 'C'], ['sp', 'Spotify', '#1ed760', '♫'], ['gn', 'Game Night', '#ff7a1a', '🎲'], ['ph', 'Photos', '#ffb340', '✿'], ['ft', 'FaceTime', '#34c759', '◉']];
+  $('apps').innerHTML = APPS.map(([id, n, c, g]) => `<button class="app" data-c='{"type":"win","how":"open","app":"${id}"}'><i style="--c:${c}">${g}</i>${n}</button>`).join('');
+  const msg = t => { $('msg').textContent = t; clearTimeout(msg.t); msg.t = setTimeout(() => { $('msg').textContent = ''; }, 4000); };
+  const rid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+  const pending = new Set();
+  async function send(c) {
+    const id = rid(); pending.add(id);
+    try {
+      const r = await fetch('https://ntfy.sh/' + topic, { method: 'POST', body: JSON.stringify(Object.assign({ id }, c)) });
+      if (!r.ok) throw 0;
+      setTimeout(() => { if (pending.delete(id)) msg('No answer. Is Morpheus open on the Mac mini?'); }, 9000);
+    } catch (e) { pending.delete(id); msg('Couldn\'t send. Check the phone\'s internet.'); }
+  }
+  /* answers from the Mac mini */
+  try {
+    const es = new EventSource('https://ntfy.sh/' + topic + '-r/sse');
+    es.onmessage = e => { try { const m = JSON.parse(JSON.parse(e.data).message); if (pending.delete(m.id) && !m.ok) msg(m.msg || 'That didn\'t work'); } catch (x) {} };
+  } catch (e) {}
+  document.addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) send(JSON.parse(b.dataset.c)); });
+  let tvOn = true;
+  $('tv').onclick = () => { send({ type: 'life', cmd: 'tv', arg: 'on' }); tvOn = true; };
+  $('power').onclick = () => { tvOn = !tvOn; send({ type: 'life', cmd: 'tv', arg: tvOn ? 'on' : 'off' }); msg(tvOn ? 'TV mode on' : 'TV mode off'); };
+  $('mute').onclick = () => send({ type: 'volume', how: 'mute' });
+  $('pp').onclick = () => send({ type: 'win', how: 'play' });
+  $('back').onclick = () => send({ type: 'nav', key: 'back' });
+  $('home').onclick = () => send({ type: 'nav', key: 'home' });
+  $('search').onsubmit = e => { e.preventDefault(); const q = $('q').value.trim(); if (!q) return; send({ type: 'win', how: 'search', q }); $('q').value = ''; $('q').blur(); msg('Searching YouTube for ' + q); };
+  /* touch pad: swipe = arrow, tap = select, hold a swipe to keep moving */
+  const pad = $('pad'), dot = $('dot'), arrow = $('arrow');
+  let sx = 0, sy = 0, st = 0, moved = false, rep = null;
+  const ARW = { up: '▲', down: '▼', left: '◀', right: '▶' };
+  const flash = k => { arrow.textContent = ARW[k] || '●'; arrow.style.opacity = 1; clearTimeout(flash.t); flash.t = setTimeout(() => { arrow.style.opacity = 0; }, 220); };
+  const go = k => { send({ type: 'nav', key: k }); flash(k); };
+  pad.addEventListener('pointerdown', e => { pad.setPointerCapture(e.pointerId); const r = pad.getBoundingClientRect(); sx = e.clientX; sy = e.clientY; st = Date.now(); moved = false;
+    dot.style.left = (e.clientX - r.left) + 'px'; dot.style.top = (e.clientY - r.top) + 'px'; dot.style.opacity = 1; });
+  pad.addEventListener('pointermove', e => { if (!st) return; const r = pad.getBoundingClientRect(); dot.style.left = (e.clientX - r.left) + 'px'; dot.style.top = (e.clientY - r.top) + 'px';
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Math.hypot(dx, dy) > 46) { const k = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); go(k); moved = true; sx = e.clientX; sy = e.clientY;
+      clearInterval(rep); rep = setInterval(() => go(k), 450); } });
+  const end = () => { if (!st) return; clearInterval(rep); rep = null; dot.style.opacity = 0; if (!moved && Date.now() - st < 400) go('ok'); st = 0; };
+  pad.addEventListener('pointerup', end); pad.addEventListener('pointercancel', end);
+}
+}
+</script>
+</body>
+</html>

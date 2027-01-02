@@ -410,7 +410,7 @@ async function wrongTurn(o){
 /* ---------- which game comes next ----------
    The last thing the family chose opens the doors: two worlds that follow from it, and one other way out. On the night a new game first shows up, it's one of them.
    Then they pick one of three ways in. Each is a level of that game, and each sends the story down its own branch when they come back (saga-ways.js). */
-const FITS={h:["pot","taboo","capcity","wave","spades","copycat","dnd","sort","rush","chairs","lawn"],n:["lawn","runback","brawl","racer","buckets","floor","mafia","dnd","rush","heist"],b:["think","page","glitch","rules","ladder","chess","escape","sort","chairs","court","rent"],k:["aintme","pot","capcity","agenda","front","flaugin","spades","uno","mafia","racer","court","heist","rent"]};
+const FITS={h:["pot","taboo","capcity","wave","spades","copycat","dnd","sort","rush","chairs","lawn"],n:["goods","lawn","runback","brawl","racer","buckets","floor","mafia","dnd","rush","heist"],b:["goods","think","page","glitch","rules","ladder","chess","escape","sort","chairs","court","rent"],k:["aintme","pot","capcity","agenda","front","flaugin","spades","uno","mafia","racer","court","heist","rent"]};
 /* what the family chose last decides which doors there are */
 const cause=()=>{const l=G().picks.filter(p=>p.tr&&FITS[p.tr]);return l[l.length-1]||null};
 const LONG=["dnd","escape","spades","mafia"],SIDE={h:"the ones with heart",n:"the ones with nerve",b:"the thinkers",k:"the hustlers"};

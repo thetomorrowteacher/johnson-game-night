@@ -106,7 +106,7 @@ async function deal(ids){
   K.H.round=r.round;
   K.H.ext={grid:layout(order.length),cells:order.slice(),from:order.map(()=>null),cat, /* from: who each square was taken from, null while its first owner still has it */
     wins:{},duels:0,maxDuels:c.duels||0,clockMs:(c.clock||30)*1000,freeze:c.freeze==null?1500:c.freeze,
-    ch:GN_LIVES.on(c)?GN_LIVES.make(order.map(p=>({id:p,name:K.nameOf(p)})),order.length>14?1:order.length>8?2:GN_TOUR.full()):null,
+    ch:GN_LIVES.on(c)?GN_LIVES.make(order.map(p=>({id:p,name:K.nameOf(p)})),order.length>14?1:order.length>8?2:GN_LIVES.MAX):null, /* never more than three: Extra Heart (upgrades.js) would make five, and a block only moves when they are gone */
     used:new Set(),challenger:null,lastChallengers:[],duel:null,last:null,spin:0};
   pickChallenger();
 }

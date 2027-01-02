@@ -54,14 +54,15 @@ function make(){
       const f=g.createLinearGradient(0,h*.42,0,h*.56);f.addColorStop(0,W.sky[2]+"00");f.addColorStop(1,W.sky[2]);g.fillStyle=f;g.fillRect(0,h*.42,w,h)}));
     paintSky(S.stage.id,id,W);sky.repeat.x=.8;scene.background=sky;scene.fog.color.set(W.sky[2]);hemi.color.set(W.light[0]);hemi.groundColor.set(W.light[1]);sun.color.set(W.light[2]);
     /* a layer is one colour that fades into the haze, cut out by a painted shape */
-    const layer=(fn,c,z,wide,high,y)=>{const t=keep(canvasTex(1024,256,(g,w,h)=>{g.fillStyle="#000";g.fillRect(0,0,w,h);g.fillStyle=g.strokeStyle="#fff";fn(g,h)}));t.colorSpace=T.NoColorSpace;t.wrapS=T.RepeatWrapping;t.repeat.x=1200/wide;
-      const q=keep(new T.PlaneGeometry(1200,high,1,4)),n=q.attributes.position,col=[],a=new T.Color(c),b=new T.Color(W.sky[2]);for(let i=0;i<n.count;i++){const f=a.clone().lerp(b,clamp((.5-n.getY(i)/high-.35)/.65,0,1));col.push(f.r,f.g,f.b)}q.setAttribute("color",new T.Float32BufferAttribute(col,3));
-      const m=new T.Mesh(q,keep(new T.MeshBasicMaterial({alphaMap:t,vertexColors:true,transparent:true,depthWrite:false,fog:false})));m.position.set(120,y,z);m.renderOrder=z<-40?-3:-2;world.add(m);return m};
+    const layer=(fn,c,z,wide,high,y)=>{const t=keep(canvasTex(1024,256,(g,w,h)=>{g.fillStyle="#000";g.fillRect(0,0,w,h);g.fillStyle=g.strokeStyle="#fff";fn(g,h)}));t.colorSpace=T.NoColorSpace;t.wrapS=T.RepeatWrapping;t.repeat.x=2400/wide;
+      const q=keep(new T.PlaneGeometry(2400,high,1,4)),n=q.attributes.position,col=[],a=new T.Color(c),b=new T.Color(W.sky[2]);for(let i=0;i<n.count;i++){const f=a.clone().lerp(b,clamp((.5-n.getY(i)/high-.35)/.65,0,1));col.push(f.r,f.g,f.b)}q.setAttribute("color",new T.Float32BufferAttribute(col,3));
+      const m=new T.Mesh(q,keep(new T.MeshBasicMaterial({alphaMap:t,vertexColors:true,transparent:true,depthWrite:false,fog:false})));m.position.set(600,y,z);m.renderOrder=z<-40?-3:-2;world.add(m);return m};
     farLayer=layer(W.farS,W.far,-70,130,32,1);layer(W.nearS,W.near,-30,74,16,0);
     const tex=keep(canvasTex(256,256,g=>{g.fillStyle="#fff";g.fillRect(0,0,256,256);g.strokeStyle="rgba(0,0,0,.13)";g.lineWidth=5;WD.TEX[W.tex](g)}));tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=4;const face=live1.face=keep(new T.MeshBasicMaterial({map:tex,vertexColors:true}));
     /* the painted ground (worlds/ground), once it has loaded. Every other tile is mirrored, so no seam shows */
     const gi=new Image();gi.onload=()=>{if(live1.face!==face)return;const p=keep(new T.Texture(gi));p.colorSpace=T.SRGBColorSpace;p.wrapS=p.wrapT=T.MirroredRepeatWrapping;p.repeat.set(.8,.8);p.anisotropy=8;p.needsUpdate=true;face.map=p;face.needsUpdate=true};gi.src="worlds/ground/"+(GROUND[id]||id)+".webp";
     L.solids.forEach(s=>{
+      if(s.k==="slab")return;
       if(s.k==="belt"){
         cube(world,s.w,1,3.6,live1.basic("#3a3a4e"),s.x+s.w/2,s.y-.56,0);const t=keep(canvasTex(64,32,g=>{g.fillStyle="#55556e";g.fillRect(0,0,64,32);g.fillStyle="#ffb84a";const d=s.v>0?1:-1;g.beginPath();[[32-d*10,3],[32+d*4,16],[32-d*10,29],[32-d*2,29],[32+d*12,16],[32-d*2,3]].forEach((q,i)=>g[i?"lineTo":"moveTo"](...q));g.fill()}));t.wrapS=T.RepeatWrapping;t.repeat.x=s.w/1.6;
         const m=keep(new T.MeshBasicMaterial({map:t}));plane(world,s.w,.8,m,s.x+s.w/2,s.y-.42,1.83);cube(world,s.w,.1,3.7,live1.basic("#ffd98a"),s.x+s.w/2,s.y-.05,0);live2.belts.push([t,s]);
@@ -85,10 +86,13 @@ function make(){
     L.winds.forEach(z=>{const list=[];for(let i=0;i<9;i++)list.push(cube(world,2.4,.05,.05,live1.wind||(live1.wind=keep(new T.MeshBasicMaterial({color:"#ffffff",transparent:true,opacity:.55}))),0,0,0));const f=L.solids.filter(s=>s.x<z.b&&s.x+s.w>z.a);live2.winds.push({z,list,y:f.length?Math.min(...f.map(s=>s.y)):0,o:0})});
     /* a gate is one post with a flag that goes up and turns green */
     L.gates.slice(1).forEach(x=>{const s=L.solids.find(q=>x>=q.x&&x<=q.x+q.w),g=grp(world,x,s?s.y:0,-1.3),m=keep(new T.MeshBasicMaterial({color:"#ffffff"}));cube(g,.12,3.5,.12,live1.basic(W.day?"#6a6a80":"#d0d4e8"),0,1.75,0);const f=cube(g,1.1,.7,.05,m,.6,1.2,0);gates.push({m,f})});
+    if(PARTS&&S.L.traps)PARTS.build(S,W,id,{keep,basic:live1.basic,world,ground:(x,y)=>{const f=L.solids.filter(s=>x>=s.x&&x<=s.x+s.w&&s.y<=y).map(s=>s.y);return f.length?Math.max(...f):0}});
     boss=S.stage.boss?makeBoss(S):null;
   }
+  /* presses, blades, doors and the rest (games/run-parts3d.js). Square Up has none of those */
+  const PARTS=window.GN_RUNPARTS?GN_RUNPARTS.make({T,G,put,cube,grp,glow,canvasTex,reduce}):null;
   /* everything in a stage that moves by itself */
-  function moveStage(S,dt){
+  function moveStage(S,dt){if(PARTS&&S.L.traps)PARTS.tick(S,dt);
     const t=S.t,l=live2;
     S.thin.forEach((s,i)=>{const q=l.thin[i],beat=s.beat!=null,on=S.solidNow(s);q.g.visible=!s.gone;q.g.position.set(s.x+s.w/2+(s.use&&!s.gone&&!reduce?Math.sin(t*50)*.05:0),s.y,0);if(beat){const o=on?SIM.beatSoon(s,t)?.62:1:.16;q.m.opacity=mix(q.m.opacity,o,Math.min(1,dt*14));q.e.opacity=on?1:.4}});
     S.movers.forEach((m,i)=>l.movers[i].position.set(m.x+m.w/2,m.y,0));l.bars.forEach(([g,b])=>{g.rotation.z=t*b.v});l.belts.forEach(([x,s])=>{x.offset.x=-t*s.v/1.6%1});
@@ -246,7 +250,7 @@ function make(){
   /* Dot's drawings of the bots and the bosses: frames side by side, all facing left, so they turn over when they go the other way */
   const art={},artOf=(f,n)=>{const p=art[f]||(art[f]={n});if(!p.tex){p.tex=new T.TextureLoader().load("games/art/"+f+".webp",()=>{p.ok=1});p.tex.colorSpace=T.SRGBColorSpace;p.tex.anisotropy=4}return p};
   const drawn=(g,p,i,size,foot)=>{const m=flat();m.map=p.tex;const q=put(g,new T.PlaneGeometry(1,1),m,0,size/2-size*foot,0,null,size);frame(q,i,p.n);return q};
-  const BOTS={crawl:[0,1.5,.04],fly:[1,1.6,.04],scrap:[2,1.35,.5],hop:[3,1.45,.04]};
+  const BOTS={crawl:[0,1.5,.04],fly:[1,1.6,.04],scrap:[2,1.35,.5],hop:[3,1.45,.04],dash:[0,1.55,.04],tank:[0,2.05,.04],gun:[3,1.45,.04]};
   const EYE=glow("#ff3a4a");
   const eyes=(g,y,z,m,s=1)=>[-1,1].forEach(k=>put(g,G("Sphere",.09,8,6),m||EYE,k*.17*s-.05,y,z));
   const MAKE={
@@ -256,15 +260,16 @@ function make(){
     hop(g){for(let i=0;i<3;i++)put(g,G("Torus",.22,.05,5,12),"#c9d0e8",0,.1+i*.12,0,[Math.PI/2,0,0]);cube(g,.8,.62,.7,"#c04a8a",0,.75,0);eyes(g,.8,.37,glow("#ffd23a"));cube(g,.5,.08,.04,"#1c1830",0,.58,.36)},
     scrap(g){const r=grp(g,0,.5,0);put(r,G("Icosahedron",.5,0),"#8a7a9a",0,0,0);for(let i=0;i<6;i++)cube(r,.3,.3,.3,["#c98c54","#5a6a9a","#c04a4a"][i%3],Math.cos(i)*.42,Math.sin(i*1.700)*.42,Math.sin(i)*.3,[i,i,0]);put(r,G("Torus",.52,.05,5,14),glow("#ff5a5a"),0,0,0);g.userData.roll=r}
   };
+  if(PARTS)Object.keys(PARTS.BOTS).forEach(k=>{MAKE[k]=k==="gun"?MAKE.hop:MAKE.crawl});
   /* the drawing when it has loaded, the shape until then. The spiky one stays a shape: it has to look like something nobody should land on */
   Object.keys(BOTS).forEach(k=>{const shape=MAKE[k],[i,size,foot]=BOTS[k];artOf("bots",4);artOf("bots-r",4);MAKE[k]=g=>{const p=artOf("bots",4);if(!p.ok)return shape(g);g.userData.ways=[p,artOf("bots-r",4)];
-    if(k==="scrap"){const r=grp(g,0,.5,0);g.userData.ball=drawn(r,p,i,size,foot);g.userData.roll=r}else g.userData.pic=drawn(g,p,i,size,foot)}});
+    if(k==="scrap"){const r=grp(g,0,.5,0);g.userData.ball=drawn(r,p,i,size,foot);g.userData.roll=r}else g.userData.pic=drawn(g,p,i,size,foot);if(PARTS&&PARTS.BOTS[k])PARTS.BOTS[k](g)}});
   /* one drawing for each way it faces. Until the one that faces right has loaded, the other is turned round */
   function faceWay(q,ways,right,size){const r=ways[1].ok&&right,p=ways[r?1:0];if(q.material.map!==p.tex){q.material.map=p.tex;q.material.needsUpdate=true}q.scale.x=right&&!r?-size:size}
   const live=new Map();let frameNo=0;
   function thing(o,make1){let g=live.get(o);if(!g){g=grp(scene);make1(g);live.set(o,g)}g.userData.f=frameNo;return g}
   function sweep(){live.forEach((g,o)=>{if(g.userData.f!==frameNo){scene.remove(g);live.delete(o);if(g.userData.own)g.traverse(q=>{if(q.material&&!q.material.isMeshStandardMaterial&&q.material.transparent){if(q.material.map)q.material.map.dispose();q.material.dispose()}})}})}
-  const recG=(()=>{const N=140,a=new T.InstancedMesh(G("Cylinder",.3,.3,.08,20),new T.MeshStandardMaterial({color:"#ffcf4a",emissive:"#c88a1c",emissiveIntensity:.9,roughness:.25,metalness:.5}),N),b=new T.InstancedMesh(G("Cylinder",.12,.12,.1,14),new T.MeshBasicMaterial({color:"#3a2a20",fog:false}),N);[a,b].forEach(m=>{m.frustumCulled=false;scene.add(m)});return [a,b]})();
+  const recG=(()=>{const N=320,a=new T.InstancedMesh(G("Cylinder",.3,.3,.08,20),new T.MeshStandardMaterial({color:"#ffcf4a",emissive:"#c88a1c",emissiveIntensity:.9,roughness:.25,metalness:.5}),N),b=new T.InstancedMesh(G("Cylinder",.12,.12,.1,14),new T.MeshBasicMaterial({color:"#3a2a20",fog:false}),N);[a,b].forEach(m=>{m.frustumCulled=false;scene.add(m)});return [a,b]})();
   const Q2=new T.Quaternion(),tip=new T.Quaternion().setFromEuler(new T.Euler(Math.PI/2,0,0)),none=V3(0,0,0),one=V3(1,1,1);
   function records(S){S.recs.forEach((r,i)=>{Q.setFromEuler(E3.set(0,S.t*1.500+i*.2,0));Q2.copy(Q).multiply(tip);const s=r.by?none:one,p=V3(r.x,r.y,0);M4.compose(p,Q2,s);recG[0].setMatrixAt(i,M4);recG[1].setMatrixAt(i,M4)});recG.forEach(m=>{m.count=S.recs.length;m.instanceMatrix.needsUpdate=true})}
 
@@ -345,7 +350,8 @@ function make(){
     const ground=(x,y)=>{let v=null;for(const s of fl)if(x>s.x&&x<s.x+s.w&&s.y<=y+.3&&(v==null||s.y>v))v=s.y;return v};
     S.order.forEach(p=>{const q=men[p];if(q)pose(q,S.players[p],S,dt,ground)});drawCat(S);records(S);
     moveStage(S,dt);
-    S.bots.forEach(b=>{const near=Math.abs(b.x-S.cam.x)<30;if(!near)return;const g=thing(b,MAKE[b.k]),u=g.userData;g.position.set(b.x,b.y,0);if(u.ball)faceWay(u.ball,u.ways,b.v>0,u.ball.scale.y);if(u.pic){faceWay(u.pic,u.ways,b.v>0,u.pic.scale.y);if(!reduce&&b.k!=="hop")u.pic.rotation.z=S.calm>0?0:Math.sin(S.t*(b.k==="fly"?5:11)+b.x*2)*.05;u.pic.material.color.set(S.calm>0?"#7fb8ff":"#ffffff")}else g.rotation.y=b.k==="crawl"||b.k==="spike"?(b.v<0?-.5:.5):b.k==="hop"?(b.v<0?-.35:.35):0;if(u.spin)u.spin.rotation.y=S.t*22;if(u.roll)u.roll.rotation.z-=b.v*dt*2;if(b.k==="hop")g.scale.y=b.y>b.y0+.05?1.100:.92+.08*Math.sin(b.t*8)});
+    S.bots.forEach(b=>{const near=Math.abs(b.x-S.cam.x)<30;if(!near)return;const g=thing(b,MAKE[b.k]),u=g.userData;g.position.set(b.x,b.y,0);if(u.ball)faceWay(u.ball,u.ways,b.v>0,u.ball.scale.y);if(u.pic){faceWay(u.pic,u.ways,b.v>0,u.pic.scale.y);if(!reduce&&b.k!=="hop")u.pic.rotation.z=S.calm>0?0:Math.sin(S.t*(b.k==="fly"?5:11)+b.x*2)*.05;u.pic.material.color.set(S.calm>0?"#7fb8ff":u.tint||"#ffffff")}else g.rotation.y=b.k!=="hop"&&b.k!=="fly"&&b.k!=="scrap"?(b.v<0?-.5:.5):b.k==="hop"?(b.v<0?-.35:.35):0;if(u.spin)u.spin.rotation.y=S.t*22;if(u.roll)u.roll.rotation.z-=b.v*dt*2;if(b.k==="hop")g.scale.y=b.y>b.y0+.05?1.100:.92+.08*Math.sin(b.t*8);if(PARTS)PARTS.bot(b,g,S)});
+    if(PARTS&&S.shots)S.shots.forEach(b=>{const g=thing(b,g=>PARTS.shot(g));g.position.set(b.x,b.y,0);g.scale.x=b.v>0?-1:1});
     S.balls.forEach(b=>{if(b.big){const g=thing(b,g=>(SHOW.BIG[b.prop]||SHOW.BIG.ball)(showKit,g));g.position.set(b.x,b.y,.2);g.scale.x=b.vx<0?-1:1;if(g.userData.roll)g.userData.roll.rotation.z-=dt*9;return}const g=thing(b,g=>{put(g,G("Sphere",.27,14,10),"#5ab8ff",0,0,0);put(g,G("Torus",.27,.025,5,18),glow("#0b1a3a"),0,0,0);put(g,G("Torus",.27,.025,5,18),glow("#0b1a3a"),0,0,0,[0,Math.PI/2,0])});g.position.set(b.x,b.y,0);g.rotation.z-=dt*12});
     /* what a special move brings with it */
     S.fx.forEach(f=>{const c=men[f.pid]?men[f.pid].info.color:"#ffd23a",g=thing(f,g=>{g.userData.own=1;g.userData.tick=(SHOW.PROP[f.k]||SHOW.PROP.ball)(showKit,g,c);g.userData.ring=put(g,G("Ring",.86,1,48),showKit.see(c,.9),0,.12,0,[-Math.PI/2,0,0])}),u=Math.min(1,f.t/SHOW.secs);g.position.set(f.x,f.y,0);g.scale.x=f.face<0&&f.k==="grid"?-1:1;g.userData.tick(u);const r=g.userData.ring;r.scale.setScalar(1+u*13);r.material.opacity=.9*(1-u)});
@@ -360,7 +366,7 @@ function make(){
     const fp=focus&&S.players[focus];near2+=((fp?1:0)-near2)*Math.min(1,dt*(fp?9:3.500));if(fp)foc.set(fp.x,fp.y,0);if(near2>.002&&!reduce){pB.set(foc.x-1,foc.y+2.800,8.500);lB.set(foc.x+.4,foc.y+1.500,0);pA.lerp(pB,near2*.75);lA.lerp(lB,near2*.75)}
     if(!reduce){if(ride>.002){pB.set(S.cat.x-9.500,S.cat.y+5,11.500);lB.set(S.cat.x+4.500,S.cat.y+1.600,0);pA.lerp(pB,ride);lA.lerp(lB,ride)}if(swing>.002){pB.set(S.A.mid-7,S.A.y+3,10.500);lB.set(S.A.mid+4,S.A.y+2.600,-1);pA.lerp(pB,swing);lA.lerp(lB,swing)}
       if(S.shake>0){pA.x+=Math.sin(S.t*41)*S.shake*.3;pA.y+=Math.sin(S.t*53)*S.shake*.3}}
-    cam.position.copy(pA);cam.lookAt(lA);cam.updateMatrixWorld();if(sky){sky.offset.x=clamp(.02+c.x*.00045+(ride+swing)*.05,0,.2);sky.repeat.y=Math.min(1,1.6/cam.aspect);sky.offset.y=1-sky.repeat.y}if(L3)L3.render(scene,cam);else R.render(scene,cam);
+    cam.position.copy(pA);cam.lookAt(lA);cam.updateMatrixWorld();if(sky){sky.offset.x=clamp(.02+c.x/Math.max(400,S.L.end||0)*.16+(ride+swing)*.05,0,.2);sky.repeat.y=Math.min(1,1.6/cam.aspect);sky.offset.y=1-sky.repeat.y}if(L3)L3.render(scene,cam);else R.render(scene,cam);
 /* names step up out of each other's way when the crew bunches up */
     const put1=[],TG=Math.max(30,w*.026);S.order.map(p=>[men[p],S.players[p]]).filter(([q,m])=>q&&m.st!=="bench").sort((a,b)=>b[1].x-a[1].x).forEach(([q,m])=>{pB.set(m.x,m.y+2.900,q.z).project(cam);const x=(pB.x+1)/2*w,wide=q.wide||(q.wide=q.tag.offsetWidth||70);let y=Math.max(TG+4,(1-pB.y)/2*h),up=0;const full=u=>put1.some(o=>Math.abs(o[0]-x)<(o[2]+wide)/2&&Math.abs(o[1]-y+u*TG)<TG-1);while(full(up)&&y-(up+1)*TG>=TG+4)up++;if(full(up)){up=-1;while(up>-9&&full(up))up--}put1.push([x,y-up*TG,wide]);q.lift=mix(q.lift||0,up*TG,Math.min(1,dt*10));q.tag.hidden=x<-40||x>w+40||!!m.away;q.tag.style.transform=`translate(${x.toFixed(1)}px,${Math.max(TG+4,y-q.lift).toFixed(1)}px) translate(-50%,-100%)`});
     /* a slow TV loses the glow first, then gets fewer dots instead of a slow game */

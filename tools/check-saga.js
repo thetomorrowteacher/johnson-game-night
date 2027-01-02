@@ -47,4 +47,20 @@ M.TIME.forEach(x=>{t(x.t&&x.at&&x.open.length===2,x.t+": parts missing");x.open.
 M.QUEST.forEach(x=>{t(x.talk&&x.do&&x.win&&x.lose&&x.item.length===2,x.t+": parts missing");ask(x.q,x.t);more++});
 M.WILD.forEach(w=>t(w.length===3&&w[0].length<=40&&w[1].length<=130&&TR.test(w[2]),"wild: "+w[0]));
 const names=M.TIME.map(x=>x.t);t(new Set(names).size===names.length,"two trips with the same name");
+/* what every answer leads to, the beginning of every chapter, and the locks */
+["leads","intro-text","intro","locks"].forEach(f=>require("../saga-"+f+".js"));{const D=window.GN_SAGA_LEADS,X=window.GN_SAGA_INTRO_TEXT,IN=window.GN_SAGA_INTRO,K=window.GN_SAGA_LOCKS,GAMES=Object.keys(window.GN_SAGA_TALK.PLACE),words=s=>s.split(/\s+/).length;
+ GAMES.forEach(g=>t(D.GO[g]&&D.GO[g].length<=125,"no arrival line for "+g));
+ const lead=(x,w)=>{t(x&&x.g.length&&x.g.every(g=>GAMES.includes(g)),w+": leads to a game that isn't there");t(x&&x.why&&x.why.length<=130,w+": why this game")};
+ const road=(n,k)=>{const book=n<14;for(const i of [0,1,2])for(const b of i===2&&book?[false,true]:[false]){const two=[0,1].map(a=>{const x=D.of(n,k,i,a,b);lead(x,"leads "+n+" "+k+" "+i+a);return x?x.g:[]});t(!two[0].some(g=>two[1].includes(g)),"leads "+n+" "+k+" "+i+": both answers lead to the same game")}};
+ for(let n=1;n<=60;n++)(n>53&&n<58?["pull","seat","table"]:["pull"]).forEach(k=>{road(n,k);const l=X.of(n,k);t(l&&l.length===2&&/^Tonight\b/.test(l[0])&&l.every(x=>words(x)<=40&&/[.!?]$/.test(x)),"beginning of "+n+" "+k)});
+ X.ARC.forEach((a,i)=>{t(a.length===3&&(!i||a[0]>X.ARC[i-1][0]),"big story "+a[0]);a.slice(1).forEach(l=>t(IN.LOOK.includes(l[0])&&words(l[1])<=40,"big story "+a[0]+": "+l[1]))});X.FIRST.forEach(k=>t(IN.LOOK.includes(k),"look "+k));t(X.FIRST.length===window.GN_SAGA_BOOK.FIRST.flat(2).length,"first night: a look for every line");
+ Object.values(IN.PIC).forEach(f=>t(f.startsWith("drawn:")?window.GN_KEEP_PROPS[f.slice(6)]:fs.existsSync(require("path").join(__dirname,"..",f)),"no picture "+f));
+ /* every lock can be opened, by one phone or by ten, and everybody has a part in it when there is enough to go round */
+ for(let p=1;p<=10;p++)for(const hard of [false,true])for(let z=0;z<40;z++){const w=" for "+p+(hard?", hard":"");let x=K.make.dials(p,hard);t(x.at.every((v,k)=>v!==x.goal[k])&&x.own.every(o=>o<p)&&x.know.flat().length===x.n,"dials"+w);
+  x=K.make.letters(p,hard);t(x.has.flat().sort((a,b)=>a.i-b.i).map(l=>l.c).join("")===x.word,"letters"+w);
+  x=K.make.path(p,hard);t([0,1,2,3].every(k=>x.own.some(o=>o.includes(k)))&&x.own.every(o=>o.length),"path"+w);
+  x=K.make.scale(p,hard);t(x.on.reduce((n,i)=>n+x.kg[i],0)===x.want&&x.own.every(o=>o<p)&&new Set(x.own).size===p,"scale"+w);
+  x=K.make.wires(p,hard);const N=x.w.length,CO=["red","blue","yellow","green","white","pink"],nm=i=>CO[x.w[i].c],fit=c=>i=>{let m;if(/has stripes/.test(c))return x.w[i].s;if(/no stripes/.test(c))return !x.w[i].s;if(/It's the first/.test(c))return i===0||i===N-1;if(/It isn't the first/.test(c))return i>0&&i<N-1;if(m=/isn't the (\w+) one/.exec(c))return nm(i)!==m[1];if(m=/(left|right) of (\w+)/.exec(c)){const j=[...Array(N).keys()].find(j=>nm(j)===m[2]);return m[1]==="left"?i<j:i>j}throw c};
+  t([...Array(N).keys()].filter(i=>x.know.flat().every(c=>fit(c)(i))).join()===String(x.t),"wires"+w);x=K.make.same(p,hard);t(x.q.length>=x.need+1,"same"+w)}
+ Object.keys(K.SAY).forEach(k=>t(K.make[k]&&K.DEFS.some(d=>d.id==="lock-"+k)&&K.SAY[k].length<=130,"lock "+k))}
 console.log(bad.length?bad.join("\n"):"60 episodes to play, "+ALL.length+" written, "+(ALL.length*4+S.SHIP.length+Object.values(S.QUICK).flat().length)+" choices in the episodes, "+more+" on the side, "+((ALL.length-1)*4)+" episode endings, 12 endings of the story. All good.");process.exit(bad.length?1:0);

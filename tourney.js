@@ -95,7 +95,9 @@ const ownLives=g=>{const p=A.PLUG[g];return !!(p&&p.tour&&p.tour.own)};
 /* A fresh deal: three chances unless this is a retry. */
 function dealt(){
   const H=A.H,g=H.game,own=ownLives(g);
-  if(!H.run||H.run.g!==g||H.run.hearts<1)H.run={g,hearts:full(),max:full(),own,cleared:0};
+  if(!H.run||H.run.g!==g||H.run.hearts<1){H.run={g,hearts:full(),max:full(),own,cleared:0};
+    /* the story had one behind a locked door (saga-locks.js) */
+    const s=T();if(s&&!s.done&&g===s.plan[s.i]&&window.GN_SAGA&&GN_SAGA.spare&&GN_SAGA.spare(s.i,g)&&!own&&crewGame(g)){H.run.hearts++;H.run.max++}}
   H.run.ch=hands(g)?table(H.run.ch):null;
   H.run.at=Object.assign({},H.scores);H.run.from=null;
   const t=T();if(t&&!t.done&&g===t.plan[t.i]){t.stop="play";if(!t.since)t.since=Date.now();if(!t.base)t.base=Object.assign({},H.scores)}

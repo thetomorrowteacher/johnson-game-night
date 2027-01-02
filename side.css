@@ -88,6 +88,7 @@
 .mp-word{font-family:var(--display);font-size:2.3rem;line-height:1.08}
 .mp-sub{font-weight:700;font-size:1.15rem;line-height:1.35;max-width:26em}
 .mp-order{font-family:var(--display);font-size:1.9rem;line-height:1.15;padding:16px 18px;border-radius:18px;background:#ffc62e;color:#15130e}
+.mp-order.small{font-size:1.45rem;padding:12px 16px}
 .mp-pts{padding:8px 20px;border-radius:99px;background:#43e0ff;color:#05030f;font-weight:800;font-size:1.2rem}
 .mp-grid{display:grid;gap:12px;width:100%;max-width:520px}.p-btns,.p-say{justify-content:flex-end!important}.mp-grid.tall button{min-height:44vh;font-size:2.4rem;background:#ffc62e}.mp-grid.c2{grid-template-columns:1fr 1fr}
 .mp-grid button{display:flex;align-items:center;justify-content:center;gap:12px;min-height:72px;padding:10px 14px;border:0;border-radius:18px;background:#fff8e6;color:#15130e;box-shadow:0 6px 0 rgba(0,0,0,.5);font-weight:800;font-size:1.2rem;line-height:1.15}
@@ -100,8 +101,8 @@
 .mp-big:active,.mp-big.down{transform:translateY(10px);box-shadow:0 4px 0 #a8780a}.mp-big.hold.down{background:#54e0a0}.mp-big:disabled{background:#fff8e6;opacity:.75}
 .mp-big.small{width:auto!important;min-width:210px;height:auto;min-height:64px;border-radius:99px;font-size:1.35rem;padding:12px 30px;box-shadow:0 6px 0 #a8780a}
 .mp-sign{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:1.6rem;font-family:var(--display)}.mp-sign i{font-style:normal;font-size:8.6rem;line-height:1;color:#ffc62e}.mp-sign b{font-weight:400;font-size:2rem;color:#fff8e6}
-body.has-mini{overflow:hidden}
-body.has-mini #goBar:not(.vote):not(.ask){left:auto;right:10px;top:calc(8px + env(safe-area-inset-top));bottom:auto;padding:0;background:none}body.has-mini #goBar:not(.vote):not(.ask) button{flex:none;min-height:44px;padding:8px 18px;font-size:1rem;border-radius:99px;background:rgba(255,255,255,.16);color:#fff8e6;box-shadow:none;border:0}
+body.has-mini{overflow:hidden}body.has-mini .mic-card{display:none}
+body.has-mini #goBar:not(.vote):not(.ask){left:auto;right:64px;top:calc(8px + env(safe-area-inset-top));bottom:auto;padding:0;background:none}body.has-mini #goBar:not(.vote):not(.ask) button{flex:none;min-height:44px;padding:8px 18px;font-size:1rem;border-radius:99px;background:rgba(255,255,255,.16);color:#fff8e6;box-shadow:none;border:0}
 #dareChip{position:fixed;left:10px;top:calc(8px + env(safe-area-inset-top));z-index:89;margin:0;width:auto;max-width:70vw;min-height:44px;padding:8px 16px;border:0;border-radius:22px;background:#ff7ac0;color:#15130e;font:800 1rem/1.25 inherit;font-family:inherit;text-align:left;box-shadow:0 4px 14px rgba(0,0,0,.45)}
 @media (max-height:620px){#miniPad{gap:8px}.mp-grid button{min-height:56px}.mp-word{font-size:1.8rem}.mp-sign i{font-size:5.4rem}}
 

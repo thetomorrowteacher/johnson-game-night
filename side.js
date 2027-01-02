@@ -179,7 +179,7 @@ function act(p){if(!M||M.ph!=="play"||!p||p.k!==M.k)return;const w=M.S.who(p.pid
 
 /* ---------- a phone ----------
    Pads: {t:"word",big,sub}                          nothing to press
-         {t:"btns",q,b:[{l,i,s,p,av}],cols,big,once} buttons; i a picture sign, p the person it stands for, once: one answer and it stays
+         {t:"btns",q,note,b:[{l,i,s,p,av,on}],cols,big,once} buttons; note: something this phone knows; on: it is pressed; i a picture sign, p the person it stands for, once: one answer and it stays
          {t:"mash",l:[a,b]}  {t:"hold",l}  {t:"stop",l,key}  {t:"beat",l,key}  {t:"shapes",q2:[[sign,word]],b:[[sign,name]]}  {t:"say",o,b}  {t:"dare",x}  {t:"end",won,line,pts}
          {t:"aim",key}                              drag, let go: sends {a: angle in degrees, 0 is up, -80 to 80}
          {t:"dig",it:[emoji...],f:index,key}        a pile; tap to toss a thing out, sends {f:1} for the right one and {n} for how many were tossed
@@ -193,7 +193,7 @@ function phone(s,send,me){
   if(!P.el){P.el=mk("div");P.el.id="miniPad";document.body.append(P.el);document.body.classList.add("has-mini")}
   const e=P.el,F=window.GN_FX,out=o=>send(Object.assign({k:s.k},o)),buzz=n=>F.vibrate(n);
   e.className="p-"+p.t;e.textContent="";if(was!==s.k){buzz([40,40,40]);e.scrollTop=0}
-  if(p.q)e.append(mk("p","mp-q",p.q));
+  if(p.q)e.append(mk("p","mp-q",p.q));if(p.note)e.append(mk("p","mp-order small",p.note));
   const press=(b,f)=>{b.addEventListener("pointerdown",ev=>{ev.preventDefault();if(!b.disabled)f(b)});b.addEventListener("keydown",ev=>{if((ev.key==="Enter"||ev.key===" ")&&!ev.repeat){ev.preventDefault();if(!b.disabled)f(b)}})};
   const big=(l,c)=>{const b=mk("button","mp-big "+(c||""),l);b.type="button";e.append(b);return b};
   const face=(b,q)=>{if(q.av&&window.GN_AV)b.append(GN_AV.el(q.av,"idle","",q.l));if(q.i)b.append(mk("i","",q.i));b.append(mk("b","",q.l));if(q.s)b.append(mk("small","",q.s))};
@@ -202,7 +202,7 @@ function phone(s,send,me){
   else if(p.t==="btns"||p.t==="say"){
     if(p.o){e.append(mk("p","mp-sub","Shout this:"),mk("p","mp-order",p.o));buzz(60)}
     const g=mk("div","mp-grid c"+(p.cols||(p.b.length>4?2:p.b.length>2&&p.b.every(b=>b.l.length<12)?2:1))+(p.tall?" tall":""));
-    p.b.forEach((q,i)=>{if(q.p&&q.p===me&&p.notme)return;const b=mk("button");b.type="button";if(p.once)b.setAttribute("aria-pressed","false");face(b,q);
+    p.b.forEach((q,i)=>{if(q.p&&q.p===me&&p.notme)return;const b=mk("button");b.type="button";if(p.once||q.on!=null)b.setAttribute("aria-pressed",String(!!q.on));face(b,q);
       press(b,()=>{if(p.once&&g.dataset.in&&!p.change)return;g.dataset.in=1;if(p.once)[...g.children].forEach(c=>{c.setAttribute("aria-pressed",String(c===b));if(!p.change)c.disabled=c!==b});else{b.classList.remove("hit");void b.offsetWidth;b.classList.add("hit")}buzz(18);F.play("tap");out({v:q.v==null?i:q.v})});g.append(b)});e.append(g)}
   else if(p.t==="mash"){
     let n=0,lastB=-1,sent=0;const r=mk("div","mp-mash"),c=mk("p","mp-count","0");e.append(c,r);

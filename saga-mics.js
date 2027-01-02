@@ -5,7 +5,7 @@
    through a server, and it is kept only in the file on the TV's computer. When a network won't allow it, "Say it out loud" still works (saga-rec.js).
      TV:    GN_MICS.signal(pid,s)   a phone calls          GN_MICS.into(ctx,node)  where the voices go        GN_MICS.live(on)
      phone: GN_MICS.phone(m,send)   what the TV says       GN_MICS.answer(s)       GN_MICS.track()  the open microphone, or null
-   m: {live:1 while it should be heard, rest:1 when it's a good moment to ask} or null when nothing is being recorded */
+   m: {live:1 while it should be heard, rest:1 when it's a good moment to ask, room:1 when the room's own mic is in the recording (room-mic.js)} or null when nothing is being recorded */
 window.GN_MICS=(function(){
 "use strict";
 const RTC=window.RTCPeerConnection,ICE={iceServers:[{urls:"stun:stun.l.google.com:19302"}]};
@@ -68,11 +68,11 @@ function paint(){
   if(!ask){if(card)card.remove();card=null}
   else if(!card){card=mk("div","mic-card");card.setAttribute("role","dialog");card.setAttribute("aria-label","Your voice in the episode");
     const y=mk("button","btn-big","Turn on my microphone"),n=mk("button","btn-chalk btn-small","Not me tonight");y.type=n.type="button";y.onclick=()=>{y.disabled=true;y.textContent="Tap Allow if your phone asks";turnOn()};n.onclick=()=>{say("no");paint()};
-    card.append(mk("b","","Want your voice in the episode?"),mk("p","","The TV is recording tonight. Your phone adds what you say during the story, the votes and the results, and nothing in between. It only goes into the file on the TV's computer."),y,n);document.body.append(card)}
+    card.append(mk("b","","Want your voice in the episode?"),mk("p","","The TV is recording tonight. Your phone adds what you say during the story, the votes and the results, and nothing in between. It only goes into the file on the TV's computer."+(m.room?" There is also a mic in the room tonight, and the TV says when it's on.":"")),y,n);document.body.append(card)}
   const show=!!m&&can()&&!!mine()&&!card;
   if(!show){if(pill)pill.remove();pill=null;return}
   if(!pill){pill=mk("button","mic-pill");pill.type="button";pill.append(mk("i"),mk("span"));pill.onclick=()=>mic?turnOff():turnOn();document.body.append(pill)}
-  const live=gate(),t=!mic?state==="no"?"Mic is off. Tap to try again":"Mic is off":state==="far"?"Can't reach the TV. Tap to turn off":live?"Recording your voice":up()?"Mic is waiting":"Connecting your mic";
+  const live=gate(),t=!mic?state==="no"?"Mic is off. Tap to try again":m.room?"Phone mic off, room mic in use":"Mic is off":state==="far"?"Can't reach the TV. Tap to turn off":live?"Recording your voice":up()?"Mic is waiting":"Connecting your mic";
   pill.classList.toggle("on",live);pill.lastChild.textContent=t;pill.setAttribute("aria-label",t+(mic?". Tap to turn your microphone off":". Tap to turn your microphone on"));
 }
 function phone(x,f){
@@ -83,5 +83,5 @@ function phone(x,f){
   gate();paint();
 }
 setInterval(()=>{if(mic)paint()},1000);
-return {init(f){tell=f},signal,into,live:v=>{on=!!v},count:()=>Object.values(peers).filter(p=>p.src).length,phone,answer,off,track:()=>mic&&mic.getAudioTracks()[0]||null,_:{peers,front:()=>front}};
+return {init(f){tell=f},signal,into,live:v=>{on=!!v},loud:()=>!!(on&&front&&peers[front]&&peers[front].lvl>.012),count:()=>Object.values(peers).filter(p=>p.src).length,phone,answer,off,track:()=>mic&&mic.getAudioTracks()[0]||null,_:{peers,front:()=>front}};
 })();

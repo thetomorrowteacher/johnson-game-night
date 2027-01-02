@@ -856,7 +856,7 @@ function card(){
   const row=mk("div","saga-cr");
   const kb=window.GN_KEEP&&GN_KEEP.button();if(kb)row.append(kb);
   [["far","The story so far"],["set","Story settings"]].forEach(([id,t])=>{const b=btn(t,()=>{panel=panel===id?"":id;again()});b.setAttribute("aria-expanded",String(panel===id));row.append(b)});
-  c.append(w,row);if(panel==="far")c.append(soFar());if(panel!=="set")return c;
+  const rm=REC()&&REC().roomButton&&REC().roomButton();if(rm)row.append(rm);c.append(w,row);if(panel==="far")c.append(soFar());if(panel!=="set")return c;
   const set=mk("div","saga-cr saga-set2");c.append(set);if(REC()){const r=REC().button();if(r)set.append(r)}
   set.append(btn(slow?"Story: calm":"Story: full",()=>{change(q=>{q.pace=calm()?"full":""});again()},"Calm tells one thing at a time. Full adds side quests, time jumps, other realities, and questions during the games"));
   /* how strong it all feels. The calm story never goes past gentle, and has no frights. */

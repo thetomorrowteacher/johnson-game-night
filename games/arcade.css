@@ -1,0 +1,42 @@
+/* I Got Next: the wall of machines on the TV, the game picture, and the phone. The pad reuses Run It Back's and Square Up's parts (.rb-* in story.css, .bw-* in games/brawl.css). */
+.tv-grid:has(.arc-wall){grid-template-columns:minmax(0,1fr)}
+.arc-wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.6vw,28px);margin:18px 0}
+.arc-cab{position:relative;display:flex;flex-direction:column;gap:6px;padding:14px 14px 18px;border:0;border-radius:26px 26px 12px 12px;background:linear-gradient(#2a1a5c,#140a34);color:#fff;text-align:left;font:inherit;cursor:pointer;box-shadow:inset 0 0 0 4px var(--k),inset 0 -12px 0 var(--k)}
+.arc-cab b{font-family:var(--display);font-weight:400;font-size:clamp(1.15rem,1.9vw,2rem);line-height:1.05;margin-top:8px;color:var(--k)}.arc-kind{font-weight:800;font-size:clamp(1rem,1.15vw,1.25rem)}.arc-cab small{font-size:clamp(1rem,1.15vw,1.25rem);line-height:1.3;font-weight:600}.arc-cab em{font-style:normal;font-weight:600;font-size:clamp(.95rem,1.05vw,1.15rem);color:#cfc6ec;margin-top:auto;padding-top:8px}
+.arc-screen{display:block;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 0 0 5px #0a0420}.arc-screen img,.arc-pick img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.arc-who{display:flex;flex-wrap:wrap;gap:4px;min-height:54px;padding:6px 0 4px}.arc-cab.on{box-shadow:inset 0 0 0 6px #fff,inset 0 -12px 0 var(--k)}
+[data-cab=bugs]{--k:#7dff8a}[data-cab=fight]{--k:#ff7a6a}[data-cab=soak]{--k:#5ad0ff}[data-cab=trunk]{--k:#ffd23a}
+.arc-cab:focus-visible,.arc-pick button:focus-visible,.arc-bag:focus-visible,.arc-spot:focus-visible{outline:4px solid #fff;outline-offset:3px}
+/* the picture keeps its shape, whatever the TV's is */
+.arc-fit{flex:1;min-height:0;display:grid;place-items:center;container-type:size;border-radius:14px;overflow:hidden;background:#080418}
+.arc-view{position:relative;width:min(100cqw,calc(100cqh*16/9));aspect-ratio:16/9}.arc-view canvas{display:block;width:100%;height:100%}
+.arc-line{flex:1;margin:0;font-weight:700;font-size:clamp(1rem,1.3vw,1.4rem)}.arc-chip{flex:1 1 0;max-width:260px}.arc-chip.line{opacity:.65}.arc-chip.down{opacity:.6}
+.arc-how{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(74%,900px);padding:clamp(14px,2.2vw,34px) clamp(18px,3vw,46px);border-radius:24px;background:rgba(12,5,36,.93);color:#fff;text-align:center;box-shadow:0 0 0 5px #ffd23a}
+.arc-how b{display:block;font-family:var(--display);font-weight:400;font-size:clamp(1.7rem,4vw,4.2rem);line-height:1.05;color:#ffd23a}.arc-how>span{display:block;font-weight:700;font-size:clamp(1rem,1.5vw,1.6rem)}.arc-how ol{list-style:none;margin:clamp(10px,1.6vw,24px) 0 0;padding:0;display:grid;gap:clamp(6px,1vw,14px)}.arc-how li{font-weight:800;font-size:clamp(1.05rem,2vw,2.2rem);line-height:1.25;text-wrap:balance}
+.arc-how.off{display:none}
+/* the phone: picking a machine */
+.arc-pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.arc-pick button{display:flex;flex-direction:column;gap:3px;padding:8px 8px 12px;border:0;border-radius:18px;background:#1c1148;color:#fff;text-align:left;font:inherit;box-shadow:inset 0 0 0 3px var(--k)}.arc-pick img{border-radius:12px}.arc-pick b{font-family:var(--display);font-weight:400;font-size:1.05rem;line-height:1.1;margin-top:5px}.arc-pick small{font-size:.95rem;font-weight:600;color:#ddd4f6}.arc-pick button[aria-pressed=true]{background:var(--k);color:#140a34}.arc-pick button[aria-pressed=true] small{color:#140a34}
+/* the pads */
+.arc-pad .bw-pct{font-style:normal}.arc-pad .arc-btns{display:grid;gap:14px;align-content:end;grid-template-columns:1fr;grid-template-rows:auto 1fr 1.35fr;padding-bottom:max(3vh,10px)}
+.arc-pad .arc-btns button{min-height:0!important;width:100%;padding:8px;font-size:1.5rem!important}.arc-pad .arc-btns .bw-hit{background:#ff5a4a;color:#15130e;font-size:2rem!important}.arc-pad[data-cab=soak] .arc-btns .bw-hit{background:#5ad0ff}.arc-pad .arc-btns .rb-spec{min-height:72px!important;font-size:1.1rem!important}
+.arc-pad[data-st=bench] :is(.rb-zone,.rb-btns),.arc-pad[data-st=gone] :is(.rb-zone,.rb-btns){opacity:.45}
+/* in the shooter there is only one button, and the rest of the phone is for your thumb */
+.arc-pad[data-cab=bugs]{grid-template:auto minmax(0,1fr) auto/1fr}.arc-pad[data-cab=bugs] .arc-btns{display:block;padding-bottom:4px}.arc-pad[data-cab=bugs] .rb-zone{padding-bottom:18vh}
+@media (orientation:portrait){.arc-pad:not([data-cab=bugs]){grid-template:auto minmax(0,1fr)/1fr 1.15fr}.arc-pad:not([data-cab=bugs]) .arc-btns{height:100%;max-height:62vh;align-self:end}}
+@media (orientation:landscape){.arc-pad:not([data-cab=bugs]) .arc-btns{grid-template-columns:1fr 1.25fr;grid-template-rows:auto minmax(0,1fr);align-content:stretch;align-items:stretch}.arc-pad:not([data-cab=bugs]) .arc-btns .rb-spec{grid-column:1/-1;min-height:50px!important}.arc-pad[data-cab=bugs]{grid-template:auto minmax(0,1fr)/1.6fr 1fr}.arc-pad[data-cab=bugs] .arc-btns{display:grid;grid-template-rows:1fr}.arc-pad[data-cab=bugs] .rb-zone{padding-bottom:9vh}}
+/* the trunk */
+.arc-puzzle{display:flex;flex-direction:column;align-items:center;gap:14px;touch-action:none;overflow:hidden}.arc-puzzle .rb-top{align-self:stretch}.arc-puzzle .bw-pct{font-style:normal}
+.arc-puzzle .rb-top>div :is(b,span){display:block}.arc-puzzle .rb-top{justify-content:space-between;padding-right:58px}
+.arc-pips{flex:none;display:flex;gap:5px}.arc-pips i{width:13px;height:18px;border-radius:4px;background:rgba(255,255,255,.25)}.arc-pips .done{background:#5fe08a}.arc-pips .now{background:#ffd23a}
+.arc-trunk{position:relative;flex:none;border-radius:8px;box-shadow:0 0 0 9px #0a0512,0 0 0 12px #6d6480,0 14px 0 9px rgba(0,0,0,.35);background:#2a2436}
+.arc-spot{position:absolute;padding:0;margin:0;border:2px solid #2a2436;border-radius:8px;background:#51485f;min-height:0;box-shadow:none}.arc-spot.tire{background:radial-gradient(circle,#c9c2d6 0 22%,#15111d 24% 62%,#51485f 66%)}
+.arc-tray{flex:1;min-height:0;align-self:stretch;display:flex;flex-wrap:wrap;gap:14px 18px;align-content:center;justify-content:center;align-items:center;padding:12px;border-radius:20px;background:rgba(255,255,255,.08)}
+.arc-bag{position:relative;border-radius:0!important;overflow:visible!important;flex:none;padding:0;margin:0;border:0;background:none;box-shadow:none;min-height:0;min-width:0;cursor:grab;touch-action:none;pointer-events:none}.arc-bag i{position:absolute;box-sizing:border-box;border:0 solid #15130e;pointer-events:auto;box-shadow:inset 0 0 0 100px transparent}.arc-bag i::after{content:"";position:absolute;inset:22%;border-radius:5px;background:rgba(255,255,255,.22)}
+.arc-trunk .arc-bag{position:absolute}.arc-tray .arc-bag{pointer-events:auto}.arc-bag.sel{filter:drop-shadow(0 0 0 #fff) drop-shadow(0 0 7px #fff)}.arc-bag.gone{opacity:.18}.arc-bag.lift{position:fixed;left:0;top:0;z-index:70;pointer-events:none;filter:drop-shadow(0 12px 8px rgba(0,0,0,.5))}
+.arc-puzzle.full :is(.arc-trunk,.arc-tray){visibility:hidden}
+@media (orientation:landscape){.arc-puzzle{display:grid;grid-template:auto minmax(0,1fr)/auto minmax(0,1fr);gap:16px 30px;padding-left:max(30px,env(safe-area-inset-left))}.arc-puzzle .rb-top{grid-column:1/-1}.arc-tray{height:100%}.arc-trunk{align-self:start;margin-top:10px}}
+@media (max-width:1100px) and (min-width:700px){.arc-wall{grid-template-columns:repeat(2,minmax(0,1fr))}.arc-screen img{aspect-ratio:2/1}}
+/* a phone on its side: all four machines in one row */
+@media (orientation:landscape) and (max-height:520px){body:not(.tv) #vPlayer:has(.arc-pick):not([hidden]){display:block;column-count:1}#vPlayer .arc-pick{grid-template-columns:repeat(4,minmax(0,1fr));margin:6px 0}#vPlayer:has(.arc-pick)>.big-msg{margin:0}}
+/* the room's name would squeeze the buttons on a small screen, and the picture needs the space */
+@media (max-width:1200px){body.tv:has(.arc-fit) #roundTag{display:none}}

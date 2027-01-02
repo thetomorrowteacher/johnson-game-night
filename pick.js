@@ -11,6 +11,7 @@ window.GN_GOAL={
   think:"One puzzle a floor, and every floor is harder. Keep your lamp lit to the top.",
   rules:"Test words at the gate and be first to figure out its secret rule.",
   brawl:"Knock the others off the stage. The last one standing wins.",
+  arcade:"Tap one of four quick arcade games on your phone and play right away.",
   runback:"Get the whole crew to the end of the stage and beat the boss.",
   page:"Two crews in two stories help each other get to the end.",
   sort:"Sort 16 words into 4 groups of 4 before the air runs out.",

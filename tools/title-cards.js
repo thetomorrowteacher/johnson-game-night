@@ -10,6 +10,7 @@ const find=k=>{const i=k.indexOf('/'),who=k.slice(0,i),q=k.slice(i+1),d=path.dir
 const m=(who,f,i,n,x,y,h,o={})=>({k:who,m:f,i,n,x,y,h,...o});
 /* p(pose, x of the middle, y of the bottom, height, {flip, rot, css, z}); s(svg) paints props in between */
 const p=(k,x,y,h,o={})=>({k,x,y,h,...o}),s=v=>({svg:v}),INK='#0b0a14';
+/* {bot:0 to 3, x, y, h}: a robot from games/art/bots.webp */
 /* n(kind, look, x, y, height): a sleepwalker from games/lawn-art.js */
 const n=(foe,look,x,y,h)=>({foe,look,x,y,h});
 const card=(x,y,r,c,t,w=74)=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="${-w/2}" y="${-w*.7}" width="${w}" height="${w*1.4}" rx="${w*.12}" fill="#fff8ea" stroke="${INK}" stroke-width="5"/><rect x="${-w*.38}" y="${-w*.58}" width="${w*.76}" height="${w*1.16}" rx="${w*.08}" fill="${c}"/><text y="${w*.2}" font-family="Bowlby One" font-size="${w*.52}" text-anchor="middle" fill="#fff" stroke="${INK}" stroke-width="3" paint-order="stroke">${t}</text></g>`;
@@ -30,6 +31,8 @@ runback:{light:'#ffd23a',a:[p('ennis/hero-actions/01',250,600,360),p('sahab/hero
 /* two sides, glove to glove. Nobody in the family is getting hit on the front of the box */
 brawl:{light:'#ff8a5a',a:[s(streaks(34,600,300,['#ff5a4a','#ffd23a','#43e0ff','#fff'],.7)),m('essence','jump-r',1,5,175,470,370,{rot:-6}),m('eden','jump-l',1,5,1025,470,370,{rot:6}),m('ennis','use-r',3,4,345,690,520),m('coral','use-l',3,4,850,690,520),
   s(`<g transform="translate(600 285)"><path d="${Array.from({length:22},(_,i)=>{const a=i/22*6.283,q=i%2?78:158;return (i?'L':'M')+Math.cos(a)*q+' '+Math.sin(a)*q}).join('')}Z" fill="#fff6d0" stroke="${INK}" stroke-width="8"/></g>`+[[545,'#F5C518',1],[655,'#ff4a3a',-1]].map(([x,c,q])=>`<g transform="translate(${x} 285) scale(${q} 1)" stroke="${INK}" stroke-width="8"><rect x="-92" y="-34" width="44" height="68" rx="10" fill="#fff"/><path d="M-54 -48Q-10 -66 30 -50Q58 -34 54 4Q50 46 8 50H-54Z" fill="${c}"/><path d="M-20 -52Q-6 -14 26 -12" fill="none"/></g>`).join('')),p('sahab/hero-action/04',600,680,150)]},
+/* everybody playing, and the machines playing back */
+arcade:{light:'#ff7ad0',a:[s(streaks(30,600,300,['#7dff8a','#ffd23a','#5ad0ff','#ff5fb0'],.6)),{bot:1,x:215,y:300,h:270},{bot:1,x:1010,y:280,h:230,flip:1},{bot:2,x:1075,y:690,h:300},m('eden','jump-r',1,5,430,420,340,{rot:6}),m('coral','fight-r',2,4,800,680,470),m('essence','run-r',2,6,160,700,380),m('ennis','fight-r',1,4,470,700,500)]},
 /* two stories, one spine: half the family leaps out of each */
 page:{light:'#ffe9a8',a:[m('ennis','jump-r',1,5,385,650,440,{rot:8}),m('coral','jump-r',1,5,190,290,250),m('essence','jump-l',2,5,800,670,400),m('eden','dash-l',1,5,1045,275,240),
   s(``+[[90,470,-14],[150,630,9],[1060,630,-8],[1120,470,12],[520,120,-10],[690,90,14]].map(([x,y,r])=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-32" y="-40" width="64" height="80" fill="#fffdf0" stroke="${INK}" stroke-width="6"/><path d="M-16 -18H18M-16 0H10M-16 18H16" stroke="#4a37c8" stroke-width="7" stroke-linecap="round"/></g>`).join(''))]},
@@ -84,7 +87,7 @@ const ROOM={agenda:'deck',flaugin:'vault'};  /* rooms of the ship */
   for(const [id,c] of Object.entries(C)){if(only&&!only.includes(id))continue;
     /* the painted place (worlds/plates) when there is one, then a room of the ship, then the drawn world */
     const plate=R+'worlds/plates/'+(PLATE[id]||id)+'.webp',bg=c.full?uri(PACK+c.full):ROOM[id]?uri(R+'worlds/rooms/'+ROOM[id]+'.jpg'):fs.existsSync(plate)?uri(plate):null;
-    const items=c.a.map(q=>q.k?{...q,src:uri(q.m?R+`avatars/${q.k}/${q.m}.webp`:find(q.k))}:q);
+    const items=c.a.map(q=>q.bot!=null?{...q,i:q.bot,n:4,src:uri(R+'games/art/bots.webp')}:q.k?{...q,src:uri(q.m?R+`avatars/${q.k}/${q.m}.webp`:find(q.k))}:q);
     await pg.evaluate(async([id,bg,items,light,full])=>{
       const D=document.getElementById('d');D.innerHTML=bg?`<img class="bg" src="${bg}">`:GN_SCENES[id]();if(id==='flaugin')D.insertAdjacentHTML('beforeend','<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0,rgba(255,31,58,.62),rgba(120,0,24,.3) 60%,rgba(40,0,14,.5))"></div>');
       const add=h=>{D.insertAdjacentHTML('beforeend',h)};if(full)return;

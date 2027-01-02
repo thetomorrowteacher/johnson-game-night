@@ -32,7 +32,8 @@ window.GN_GOAL={
   wave:"One person gives a clue. Everybody guesses where it lands on the scale.",
   floor:"Win quick trivia battles and take over the whole board.",
   ladder:"Change one letter at a time until you reach the last word.",
-  buckets:"Shoot hoops with your phone. Most points wins."
+  buckets:"Shoot hoops with your phone. Most points wins.",
+  pot:"Leave the money alone, or sneak some. Then work out who did."
 };
 window.GN_PICK=(function(){
 "use strict";

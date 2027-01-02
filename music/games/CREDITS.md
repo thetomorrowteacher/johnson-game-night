@@ -21,7 +21,7 @@ These songs were made earlier on the same family account and kept on the family'
 | Alien Checkpoint | Run It Back | `runback-*` |
 | Gravity Glitch Gospel | Run the Block | `floor-*` |
 | Neon Halo | Buckets | `buckets-*` |
-| Orbital Mindstream | Stack | `uno-*` |
+| Orbital Mindstream | Stack. Put It Back! borrows it until it has its own song (`SAME` in score.js) | `uno-*` |
 | Quantum HUD Drift | Switch It | `ladder-*` |
 | Quantum Menu | Secret Agenda | `agenda-*` |
 | Glass Interface Drift | Vibe Check | `wave-*` |

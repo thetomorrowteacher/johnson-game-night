@@ -6,6 +6,7 @@ window.GN_GOAL={
   dnd:"Work as one team, roll the big die, and beat the boss.",
   glitch:"Compare stories and find the person whose case file is a little off.",
   escape:"Put everybody's clues together and open 5 locks before time runs out.",
+  aintme:"Do the jobs together, and find the one who's messing them up on purpose.",
   mafia:"Find the Opps and vote them out before they get everybody.",
   think:"One puzzle a floor, and every floor is harder. Keep your lamp lit to the top.",
   rules:"Test words at the gate and be first to figure out its secret rule.",

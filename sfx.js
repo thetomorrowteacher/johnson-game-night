@@ -82,8 +82,8 @@
   }
   let memeAt=0;const memeN={};
   function meme(l,o){const now=Date.now();o=o||{};if(now-memeAt<(o.gap||9)*1000)return false;const k=l.join(),i=memeN[k]==null?Math.random()*l.length|0:memeN[k];if(!rec(l[i%l.length],{vol:o.vol||.4,delay:o.delay}))return false;memeAt=now;memeN[k]=i+1;return true}
-  /* A room's own sound for the score to play under a game, or null until it is here. */
-  const AIR={home:["cockpit-loop",.45],agenda:["engine-hum-loop",.07],flaugin:["engine-hum-loop",.08],glitch:["rain-loop",.55],mafia:["storm-loop",.13],rules:["wind-loop",.11],chess:["wind-loop",.09],spades:["campfire-loop",.9]};
+  /* A room's own sound for the score to play under a game, or null until it is here. Like AIRS in score.js: at least 12 dB under the song's quiet scenes, or it is a hum. */
+  const AIR={home:["cockpit-loop",.08],agenda:["engine-hum-loop",.04],flaugin:["engine-hum-loop",.045],glitch:["rain-loop",.12],mafia:["storm-loop",.13],rules:["wind-loop",.03],chess:["wind-loop",.04],spades:["campfire-loop",.5]};
   function air(id,to){const q=AIR[id],a=q&&AT[q[0]],b=a&&bufs[a[2]];if(!b)return null;const s=to.context.createBufferSource(),g=to.context.createGain();s.buffer=b;s.loop=true;s.loopStart=a[0];s.loopEnd=a[0]+a[1];g.gain.value=q[1];s.connect(g);g.connect(to);s.start(0,a[0]+Math.random()*a[1]);return s}
   air.has=id=>!!(AIR[id]&&AT[AIR[id][0]]&&bufs[AT[AIR[id][0]][2]]);
   /* The end is mixed into the start, so the loop has no seam. */

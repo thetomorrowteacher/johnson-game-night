@@ -194,6 +194,8 @@ window.GN_PLUGINS[ID]={
   startPhase:"rush",cardPhases:["rush","corner","result"],
   init(core){K=core;Q.init(core);setInterval(tick,100)},
   auto(ph){const x=X();return x&&ph==="corner"?{secs:9,label:x.last.ok?"Next stretch":"Same stretch",next:x.last.ok?"Move":"Again",go:next}:null},
+  /* somebody gets in while it is going (app.js, continueGame). x: the saved round, d: everything that was saved */
+  join(x,pid){if(!x)return;x.score[pid]=0;const l=Object.values(x.part),n=p=>l.filter(q=>q===p).length;x.part[pid]=B.PARTS.slice().sort((a,b)=>n(a)-n(b))[0]},
   cfgRows,deal,pub,onAct,onTell,cpu,renderHost,renderPlayer,live,cine,
   scene(ph){const x=K&&K.H?X():(K&&K.P&&K.P.state&&K.P.state.ext);if(!x||!x.room)return null;return {rush:[STRETCH[x.idx],RT[x.room].name],corner:["On the corner",RT[x.room].name],result:["Morning","Rush!"]}[ph]||null},
   /* the band is the music */

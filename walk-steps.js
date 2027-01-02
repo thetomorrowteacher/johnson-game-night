@@ -166,6 +166,11 @@ rush:[
   {t:"Hold the long ones",s:"A long note has a tail. Keep your thumb down until the tail is gone.",press:"Blow",ok:"Beautiful."},
   {t:"Call and answer",s:"When it says Listen, wait one bar. Then give it right back. You heard: high, high, low.",seq:{rows:[["big",["Low","High"]]],go:["High","High","Low"]},ok:"Right back at them.",no:"High, high, low."}
 ],
+goods:[
+  {t:"Tap it, then tap its shelf",s:"One shelf already has two sodas on it. Tap the loose soda, then tap the shelf with the two sodas.",seq:{rows:[["pick",["Soap","Soda"]],["big",["Shelf with two sodas","Shelf with one candle"]]],go:["Soda","Shelf with two sodas"]},ok:"Three sodas on one shelf. Sold! Now you can see what was behind them.",no:"Pick up the soda first, then tap the shelf with two sodas."},
+  {t:"Get the tip",s:"A customer on the TV wants chips. The first person to sell chips gets $25 extra.",seq:{rows:[["card",[["Wanted: chips","+$25"]]],["pick",["One more soap","One more bag of chips"]]],go:["One more bag of chips"]},ok:"You beat everybody to it. That's a $25 tip.",no:"Soap sells too, but the tip is on the chips."},
+  {t:"Stuck? Shake it",s:"No room on any shelf? Shake the whole store, and everything lands somewhere new.",seq:{rows:[["big",["Shake the shelves"]]],go:["Shake the shelves"]},ok:"You get three shakes each shift. Most money when the doors open wins the shift."}
+],
 pot:[
   {t:"Leave it, or take it",s:"The money in the pot belongs to everybody. Every Sunday your phone makes you a secret offer. Leave this one alone.",seq:{rows:[["card",[["$100","In an open jar"]]],["big",["Leave it alone","Take $100"]]],go:["Leave it alone"]},ok:"The pot grows when nobody takes anything.",no:"Not this time! Leave it alone."},
   {t:"Now take it",s:"It's yours to keep, if nobody works out that it was you. But the pot loses double.",seq:{rows:[["card",[["$100","In an open jar"]]],["big",["Leave it alone","Take $100"]]],go:["Take $100"]},ok:"You got $100. The pot lost $200. The TV only says “1 hand went in.”",no:"Go on, just for practice. Take it."},

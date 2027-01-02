@@ -78,9 +78,13 @@ function makeClue(catId,used){
   }
 }
 
+/* Hearts: 1 to 5, picked before the game, the same for everybody however many play. The Extra Heart upgrade adds none here.
+   Somebody who had switched chances off before there was a choice gets 1, which plays the same. */
+const heartsOf=c=>{const n=Number(c&&c.hearts);return n>=1&&n<=5?Math.floor(n):c&&c.chances==="off"?1:3};
 function cfgRows(box,c,set,segRow){
+  const hearts=heartsOf(c);
+  box.append(segRow("Hearts for each player",[1,2,3,4,5].map(n=>[n,n+" \u2665"]),hearts,set("hearts"),hearts===1?"Lose one duel and you're off the block.":"Lose a duel and you lose a heart but keep your squares. Lose your last one and you're off the block."));
   box.append(segRow("Clock for each player",[[20,"20 sec"],[30,"30 sec"],[45,"45 sec"],[60,"1 min"]],c.clock,set("clock"),"Like a chess clock: it only runs on your turn. Pass costs 3 seconds."));
-  GN_LIVES.row(box,c,set,segRow,"Lose a duel and you lose a chance but keep your squares. Lose your last one and you're off the block.");
   box.append(segRow("Game length",[[0,"Last one standing"],[6,"6 duels"],[10,"10 duels"]],c.duels,set("duels"),"With a duel limit, whoever owns the most squares wins."));
   box.append(segRow("Wrong answer",[[1500,"1½ sec freeze"],[3000,"3 sec freeze"],[0,"No freeze"]],c.freeze,set("freeze")));
 }
@@ -106,7 +110,7 @@ async function deal(ids){
   K.H.round=r.round;
   K.H.ext={grid:layout(order.length),cells:order.slice(),from:order.map(()=>null),cat, /* from: who each square was taken from, null while its first owner still has it */
     wins:{},duels:0,maxDuels:c.duels||0,clockMs:(c.clock||30)*1000,freeze:c.freeze==null?1500:c.freeze,
-    ch:GN_LIVES.on(c)?GN_LIVES.make(order.map(p=>({id:p,name:K.nameOf(p)})),order.length>14?1:order.length>8?2:GN_LIVES.MAX):null, /* never more than three: Extra Heart (upgrades.js) would make five, and a block only moves when they are gone */
+    ch:GN_LIVES.make(order.map(p=>({id:p,name:K.nameOf(p)})),heartsOf(c)),
     used:new Set(),challenger:null,lastChallengers:[],duel:null,last:null,spin:0};
   pickChallenger();
 }
@@ -322,7 +326,7 @@ window.GN_PLUGINS=window.GN_PLUGINS||{};
 window.GN_PLUGINS[ID]={
   config:{name:"Run the Block",min:3,local:false,seg:null,timer:0,timerLabel:"",
     sub:{host:"Open a room. Everyone gets a square and a category on the TV."},
-    rules:["Everyone owns a square on the TV, and every square has a category.","The randomizer picks a challenger, who battles a neighbor in the NEIGHBOR's category.","Duels use chess clocks: answer right on your phone and your clock stops while theirs runs. Pass and lose 3 seconds.","Run out of time and you're off the block. The winner takes all your squares, then can keep going or go back to the randomizer.","Last one standing runs the block. Each duel win: +1. Running the block: +5."]},
+    rules:["Everyone owns a square on the TV, and every square has a category.","The randomizer picks a challenger, who battles a neighbor in the NEIGHBOR's category.","Duels use chess clocks: answer right on your phone and your clock stops while theirs runs. Pass and lose 3 seconds.","Run out of time and you lose a heart. Lose your last one and the winner takes all your squares. The winner can keep going or go back to the randomizer.","Last one standing runs the block. Each duel win: +1. Running the block: +5."]},
   defaults:{clock:30,duels:0,freeze:1500},
   get levels(){return window.GN_TRIVIA?GN_TRIVIA.LEVELS:[]},
   startPhase:"floor",cardPhases:["floor","duel","duelEnd","result"],

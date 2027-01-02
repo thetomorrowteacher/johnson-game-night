@@ -176,6 +176,11 @@ capcity:[
   {t:"Tell them how you know it",s:"Hold the card to see if you were right. If you weren't, make something up. Keep the same face either way.",hold:{face:["Only you can see this","YOU'RE WRONG.","Sell it anyway"]},ok:"Somebody's auntie always told them something."},
   {t:"Cap or no cap?",s:"When somebody else is in the chair, you vote. They say their cousin is a whale doctor, and they can't stop smiling. They made that up.",seq:{rows:[["pick",["No cap","That's cap"]]],go:["That's cap"]},ok:"You read it right. That's a floor for you.",no:"“No cap” means you believe them. Look at that smile."}
 ],
+front:[
+  {t:"You're somebody else tonight",s:"Your phone gives you a made-up page. Pick who you want to be. Nobody else sees it.",seq:{rows:[["pick",["Fresh Laces","Island Time"]]],go:[["Fresh Laces","Island Time"]]},ok:"That's you now. Tell nobody."},
+  {t:"Don't sound like you",s:"Say you're always cold, and everybody knows it. Which answer hides you best?",seq:{rows:[["pick",["It's freezing in here","Peas and rice, please"]]],go:["Peas and rice, please"]},ok:"They'll never know.",no:"Everybody would know that's you! Try the other one."},
+  {t:"Then guess who's who",s:"After three questions, you put a name on every page. Every right guess is a point, and so is every person you fool.",seq:{rows:[["big",["I'm ready"]]],go:["I'm ready"]},ok:"Let's go."}
+],
 rent:[
   {t:"Roll, then buy the street",s:"Your phone is your wallet. The board is on the TV. Land on an open street and you can buy it.",seq:{rows:[["big",["🎲 Roll"]],["big",["Buy it for $140"]]],go:["🎲 Roll","Buy it for $140"]},ok:"That's yours. Anybody who lands there pays you.",no:"Roll first, then buy."},
   {t:"Get two that match",s:"Two streets with the same shape double your rent, and then you can build. Which one goes with your ▲?",seq:{rows:[["pick",["● Fish Fry Row","▲ Peach Court","★ Station Square"]]],go:["▲ Peach Court"]},ok:"Double rent!",no:"Look for the same shape: ▲."},

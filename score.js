@@ -23,6 +23,7 @@ const FILES={
   sort:{main:53.26,peak:17.554,intro:3,sting:4,win:.01},
   court:{main:49.768,peak:24.874,intro:3,sting:4,win:.01},
   heist:{main:41.746,peak:20.872,intro:3,sting:4,win:.01},
+  pot:{main:41.746,peak:20.872,intro:3,sting:4,win:.01},   /* plays the song of The Smallest Heist until it has its own, see SAME */
   chairs:{main:43.894,peak:14.144,intro:3,sting:4,win:.01},
   ladder:{main:43.64,peak:17.455,intro:3,sting:4,win:.01},
   mafia:{main:56.47,peak:22.59,intro:3,sting:4,win:.01},
@@ -73,6 +74,7 @@ const BEAT={
   sort:{main:0.55479,peak:0.54856},
   court:{main:0.77762,peak:0.77731},
   heist:{main:0.65228,peak:0.65225},
+  pot:{main:0.65228,peak:0.65225},
   chairs:{main:0.91446,peak:0.884},
   ladder:{main:60/110,peak:60/110},
   agenda:{main:60/91.67,peak:60/91.67},
@@ -140,6 +142,8 @@ const SUITES={
     k:"x..x....x.x.....",s:"....x.......x...",h:"x.xxx.x.x.xxx.x.",x:["bongo","..x...x...x...x."]},
   court:{bpm:77.1,root:43,scale:MINOR,prog:[0,3,4,0],motif:[[0,0,3],[3,4,3],[6,3,2],[8,2,4],[12,0,4]],lead:"brass",chord:"trem",bass:"upright",swing:.12,air:"hum",spark:"gong",
     k:"x.......x..x....",s:"....x.......x...",h:"x.x.x.x.x.x.x.x.",x:["tom","x.......x.x....."]},
+  pot:{bpm:92,root:48,scale:MINOR,prog:[0,3,5,4],motif:[[0,0,2],[2,2,1],[4,4,2],[7,3,1],[8,2,2],[12,0,4]],lead:"vibes",chord:"keys",bass:"upright",swing:.18,air:"night",spark:"chime",
+    k:"x.....x...x.....",s:"....x.......x...",h:"x.x.x.x.x.x.x.x.",x:["tick8","....x.......x..."]},
   heist:{bpm:92,root:48,scale:MINOR,prog:[0,0,3,4],motif:[[0,0,1],[2,2,1],[4,3,1],[6,4,2],[10,3,1],[12,2,3]],lead:"clav",chord:"stab",bass:"upright",swing:.16,air:"night",spark:"creak",
     k:"x.....x...x.....",s:"............x...",h:"..x...x...x...x.",x:["tick8","x.x.x.x.x.x.x.x."]},
   /* Rush! is the one game whose band is the family: the four parts are played live in games/rush.js, and this suite only covers the scenes around it */
@@ -328,9 +332,9 @@ const BED=["main","suspicion","peak"],LAP=1.5;
 /* close the loop: the bars after the loop point are laid over the opening bars, so the repeat can't be heard */
 function lap(b,end){const sr=b.sampleRate,L=Math.round(end*sr),n=Math.min(Math.round(LAP*sr),b.length-L);if(n<sr*.2)return;for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++){const k=i/n*Math.PI/2;d[i]=d[i]*Math.sin(k)+d[L+i]*Math.cos(k)}}}
 /* files that were replaced get a new number here */
-const V={sort:3,court:3,heist:3,chairs:3,ride:3};
+const V={pot:3,sort:3,court:3,heist:3,chairs:3,ride:3};
 /* A game without a song of its own borrows one: Square Up has the song of the loud story bosses, and Same Page has the Chair's, the one that grows with every round */
-const SAME={brawl:"loud",page:"showdown"};
+const SAME={pot:"heist",brawl:"loud",page:"showdown"};
 function load(id,name){const k=id+"-"+name;if(!bufs[k]){const e=bufs[k]={b:null};e.p=fetch("music/games/"+(SAME[id]||id)+"-"+name+".mp3?v="+(V[id]||2)).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>C.decodeAudioData(b)).then(b=>{if(BED.includes(name))lap(b,FILES[id][name]);return e.b=b}).catch(()=>null)}return bufs[k].p}
 /* fetch a game's other recordings one by one while people are joining, and let go of the last game's */
 async function stock(id){Object.keys(bufs).forEach(k=>{if(!["story",id,ask&&real(ask[0]),held&&held[0]].includes(k.split("-")[0]))delete bufs[k]});for(const n of Object.keys(FILES[id]||{})){if(!cur||cur.id!==id)return;await load(id,n)}}

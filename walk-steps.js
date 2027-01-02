@@ -160,6 +160,11 @@ rush:[
   {t:"Hold the long ones",s:"A long note has a tail. Keep your thumb down until the tail is gone.",press:"Blow",ok:"Beautiful."},
   {t:"Call and answer",s:"When it says Listen, wait one bar. Then give it right back. You heard: high, high, low.",seq:{rows:[["big",["Low","High"]]],go:["High","High","Low"]},ok:"Right back at them.",no:"High, high, low."}
 ],
+pot:[
+  {t:"Leave it, or take it",s:"The money in the pot belongs to everybody. Every Sunday your phone makes you a secret offer. Leave this one alone.",seq:{rows:[["card",[["$100","In an open jar"]]],["big",["Leave it alone","Take $100"]]],go:["Leave it alone"]},ok:"The pot grows when nobody takes anything.",no:"Not this time! Leave it alone."},
+  {t:"Now take it",s:"It's yours to keep, if nobody works out that it was you. But the pot loses double.",seq:{rows:[["card",[["$100","In an open jar"]]],["big",["Leave it alone","Take $100"]]],go:["Take $100"]},ok:"You got $100. The pot lost $200. The TV only says “1 hand went in.”",no:"Go on, just for practice. Take it."},
+  {t:"Talk, then vote",s:"Who did it? Two votes or more can cut somebody, and what they took goes back. Coral looks nervous.",seq:{rows:[["pick",["I trust y'all","Coral","Unc"]]],go:["Coral"]},ok:"Caught! Get cut three times and the game's over. Most money at the end wins.",no:"Look who's nervous: Coral."}
+],
 rent:[
   {t:"Roll, then buy the street",s:"Your phone is your wallet. The board is on the TV. Land on an open street and you can buy it.",seq:{rows:[["big",["🎲 Roll"]],["big",["Buy it for $140"]]],go:["🎲 Roll","Buy it for $140"]},ok:"That's yours. Anybody who lands there pays you.",no:"Roll first, then buy."},
   {t:"Get two that match",s:"Two streets with the same shape double your rent, and then you can build. Which one goes with your ▲?",seq:{rows:[["pick",["● Fish Fry Row","▲ Peach Court","★ Station Square"]]],go:["▲ Peach Court"]},ok:"Double rent!",no:"Look for the same shape: ▲."},

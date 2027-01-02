@@ -32,6 +32,7 @@ const FILES={
   racer:{main:64,peak:42.67,intro:7.2,sting:5.42,win:.01},
   ride:{main:39.826,peak:19.518,intro:3,sting:4,win:.01},
   rules:{main:56.89,peak:28.45,intro:3,sting:4,win:.01},
+  think:{main:56.89,peak:28.45,intro:3,sting:4,win:.01},
   spades:{main:40.79,peak:27.19,intro:7.9,sting:5.42,win:.01},
   taboo:{main:46.08,peak:46.08,intro:3,sting:4,win:.01},
   uno:{main:39.33,peak:19.66,intro:3,sting:4,win:.01},
@@ -82,7 +83,7 @@ const BEAT={
   flaugin:{main:60/86,peak:60/86},
   escape:{main:60/91.87,peak:60/91.87},
   taboo:{main:60/125,peak:60/125},
-  rules:{main:60/67.5,peak:60/67.5},
+  rules:{main:60/67.5,peak:60/67.5},think:{main:60/67.5,peak:60/67.5},
   mafia:{main:60/85,peak:60/85},
   copycat:{main:60/107.47,peak:60/107.47},
   /* measured on the recordings: the length of one beat. Songs in three count a whole bar as one */
@@ -123,6 +124,9 @@ const SUITES={
   mafia:{bpm:85,root:45,scale:MINOR,prog:[0,5,3,4],motif:[[0,4,4],[4,3,2],[6,2,2],[8,0,6]],lead:"ghost",chord:"strings",bass:"upright",swing:.1,air:"night",spark:"deep",dark:1,
     k:"x.......x.......",s:"............x...",h:"....x.......x...",x:["tom","x.....o....x...."]},
   rules:{bpm:67.5,root:50,scale:MINOR,prog:[0,1,5,4],motif:[[0,0,2],[2,1,2],[4,2,4],[8,1,2],[10,0,2],[12,4,4]],lead:"flute",chord:"strings",bass:"808",swing:0,air:"wind",spark:"gong",
+    k:"x..x....x.x.....",s:"....x.......x...",h:"x.xxx.xxx.xxx.xx",x:["bongo","x..ox.o.x..ox.oo"]},
+  /* borrows the songs of RuleBreakers, the other desert, until it gets its own */
+  think:{bpm:67.5,root:50,scale:MINOR,prog:[0,1,5,4],motif:[[0,0,2],[2,1,2],[4,2,4],[8,1,2],[10,0,2],[12,4,4]],lead:"flute",chord:"strings",bass:"808",swing:0,air:"wind",spark:"gong",
     k:"x..x....x.x.....",s:"....x.......x...",h:"x.xxx.xxx.xxx.xx",x:["bongo","x..ox.o.x..ox.oo"]},
   copycat:{bpm:107.47,root:58,scale:MAJOR,prog:[0,3,4,0],motif:[[0,0,2],[3,2,2],[6,4,2],[8,5,2],[10,4,2],[12,2,4]],lead:"pan",chord:"keys",bass:"upright",swing:.06,air:"jungle",spark:"squawk",
     k:"x..x....x..x....",s:"....x..x....x..x",h:"x.x.x.x.x.x.x.x.",x:["cow","x..x..x...x.x..."]},
@@ -334,7 +338,7 @@ function lap(b,end){const sr=b.sampleRate,L=Math.round(end*sr),n=Math.min(Math.r
 /* files that were replaced get a new number here */
 const V={cake:3,sort:3,court:3,heist:3,chairs:3,ride:3};
 /* A game without a song of its own borrows one: Square Up has the song of the loud story bosses, and Same Page has the Chair's, the one that grows with every round */
-const SAME={cake:"heist",brawl:"loud",page:"showdown"};
+const SAME={cake:"heist",brawl:"loud",page:"showdown",think:"rules"};
 function load(id,name){const k=id+"-"+name;if(!bufs[k]){const e=bufs[k]={b:null};e.p=fetch("music/games/"+(SAME[id]||id)+"-"+name+".mp3?v="+(V[id]||2)).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>C.decodeAudioData(b)).then(b=>{if(BED.includes(name))lap(b,FILES[id][name]);return e.b=b}).catch(()=>null)}return bufs[k].p}
 /* fetch a game's other recordings one by one while people are joining, and let go of the last game's */
 async function stock(id){Object.keys(bufs).forEach(k=>{if(!["story",id,ask&&real(ask[0]),held&&held[0]].includes(k.split("-")[0]))delete bufs[k]});for(const n of Object.keys(FILES[id]||{})){if(!cur||cur.id!==id)return;await load(id,n)}}

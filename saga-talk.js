@@ -162,6 +162,7 @@ const PLACE={
  dnd:["The book in the library","It's a whole other world.","The book has teeth. Also, a dragon."],
  chess:["The cracked kingdom","They'll owe us a crown.","Both kings think they're right."],
  sort:["The Floating Archive","Every word Earth ever wrote down is in there.","Nothing's where it goes, and nothing stays put."],
+ park:["Banneker Park","Somebody built us a whole theme park.","Free rides. In space. That's how they get you."],
  lawn:["Our own front porch","The whole block's walking around asleep.","They're coming for the light. Somebody get a slipper."],
  court:["The Core Hub, courtroom mode","Somebody did something, and it's got to be settled.","The judge is a cat."],
  heist:["The floor of the ship","What we need is under there.","We'd have to be ant sized."],

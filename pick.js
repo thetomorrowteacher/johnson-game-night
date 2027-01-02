@@ -24,6 +24,7 @@ window.GN_GOAL={
   heist:"Talk each other past the guards and get out with the snack.",
   rush:"Play your part in the band, right on the beat.",
   chairs:"Share your clues and put all nine guests in the right chairs.",
+  park:"Do your one job on each ride and fill the bar together.",
   ride:"Look around with your phone, zap the bugs and get everybody home.",
   flaugin:"Everybody knows the secret word except one person. Find them.",
   agenda:"Talk the family into the choice on your secret card.",

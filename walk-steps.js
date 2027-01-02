@@ -144,6 +144,11 @@ ride:[
   {t:"Zap the bugs",s:"Put the circle on a bug, then tap before it reaches the couch.",seq:{rows:[["tile",["👾"]]],go:["👾"],set:[{"👾":"💥"}]},ok:"Zapped."},
   {t:"Do what the TV says",s:"Lean, hands up, look down: do it with your phone, all together. Half the couch has to move or it costs a chance.",seq:{rows:[["card",["LEAN LEFT!"]],["pick",["Lean left","Lean right"]]],go:["Lean left"]},ok:"The whole couch made it.",no:"The other left."}
 ],
+park:[
+  {t:"Pick a ride",s:"Six rides, and your phone does a different job on each one. The most votes wins.",seq:{rows:[["pick",["The Big Dipper","Over Yonder","Muddy Drop"]]],go:[["The Big Dipper","Over Yonder","Muddy Drop"]]},ok:"Good pick. Buckle up."},
+  {t:"Hands up",s:"Watch the TV. When the gold sign says HANDS UP, hold the big button all the way down the drop.",press:"Hands up",ok:"That's the photo right there."},
+  {t:"Steer with your thumb",s:"On the flying ride, everybody steers together. Slide to where the ring is.",slide:{ends:["◀","▶"],to:80,look:"run"},ok:"Right through the middle."}
+],
 lawn:[
   {t:"Look around and walk",s:"Your phone is your eyes. In the yard, drag to look, and use the round pad to walk. Try sliding over to the street.",slide:{ends:["Porch","Street"],to:80,look:"run"},ok:"There they are. Don't wave."},
   {t:"Get some juice",s:"Juice grows everything. Tap the question button and answer right, or walk up and tap the glowing drops.",seq:{rows:[["big",["? Get juice"]],["pick",["Memphis","Nashville","Knoxville"]]],go:["? Get juice","Memphis"]},ok:"+50 juice. (Beale Street is in Memphis.)",no:"Open the question first. Which city has Beale Street?"},

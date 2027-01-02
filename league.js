@@ -80,6 +80,7 @@ const LESSONS={
     "Sorting is how brains and computers find things. Put four ideas in one group, and you only have to remember the group.",
     "The Library of Alexandria sorted its scrolls by subject over 2,200 years ago, and kept a list so people could find them.",
     "Old TVs hissed and sparkled when no station was on. A tiny part of that static was light left over from the start of the universe."],
+  park:["The tallest hill on a coaster almost always comes first. The train spends that height as speed, and never gets all of it back.","Flying rides in theme parks barely move at all. The seat tilts a little, the screen does the rest, and your brain fills in the sky.","Falling feels like floating because everything around you is dropping at the same speed. Astronauts feel it all day long.","Garrett Morgan, a Black inventor, patented a traffic signal in 1923 with a third position, a pause between stop and go. Ride operators still work by lights like that."],
   lawn:["Okra came to the Americas from West Africa. In several Bantu languages it's called ki ngombo, and that's where the word gumbo comes from.",
     "Many Black families in the South painted their porch ceilings a soft blue called haint blue. The Gullah Geechee tradition says it keeps restless spirits out.",
     "Sleepwalking happens in the deepest part of sleep, mostly in the first few hours of the night. It's a lot more common in kids than in grown folks.",

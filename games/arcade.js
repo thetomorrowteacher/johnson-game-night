@@ -194,6 +194,8 @@ function makeTrunk(){
   box.addEventListener("pointerup",drop);box.addEventListener("pointercancel",drop);box.addEventListener("contextmenu",e=>e.preventDefault());box.addEventListener("touchstart",e=>{if(e.target.closest(".arc-bag"))e.preventDefault()},{passive:false});
   addEventListener("resize",()=>{if(box.isConnected&&!drag)lay()});
   o.go=(seed,board,k)=>{if(o.k===k&&o.seed===seed)return;if(k>o.k&&o.k>=0&&o.seed===seed)K.FX.play("solve");o.k=k;o.seed=seed;o.put={};o.sel=null;o.T=k<C.TRUNKS?C.trunk(seed,board,k):null;if(o.T)lay();else{grid.replaceChildren();tray.replaceChildren();grid.style.width=grid.style.height="0"}box.classList.toggle("full",!o.T)};
+  /* a new pad for the same trunk, with every bag where it was */
+  o.keep=q=>{if(!q.T)return;o.k=q.k;o.seed=q.seed;o.T=q.T;o.put=q.put;lay()};
   return o;
 }
 /* a keyboard works too, for anybody on a laptop: arrows, space to jump, J hit or soak, L special */
@@ -237,6 +239,9 @@ window.GN_PLUGINS[ID]={
   auto(ph){const x=X();if(!x||ph!=="floor")return null;const on=voters(x),n=on.filter(p=>x.votes[p]).length,m=Math.max(0,...Object.values(count(x)));return {secs:n?15:60,all:on.length>0&&(n===on.length||m*2>on.length),wait:1400,label:"Starting",next:"Start it now",go:()=>begin()}},
   cfgRows,deal,pub,onAct,renderHost,renderPlayer,live,
   onTell(s){if(line)line.signal(s)},
+  /* Fix controls: a new pad, same counters, so the TV doesn't take it for a press. hello: that phone may have started from zero, so the TV lets go of its buttons and listens first */
+  fresh(){if(!pad)return;const o=pad;if(o.say){pad=makeTrunk();pad.round=o.round;pad.keep(o)}else{pad=makePad(o.cab);pad.round=o.round;pad.face.append(...o.face.childNodes);me.x=me.y=me.jh=me.ah=0}o.box.remove()},
+  hello(pid){const p=S&&S.cab!=="trunk"&&S.players[pid];if(p){Object.assign(p.in,{x:0,y:0,jh:0,ah:0});p.seen=null}},
   scene(ph){const x=X();return ph==="floor"?["Pick a machine","I Got Next"]:ph==="play"?[boardOf(x).name,cabOf(x).name]:ph==="result"?["High scores","I Got Next"]:null},
   cine(){return null},
   music(ph){return ph==="play"?["tense",.13]:["party",.3]},

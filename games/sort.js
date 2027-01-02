@@ -426,6 +426,13 @@ window.GN_PLUGINS[ID]={
     if(ph==="door")return {secs:30,all:K.allIn(K.H.roster.map(r=>r.pid),id=>x.votes[id]!=null),wait:1600,label:"Counting the votes",go:openDoor};
     return null;
   },
+  /* somebody gets in while it is going (app.js, continueGame). x: the saved round, d: everything that was saved */
+  join(x,pid){
+    if(!x)return;x.score[pid]=0;if(isCards(x)){x.put[pid]=0;return}
+    /* their fair share of the loose words, from whoever holds the most */
+    const loose=x.words.filter(o=>o.at===-1),n=Math.floor(loose.length/Object.keys(x.score).length)||1,has=o=>loose.filter(q=>q.by[0]===o.by[0]).length;
+    for(let i=0;i<n;i++){const o=loose.filter(q=>!q.by.includes(pid)).sort((a,b)=>has(b)-has(a))[0];if(!o)break;if(has(o)>1)o.by=[pid];else o.by.push(pid)}
+  },
   cfgRows,deal,pub,onAct,cpu,renderHost,renderPlayer,cine,
   scene(phase){
     const x=K&&K.H?X():(K&&K.P&&K.P.state&&K.P.state.ext);if(isCards(x))return CARDS.scene(phase,x);if(!x||!x.trip)return null;

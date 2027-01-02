@@ -927,7 +927,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
   .lad-lane.done{animation:pop .5s ease both}
 }
 </style>
-<link rel="stylesheet" href="story.css?v=202701023573">
+<link rel="stylesheet" href="story.css?v=202701023673">
 <link rel="stylesheet" href="cockpit.css?v=202701022500">
 <link rel="stylesheet" href="cast.css?v=202701022400">
 <link rel="stylesheet" href="tourney.css?v=202612317200">
@@ -940,8 +940,8 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <link rel="stylesheet" href="boss.css?v=202612311300">
 <link rel="stylesheet" href="games/ride.css?v=202701022500">
 <link rel="stylesheet" href="games/brawl.css?v=202612314100">
-<link rel="stylesheet" href="games/arcade.css?v=202701023573">
-<link rel="stylesheet" href="games/lawn.css?v=202612314100">
+<link rel="stylesheet" href="games/arcade.css?v=202701023673">
+<link rel="stylesheet" href="games/lawn.css?v=202701023600">
 <link rel="stylesheet" href="games/story-games.css?v=202701022600">
 <link rel="stylesheet" href="games/aintme.css?v=202701021600">
 <link rel="stylesheet" href="games/goods.css?v=202701023500">
@@ -954,7 +954,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <link rel="stylesheet" href="editions.css?v=202612315200">
 <link rel="stylesheet" href="party.css?v=202612311300">
 <link rel="stylesheet" href="pick.css?v=202612317000">
-<link rel="stylesheet" href="door.css?v=202612317300">
+<link rel="stylesheet" href="door.css?v=202701023600">
 <link rel="stylesheet" href="walk.css?v=202612316000">
 <link rel="stylesheet" href="games/page.css?v=202612314100">
 <link rel="stylesheet" href="home.css?v=202701023300">
@@ -968,8 +968,10 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <div class="wrap" id="app">
   <header class="top">
     <button class="logo" id="homeLink" aria-label="Game Night home"><img src="logo.png" alt="" width="84" height="52"><span class="logo-text">Game <span>Night</span></span></button>
-    <span class="row" style="gap:12px"><span class="conn" id="conn" hidden><i></i><span>Live</span></span><span class="round-tag" id="roundTag"></span><button class="fs-btn help-btn" id="helpBtn" type="button" hidden aria-label="How to play" title="How to play"><b aria-hidden="true">?</b></button><button class="fs-btn save-btn" id="saveBtn" type="button" hidden aria-label="Save and exit" title="Save and exit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg><span class="fs-label">Save and exit</span></button><button class="fs-btn music-btn" id="sfxBtn" type="button" aria-label="Sound effects and announcer" title="Sound effects (S)" aria-pressed="true"><svg class="m-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg><svg class="m-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg><span class="fs-label">Sounds</span></button><button class="fs-btn music-btn" id="musicBtn" type="button" aria-label="Theme music" title="Theme music (M)" aria-pressed="false"><svg class="m-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><svg class="m-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path d="M3 3l18 18"/></svg><span class="fs-label">Music</span></button><button class="fs-btn room-btn" id="roomBtn" type="button" hidden></button><button class="fs-btn exit-btn" id="exitBtn" type="button" hidden aria-label="Exit to the home screen" title="Exit to the home screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5 12 4l8.5 7.5M6 10v10h12V10M10 20v-5.5h4V20"/></svg><span class="fs-label">Home</span></button><button class="fs-btn" id="fsBtn" type="button" aria-label="Full screen" title="Full screen (F)" hidden><svg class="fs-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="fs-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fs-label">Full screen</span></button></span>
+    <span class="row" style="gap:12px"><span class="conn" id="conn" hidden><i></i><span>Live</span></span><span class="round-tag" id="roundTag"></span><button class="fs-btn help-btn" id="helpBtn" type="button" hidden aria-label="How to play" title="How to play"><b aria-hidden="true">?</b></button><button class="fs-btn save-btn" id="saveBtn" type="button" hidden aria-label="Save and exit" title="Save and exit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg><span class="fs-label">Save and exit</span></button><button class="fs-btn music-btn" id="sfxBtn" type="button" aria-label="Sound effects and announcer" title="Sound effects (S)" aria-pressed="true"><svg class="m-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg><svg class="m-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg><span class="fs-label">Sounds</span></button><button class="fs-btn music-btn" id="musicBtn" type="button" aria-label="Theme music" title="Theme music (M)" aria-pressed="false"><svg class="m-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><svg class="m-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path d="M3 3l18 18"/></svg><span class="fs-label">Music</span></button><button class="fs-btn fix-btn" id="fixBtn" type="button" hidden aria-label="Fix my controls" title="Fix my controls" aria-describedby="fixNote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4L3 9.5M3 4v5.5h5.5M4 13a8 8 0 0 0 14.3 4L21 14.5M21 20v-5.5h-5.5"/></svg><span class="fs-label">Fix my controls</span></button><button class="fs-btn room-btn" id="roomBtn" type="button" hidden></button><button class="fs-btn exit-btn" id="exitBtn" type="button" hidden aria-label="Exit to the home screen" title="Exit to the home screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5 12 4l8.5 7.5M6 10v10h12V10M10 20v-5.5h4V20"/></svg><span class="fs-label">Home</span></button><button class="fs-btn" id="fsBtn" type="button" aria-label="Full screen" title="Full screen (F)" hidden><svg class="fs-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="fs-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span class="fs-label">Full screen</span></button></span>
   </header>
+
+  <p class="fix-note" id="fixNote" role="status" hidden></p>
 
   <!-- HOME: Game Night hub -->
   <section id="vHome">
@@ -1671,26 +1673,26 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <script src="bg.js?v=202612311300"></script>
 <script src="fx.js?v=202612312400"></script>
 <script src="haptics.js?v=202612312400"></script>
-<script src="sfx.js?v=202701023573"></script>
+<script src="sfx.js?v=202701023673"></script>
 <script src="kwanzaa.js?v=202612311300"></script>
 <script src="history.js?v=202612311300"></script>
 <script src="today.js?v=202612311300"></script>
 <script src="junkanoo.js?v=202612315200"></script>
 <script src="editions.js?v=202612315200"></script>
 <script src="avatars.js?v=202701022500"></script>
-<script src="plates.js?v=202701023573"></script>
-<script src="worlds.js?v=202701023573"></script>
+<script src="plates.js?v=202701023673"></script>
+<script src="worlds.js?v=202701023673"></script>
 <script src="games/story-worlds.js?v=202612311300"></script>
 <script src="places.js?v=202612314600"></script>
 <script src="save.js?v=202612311300"></script>
 <script src="go.js?v=202612317000"></script>
 <script src="film.js?v=202612311300"></script>
-<script src="world.js?v=202701023573"></script>
+<script src="world.js?v=202701023673"></script>
 <script src="cast.js?v=202701022500"></script>
-<script src="missions.js?v=202701023573"></script>
-<script src="league.js?v=202701023573"></script>
-<script src="score.js?v=202701023573"></script>
-<script src="cockpit.js?v=202701023573"></script>
+<script src="missions.js?v=202701023673"></script>
+<script src="league.js?v=202701023673"></script>
+<script src="score.js?v=202701023673"></script>
+<script src="cockpit.js?v=202701023673"></script>
 <script src="episodes.js?v=202701023500"></script>
 <script src="tutorials.js?v=202701023500"></script>
 <script src="content.js?v=202612311300"></script>
@@ -1718,22 +1720,23 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <script src="games/sort-words.js?v=202612311300"></script>
 <script src="games/sort-cards-words.js?v=202612316100"></script>
 <script src="games/sort-cards.js?v=202612316100"></script>
-<script src="games/sort.js?v=202612316100"></script>
+<script src="games/sort.js?v=202701023600"></script>
 <script src="games/story-kit.js?v=202612311300"></script>
 <script src="games/aintme-jobs.js?v=202701021600"></script>
 <script src="games/aintme.js?v=202701021600"></script>
 <script src="games/court-cases.js?v=202701022600"></script>
 <script src="games/court.js?v=202701022600"></script>
 <script src="games/heist-maps.js?v=202612311300"></script>
-<script src="games/heist.js?v=202612311300"></script>
+<script src="games/heist.js?v=202701023600"></script>
 <script src="games/rush-band.js?v=202612311300"></script>
-<script src="games/rush.js?v=202612311300"></script>
+<script src="games/rush.js?v=202701023600"></script>
 <script src="games/chairs-seats.js?v=202612311300"></script>
 <script src="games/chairs.js?v=202612311300"></script>
 <script src="games/think-puzzles.js?v=202701021300"></script>
-<script src="games/think.js?v=202701021300"></script>
+<script src="games/think.js?v=202701023600"></script>
 <script src="games/buckets.js?v=202612312100"></script>
-<script src="link.js?v=202612311300"></script>
+<script src="steady.js?v=202701023600"></script>
+<script src="link.js?v=202701023600"></script>
 <script src="games/run-stages.js?v=202701021300"></script>
 <script src="games/run-parts.js?v=202701021300"></script>
 <script src="games/run-more.js?v=202701021300"></script>
@@ -1744,32 +1747,32 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <script src="games/run-show.js?v=202701021900"></script>
 <script src="games/run-parts3d.js?v=202701021300"></script>
 <script src="games/run3d.js?v=202701023200"></script>
-<script src="games/runback.js?v=202701022600"></script>
+<script src="games/runback.js?v=202701023600"></script>
 <script src="games/brawl-stages.js?v=202612314100"></script>
 <script src="games/brawl-sim.js?v=202612314700"></script>
 <script src="games/brawl-cpu.js?v=202612314100"></script>
 <script src="games/brawl-show.js?v=202612314100"></script>
-<script src="games/brawl.js?v=202612314700"></script>
-<script src="games/arc-kit.js?v=202701023573"></script>
-<script src="games/arc-bugs.js?v=202701023573"></script>
-<script src="games/arc-fight.js?v=202701023573"></script>
-<script src="games/arc-soak.js?v=202701023573"></script>
-<script src="games/arc-trunk.js?v=202701023573"></script>
-<script src="games/arc-show.js?v=202701023573"></script>
-<script src="games/arcade.js?v=202701023573"></script>
+<script src="games/arc-kit.js?v=202701023673"></script>
+<script src="games/arc-bugs.js?v=202701023673"></script>
+<script src="games/arc-fight.js?v=202701023673"></script>
+<script src="games/arc-soak.js?v=202701023673"></script>
+<script src="games/arc-trunk.js?v=202701023673"></script>
+<script src="games/arc-show.js?v=202701023673"></script>
+<script src="games/arcade.js?v=202701023673"></script>
+<script src="games/brawl.js?v=202701023600"></script>
 <script src="games/page-sim.js?v=202612314100"></script>
 <script src="games/page-chapters.js?v=202612314100"></script>
 <script src="games/page-cpu.js?v=202612314100"></script>
 <script src="games/page-worlds.js?v=202612314100"></script>
 <script src="games/page-screens.js?v=202612314100"></script>
 <script src="games/page3d.js?v=202701022500"></script>
-<script src="games/page.js?v=202612314100"></script>
+<script src="games/page.js?v=202701023600"></script>
 <script src="games/race-sim.js?v=202612312300"></script>
 <script src="games/race-worlds.js?v=202612315400"></script>
 <script src="games/film3d.js?v=202612315400"></script>
 <script src="games/race3d.js?v=202701022500"></script>
 <script src="games/race-sound.js?v=202612311300"></script>
-<script src="games/racer.js?v=202612312300"></script>
+<script src="games/racer.js?v=202701023600"></script>
 <script src="games/ride-sim.js?v=202612311300"></script>
 <script src="games/ride-worlds.js?v=202612311300"></script>
 <script src="games/ride3d.js?v=202612314600"></script>
@@ -1781,14 +1784,14 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <script src="games/pot.js?v=202701021400"></script>
 <script src="games/capcity-questions.js?v=202701021300"></script>
 <script src="games/capcity-sim.js?v=202701021300"></script>
-<script src="games/capcity.js?v=202701021300"></script>
+<script src="games/capcity.js?v=202701023600"></script>
 <script src="games/front-pages.js?v=202701022300"></script>
 <script src="games/front-questions.js?v=202701022300"></script>
 <script src="games/front-sim.js?v=202701022300"></script>
 <script src="games/front.js?v=202701022300"></script>
 <script src="games/says-questions.js?v=202701022800"></script>
 <script src="games/says-sim.js?v=202701022800"></script>
-<script src="games/says.js?v=202701022800"></script>
+<script src="games/says.js?v=202701023600"></script>
 <script src="games/rent-boards.js?v=202612314100"></script>
 <script src="games/rent-sim.js?v=202612314100"></script>
 <script src="games/rent3d.js?v=202701022500"></script>
@@ -1810,7 +1813,7 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <script src="boss.js?v=202612311800"></script>
 <script src="side.js?v=202612311800"></script>
 <script src="twists.js?v=202612311300"></script>
-<script src="beats.js?v=202701023573"></script>
+<script src="beats.js?v=202701023673"></script>
 <script src="saga-episodes.js?v=202701023500"></script>
 <script src="saga-scenes.js?v=202612314100"></script>
 <script src="saga-talk.js?v=202701023500"></script>
@@ -1844,12 +1847,12 @@ button.uc{cursor:pointer;transition:transform .12s ease}
 <script src="saga.js?v=202701023500"></script>
 <script src="lives.js?v=202612311300"></script>
 <script src="party.js?v=202612317000"></script>
-<script src="tourney.js?v=202701023573"></script>
-<script src="door.js?v=202612317100"></script>
+<script src="tourney.js?v=202701023673"></script>
+<script src="door.js?v=202701023600"></script>
 <script src="home.js?v=202612317000"></script>
-<script src="pick.js?v=202701023573"></script>
+<script src="pick.js?v=202701023673"></script>
 <script src="walk-steps.js?v=202701023500"></script>
 <script src="walk.js?v=202701022800"></script>
-<script src="app.js?v=202612317200"></script>
+<script src="app.js?v=202701023600"></script>
 </body>
 </html>

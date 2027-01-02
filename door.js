@@ -1,7 +1,7 @@
 /* The way out and the way in, on every screen.
    Out: the Home button at the top. When a scene, a practice screen or anything else lies over it, or the page is scrolled past it, a copy of it floats in the top corner (#dock).
    In:  the room button beside it shows the PIN all the time. It opens a sheet with the big PIN and the QR code, who is in the round and who isn't, and what to do about it.
-   When somebody comes in while a round is on and has no seat, a small bar on the TV offers to start over with everybody (paint()).
+   When somebody comes in while a round is on and has no seat, a small bar on the TV offers to let them in, or to start over with everybody (paint()).
    app.js does the work (seats, saving, going home); this file only shows it. Nothing here needs a word from a new game. */
 window.GN_DOOR=(function(){
 "use strict";
@@ -23,14 +23,14 @@ function face(b){
 }
 
 /* ---------- the floating copy ---------- */
-const covered=b=>{const r=b.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;if(!r.width||y<0||y>innerHeight)return true;const e=document.elementFromPoint(x,y);return !!e&&!b.contains(e)&&!(dock&&dock.contains(e))};
+const covered=b=>{const r=b.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;if(!r.width||y<0||y>innerHeight)return true;const e=document.elementsFromPoint(x,y).find(n=>!(dock&&dock.contains(n)));return !!e&&!b.contains(e)};
 function float(){
   const pick=document.querySelector(".pick"),trip=document.querySelector(".trip:not(.out)"),b=$("exitBtn"),home=!$("vHome").hidden;
   const need=!pick&&!document.querySelector("dialog[open],.trans.on")&&(home?!!trip:covered(b));
   if(!need){if(dock)dock.hidden=true;return}
-  if(!dock){dock=mk("div");dock.id="dock";const r=btn("dock-room","",open),h=btn("dock-home","",()=>{A.home();float()});h.innerHTML=HOME;h.append(mk("span","","Home"));dock.append(r,h)}
+  if(!dock){dock=mk("div");dock.id="dock";const r=btn("dock-room","",open),h=btn("dock-home","",()=>{A.home();float()});h.innerHTML=HOME;h.append(mk("span","","Home"));const f=btn("dock-fix","",()=>$("fixBtn").click());f.innerHTML=$("fixBtn").querySelector("svg").outerHTML;f.setAttribute("aria-label","Fix my controls");f.title="Fix my controls";dock.append(r,f,h)}
   const top=document.querySelector("dialog[open]")||document.body;if(dock.parentNode!==top)top.append(dock);
-  dock.hidden=false;face(dock.firstChild);if(home||!A.room()||!A.room().tv)dock.firstChild.hidden=true;
+  dock.hidden=false;face(dock.firstChild);dock.children[1].hidden=$("fixBtn").hidden;if(home||!A.room()||!A.room().tv)dock.firstChild.hidden=true;
   const l=b.querySelector(".fs-label").textContent,s=dock.lastChild.lastChild;if(s.textContent!==l)s.textContent=l;dock.classList.toggle("asking",b.classList.contains("asking"));
 }
 
@@ -43,18 +43,20 @@ function rows(r){
 }
 function fill(){
   if(!sheet)return;const r=A.room();if(!r)return close();
-  const box=sheet.querySelector(".room-side"),key=JSON.stringify([r.who,r.play,r.trip,r.live,sure]);if(key===last)return;last=key;
+  const box=sheet.querySelector(".room-side"),key=JSON.stringify([r.who,r.can,r.play,r.trip,r.live,sure]);if(key===last)return;last=key;
   const at=document.activeElement&&box.contains(document.activeElement)?document.activeElement.dataset.k:"";
   box.textContent="";const act=mk("div","room-act");
   if(r.tv){
     box.append(mk("h3","",r.play?"Who's in this round":"Who's here"),rows(r));
     const miss=r.who.some(p=>p.s==="late");
-    if(r.play)act.append(twice(miss?"btn-big":"btn-felt","Start over with everybody","Tap again to start over",()=>A.again()));
+    if(miss&&r.can)act.append(btn("btn-big","Let them in now",()=>{close();A.letIn()}));
+    if(r.play)act.append(btn("btn-felt","Fix everybody's controls",()=>{close();A.freshAll()}));
+    if(r.play)act.append(twice(miss&&!r.can?"btn-big":"btn-felt","Start over with everybody","Tap again to start over",()=>A.again()));
     if(!r.trip)act.append(btn("btn-felt",r.play?r.old?"Change the game, replace the old save":"Save it and change the game":"Change the game",()=>{close();A.change()}));
     act.append(btn("btn-felt",r.play?"Save it and go home":"Go home",()=>{close();A.home()}));
   }else{
     box.append(mk("h3","","You're "+r.me),mk("p","room-say",r.live?"Somebody else needs to get in? Let them scan this.":"Looking for the big screen…"));
-    act.append(btn("btn-felt","Reconnect this phone",()=>{close();A.again1()}));
+    act.append(btn(r.play?"btn-big":"btn-felt",r.play?"Fix my controls":"Reconnect this phone",()=>{close();A.again1()}));
     if(r.play)act.append(twice("btn-felt","Start over with everybody","Tap again: it starts over for all",()=>A.again()),twice("btn-felt","Save and stop the game","Tap again: it stops for all",()=>A.save()));
     act.append(btn("btn-felt","Go home",()=>{close();A.home(true)}));
   }
@@ -71,11 +73,13 @@ function close(){if(sheet){const s=sheet;sheet=null;s.close();s.remove()}}
 
 /* ---------- somebody came in without a seat ---------- */
 function bar(){
-  const r=A.room(),l=r&&r.tv&&r.play&&!r.busy&&!sheet&&!$("vHost").hidden?r.who.filter(p=>p.s==="late"):[],k=l.map(p=>p.pid).join()+"|"+(r&&r.round);
+  const r=A.room(),l=r&&r.tv&&r.play&&!r.busy&&!sheet&&!$("vHost").hidden?r.who.filter(p=>p.s==="late"):[],k=l.map(p=>p.pid).join()+"|"+(r&&r.round+"|"+r.can);
   if(!l.length||waved===k){if(late)late.remove();late=null;return}
   if(late&&late.dataset.k===k)return;if(late)late.remove();
   const n=names(l.map(p=>p.name)),one=l.length===1;late=mk("div","late-bar");late.dataset.k=k;late.setAttribute("role","status");
-  late.append(mk("p","",n+(one?" is":" are")+" here, but this round started without "+(one?"them.":"them.")),btn("btn-big","Start over with "+(l.length>2?"everybody":n),()=>{late.remove();late=null;A.again()}),btn("btn-chalk","Next round",()=>{waved=k;bar()}));
+  late.append(mk("p","",n+(one?" is":" are")+" here, but this round started without "+"them."));
+  if(r.can)late.append(btn("btn-big","Let "+(one?n:"them")+" in now",()=>{late.remove();late=null;A.letIn()}));
+  late.append(btn(r.can?"btn-chalk":"btn-big","Start over with "+(l.length>2?"everybody":n),()=>{late.remove();late=null;A.again()}),btn("btn-chalk","Next round",()=>{waved=k;bar()}));
   document.body.append(late);A.fx("join");
 }
 function paint(){if(!A)return;face($("roomBtn"));float();bar();fill()}

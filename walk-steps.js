@@ -63,6 +63,11 @@ mafia:[
   {t:"At night, tap one name",s:"Everybody taps somebody, so nobody can tell who's who. You're Big Mama tonight. Pick anyone to keep safe.",seq:{rows:[["pick",["Your cousin","Your uncle","You"]]],go:[["Your cousin","Your uncle","You"]]},ok:"Done. Phone face down."},
   {t:"In the morning, talk, then vote",s:"The TV says who's gone. Talk about who's acting off, then vote somebody out. The Family wins when every Opp is out.",seq:{rows:[["pick",["Your cousin: “Who, me?”","Your uncle: “I was asleep.”"]],["key",["Skip (no one)"]]],go:[["Your cousin: “Who, me?”","Your uncle: “I was asleep.”","Skip (no one)"]]},ok:"Votes stay secret until the reveal."}
 ],
+aintme:[
+  {t:"Hold to see your card",s:"One of you is the Snake, and messes the jobs up on purpose. Everybody else wants them done right.",hold:{face:["Your secret card","IT AIN'T YOU","The Snake is somebody else"]},ok:"Keep that to yourself."},
+  {t:"Do the job together",s:"Every job is different, and the TV tells you what to do. In the lift, you said out loud that you'd load 5 bags.",seq:{rows:[["key",["3","5","9"]]],go:["5"]},ok:"Just like you said. Did everybody else?",no:"You told them 5."},
+  {t:"Lock in a name",s:"The job went wrong. The tracks say the Snake is your cousin or your uncle, and your uncle helped. Who is it?",seq:{rows:[["pick",["Your cousin","Your uncle"]],["big",["Lock it in"]]],go:["Your cousin","Lock it in"]},ok:"Got them. Name the Snake at the end and the gold is yours.",no:"Your uncle helped. Tap the other one, then Lock it in."}
+],
 spades:[
   {t:"You have a partner",s:"Your partner sits across from you. Each round, everybody plays one card, and the best card wins all four. That's called a book."
     ,seq:{rows:[["card",["9♥","K♥","4♥","J♥"]]],go:["K♥"]},ok:"The King is highest, so that seat wins the book.",no:"Same suit, so the highest one wins."},

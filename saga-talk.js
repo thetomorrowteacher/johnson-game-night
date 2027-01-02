@@ -146,6 +146,7 @@ const PLACE={
  rules:["The gate at Kesh","It's the shortest way through.","It only says yes and no."],
  taboo:["Say Less City","The whole city runs on whispers.","The alarms can hear you."],
  wave:["Morpheus' dream","It's quiet in there. And pink.","Nobody's come out the same."],
+ aintme:["The Grand Meridian","A gold hotel, and nobody on the night shift.","Somebody in our uniform isn't helping."],
  mafia:["Junkanoo Cay","There's a beach and a drumline.","Not everybody on it is real."],
  spades:["The Moon cookout","There's a plate with our name on it.","Uncle Ray's already shuffling."],
  uno:["Inside the arcade","Everything's glowing.","The door only opens for an empty hand."],

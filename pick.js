@@ -7,6 +7,7 @@ window.GN_GOAL={
   glitch:"Compare stories and find the person whose case file is a little off.",
   escape:"Put everybody's clues together and open 5 locks before time runs out.",
   mafia:"Find the Opps and vote them out before they get everybody.",
+  think:"One puzzle a floor, and every floor is harder. Keep your lamp lit to the top.",
   rules:"Test words at the gate and be first to figure out its secret rule.",
   brawl:"Knock the others off the stage. The last one standing wins.",
   runback:"Get the whole crew to the end of the stage and beat the boss.",

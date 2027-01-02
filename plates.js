@@ -6,7 +6,7 @@
    To add one: save the file, put its name in ALL, and list it in FX if something should move. Loaded before worlds.js. */
 window.GN_PLATES=(function(){
 "use strict";
-const ALL=new Set(("buckets buckets-moon buckets-mars buckets-jupiter chess copycat court dnd dnd-pyramid dnd-bluehole escape escape-kitchen escape-studio escape-nassau floor glitch ladder mafia racer ride rules runback spades taboo uno wave brawl rent lawn page think "+
+const ALL=new Set(("aintme aintme-boiler aintme-tray aintme-drop buckets buckets-moon buckets-mars buckets-jupiter chess copycat court dnd dnd-pyramid dnd-bluehole escape escape-kitchen escape-studio escape-nassau floor glitch ladder mafia racer ride rules runback spades taboo uno wave brawl rent pot lawn page front think capcity "+
 "chairs chairs-train chairs-picnic chairs-blackout chairs-wedding chairs-birthday chairs-act chairs-masks chairs-faces chairs-other "+
 "rush rush-shack rush-hill rush-market rush-alley rush-rain rush-bridge rush-moon rush-scrap rush-sunrise "+
 "cake heist heist-desk heist-fridge heist-garden heist-dollhouse heist-aquarium heist-piano heist-cake heist-toolbox heist-vault "+
@@ -15,9 +15,10 @@ const ALL=new Set(("buckets buckets-moon buckets-mars buckets-jupiter chess copy
 /* beam: [left %, width %, lean in degrees, color]. lamp: [left %, top %, size in vw, color] */
 const SEA="rgba(150,240,255,.3)",SUN="rgba(255,214,140,.34)";
 const FX={
-  brawl:{lamp:[[50,30,40,"#ffb07a"]]},cake:{lamp:[[50,38,22,"#ffd9a0"]]},rent:{lamp:[[22.6,18,14,"#ffc46a"]]},lawn:{mist:"#6a78b8",lamp:[[73,22,15,"#ffc46a"]]},
+  brawl:{lamp:[[50,30,40,"#ffb07a"]]},cake:{lamp:[[50,38,22,"#ffd9a0"]]},rent:{lamp:[[22.6,18,14,"#ffc46a"]]},pot:{lamp:[[61,20,20,"#ffc46a"],[7,52,9,"#ff9a3a"]]},lawn:{mist:"#6a78b8",lamp:[[73,22,15,"#ffc46a"]]},
   court:{beam:[[2,15,24,SUN],[74,16,-24,SUN]]},"dnd-bluehole":{beam:[[40,9,12,SEA],[52,7,-4,SEA],[62,10,-16,SEA]]},"p-reef":{beam:[[24,9,10,SEA],[48,8,-3,SEA],[68,9,-14,SEA]]},"heist-aquarium":{beam:[[34,10,8,SEA],[58,8,-8,SEA]]},
   "p-library":{beam:[[42,16,0,SUN]]},"p-dome":{beam:[[50,14,-18,SUN]]},"p-trench":{mist:"#1b6f9a",beam:[[48,6,2,"rgba(120,220,255,.2)"]]},
+  aintme:{lamp:[[20,30,16,"#ffc46a"],[80,30,16,"#ffc46a"]]},"aintme-boiler":{mist:"#c88a5a",lamp:[[50,48,26,"#ff7a2a"]]},"aintme-drop":{lamp:[[50,24,28,"#ffe2a0"]]},
   think:{lamp:[[50.6,4,26,"#ffc25a"],[9.6,59,9,"#ffb04a"],[84,54,9,"#ffb04a"],[76.5,75,9,"#ffb04a"]]},mafia:{mist:"#6f8fb8",lamp:[[14.5,32,13,"#ffb44a"],[91,35,9,"#ffc46a"]]},copycat:{mist:"#3fae9a"},rules:{mist:"#d98aa0",lamp:[[50,38,24,"#35d0c0"]]},"p-haunt":{mist:"#7fb48a",lamp:[[12,30,12,"#ffc46a"]]},"p-jungle":{mist:"#3aa07a"},"p-shrooms":{mist:"#b07ad8"},"p-snowtrain":{mist:"#7f8fc0"},
   "chairs-faces":{mist:"#9fb4cc"},"chairs-other":{lamp:[[50,18,14,"#ffe0b0"]]},chairs:{lamp:[[31,45,15,"#ffa84a"],[76,45,15,"#ffa84a"]]},"chairs-blackout":{lamp:[[69,42,13,"#ffa84a"]]},"chairs-birthday":{lamp:[[50,46,18,"#ffb45a"]]},
   glitch:{lamp:[[12,20,20,"#ff5a2a"],[86,18,22,"#a05aff"]]},ladder:{lamp:[[50,18,26,"#ffe27a"]]},chess:{lamp:[[50,14,18,"#5ad0ff"]]},wave:{lamp:[[50,42,34,"#ffb0d8"]]},"sort-core":{lamp:[[50,42,30,"#ff6ae0"]]},ride:{lamp:[[62,40,34,"#ffb06a"]]},

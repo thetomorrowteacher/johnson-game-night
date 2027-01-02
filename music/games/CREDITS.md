@@ -46,7 +46,7 @@ Twenty more were made on December 24, 2026 and cut the same way. Two takes of ea
 | Loud bosses | The Feedback, The Switchboard, The Yes Men, The Old Argument. Square Up plays it too (`SAME` in score.js) | `loud-*` |
 | Quiet bosses | The Long Hallway, Lullaby, The House That Won't Let Go | `lull-*` |
 | Order in the Court | Order in the Court | `court-*` |
-| The Smallest Heist | The Smallest Heist. Cut It Out! borrows it until it has its own song (`SAME` in score.js) | `heist-*` |
+| The Smallest Heist | The Smallest Heist. Don't Touch the Pot and Cut It Out! borrow it until they have their own songs (`SAME` in score.js) | `heist-*` |
 | Rush! | Its opening and its win. The music of a round is made in the browser, because it is timed to the taps | `rush-*` |
 | Nine Chairs | Nine Chairs | `chairs-*` |
 | Get It Together | Get It Together | `sort-*` |

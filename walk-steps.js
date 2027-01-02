@@ -111,7 +111,8 @@ runback:[
   {t:"Tap Jump. Hold to go higher",s:"Right thumb jumps. A quick tap is a hop, a long press is a big jump.",press:"Jump",ok:"Way up there."},
   {t:"You also have one power",s:"You pick it before the run. The button fills back up after you use it.",seq:{rows:[["pick",[["Drop a Step","A step under your feet"],["I Got You","A bubble around everybody close"],["Heavy Drop","Slam the floor"],["Bounce Pass","A ball that breaks bots"]]]],go:[["Drop a Step","I Got You","Heavy Drop","Bounce Pass"]]},ok:"Locked in."},
   {t:"Your special move",s:"This one is all yours. It fills up while you play, faster when you help. When it says Ready, tap it and watch the TV.",seq:{rows:[["power",[["Special move","Ready!"]]]],go:["Special move"]},ok:"That's you!"},
-  {t:"In a bubble? Shout",s:"If you get hit, you float in a bubble until somebody touches it. If everybody is in a bubble at once, that costs a chance.",seq:{rows:[["bad",["Pop your teammate"]]],go:["Pop your teammate"]},ok:"They're back."}
+  {t:"In a bubble? Shout",s:"If you get hit, you float in a bubble until somebody touches it. If everybody is in a bubble at once, that costs a chance.",seq:{rows:[["bad",["Pop your teammate"]]],go:["Pop your teammate"]},ok:"They're back."},
+  {t:"Doors, rooms and chases",s:"A shut door opens when every lamp is lit, so split up and touch them. If the doors lock behind you, break every bot. If a giant record rolls up, run!",seq:{rows:[["pick",["Lamp 1","Lamp 2"]]],go:["Lamp 1","Lamp 2"]},ok:"The door is open.",no:"Touch lamp 1, then lamp 2."}
 ],
 brawl:[
   {t:"Slide your thumb to move",s:"Watch your fighter on the TV, not your phone. Your left thumb moves you. Slide down to guard.",slide:{ends:["◀","▶"],to:92,look:"run"},ok:"There you go."},
@@ -170,6 +171,11 @@ rent:[
   {t:"Build any time",s:"It doesn't have to be your turn. Tap to put up a food truck, and the rent jumps.",seq:{rows:[["card",["Peach Court"]],["pick",["▴ $70"]]],go:["▴ $70"]},ok:"Rent just went way up.",no:"Tap the price to build."},
   {t:"One secret bid",s:"When somebody passes on a street, everybody bids once. Nobody sees your number until the end.",slide:{ends:["$0","$200"],to:60,look:"bar"},ok:"Bid's in. Keep a straight face."},
   {t:"Make a deal",s:"Trade streets or cash with anybody, any time. They get it on their phone.",seq:{rows:[["pick",["You want ▲ Peach Court"]],["pick",["You add $150"]],["big",["Send the offer"]]],go:["You want ▲ Peach Court","You add $150","Send the offer"]},ok:"Now watch their face.",no:"Pick what you want, add cash, then send it."}
+],
+think:[
+  {t:"Answer in secret",s:"Everybody gets the same puzzle. Tap your answer, then lock it in. What comes next: 2, 4, 6, ?",seq:{rows:[["pick",["7","8","10"]]],go:["8"]},ok:"Right. Your lamp stays lit, and that's a point.",no:"It goes up by two each time."},
+  {t:"Keep your lamp lit",s:"A miss puts your lamp out, but you keep playing. How do you light it again?",seq:{rows:[["pick",["Two right in a row","Ask nicely","You can't"]]],go:["Two right in a row"]},ok:"Two right in a row, and it's lit. That works once.",no:"Nope. You do it by getting puzzles right."},
+  {t:"At the top you choose",s:"Three sure points, or a try at the pot? Miss the last one and you get nothing from the pot. Try it: go for the pot.",seq:{rows:[["pick",["Take 3","Go for the pot"]]],go:["Go for the pot"]},ok:"Brave. Now go climb.",no:"Good choice too. For practice, tap the pot."}
 ],
 chairs:[
   {t:"Read your clue out loud",s:"Nine people need their own chairs back. Your phone has a clue nobody else can see.",seq:{rows:[["card",["Pearl sits by the window."]],["big",["I read it out"]]],go:["I read it out"]},ok:"Now listen for the others.",no:"Read it to the room, then tap the button."},

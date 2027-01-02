@@ -19,7 +19,26 @@ const beatOn=(s,t)=>s.beat==null||Math.floor(t/BEAT)%2===s.beat;
 const beatSoon=(s,t)=>s.beat!=null&&beatOn(s,t)&&!beatOn(s,t+.5);       /* about to go */
 const jetAt=(j,t)=>{const k=((t+j.ph)%j.T+j.T)%j.T;return k<j.T-1.45?0:k<j.T-.85?1:2};    /* 0 quiet, 1 warning, 2 fire */
 const windAt=(w,t)=>w.v*(.62+.38*Math.sin(t*1.7+w.a));
-const moverAt=(m,t)=>{const a=(1-Math.cos(t/m.T*Math.PI*2))/2;return [m.x0+m.ax*a,m.y0+m.ay*a]};
+const wave=(t,T,ph)=>Math.sin((t/T+(ph||0)/T)*Math.PI*2);
+/* movers go to and fro; a wheel (r) goes round, a vine (rx) swings */
+const moverAt=(m,t)=>{if(m.r){const a=(t/m.T+m.ph)*Math.PI*2;return [m.cx+Math.cos(a)*m.r-m.w/2,m.cy+Math.sin(a)*m.r]}if(m.rx){const u=wave(t,m.T,m.ph);return [m.x0+m.rx*u,m.y0+m.ry*u*u]}const a=(1-Math.cos(t/m.T*Math.PI*2))/2;return [m.x0+m.ax*a,m.y0+m.ay*a]};
+
+/* ---------- the parts that hurt. Each one knows where it is at any time, and hit(trap, body, time) says if it touches ---------- */
+/* a press: how high it hangs over its floor. It rests up, shakes for three quarters of a second, drops, stays down and climbs back */
+const pressAt=(q,t)=>{const u=(((t+q.ph)%q.T)+q.T)%q.T-(q.T-1.75);return u<0?q.h:u<.75?q.h-.25+Math.sin(u*50)*.06:u<.87?(q.h-.25)*(1-(u-.75)/.12):u<1.2?0:q.h*(u-1.2)/.55};
+const pressSoon=(q,t)=>{const u=(((t+q.ph)%q.T)+q.T)%q.T-(q.T-1.75);return u>=0&&u<.87};
+const swingAt=(q,t)=>{const a=q.amp*wave(t,q.T,q.ph);return [q.x+Math.sin(a)*q.r,q.y-Math.cos(a)*q.r]};
+const sawAt=(q,t)=>{const a=(1-Math.cos((t+q.ph)/q.T*Math.PI*2))/2;return [q.x+q.ax*a,q.y+q.ay*a]};
+/* every shot of a gun that is in the air, as how far it has gone */
+const shotsAt=(q,t)=>{const l=[];for(let u=(((t+q.ph)%q.T)+q.T)%q.T;u*q.v<q.len;u+=q.T)l.push(u*q.v);return l};
+const HIT={
+  press:(q,p,t)=>near(q.x,p.x,q.w+HW*.5)&&p.y<q.y+q.h&&p.y+TALL>q.y-.5&&p.y+TALL-.12>q.y+pressAt(q,t),
+  gun:(q,p,t)=>p.y<q.y+.2&&p.y+TALL>q.y-.2&&(p.x-q.x)*q.dir>-.5&&(p.x-q.x)*q.dir<q.len+.5&&shotsAt(q,t).some(d=>near(q.x+q.dir*d,p.x,.5)),
+  swing:(q,p,t)=>{const [x,y]=swingAt(q,t);return Math.abs(x-p.x)<.92&&p.y<y+.62&&p.y+TALL>y-.62},
+  saw:(q,p,t)=>{const [x,y]=sawAt(q,t);return Math.abs(x-p.x)<.82&&p.y<y+.5&&p.y+TALL>y-.5}
+};
+/* what hangs over your head: shakes, then falls */
+const SHAKE=.55,dripY=(d,t)=>t<SHAKE?d.y:d.y-19*(t-SHAKE);
 
 function make(o){
   const stage=ST.get(o.stage),L=stage.L,A=L.arena,G=L.grav||stage.grav||1,DEF=stage.boss,MAX=o.lives||LIVES,U=(p,k)=>((o.ups||{})[p.pid]||{})[k]||0;
@@ -27,17 +46,21 @@ function make(o){
   /* The further along the thirty-two stages, the harder: quicker bots and bosses, tougher bosses, floors that crumble sooner, less time to get your breath back.
      The first stages are gentler than the middle ones, and the last ones ask for everything. */
   const n=ST.LIST.indexOf(stage),far=S.far=o.far==null?n<0?.5:n/(ST.LIST.length-1):o.far,ramp=(a,b)=>a+(b-a)*far;
-  S.pace=ramp(.75,1.45)*(S.chill?.7:1);S.crumb=ramp(1.1,.62);S.fast0=(S.chill?1.15:1)*ramp(1.15,.84);S.fast1=(S.chill?.88:.76)*ramp(1.12,.86);S.rush=ramp(.92,1.2);S.fill=ramp(1,.62);S.breath=ramp(1.25,.7);
+  S.pace=ramp(.95,1.5)*(S.chill?.75:1);S.crumb=ramp(1.1,.62);S.fast0=(S.chill?1.15:1)*ramp(1.15,.84);S.fast1=(S.chill?.88:.76)*ramp(1.12,.86);S.rush=ramp(.92,1.2);S.fill=ramp(1,.62);S.breath=ramp(1.25,.7);
   o.order.forEach((pid,i)=>{S.players[pid]={pid,mt:0,ss:0,show:0,move:MV.of((o.move||{})[pid]),power:o.power[pid]||"build",tool:(o.tool||{})[pid]||"",g:0,rush:0,st:i<CAP?"on":"bench",x:1.5+(i%CAP)*.9,y:0,vx:0,vy:0,face:1,on:null,coy:0,buf:0,cd:0,shield:0,smash:0,inv:1.5,rec:0,bops:0,saves:0,oops:0,time:0,bt:0,bossCd:0,run:0,safe:[1.5,0],in:{x:0,h:0,j:0,p:0,s:0},sj:0,sp:0,sg:0};refresh(S.players[pid])});
   /* upgrades people earned: skin (hits you shrug off until the next gate), dbl (a second jump), quick (powers), pop (bubbles), cat (Sahab's stars) */
   function refresh(p){p.g=p.tool?1:0;p.skin=U(p,"tough");p.dj=U(p,"double")}
   const P=S.players,all=()=>S.order.map(p=>P[p]),on=()=>all().filter(p=>p.st==="on"),up=()=>all().filter(p=>p.st!=="bench"),bench=()=>all().filter(p=>p.st==="bench");
   const ev=(k,x,y,pid)=>S.ev.push([k,x,y,pid]);
-  L.bots.forEach(([k,x,y,a,b])=>S.bots.push({k,x,y,y0:y,a:a==null?x:a,b:b==null?x:b,v:-1,t:x%3,vy:0}));
+  L.bots.forEach(([k,x,y,a,b])=>S.bots.push({k,x,y,y0:y,a:a==null?x:a,b:b==null?x:b,v:-1,t:x%3,vy:0,hp:k==="tank"?2:1}));
+  const hanging=S.drips=L.drips.map(d=>({...d,t:0})),doors=S.doors=L.doors.map(d=>({...d,lamps:d.lamps.map(q=>({...q,t:0})),open:0})),rooms=S.rooms=L.rooms.map(q=>({...q,on:0,done:0,n:0,t:0})),
+    chases=S.chases=L.chases.map(q=>({...q,on:0,at:q.a-16})),climbs=S.climbs=L.climbs.map(q=>({...q,on:0,lv:q.y-4}));S.tapes=L.tapes.map(q=>({...q}));S.shots=[];
+  /* walls: the ground, and the doors that are shut */
+  let wallList=null,hot=L.traps;const walls=()=>wallList||(wallList=[...L.solids,...doors.filter(d=>!d.open).map(d=>({k:"door",x:d.x-.45,w:.9,y:d.y+10,h:10})),...rooms.filter(q=>q.on).flatMap(q=>[q.a,q.b].map(x=>({k:"door",x:x-.45,w:.9,y:q.y+10,h:10})))]);
   /* later stages have more bots on the same ground: on the wide floors, never next to a gate, a jet, a spring or another bot, and never where people land */
-  {const want=Math.round(far*14),clear=x=>x>16&&x<L.end-5&&!L.gates.some(g=>near(g,x,5))&&![...L.jets,...L.springs,...L.pads,...L.bars].some(q=>near(q.x,x,(q.r||0)+3.5))&&!L.boards.some(q=>x>q.x0-7&&x<q.x1+5)&&!L.springs.some(q=>x>q.x&&x<q.x+15)&&!S.bots.some(b=>near(b.x,x,5)),at=[];
+  {const want=Math.round((.15+far*.85)*L.end/38),clear=x=>x>16&&x<L.end-5&&!L.gates.some(g=>near(g,x,5))&&![...L.jets,...L.springs,...L.pads,...L.bars].some(q=>near(q.x,x,(q.r||0)+3.5))&&!L.boards.some(q=>x>q.x0-7&&x<q.x1+5)&&!L.springs.some(q=>x>q.x&&x<q.x+15)&&!S.bots.some(b=>near(b.x,x,5))&&!L.traps.some(q=>near(q.x+(q.ax||0)/2,x,q.k==="gun"?0:Math.abs(q.ax||0)/2+4))&&!L.drips.some(q=>near(q.x,x,3))&&!L.doors.some(d=>x>d.a&&x<d.x+6)&&!L.rooms.some(q=>x>q.a-3&&x<q.b+4)&&!L.climbs.some(q=>x>q.a-2&&x<q.b+5)&&!L.chases.some(q=>x>q.a-2&&x<q.b),at=[];
     L.solids.forEach(q=>{if(q.k==="ground")for(let x=q.x+7;x<q.x+q.w-3;x+=2)if(clear(x))at.push([x,q])});
-    for(let i=0,k=0;i<want&&at.length;k++){const j=Math.floor((i+.5)/want*at.length),[x,q]=at.splice(Math.min(j,at.length-1),1)[0];if(!clear(x)){if(k>90)break;continue}const kind=["crawl","fly","hop",far>.4?"spike":"crawl"][i++%4];S.bots.push({k:kind,x,y:q.y+(kind==="fly"?1.9:0),y0:q.y+(kind==="fly"?1.9:0),a:Math.max(q.x+4.4,x-2.6),b:Math.min(q.x+q.w-.8,x+2.6),v:-1,t:x%3,vy:0})}}
+    for(let i=0,k=0;i<want&&at.length;k++){const j=Math.floor((i+.5)/want*at.length),[x,q]=at.splice(Math.min(j,at.length-1),1)[0];if(!clear(x)){if(k>90)break;continue}const kind=["crawl","fly",far>.25?"dash":"hop",far>.4?"spike":"crawl","hop",far>.6?"gun":"crawl"][i++%6];S.bots.push({k:kind,x,y:q.y+(kind==="fly"?1.9:0),y0:q.y+(kind==="fly"?1.9:0),a:Math.max(q.x+4.4,x-2.6),b:Math.min(q.x+q.w-.8,x+2.6),v:-1,t:x%3,vy:0,hp:1})}}
   const movers=S.movers=L.movers.map(m=>({...m,k:"mover",x0:m.x,y0:m.y,h:.5,dx:0,dy:0})),thin=S.thin=L.thin.map(s=>({...s,y0:s.y,use:0,gone:0,dy:0}));
   const springs=S.springs=L.springs.map(s=>({...s,hit:0})),cat=S.cat={x:0,y:0,mode:"follow",t:0,nap:false,next:20,spring:0,face:1,dx:0,dy:0,vx:0};
   Object.assign(cat,{form:"",ft:0,lives:0,turn:Math.max(0,n)});S.calm=0;S.fx=[];
@@ -56,10 +79,12 @@ function make(o){
     if(!free){p.oops++;if(!S.chill)p.rec=Math.max(0,p.rec-3);S.shake=.3}
     ev(free?"left":fell?"fall":"hurt",p.x,p.y,p.pid);
   }
-  function drop(p,x,y){p.st="on";p.x=x;p.y=y+.05;p.vx=0;p.vy=5;p.inv=2*S.breath;p.on=null;p.bt=0;p.still=.4;p.lx=p.x;p.ly=p.y}
-  function spot(p){const f=front();return f?f.safe:p.safe}
+  function drop(p,x,y){/* on the hoverboard, come back on the hoverboard */const d=cat.deck;if(d&&cat.go===1&&x>d.x-7&&x<d.x+d.w+7&&y>d.y-4){x=clamp(x,d.x+.8,d.x+d.w-.8);y=Math.max(y,d.y+.5)}p.st="on";p.x=x;p.y=y+.05;p.vx=0;p.vy=5;p.inv=2*S.breath;p.on=null;p.bt=0;p.still=.4;p.lx=p.x;p.ly=p.y}
+  /* with something coming up from behind or below, the last safe place may be gone: come back right over whoever is in front */
+  const hurry=()=>chases.some(q=>q.on)||climbs.some(q=>q.on&&q.v);
+  function spot(p){const f=front();const d=cat.deck;return f?d&&f.on===d?[clamp(f.x,d.x+1,d.x+d.w-1),d.y+.6]:hurry()&&(chases.some(q=>q.on&&f.safe[0]<q.at+6)||climbs.some(q=>q.on&&q.v&&f.safe[1]<q.lv+2))?[f.x,f.y+.6]:f.safe:p.safe}
   function swap(outP,inP){const s=outP.st==="on"&&outP.on&&outP.on.k==="ground"?[outP.x,outP.y]:spot(outP);outP.st="bench";outP.on=null;S.order.splice(S.order.indexOf(outP.pid),1);S.order.push(outP.pid);inP.sj=inP.in.j;inP.sp=inP.in.p;inP.sg=inP.in.g||0;inP.ss=inP.in.s||0;drop(inP,s[0],s[1]);ev("tag",s[0],s[1],inP.pid)}
-  function breakBot(b,p,how){b.dead=1;if(p&&how!=="shield"){p.bops++;earn(p,how==="move"?0:.09)}ev("break",b.x,b.y+.5,p&&p.pid)}
+  function breakBot(b,p,how){if(b.dead||b.wait>0)return;if(b.hp>1&&how!=="move"){if((b.no||0)<S.t){b.hp--;b.no=S.t+.6;b.c=0;ev("crack",b.x,b.y+.8,p&&p.pid)}return}b.dead=1;if(p&&how!=="shield"){p.bops++;earn(p,how==="move"?0:.09)}ev("break",b.x,b.y+.5,p&&p.pid)}
   function hitBoss(p,x,y){const b=S.boss;if(!b||!b.open||b.hp<=0||p.bossCd>0)return false;p.bossCd=.5;p.bops++;earn(p,.13);hitFor(p,x,y,1);return true}
   function hitFor(p,x,y,n){const b=S.boss;b.hp=Math.max(0,b.hp-n);b.flash=.2;S.shake=.3;ev("bosshit",x,y,p.pid);if(easy()&&!b.half&&b.hp>0&&b.hp<=b.max/2){b.half=1;if(S.lives<MAX){S.lives++;ev("heart",x,y)}}if(b.hp<=0){b.mode="dead";b.open=0;b.t=0;b.fakes=null;S.won=S.t;S.balls=[];S.haz=[];S.wind=S.pull=0;S.bots.forEach(q=>{if(q.k==="scrap"&&!q.dead)breakBot(q)});ev("bossdown",b.cx,A.y+3)}else if((b.take-=n)<=0)go("think")}
   /* where the boss can be hit right now */
@@ -86,7 +111,7 @@ function make(o){
   function special(p){
     if(p.mt<1||p.st!=="on"||S.won)return false;p.mt=0;p.show=.9;p.inv=Math.max(p.inv,1.6);const x=p.x,y=p.y,seen=S.cam.hw+1;ev("special",x,y+.8,p.pid);S.fx.push({k:p.move.prop,x,y,t:0,face:p.face,pid:p.pid});
     const DO={
-      bridge(){let h=p.on?p.y:p.safe[1];for(let i=0;i<8;i++){const a=x-1+i*4*p.face,l=p.face>0?a:a-4,top=Math.max(-9,...L.solids.filter(q=>q.x<l+4.6&&q.x+q.w>l-.6).map(q=>q.y));if(top>h)h=Math.min(top,h+1.6);S.steps.push({k:"step",road:1,x:l,w:4.05,y:h+.02,h:.3,t:8+i*.12});S.bots.forEach(b=>{if(!b.dead&&b.x>l-.5&&b.x<l+4.5&&near(b.y+.5,h+.8,2))breakBot(b,p,"move")})}
+      bridge(){let h=p.on?p.y:p.safe[1];for(let i=0;i<8;i++){const a=x-1+i*4*p.face,l=p.face>0?a:a-4,top=Math.max(-9,...L.solids.filter(q=>q.k!=="slab"&&q.x<l+4.6&&q.x+q.w>l-.6).map(q=>q.y));if(top>h)h=Math.min(top,h+1.6);S.steps.push({k:"step",road:1,x:l,w:4.05,y:h+.02,h:.3,t:8+i*.12});S.bots.forEach(b=>{if(!b.dead&&b.x>l-.5&&b.x<l+4.5&&near(b.y+.5,h+.8,2))breakBot(b,p,"move")})}
         p.y=Math.max(p.y,h>p.y+2?p.y:p.y+.05)},
       guard(){on().forEach(q=>{q.shield=Math.max(q.shield,4.5)})},
       quake(){S.shake=.6;S.bots.forEach(b=>{if(!b.dead&&near(b.x,S.cam.x,seen))breakBot(b,p,"move")});S.haz=[]},
@@ -109,7 +134,7 @@ function make(o){
     if(cat.form==="big"){hit(cat.x,cat.y,2.1);if(f&&S.boss&&!cat.hit&&!S.boss.open&&S.boss.t>.6&&S.boss.mode!=="enter"&&S.boss.hp>0){cat.hit=1;S.shake=.5;daze(f,1)}}
     if(cat.form==="copy")copies().forEach(([x,y])=>{hit(x,y,1.1);for(const q of up())if(q.st==="bub"&&q.bt>.4&&near(q.x,x,1.6)&&q.y-y<5){ev("save",q.x,q.y);drop(q,q.x,q.y);break}});
   }
-  const boxes=()=>L.solids,solidNow=s=>!s.gone&&beatOn(s,S.t),floors=()=>[...L.solids,...thin.filter(solidNow),...movers,...S.steps,...(cat.mode==="board"&&cat.deck?[cat.deck]:[])];
+  const boxes=walls,solidNow=s=>!s.gone&&beatOn(s,S.t),floors=()=>[...walls(),...thin.filter(solidNow),...movers,...S.steps,...(cat.mode==="board"&&cat.deck?[cat.deck]:[])];
 
   /* One body, one tick: speed, jump, walls, floors. Computer players call it too, to see where a jump would take them. Returns the floor it landed on. */
   function body(p,w,hold,dt,fl,t){
@@ -152,7 +177,7 @@ function make(o){
       if(!was&&p.fall<-6)ev("land",p.x,land.y,p.pid);
       if(land.crumble&&!land.use)land.use=.01;if(land.sink)land.ride=1;
       if(p.slam){p.slam=0;p.smash=0;S.shake=.35;ev("slam",p.x,p.y,p.pid);S.bots.forEach(b=>{if(!b.dead&&near(b.x,p.x,3.4)&&near(b.y,p.y,1.6))breakBot(b,p)});const k=weak();if(k&&near(k.x,p.x,3.2)&&near(k.y,p.y,1.5))hitBoss(p,k.x,k.y+1.6)}
-      if((land.k==="ground"||land.k==="wall")&&!S.bots.some(b=>!b.dead&&near(b.x,p.x,2.5))&&!L.jets.some(j=>near(j.x,p.x,1.5))){const m=Math.min(2.4,land.w/2);p.safe=[clamp(p.x,land.x+m,land.x+land.w-m),land.y]}
+      if((land.k==="ground"||land.k==="wall")&&!S.bots.some(b=>!b.dead&&near(b.x,p.x,2.5))&&!L.jets.some(j=>near(j.x,p.x,1.5))&&!hot.some(q=>q.k==="press"?near(q.x,p.x,1.7):q.k==="saw"&&p.x>Math.min(q.x,q.x+q.ax)-1.4&&p.x<Math.max(q.x,q.x+q.ax)+1.4)){const m=Math.min(2.4,land.w/2);p.safe=[clamp(p.x,land.x+m,land.x+land.w-m),land.y]}
     }
     p.run=p.on?p.run+Math.abs(p.vx)*dt:p.run;
     if(low(p))return hurt(p,false);
@@ -161,8 +186,9 @@ function make(o){
     for(const s of springs)if(near(p.x,s.x,1.15)&&p.vy<=0&&near(p.y,s.y+.4,.5)){p.vy=s.v*Math.sqrt(G);p.up=0;p.on=null;p.slam=0;p.y=s.y+.75;s.hit=.35;ev("drum",p.x,p.y,p.pid)}
     for(const r of S.recs){if(r.by)continue;const d=Math.hypot(r.x-p.x,r.y-(p.y+.8));if(d<.95){r.by=p.pid;p.rec++;earn(p,.028);ev("rec",r.x,r.y,p.pid)}else if((S.magnet||cat.form==="magnet")&&d<(cat.form==="magnet"?7:3.6)){r.x+=(p.x-r.x)*dt*7;r.y+=(p.y+.8-r.y)*dt*7}}
     for(const s of S.stars)if(!s.got&&Math.hypot(s.x-p.x,s.y-p.y-.8)<1.2){s.got=1;S.boost=8;all().forEach(q=>{q.cd=Math.min(q.cd,.2)});ev("boost",s.x,s.y,p.pid);change(s.x,s.y)}
+    for(const q of S.tapes)if(!q.by&&Math.hypot(q.x-p.x,q.y-p.y-.8)<1.15){q.by=p.pid;p.rec+=5;earn(p,.3);ev("tape",q.x,q.y,p.pid);if(S.lives<MAX){S.lives++;ev("heart",q.x,q.y)}}
     for(const b of S.bots){
-      if(b.dead||!near(b.x,p.x,.95)||p.y>b.y+1.05||p.y+TALL<b.y+.05)continue;
+      if(b.dead||b.wait>0||!near(b.x,p.x,.95)||p.y>b.y+1.05||p.y+TALL<b.y+.05)continue;
       if(p.smash>0||p.shield>0)breakBot(b,p);
       else if(b.k!=="spike"&&b.k!=="scrap"&&p.vy<-.5&&p.y>b.y+.4){breakBot(b,p);p.vy=(i.h?14.5:10.5)*Math.sqrt(G);p.up=0;p.y=b.y+1.1;ev("stomp",b.x,b.y+1,p.pid)}
       else if(near(b.x,p.x,.72))hurt(p,false);
@@ -185,7 +211,13 @@ function make(o){
   function touches(p,t){
     for(const b of L.bars)if(near(b.x,p.x,b.r+1)){const a=t*b.v;for(let k=.8;k<=b.r;k+=.42)for(const s of [1,-1])if(Math.hypot(b.x+Math.cos(a)*k*s-p.x,b.y+Math.sin(a)*k*s-(p.y+.75))<.62)return true}
     for(const j of L.jets)if(!S.steps.some(q=>q.road&&j.x>q.x&&j.x<q.x+q.w&&p.y>=q.y-.1)&&near(j.x,p.x,.62)&&p.y<j.y+j.h&&p.y+TALL>j.y&&jetAt(j,t)===2)return true;
-    const d=t-S.t;for(const h of S.haz){
+    for(const q of hot)if(HIT[q.k](q,p,t))return true;
+    const d=t-S.t;
+    for(const q of hanging)if(q.t>0&&near(q.x,p.x,.72)){const y=dripY(q,q.t+d);if(y<p.y+TALL&&y>p.y-.5&&y>q.fy-.2&&q.t+d>SHAKE)return true}
+    for(const q of S.shots)if(near(q.x+q.v*d,p.x,.5)&&p.y<q.y+.2&&p.y+TALL>q.y-.2)return true;
+    for(const q of chases)if(q.on&&p.x<q.at+q.v*d*(S.chill?.86:1)+.2)return true;
+    for(const q of climbs)if(q.on&&q.v&&p.x>q.a-3&&p.x<q.b&&p.y<q.lv+q.v*d-.15)return true;
+    for(const h of S.haz){
       if(h.k==="wave"){if(near(h.x+h.v*d,p.x,.62)&&p.y<h.y+.8&&p.y+TALL>h.y)return true}
       else if(h.k==="drop"){const u=h.t+d-.95,y=A.y+9-16*u;if(u>0&&near(h.x,p.x,.8)&&y<p.y+TALL&&y>p.y-.6)return true}
       else if(h.k==="beam"){const u=h.t+d;if(u>1.05&&u<1.35&&(h.hi?p.y+TALL>A.y+2.5:p.y<A.y+.85))return true}
@@ -196,7 +228,7 @@ function make(o){
     p.bt+=dt;p.ss=p.in.s||0;if((p.in.g||0)!==p.sg){p.sg=p.in.g||0;gear(p);if(p.st==="on")return}const f=front(),n=up().filter(q=>q.st==="bub").indexOf(p),tx=(f?f.x-1.2:S.cam.x-2.5)-n*1.35,ty=(f?f.y:S.cam.y)+3.4-(n%2)*.7,k=Math.min(1,dt*1.5);p.x+=(tx-p.x)*k;p.y+=(ty-p.y)*k+Math.sin(S.t*3+p.x)*.006;
     if(p.bt>.5)for(const q of on())if(Math.hypot(q.x-p.x,q.y+.6-p.y-.6)<1.35){q.saves++;earn(q,.16);ev("save",p.x,p.y,q.pid);return drop(p,p.x,p.y)}
     const b=bench();if(b.length&&p.bt>1.4)return swap(p,b[0]);
-    if(on().length&&p.bt>4.5-1.3*U(p,"pop")){const s=spot(p);ev("pop",s[0],s[1],p.pid);drop(p,s[0],s[1])}
+    if(on().length&&p.bt>(S.chill?4:ramp(4.5,7.5))-1.3*U(p,"pop")){const s=spot(p);ev("pop",s[0],s[1],p.pid);drop(p,s[0],s[1])}
   }
   function gateSpot(){const x=S.boss?A.a+1:L.gates[S.gate],s=L.solids.find(q=>x>=q.x&&x<=q.x+q.w);return [x,s?s.y:0]}
   /* Everybody in a bubble at once costs one of the crew's three chances. Easy runs, and runs alone, carry on from where they fell and get one chance back at every gate, and one more when the boss is half beaten. */
@@ -205,7 +237,26 @@ function make(o){
     const u=up();if(S.won||S.over||!u.length||!u.every(p=>p.st==="bub")){S.down=0;return}
     S.down=(S.down||0)+DT;if(S.down<1.3)return;S.down=0;S.wipes++;S.lives--;if(S.lives<=0){S.over=true;ev("over",u[0].x,u[0].y);return}
     const s=easy()?u.reduce((a,p)=>p.safe[0]>a[0]?p.safe:a,u[0].safe):gateSpot(),q=S.boss&&s[0]<A.a?[A.a+1,A.y]:s;
-    u.forEach((p,i)=>{drop(p,q[0]+(i-(u.length-1)/2)*.45,q[1]);if(easy())p.inv=3.5});if(!easy()){S.cam.x=q[0]+4;S.cam.vx=0}if(S.boss){S.bots=S.bots.filter(b=>b.k!=="scrap");go("think")}S.steps=[];thin.forEach(fix);cat.mode="follow";cat.deck=null;cat.x=q[0];cat.y=q[1];ev("wipe",q[0],q[1]);
+    u.forEach((p,i)=>{drop(p,q[0]+(i-(u.length-1)/2)*.45,q[1]);if(easy())p.inv=3.5});if(!easy()){S.cam.x=q[0]+4;S.cam.vx=0}if(S.boss){S.bots=S.bots.filter(b=>b.k!=="scrap");go("think")}S.steps=[];S.shots=[];thin.forEach(fix);chases.forEach(q=>{q.on=0;q.at=q.a-16});climbs.forEach(q=>{q.on=0;q.lv=q.y-4});
+    rooms.forEach(q=>{if(q.on){q.on=0;q.n=Math.max(0,q.n-1);S.bots=S.bots.filter(b=>b.room!==q);wallList=null}});cat.mode="follow";cat.deck=null;cat.x=q[0];cat.y=q[1];ev("wipe",q[0],q[1]);
+  }
+  /* what the parts of a stage do by themselves: doors and lamps, rooms that lock, what rolls after you and what rises */
+  function parts(dt){
+    const ps=on(),f=front(),sl=S.chill?.86:1;hot=L.traps.filter(q=>Math.abs(q.x-S.cam.x)<34);
+    for(const d of doors){if(d.open)continue;const keep=d.hold?ps.length<2?15:9:1e9;d.lamps.forEach(q=>{if(q.t>0)q.t=Math.max(0,q.t-dt);if(ps.some(p=>near(p.x,q.x,1)&&p.y>q.y-1&&p.y<q.y+1.6)){if(!q.t)ev("lamp",q.x,q.y+1);q.t=keep}});
+      if(d.lamps.every(q=>q.t>0)){d.open=1;wallList=null;ev("open",d.x,d.y+2)}}
+    for(const q of rooms){if(q.done||!f)continue;
+      if(!q.on){if(f.x>q.a+4&&f.x<q.b&&f.y<q.y+7){q.on=1;q.t=0;wallList=null;up().forEach((p,i)=>{if(p.st==="on"&&(p.x<q.a+.8||p.x>q.b-.8))drop(p,q.a+2+i*.6,q.y)});cat.x=f.x;ev("shut",q.a,q.y+2)}continue}
+      q.t+=dt;if(!S.bots.some(b=>b.room===q&&!b.dead)){
+        if(q.n>=q.waves.length){q.on=0;q.done=1;wallList=null;ev("open",q.b,q.y+2);ps.forEach(p=>earn(p,.1));continue}
+        const w=q.waves[q.n++],m=up().length<2?Math.max(2,w.length-1):w.length+(up().length>5?1:0),n=(q.b-q.a)/(m+1);q.t=0;
+        for(let i=0;i<m;i++){const k=w[i%w.length],x=q.a+n*(i+1),y=q.y+(k==="fly"?2:0);S.bots.push({k,x,y,y0:y,a:k==="fly"?x:q.a+1.6,b:q.b-1.6,v:i%2?1:-1,t:i*.5,vy:0,hp:k==="tank"?2:1,room:q,wait:1});ev("warp",x,y+.7)}
+      }else if(q.t>40)S.bots.forEach(b=>{if(b.room===q)b.dead=1})}
+    for(const q of chases){if(!f)continue;if(!q.on){if(f.x>q.a+2&&f.x<q.b-6&&!q.done){q.on=1;q.at=f.x-13.5;ev("chase",q.at,f.y+2)}continue}q.at=Math.max(q.at+q.v*sl*dt,f.x-13.5);if(f.x>q.b||q.at>q.b-4){q.on=0;q.done=1;ev("crash",q.at,f.y+2);S.shake=.5}}
+    for(const q of climbs){if(!q.v||!f)continue;if(!q.on){if(!q.done&&f.x>q.a&&f.x<q.b&&f.y>q.y+1.6){q.on=1;q.lv=q.y-2.5;ev("rise",f.x,q.y)}continue}
+      if(ps.some(p=>p.x<q.b&&p.x>q.a-4))q.lv=Math.min(q.top-.6,Math.max(q.lv+q.v*sl*dt,f.y-9));else if(ps.length){q.lv-=3*dt;if(q.lv<q.y-3){q.on=0;q.done=1}}}
+    for(const q of hanging){if(!q.t){if(ps.some(p=>near(p.x,q.x,2.3)&&p.y<q.y&&p.y>q.fy-2)){q.t=.001;ev("shake",q.x,q.y)}}else{const a=dripY(q,q.t);q.t+=dt;if(a>q.fy&&dripY(q,q.t)<=q.fy)ev("shatter",q.x,q.fy);if(q.t>4.5)q.t=0}}
+    S.shots=S.shots.filter(q=>{q.x+=q.v*dt;q.t-=dt;return q.t>0&&!inShield(q.x,q.y)});
   }
   const fix=s=>{s.use=0;s.gone=0;s.y=s.y0;s.dy=0};
 
@@ -216,9 +267,9 @@ function make(o){
     if(bd){
       if(cat.mode!=="board"){cat.mode="board";cat.go=0;cat.wait=0;cat.deck=null;cat.set=0}
       if(!cat.deck){if(goTo(bd.x0,bd.y,16)){cat.x=bd.x0;cat.y=bd.y;cat.v=0;cat.deck={k:"board",x:bd.x0-bd.w/2,w:bd.w,y:bd.y,h:.4,dx:0,dy:0};ev("board",cat.x,cat.y)}return}
-      const d=cat.deck,ride=ps.filter(p=>p.on===d),cx=d.x+d.w/2,lone=!ride.length&&ps.find(p=>p.x>bd.x0+2.9&&p.x<bd.x1+2&&p.y>bd.y-1);let v=0;
+      const d=cat.deck,ride=ps.filter(p=>p.on===d),cx=d.x+d.w/2,lone=!ride.length&&ps.find(p=>p.x>bd.x0+2.9&&p.x<bd.x1+2&&p.y>bd.y-2.4&&(p.on||cat.air>1.2));cat.air=ride.length?0:(cat.air||0)+dt;let v=0;
       /* somebody got left on a ledge out there: go and get them */
-      if(lone)cat.go=2;else if(cat.go===2)cat.go=ride.length?1:-1;
+      if(lone)cat.go=2;else if(cat.go===2)cat.go=ride.length||ps.some(p=>p.x>bd.x0+2&&p.x<bd.x1+2&&p.y>bd.y-2.4)?1:-1;
       if(!cat.go){cat.wait=ride.length?cat.wait+dt:0;if(cat.wait>(ride.length>=ps.length?.35:2.2)){cat.go=1;cat.wait=0}}
       else if(cat.go===2){const g=clamp(lone.x,bd.x0,bd.x1)-cx;v=Math.abs(g)<.3?0:clamp(g*3,-7,7)}
       else if(cat.go===1){v=cx<bd.x1?5.4:0;if(!v){cat.wait+=dt;if(!ride.length&&cat.wait>.6||cat.wait>6)cat.go=-1}else if(!ride.length&&(cat.off=(cat.off||0)+dt)>2.5)cat.go=-1;else if(ride.length)cat.off=0}
@@ -294,7 +345,14 @@ function make(o){
     S.haz=S.haz.filter(h=>{h.t+=dt;if(h.k==="wave"){h.x+=h.v*dt;return h.x>A.a-1&&h.x<A.b+1}return h.t<(h.k==="drop"?1.6:1.6)});
     sahab(dt);
     S.calm=Math.max(0,S.calm-dt);S.fx=S.fx.filter(q=>(q.t+=dt)<1.6);forms(dt);
-    for(const b of S.bots){if(b.dead||S.calm>0&&b.k!=="scrap")continue;b.t+=dt;
+    parts(dt);
+    for(const b of S.bots){if(b.wait>0){b.wait-=dt;continue}if(b.dead||S.calm>0&&b.k!=="scrap")continue;b.t+=dt;
+      /* sees somebody, scrapes its feet, and comes running */
+      if(b.k==="dash"){const s=S.pace;if(b.c>0){b.c-=dt;if(b.c<=0)b.run=1.3}else if(b.run>0){b.run-=dt;b.x+=b.v*7.2*Math.min(1.15,s)*dt;if(b.x<b.a||b.x>b.b){b.x=clamp(b.x,b.a,b.b);b.v*=-1;b.run=0;b.rest=1}}else{b.rest=Math.max(0,(b.rest||0)-dt);b.x+=b.v*1.2*s*dt;if(b.x<b.a)b.v=1;if(b.x>b.b)b.v=-1;const p=!b.rest&&on().find(p=>near(p.x,b.x,6.5)&&near(p.y,b.y,1.6)&&p.x>b.a-2&&p.x<b.b+2);if(p){b.v=p.x<b.x?-1:1;b.c=.6;ev("rev",b.x,b.y+1)}}}
+      /* stands there and shoots along the floor */
+      else if(b.k==="gun"){const p=on().reduce((a,p)=>near(p.x,b.x,13)&&near(p.y,b.y,3)&&(!a||Math.abs(p.x-b.x)<Math.abs(a.x-b.x))?p:a,null);if(p)b.v=p.x<b.x?-1:1;if(b.t>(S.chill?2.8:2.1)/Math.min(1.25,S.pace)){if(p){b.t=0;S.shots.push({x:b.x+b.v*.6,y:b.y+.55,v:b.v*6.5,t:2.1});ev("shoot",b.x,b.y+.6)}}}
+      else if(b.k==="tank"){b.x+=b.v*(b.hp>1?.9:2.3)*S.pace*dt;if(b.x<b.a)b.v=1;if(b.x>b.b)b.v=-1}
+      else
       if(b.k==="crawl"||b.k==="spike"){b.x+=b.v*(b.k==="spike"?1.1:1.5)*S.pace*dt;if(b.x<b.a)b.v=1;if(b.x>b.b)b.v=-1}
       else if(b.k==="hop"){b.vy-=30*dt;b.y+=b.vy*dt;if(b.y<=b.y0){b.y=b.y0;b.vy=0;if(b.t>1.5){b.t=0;b.vy=10.5}}else{b.x+=b.v*2.5*dt;if(b.x<b.a)b.v=1;if(b.x>b.b)b.v=-1}}
       else if(b.k==="fly"){b.y=b.y0+Math.sin(b.t*1.9)*(S.chill?.6:1.1);b.x=b.a+Math.sin(b.t*.8)*1.3}
@@ -314,7 +372,7 @@ function make(o){
     const ps=on(),f=front();
     if(f){
       while(S.gate<L.gates.length-1&&f.x>L.gates[S.gate+1]){
-        S.gate++;all().forEach(refresh);if(easy())S.lives=Math.min(MAX,S.lives+1);ev("gate",L.gates[S.gate],f.y,f.pid);const s=gateSpot();
+        S.gate++;all().forEach(refresh);if(easy())S.lives=Math.min(MAX,S.lives+1);else if(S.gate%3===0&&S.lives<MAX){/* the stages are long: every third gate gives one back */S.lives++;ev("heart",f.x,f.y)}ev("gate",L.gates[S.gate],f.y,f.pid);const s=gateSpot();
         all().filter(p=>p.st==="bub").forEach(p=>drop(p,s[0],s[1]));
         const b=bench();if(b.length)on().sort((a,c)=>c.time-a.time).slice(0,Math.min(b.length,CAP-1)).forEach((p,i)=>{swap(p,b[i])});
       }
@@ -323,10 +381,10 @@ function make(o){
     const c=S.cam;
     if(S.boss){[c.hw,c.vw]=glide(c.hw,c.vw,13.5,1.1,dt);[c.x,c.vx]=glide(c.x,c.vx,A.mid+.5,.9,dt);[c.y,c.vy]=glide(c.y,c.vy,A.y+1,.8,dt)}
     else if(ps.length){
-      const a=Math.min(...ps.map(p=>p.x)),b=Math.max(...ps.map(p=>p.x)),hw=clamp((b-a)/2+7,11.5,16.5);[c.hw,c.vw]=glide(c.hw,c.vw,hw,1.2,dt);
-      [c.x,c.vx]=glide(c.x,c.vx,Math.max((a+b)/2+2.5,b-c.hw+4.5),.42,dt);
+      const rm=rooms.find(q=>q.on),run=chases.some(q=>q.on),a=rm?rm.a+3:Math.min(...ps.map(p=>p.x)),b=rm?rm.b-5.5:Math.max(...ps.map(p=>p.x)),hw=run?14.5:clamp((b-a)/2+7,11.5,16.5);[c.hw,c.vw]=glide(c.hw,c.vw,hw,1.2,dt);
+      [c.x,c.vx]=glide(c.x,c.vx,Math.max((a+b)/2+(rm?1.2:run?.6:2.5),b-c.hw+4.5),.42,dt);
       /* the floor people stand on moves the camera up and down, not their jumps */
-      const y=ps.filter(p=>p.on||p.y<c.y-1||p.y>c.y+3).map(p=>p.on||p.y<c.y?p.y:p.y-1);if(y.length)c.ty=clamp((y.reduce((q,v)=>q+v,0)/y.length+Math.max(...y))/2,-1,14);[c.y,c.vy]=glide(c.y,c.vy,c.ty==null?c.y:c.ty,.7,dt);
+      const y=ps.filter(p=>p.on||p.y<c.y-1||p.y>c.y+3).map(p=>p.on||p.y<c.y?p.y:p.y-1);if(y.length)c.ty=clamp((y.reduce((q,v)=>q+v,0)/y.length+Math.max(...y))/2,-1,20);[c.y,c.vy]=glide(c.y,c.vy,c.ty==null?c.y:c.ty,.7,dt);
       ps.forEach(p=>{if(p.x<c.x-c.hw-1.2&&ps.length>1)hurt(p,true)});
     }
   }
@@ -338,13 +396,13 @@ function make(o){
   }
   /* a saved run: everybody comes back on the last solid ground they stood on */
   function load(o){
-    ["t","gate","boost","wipes","won","order","recs","bots","boss","lives"].forEach(k=>{if(o[k]!==undefined)S[k]=o[k]});
+    if(o.v!==2)return;["t","gate","boost","wipes","won","order","recs","bots","boss","lives","tapes"].forEach(k=>{if(o[k]!==undefined)S[k]=o[k]});
     S.order.forEach(id=>{const p=P[id];Object.assign(p,o.players[id],{on:null,shield:0,smash:0,slam:0,rush:0,in:{x:0,h:0,j:0,p:0},sj:0,sp:0,sg:0,ss:0,show:0,mt:p.mt||0,move:p.move});if(p.st==="on")drop(p,p.safe[0],p.safe[1])});
-    S.bots=S.bots.filter(b=>b.k!=="scrap");if(S.boss&&S.boss.mode!=="dead"&&S.boss.mode!=="enter")go("think");
+    S.bots=S.bots.filter(b=>b.k!=="scrap"&&!b.room);wallList=null;const fx=Math.max(...S.order.map(q=>P[q].safe[0]));doors.forEach(d=>{if(d.x<fx)d.open=1});rooms.forEach(q=>{if(q.a<fx)q.done=1});chases.forEach(q=>{if(q.b<fx)q.done=1});if(S.boss&&S.boss.mode!=="dead"&&S.boss.mode!=="enter")go("think");
     Object.assign(S.cam,o.cam);const f=front();if(f){cat.x=f.x-1.7;cat.y=f.y}cat.next=S.t+20;
   }
-  const keep=()=>({stage:stage.id,t:S.t,gate:S.gate,boost:S.boost,wipes:S.wipes,lives:S.lives,won:S.won,order:S.order,recs:S.recs,bots:S.bots,boss:S.boss,cam:S.cam,players:Object.fromEntries(S.order.map(id=>[id,Object.assign({},P[id],{on:null,move:null})]))});
-  return Object.assign(S,{load,keep,step,copies,special,blend,on,up,bench,front,weak,body,touches,floors,solidNow,input(pid,i){const p=P[pid];if(p)p.in=i}});
+  const keep=()=>({v:2,tapes:S.tapes,stage:stage.id,t:S.t,gate:S.gate,boost:S.boost,wipes:S.wipes,lives:S.lives,won:S.won,order:S.order,recs:S.recs,bots:S.bots.filter(b=>!b.room),boss:S.boss,cam:S.cam,players:Object.fromEntries(S.order.map(id=>[id,Object.assign({},P[id],{on:null,move:null})]))});
+  return Object.assign(S,{load,keep,step,copies,special,blend,on,up,bench,front,weak,body,touches,floors,solidNow,walls,hot:()=>hot,input(pid,i){const p=P[pid];if(p)p.in=i}});
 }
-return {make,POWERS,CAP,TALL,LIVES,RUN,beatOn,beatSoon,jetAt,windAt,moverAt};
+return {make,POWERS,CAP,TALL,LIVES,RUN,beatOn,beatSoon,jetAt,windAt,moverAt,pressAt,pressSoon,swingAt,sawAt,shotsAt,dripY,SHAKE};
 })();

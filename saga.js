@@ -168,7 +168,7 @@ const bodyOf=(text,tone)=>{const loud=/!/.test(text);return ["danger","dread"].i
 /* the family in a row, each of them feeling it: Dot's poses for the five, the usual drawing for guests */
 const FEELING={h:"joy",n:"surprise",b:"awe",k:"comedy",win:"joy",lose:"sadness",think:"awe",worry:"stress",smile:"joy",look:"awe",shock:"surprise",sure:"joy"};
 function rowOf(set,ppl,feel,pose){ppl.slice(0,6).forEach((p,k)=>{const id=A.AV.norm(p.av,p.name),fits=feel&&SH.act&&SH.has(id),w=mk("div","saga-stand"+(fits?" feels":""));w.style.setProperty("--i",k);
-  w.append(fits?SH.act(id,feel,{i:k,still:FE.still,loop:true}):A.AV.el(id,pose(k),"xl full",p.name));set.append(w)});set.style.setProperty("--n",Math.min(6,ppl.length))}
+  w.append(fits?SH.act(id,feel,{i:k,still:FE.still,loop:true}):A.AV.el(id,pose(k),"xl full",p.name));if(fits){w.firstChild.style.scale=A.AV.tall(id);w.firstChild.style.transformOrigin="50% 100%"}set.append(w)});set.style.setProperty("--n",Math.min(6,ppl.length))}
 function scene(shots,o){
   o=o||{};shots=shots.filter(Boolean);if(!shots.length||!A.H)return Promise.resolve();shut();const slow=calm();FE.soft(slow);
   if(!o.room&&!o.recap&&G()&&!G().did.scare){const l=FE.scare(shots);if(l){shots=l;G().did.scare=1}}
@@ -410,7 +410,7 @@ async function wrongTurn(o){
 /* ---------- which game comes next ----------
    The last thing the family chose opens the doors: two worlds that follow from it, and one other way out. On the night a new game first shows up, it's one of them.
    Then they pick one of three ways in. Each is a level of that game, and each sends the story down its own branch when they come back (saga-ways.js). */
-const FITS={h:["pot","taboo","capcity","wave","spades","copycat","dnd","sort","rush","chairs","lawn"],n:["lawn","runback","brawl","racer","buckets","floor","mafia","dnd","rush","heist"],b:["think","page","glitch","rules","ladder","chess","escape","sort","chairs","court","rent"],k:["aintme","pot","capcity","agenda","flaugin","spades","uno","mafia","racer","court","heist","rent"]};
+const FITS={h:["pot","taboo","capcity","wave","spades","copycat","dnd","sort","rush","chairs","lawn"],n:["lawn","runback","brawl","racer","buckets","floor","mafia","dnd","rush","heist"],b:["think","page","glitch","rules","ladder","chess","escape","sort","chairs","court","rent"],k:["aintme","pot","capcity","agenda","front","flaugin","spades","uno","mafia","racer","court","heist","rent"]};
 /* what the family chose last decides which doors there are */
 const cause=()=>{const l=G().picks.filter(p=>p.tr&&FITS[p.tr]);return l[l.length-1]||null};
 const LONG=["dnd","escape","spades","mafia"],SIDE={h:"the ones with heart",n:"the ones with nerve",b:"the thinkers",k:"the hustlers"};

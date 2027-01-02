@@ -24,7 +24,7 @@ const STAY={3:15,5:12,7:9};
 const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 const FAMILY=["ennis","coral","essence","eden"];
 /* What kind of night each game is, so two alike never sit next to each other. */
-const KIND={flaugin:"talk",copycat:"talk",glitch:"talk",agenda:"talk",mafia:"talk",capcity:"talk",aintme:"talk",taboo:"word",wave:"word",rules:"word",think:"word",ladder:"word",floor:"word",sort:"word",court:"talk",heist:"big",rush:"big",lawn:"big",chairs:"word",spades:"table",rent:"table",pot:"talk",uno:"table",chess:"table",escape:"big",dnd:"big",buckets:"big",runback:"big",brawl:"big",page:"big",racer:"big",ride:"big"};
+const KIND={flaugin:"talk",copycat:"talk",glitch:"talk",agenda:"talk",mafia:"talk",front:"talk",capcity:"talk",aintme:"talk",taboo:"word",wave:"word",rules:"word",think:"word",ladder:"word",floor:"word",sort:"word",court:"talk",heist:"big",rush:"big",lawn:"big",chairs:"word",spades:"table",rent:"table",pot:"talk",uno:"table",chess:"table",escape:"big",dnd:"big",buckets:"big",runback:"big",brawl:"big",page:"big",racer:"big",ride:"big"};
 /* the long ones: one per trip, two on the longest */
 const LONG=["dnd","escape","spades","mafia","rent"];
 /* A stop is one sitting, so games that can run all night get a shorter setting. */
@@ -261,7 +261,7 @@ let legAt=null;
 function world(b){const id=legAt;if(!id){space(b);return}const i=mk("img","leg-room");i.alt="";i.src=window.GN_PLATES&&GN_PLATES.place(id)||"data:image/svg+xml,"+encodeURIComponent(GN_PLACES.art(id));b.prepend(i)}
 /* Dot's drawn cycles: k is "run" or "jump", going right */
 function dash(b,who,k,o){o=o||{};const id=who.av||who;if(!["ennis","coral","essence","eden","sahab"].includes(id)){return put(b,who,"run",o.x||20,o.h||34,{c:"leg-go",d:o.d,y:o.y})}
-  const w=mk("div","leg-dash "+k);w.style.cssText=`bottom:${o.y==null?16:o.y}%;--h:${o.h||40}vh;animation-delay:${o.d||0}s`;const i=mk("i");i.style.backgroundImage=`url(${GN_EDITION.art("avatars/"+id+"/"+k+"-r.webp")})`;w.append(i);b.append(w);return w}
+  const w=mk("div","leg-dash "+k);w.style.cssText=`bottom:${o.y==null?16:o.y}%;--h:${o.h||40}vh;animation-delay:${o.d||0}s`;const i=mk("i");i.style.backgroundImage=`url(${GN_EDITION.art("avatars/"+id+"/"+k+"-r.webp")})`;w.style.setProperty("--h",((o.h||40)*A.AV.cell(id,k)).toFixed(2)+"vh");w.append(i);b.append(w);return w}
 /* the nine: chairs in a half circle around one closed eye. Nobody ever sees a face. */
 function nine(b){const r=mk("div","leg-nine");r.append(mk("u"));for(let i=0;i<9;i++){const c=mk("i",i===4?"head":"");c.style.setProperty("--k",i-4);r.append(c)}b.append(r)}
 function blip(b,x,o){const t=mk("div","leg-tv");t.style.left=x+"%";t.append(mk("i"),mk("i"));b.append(t)}

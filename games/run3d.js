@@ -119,7 +119,7 @@ function make(){
   function pic(av,m){
     const k=av+m;if(pics[k])return pics[k];const p=pics[k]={tex:null,asp:.5,cut:.5};
     (async()=>{let i;if(AV.isFamily(av)||av==="sahab")i=await img(AV.src(av,m,true));else i=await guest(AV.LIST.find(a=>a.id===av)||AV.LIST[5],m);
-      const w=i.naturalWidth||i.width,h=i.naturalHeight||i.height;p.asp=w/h;p.tex=new T.Texture(i);p.tex.colorSpace=T.SRGBColorSpace;p.tex.anisotropy=4;p.tex.needsUpdate=true;
+      const w=i.naturalWidth||i.width,h=i.naturalHeight||i.height;p.asp=w/h;p.k=AV.size(av,m,h);p.tex=new T.Texture(i);p.tex.colorSpace=T.SRGBColorSpace;p.tex.anisotropy=4;p.tex.needsUpdate=true;
       if(m==="idle"){const c=document.createElement("canvas");c.width=60;c.height=100;const g=c.getContext("2d",{willReadFrequently:true});g.drawImage(i,0,0,60,100);const d=g.getImageData(0,70,60,20).data;let best=1e9;for(let x=20;x<40;x++){let a=0;for(let y=0;y<20;y++)a+=d[(y*60+x)*4+3];a+=Math.abs(x-30)*30;if(a<best){best=a;p.cut=(x+.5)/60}}}
       p.ok=1})().catch(()=>{});return p;
   }
@@ -150,7 +150,8 @@ function make(){
     return {g,lean,m,full,doll,bub,sh,dot,ring,tag,info,z:(i%4)*.12-.1,sq:0,turn:1,mood:"",last:null};
   }
   function dress(q){const p=pic(q.info.av,"idle");if(!p.ok||q.dressed)return;q.dressed=1;q.m.map=p.tex;q.m.needsUpdate=true;const c=p.cut,wide=g=>g.scale(p.asp,1,1);q.torso=new T.Mesh(wide(quad(0,HIP-.03,1,1,.5)),q.m);q.legs=[[0,c],[c,1]].map(([a,b])=>{const h=grp(q.doll,((a+b)/2-.5)*p.asp,HIP,-.01);const l=new T.Mesh(wide(quad(a,0,b,HIP,(a+b)/2)),q.m);l.position.y=-HIP;h.add(l);return h});q.doll.add(q.torso);q.asp=p.asp}
-  const actors=grp(scene),H=1.95,BIG=1.25;
+  /* H: Ennis standing in one whole picture, the same height as in the frames below, so nobody changes size between a run and a win */
+  const actors=grp(scene),H=2.19,BIG=1.25;
   /* Dot's moving pictures are frames side by side. Each plane shows one frame, or the whole picture when f is null. They are all drawn
      facing right (-r) and facing left (-l), so nobody in the family is ever mirrored.
        walk 6 (walk, walk-l) · run 6 · jump 5: take off, going up, coming down, ready to land, landed
@@ -205,9 +206,9 @@ function make(){
     const [mood,fr]=fam?act(q,p,S,dt,run,air,fly):guestAct(q,p,run,air,fly,t);
     const pc=mood&&pic(q.info.av,mood),useFull=!!(pc&&pc.ok);q.full.visible=useFull;q.doll.visible=!useFull;
     if(useFull){if(q.mood!==mood){q.mood=mood;q.full.material.map=pc.tex;q.full.material.needsUpdate=true}
-      const n=fr==null?1:FRAMES[mood.split("-")[0]],cell=n>1&&mood.slice(0,4)!=="walk",h=cell?CELL:H;frame(q.full,fr,n,pc.asp/n);
+      const n=fr==null?1:FRAMES[mood.split("-")[0]],cell=n>1&&mood.slice(0,4)!=="walk",h=cell?CELL*AV.cell(q.info.av,mood):H*pc.k;frame(q.full,fr,n,pc.asp/n);
       q.full.scale.set(h*pc.asp/n,h,1);q.full.position.y=h/2-(cell?h*FEET:0)}
-    q.doll.scale.setScalar(H);
+    q.doll.scale.setScalar(fam?H*AV.tall(q.info.av):1.95);
     if(q.legs){const s=Math.sin(p.run*2.300)*(run?.62:0);const k=air?.35:0;q.legs[0].rotation.z=s+k;q.legs[1].rotation.z=-s-k*.4}
     q.land=Math.max(0,(q.land||0)-dt);if(q.wasOn===false&&p.on){q.sq=1;q.land=.24}q.wasOn=!!p.on;q.sq=Math.max(0,q.sq-dt*6);
     const bob=run&&!useFull?Math.abs(Math.sin(p.run*2.300))*.1:0,still=st==="on"&&!run&&!air&&!(p.show>0)&&!reduce,sq=(still?Math.sin(t*2.7+q.z*23)*.016:0)+q.sq*.16-(air?clamp(p.vy*.006,-.08,.08):0);

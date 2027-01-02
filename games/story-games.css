@@ -2,7 +2,7 @@
    Colours come from the theme line of each game in story.css. gk- is shared: the camera shots of people from games/story-kit.js. */
 .gk-shot{margin:0;position:relative;overflow:hidden;border-radius:var(--r);background:radial-gradient(circle at 60% 25%,color-mix(in srgb,var(--sky) 38%,transparent),transparent 62%),var(--bg);box-shadow:inset 0 0 0 3px rgba(255,255,255,.14),0 14px 30px rgba(0,0,0,.45);min-width:0}
 .gk-shot .av,.gk-shot .av.full.art{position:absolute;left:0;top:4%;width:100%;height:auto;display:block}
-.gk-shot .av img,.gk-shot .av.full.art img{position:static;translate:none;width:100%;height:auto;max-width:none;-webkit-mask-image:none!important;mask-image:none!important;object-fit:cover;object-position:50% 0}
+.gk-shot .av.full.art:not(.cat){container-type:normal;contain:none}.gk-shot .av img,.gk-shot .av.full.art:not(.cat)>img,.gk-shot .av.full.art img{position:static!important;translate:none!important;width:100%!important;height:auto!important;max-width:none;-webkit-mask-image:none!important;mask-image:none!important;object-fit:cover;object-position:50% 0}
 .gk-shot.med{aspect-ratio:.92}.gk-shot.close{aspect-ratio:1}
 .gk-shot.med .av{width:112%!important;left:-6%}.gk-shot.close .av{width:116%!important;left:-8%;top:0}
 .gk-shot figcaption{position:absolute;left:0;right:0;bottom:0;padding:1.6em .5em .4em;background:linear-gradient(transparent,rgba(6,4,10,.9));color:#fff;font-weight:800;text-align:center;line-height:1.15;font-size:clamp(.7rem,1vw,1.1rem);overflow-wrap:anywhere}

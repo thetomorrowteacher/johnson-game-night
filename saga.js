@@ -1,12 +1,15 @@
 /* Season mode: every trip is an episode. The story lies over the whole night, whatever games are in it.
-   Take-off:       last time on (saga-recap.js), the opening titles, cold open, title, what the crew says, the first decision, and which world to land on first (tourney.js calls begin)
+   Take-off:       last time on (saga-recap.js), the opening titles, the beginning of the chapter (saga-intro.js: the big story, then tonight), cold open, what the crew says,
+                   the first decision, and the game it leads to (tourney.js calls begin)
    In a game:      small decisions while people play, and a scene with a decision between its rounds (phase). Play is never stopped in the middle.
    Between stops:  what the crew thinks of the last one, a decision, a piece of the long story, what the way they went in leads to (a side quest, the Chair, or time),
-                   on some nights a new mini game or a boss, then the family picks the next game and the way in (between)
-   Choices and games drive each other: what they chose last opens the doors to the next games, and the way they go in (a level) picks the next branch of the story.
+                   on some nights a new mini game or a boss, then the next game, and the way in (between)
+   Choices pick the games, there is no vote on the next one: every answer in saga-leads.js names the games it leads to and says why (doors, chooseWorld). Before some games a
+   door is locked: a small puzzle from an escape room (saga-locks.js). Open is a spare chance in there, jammed is another game. The way in (a level) picks the next branch.
    Home:           the last decision and the stops that were won pick one of four endings. Every other night reality splits and the family picks which one
                    to live in. Then credits, a last joke, the Chair, and next time (finale)
-   How decisions work: two answers of their own and a wild one, all worth wanting. The vote closes when everybody is in. When nobody answers the Static picks,
+   How decisions work: two answers of their own and a wild one, all worth wanting. Who decides changes (way in ask): everybody, one person, one person in secret, or a secret ballot.
+   The vote closes when everybody is in. When nobody answers the Static picks,
    like the default in Bandersnatch. A tie goes to whoever has the wheel, and the wheel moves on. A wrong turn can be taken back, like in You vs. Wild, or lived with.
    The season is told in one of two ways, the button "Story" on the season card (pace in the season):
      calm (how it starts; Ennis, December 27: "overwhelming", "hard to follow")  one thing at a time and time to read it. Every night has one goal, in plain words
@@ -23,7 +26,7 @@
    Sound and motion: saga-stage.js. Recording and phone voices: saga-rec.js. */
 window.GN_SAGA=(function(){
 "use strict";
-const EP=window.GN_SAGA_EPISODES,SC=window.GN_SAGA_SCENES,TK=window.GN_SAGA_TALK,REC=()=>window.GN_SAGA_REC||null,BR=window.GN_SAGA_BRANCHES,MO=window.GN_SAGA_MORE,RD=window.GN_SAGA_ROAD,WY=window.GN_SAGA_WAYS,SH=window.GN_SAGA_SHOTS,PL=window.GN_SAGA_PLAIN,BK=window.GN_SAGA_BOOK,NV=window.GN_SAGA_NOVEL,RC=window.GN_SAGA_RECAP,ST=window.GN_SAGA_STAGE||{hum(){},play(){},amb(){},paint(){},place(){return null}},FE=window.GN_FEEL;
+const EP=window.GN_SAGA_EPISODES,SC=window.GN_SAGA_SCENES,TK=window.GN_SAGA_TALK,REC=()=>window.GN_SAGA_REC||null,BR=window.GN_SAGA_BRANCHES,MO=window.GN_SAGA_MORE,RD=window.GN_SAGA_ROAD,WY=window.GN_SAGA_WAYS,SH=window.GN_SAGA_SHOTS,PL=window.GN_SAGA_PLAIN,BK=window.GN_SAGA_BOOK,LD=window.GN_SAGA_LEADS,LK=()=>window.GN_SAGA_LOCKS||null,NV=window.GN_SAGA_NOVEL,RC=window.GN_SAGA_RECAP,ST=window.GN_SAGA_STAGE||{hum(){},play(){},amb(){},paint(){},place(){return null}},FE=window.GN_FEEL;
 const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 let A=null;
 const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -276,8 +279,8 @@ function novel(pages){
    the second one splits the story: the last break of the night is another one for each answer (g.fork) */
 async function turning(i,id){
   const g=G(),b=chapter(),f=i>1?b.fork[g.fork||0]:null,x=f?f:{ask:b.ask[i],who:b.who[i],a:b.a[i]},q=ep().q[i],l=x.opts?[[x.opts[0],"",x.opts[1]],[x.opts[2],"",x.opts[3]]]:answers(q);
-  const r=await ask({id,q:x.ask,solo:x.who,novel:1,opts:l.map(x=>({label:x[0],sub:""})),secs:24,size:"big",say:true});if(!r||!G())return null;
-  const a=l[r.pick],pages=x.a[r.pick];count(f&&f.opts?x.ask:q[0],a[0],a[2],r,true);g.picks[g.picks.length-1].t=a[1]||pages.flat(2).map(p=>p.t).filter(Boolean).pop();if(i===1)g.fork=r.pick;await novel(pages);return r;
+  const r=await ask({id,q:x.ask,solo:x.who,way:x.who?"one":howTo(i,true),novel:1,opts:l.map(x=>({label:x[0],sub:""})),secs:24,size:"big",say:true});if(!r||!G())return null;
+  const a=l[r.pick],pages=x.a[r.pick];count(f&&f.opts?x.ask:q[0],a[0],a[2],r,true);g.picks[g.picks.length-1].t=a[1]||pages.flat(2).map(p=>p.t).filter(Boolean).pop();leadsTo(i,r,a,!!(f&&f.opts));if(i===1)g.fork=r.pick;await novel(pages);return r;
 }
 /* a line of the chapter that needs no picture of its own is only its words; one that has a picture says so. x: what it looks like otherwise */
 const drawn=(l,x)=>Object.assign({},x,typeof l==="string"?{t:l}:Object.assign({who:null},l));
@@ -285,9 +288,17 @@ const drawn=(l,x)=>Object.assign({},x,typeof l==="string"?{t:l}:Object.assign({w
 const wentPage=(x,i,n,text,who)=>[[[{stop:{game:x.game,name:A.GAMES[x.game].name,place:(TK.PLACE[x.game]||[""])[0],i0:i,n,won:x.won!==false},hold:1500,u:1.2,cue:x.won!==false?"reward":"lose"},drawn(text||"",{bg:"worlds/story/cast/bg-over.webp",who,tone:x.won!==false?"gold":"cold",u:1.7})]]];
 
 /* ---------- a decision ----------
-   o: {id,q,opts:[{label,sub}],secs,size:"big"|"strip",say:true lets phones add a voice, fair:true ignores the rule of the reality we're in}.
+   o: {id,q,opts:[{label,sub}],secs,size:"big"|"strip",say:true lets phones add a voice, fair:true ignores the rule of the reality we're in,
+       way: who decides. "vote" everybody, in the open · "one" one person, in the open (solo: who; else whoever hasn't for the longest time) · "secret" one person, and only
+       their phone knows: the others guess who it is · "ballot" everybody, and nobody sees who picked what. What is hidden never leaves the TV: see pub and credits}.
    Resolves to {pick,votes,by}. by: "" the votes, "wheel" a tie, "static" nobody picked or (Channel One) not everybody agreed, "tv", "rule" the reality's own way. */
 let sheet=null,askN=0;
+/* a phone can see that it is the one, and no other phone can read who is */
+const markOf=(id,pid)=>{let h=5381;const s=id+"|"+pid+"|"+id;for(let i=0;i<s.length;i++)h=Math.imul(h,33)^s.charCodeAt(i);return (h>>>0).toString(36)};
+/* whose turn it is to decide alone: whoever did it the longest time ago, over the whole season */
+const keyOf=p=>A.whoKey?A.whoKey(p.av,p.name):p.name;
+function myTurn(l){const led=season().led||{};return A.shuffle(l).sort((a,b)=>(led[keyOf(a)]||0)-(led[keyOf(b)]||0))[0]}
+const ledBy=p=>change(s=>{s.led=s.led||{};s.led[keyOf(p)]=Math.max(0,...Object.values(s.led))+1});
 function ask(o){
   const g=G();if(!g||sheet)return Promise.resolve(null);if(REC())REC().keep();const book=o.novel&&NV&&NV.is();if(!book&&o.size!=="strip")shut();
   return new Promise(done=>{
@@ -296,24 +307,27 @@ function ask(o){
     /* the picture is somebody making up their mind: whoever has the wheel first, then the others in turn, now and then two of them, now and then the cat */
     const film=!strip&&!book&&!o.opts.some(x=>x.game);
     /* solo: one person decides alone. When they aren't playing tonight, whoever has the wheel does it for them */
-    const wheel=ppl.length?o.solo&&ppl.find(p=>A.AV.norm(p.av,p.name)===o.solo)||ppl[g.wheel%ppl.length]:null,sole=(rule==="hours"||o.solo)&&wheel;
+    const way=strip||rule&&rule!=="home"?"":o.solo?"one":["secret","ballot"].includes(o.way)?ppl.length>2?o.way:"":o.way==="one"&&ppl.length>1?"one":"",hid=way==="secret"||way==="ballot",lone=!!o.solo||way==="one"||way==="secret";
+    const wheel=ppl.length?o.solo&&ppl.find(p=>A.AV.norm(p.av,p.name)===o.solo)||(lone?myTurn(ppl):ppl[g.wheel%ppl.length]):null,sole=(rule==="hours"||lone)&&wheel,guess={};if(lone&&wheel)ledBy(wheel);
     const box=mk("div","saga-ask "+(strip?"strip":"big"+(film?" film":book?" novel":""))+" n"+o.opts.length+(o.opts.some(x=>x.game)?" worlds":"")+(o.c?" "+o.c:""));box.setAttribute("role","group");box.setAttribute("aria-label",o.q);if(c.id!=="home"&&!strip)box.dataset.chan=c.id;
     if(book){NV.ask(true);song="story";const u=A.FX.isOn()&&spoken(lineId("read",o.q));setHush(u?.3:.6);if(u)NV.tell(u,()=>{if(sheet)setHush(.6)})}
     else if(!strip){const im=o.place&&ST.place(o.place)||mk("img","saga-bg");if(im.tagName==="IMG"){im.alt="";im.src=o.opts.some(x=>x.game)?"worlds/story/choice-destination.webp":one("bg",BG.ship)}box.append(im,mk("div","saga-shade"));ST.amb(o.amb||(c.id==="home"?null:c.id));
       /* choosing where to go next has a song of its own */
       song=o.c==="chair"?"static":film?"story":"decision";setHush(song==="static"?.3:.7)}
     let shot=null,who=null;const pic=film?mk("div","saga-pic"):null,feel=strip||slow&&!o.weighs?"calm":rule==="hours"?"stress":FE.of(o),emo=FE.EMO[feel],mood=o.mood||(o.c==="split"?"worry":emo.mood);let pup=null;
-    if(film){who=Math.random()<.14?{id:"sahab"}:wheel&&askN%2===0?castOf(wheel):star();const right=askN++%2>0;
+    if(film){who=Math.random()<.14?{id:"sahab"}:wheel&&!hid&&askN%2===0?castOf(wheel):star();const right=askN++%2>0;
       if(ppl.length>1&&who.id!=="sahab"&&Math.random()<.3){const b=ppl.map(castOf).find(x=>x.id!==who.id);if(b)pic.append(closeUp(b,"look",{right:!right,back:true,tight:false}))}
       /* not in a hard one, where one face says more: two of them who have a picture together make up their minds side by side */
-      const near=!FE.tense(feel)&&!o.mood&&o.c!=="split"&&SH.pair&&Math.random()<(who.id==="sahab"?.7:.45)&&A.shuffle(ppl.map(castOf)).map(x=>SH.pair(who.id,x.id)).find(Boolean);
+      const near=!hid&&!FE.tense(feel)&&!o.mood&&o.c!=="split"&&SH.pair&&Math.random()<(who.id==="sahab"?.7:.45)&&A.shuffle(ppl.map(castOf)).map(x=>SH.pair(who.id,x.id)).find(Boolean);
       if(near){pic.textContent="";shot=SH.el(near,{right});shot.classList.add("pair")}else shot=closeUp(who,mood,{right});pic.append(shot,mk("div","saga-light"));box.append(pic);pup=FE.alive(shot,{act:emo.act})}
     const words=mk("div","saga-qa");if(o.eyebrow)words.append(mk("p","eyebrow",o.eyebrow));const boss=o.solo&&sole&&wheel.name+" decides"+(A.AV.norm(wheel.av,wheel.name)===o.solo?".":" for "+WHO[o.solo]+".");/* the narrator says why, the screen says who */
-    words.append(mk("h2",boss?"saga-one":"",boss||o.q));if(say1&&!boss)words.append(mk("p","saga-rule",sole?c.name+": "+wheel.name+" decides. Everybody else can only shout.":say1));
+    words.append(mk("h2",boss&&book?"saga-one":"",boss&&book?boss:o.q));
+    const how=way==="secret"?"Secret choice. One of you is deciding, and only that phone knows. Keep a straight face.":way==="ballot"?"Secret ballot. Pick on your phone. Nobody will ever see who picked what.":way==="one"&&!book&&wheel?wheel.name+" decides this one. Everybody else can only shout.":say1&&!boss?sole?c.name+": "+wheel.name+" decides. Everybody else can only shout.":say1:"";
+    if(how)words.append(mk("p","saga-rule"+(hid?" hush":""),how));if(hid)box.classList.add("hid");
     const row=mk("div","saga-opts"),bar=mk("i","saga-bar"),foot=mk("p","saga-foot","");
     const cards=o.opts.map((x,i)=>{const b=mk("button","saga-opt o"+i);b.type="button";b.style.setProperty("--i",i);
       if(x.game){const im=mk("img");im.alt="";im.src="tiles/"+x.game+".jpg";b.append(im)}
-      const w=mk("span","saga-ol");w.append(mk("b","",x.label));if(x.sub)w.append(mk("small","",x.sub));b.append(w,mk("span","saga-votes"));b.onclick=()=>finish(i,"tv");row.append(b);return b});
+      const w=mk("span","saga-ol");w.append(mk("b","",x.label));if(x.sub)w.append(mk("small","",x.sub));b.append(w,mk("span","saga-votes"));b.onclick=()=>{if(!hid||!crew().length)finish(i,"tv")};row.append(b);return b});
     if(film){const band=mk("div","saga-band");band.append(mk("div","saga-time"),row,foot);box.append(words,band)}else{words.append(row,mk("div","saga-time"),foot);box.append(words)}
     box.querySelector(".saga-time").append(bar);const tone=o.c==="chair"?"dread":emo.tone,heart=film?FE.start(box,feel,ST):null;
     if(film){FILM.dress(box,pic);FILM.light(box,tone,shot.classList.contains("r"))}
@@ -321,8 +335,10 @@ function ask(o){
     let over=false,allAt=0,t=0,beat=0;const votes={},talking={};
     const off=window.GN_GO?GN_GO.add({opts:[]}):null;   // the phones show the question itself, so no other button
     const paint=()=>{
+      /* how many phones are done is all that anybody may know */
+      if(hid){const l=crew(),k=l.filter(p=>way==="secret"&&p.pid!==wheel.pid?guess[p.pid]!=null:votes[p.pid]!=null).length;foot.textContent=k<l.length?k+" of "+l.length+" phones are done.":"Everybody's done.";return}
       cards.forEach((b,i)=>{const v=b.querySelector(".saga-votes");v.textContent="";crew().filter(p=>votes[p.pid]===i).forEach(p=>v.append(A.AV.el(A.AV.norm(p.av,p.name),"idle","sm",p.name)))});
-      const left=crew().filter(p=>votes[p.pid]==null);foot.textContent=o.solo&&sole&&crew().length?(votes[wheel.pid]==null?"Waiting on "+wheel.name+". The rest of you can say what you would do.":wheel.name+" has picked."):!crew().length?"Pick on the TV: tap one, or press "+(o.opts.length>2?"a number.":"1 or 2."):!left.length&&rule==="one"&&new Set(Object.values(votes)).size>1?"You don't agree yet. Talk somebody into it. You can change your pick.":left.length?(strip?"":"Pick on your phone. ")+(left.length<4?"Waiting on "+list(left.map(p=>p.name))+".":left.length+" to go.")+(wheel&&!strip&&!rule&&crew().length>1?" "+wheel.name+" has the wheel, and breaks a tie.":""):Object.keys(talking).length?"Somebody's talking…":"Everybody's in.";
+      const left=crew().filter(p=>votes[p.pid]==null);foot.textContent=lone&&sole&&crew().length?(votes[wheel.pid]==null?"Waiting on "+wheel.name+". The rest of you can say what you would do.":wheel.name+" has picked."):!crew().length?"Pick on the TV: tap one, or press "+(o.opts.length>2?"a number.":"1 or 2."):!left.length&&rule==="one"&&new Set(Object.values(votes)).size>1?"You don't agree yet. Talk somebody into it. You can change your pick.":left.length?(strip?"":"Pick on your phone. ")+(left.length<4?"Waiting on "+list(left.map(p=>p.name))+".":left.length+" to go.")+(wheel&&!strip&&!rule&&crew().length>1?" "+wheel.name+" has the wheel, and breaks a tie.":""):Object.keys(talking).length?"Somebody's talking…":"Everybody's in.";
     };
     const finish=(pick,by)=>{
       if(over)return;over=true;clearInterval(t);document.removeEventListener("keydown",key,true);
@@ -330,12 +346,12 @@ function ask(o){
       if(pick==null){
         const any=[...Array(N).keys()];
         if(!top){pick=rand(any);by="static"}
-        else if(sole){pick=votes[wheel.pid];if(pick==null){pick=rand(any);by="static"}else{by="rule";why=wheel.name+" decided."}}
+        else if(sole){pick=votes[wheel.pid];if(pick==null){pick=rand(any);by="static"}else{by="rule";why=hid?"Somebody decided.":wheel.name+" decided."}}
         else if(rule==="one"&&top<crew().length){pick=rand(any);by="static";why="You didn't agree. So the Static picked."}
         else{const want=rule==="flip"?Math.min(...any.map(i=>n[i]).filter(Boolean)):top,best=any.filter(i=>n[i]===want);
           if(rule==="flip"&&top<crew().length+1){by="rule";why="The fewest votes win here, as long as somebody picked it."}
-          if(best.length>1){if(rule==="flip")pick=rand(best);else{by="wheel";pick=wheel&&best.includes(votes[wheel.pid])?votes[wheel.pid]:rand(best)}}else pick=best[0]}}
-      if((by==="wheel"||sole&&!o.solo)&&G())G().wheel++;
+          if(best.length>1){if(rule==="flip")pick=rand(best);else if(hid){pick=rand(best);why="It's a tie. So we flip a coin."}else{by="wheel";pick=wheel&&best.includes(votes[wheel.pid])?votes[wheel.pid]:rand(best)}}else pick=best[0]}}
+      if((by==="wheel"||sole&&!lone)&&G())G().wheel++;
       cards.forEach((b,i)=>{b.disabled=true;b.classList.add(i===pick?"won":"lost")});foot.textContent=why||(by==="static"?"Nobody picked. The Static did.":by==="wheel"&&wheel?"It's a tie. "+wheel.name+" has the wheel.":"");
       /* the heart lets go, and whoever we were looking at finally breathes out */
       if(film){heart.release();ST.cutoff();FILM.light(box,by==="static"?"dread":"gold",shot.classList.contains("r"));if(FE.mode==="full")FILM.shake({far:null,near:pic},.7)}
@@ -347,18 +363,21 @@ function ask(o){
         else{const s2=closeUp(who,by==="static"?"shock":"sure",{right:shot.classList.contains("r"),tight:true});s2.classList.add("cut");shot.replaceWith(s2);FE.alive(s2,{act:by==="static"?"surprise":"calm"})}}
       if(book)NV.hush();ST.play(by==="static"?"nobody":by==="wheel"?"tie":"lock");sheet.closed=pick;save();
       setTimeout(()=>{sheet=null;if(off)off();box.classList.add("out");if(!strip&&!book){ST.amb(null);ST.under(null);setHush(1)}setTimeout(()=>box.remove(),reduce?0:280);save();
-        const losers=o.solo?[]:crew().filter(p=>votes[p.pid]!=null&&votes[p.pid]!==pick);if(G())losers.forEach(p=>{G().out[p.name]=(G().out[p.name]||0)+1});
+        const losers=lone||hid?[]:crew().filter(p=>votes[p.pid]!=null&&votes[p.pid]!==pick);if(G())losers.forEach(p=>{G().out[p.name]=(G().out[p.name]||0)+1});
         if(by==="static"&&!strip)change(s=>{s.eyes++});
-        const res={pick,votes,feel,by:by||"",split:rule==="one"&&by==="static"&&losers.length>0,losers,key:id};KP("pick",G(),o,res);done(res)},strip?900:why?2300:1500);
+        const res={pick,votes,feel,by:by||"",split:rule==="one"&&by==="static"&&losers.length>0,losers,key:id,way,boss:lone&&wheel?wheel.name:""};
+        if(way==="secret"&&by!=="static"&&G()){const l=Object.entries(guess);(G().hush=G().hush||[]).push({a:o.opts[pick].label,who:wheel.name,right:crew().filter(p=>guess[p.pid]===wheel.pid).map(p=>p.name),of:l.length})}
+        KP("pick",G(),o,res);done(res)},strip?900:why?2300:1500);
     };
-    const key=e=>{const i="1234".indexOf(e.key);if(i>=0&&i<o.opts.length&&!e.metaKey&&!e.ctrlKey){e.preventDefault();e.stopPropagation();finish(i,"tv")}};
+    const key=e=>{const i="1234".indexOf(e.key);if(hid&&crew().length)return;if(i>=0&&i<o.opts.length&&!e.metaKey&&!e.ctrlKey){e.preventDefault();e.stopPropagation();finish(i,"tv")}};
     if(!strip)document.addEventListener("keydown",key,true);
-    sheet={id,o,secs,strip,votes,feel:heart&&heart.tense&&FE.mode!=="still"?feel:undefined,pic:film&&shot&&!shot.classList.contains("guest")?shot.firstChild.getAttribute("src"):undefined,who:film&&SH.act?Object.fromEntries(ppl.map(p=>[p.pid,A.AV.norm(p.av,p.name)]).filter(x=>SH.has(x[1]))):undefined,mood:feel,talking,closed:null,boss:o.solo&&sole?[wheel.pid,wheel.name]:undefined,rule:o.solo?"":sole?wheel.name+" decides this one.":say1,
-      vote(pid,i){if(over||!(i>=0&&i<o.opts.length)||!crew().some(p=>p.pid===pid))return;const had=votes[pid];votes[pid]=i;if(had!==i){if(had==null)A.FX.play("vote");paint();save()}},
+    sheet={id,o,secs,strip,votes,feel:heart&&heart.tense&&FE.mode!=="still"?feel:undefined,pic:film&&shot&&!shot.classList.contains("guest")?shot.firstChild.getAttribute("src"):undefined,who:film&&SH.act?Object.fromEntries(ppl.map(p=>[p.pid,A.AV.norm(p.av,p.name)]).filter(x=>SH.has(x[1]))):undefined,mood:feel,talking,closed:null,boss:lone&&sole&&!hid?[wheel.pid,wheel.name]:undefined,hid:hid?way:"",mark:way==="secret"?markOf(id,wheel.pid):undefined,all:way==="secret"?ppl.map(p=>[p.pid,p.name]):undefined,rule:lone||hid?"":sole?wheel.name+" decides this one.":say1,
+      guess(pid,who){if(over||way!=="secret"||pid===wheel.pid||pid===who||!ppl.some(p=>p.pid===who)||!crew().some(p=>p.pid===pid))return;const had=guess[pid];guess[pid]=who;if(had==null)A.FX.play("vote");paint();save()},
+      vote(pid,i){if(way==="secret"&&pid!==wheel.pid)return;if(over||!(i>=0&&i<o.opts.length)||!crew().some(p=>p.pid===pid))return;const had=votes[pid];votes[pid]=i;if(had!==i){if(had==null)A.FX.play("vote");paint();save()}},
       paint};
     t=setInterval(()=>{
       if(A.H!==h||!T()){over=true;clearInterval(t);document.removeEventListener("keydown",key,true);sheet=null;if(off)off();if(heart)heart.release();ST.amb(null);ST.under(null);setHush(1);box.remove();if(book)shut();return done(null)}
-      const now=Date.now(),ppl=crew(),all=o.solo&&sole?votes[wheel.pid]!=null:ppl.length&&ppl.every(p=>votes[p.pid]!=null)&&(rule!=="one"||ppl.every(p=>votes[p.pid]===votes[ppl[0].pid])),speak=Object.values(talking).some(x=>now-x<8000);
+      const now=Date.now(),ppl=crew(),all=way==="secret"?votes[wheel.pid]!=null&&ppl.every(p=>p.pid===wheel.pid||guess[p.pid]!=null):lone&&sole?votes[wheel.pid]!=null:ppl.length&&ppl.every(p=>votes[p.pid]!=null)&&(rule!=="one"||ppl.every(p=>votes[p.pid]===votes[ppl[0].pid])),speak=Object.values(talking).some(x=>now-x<8000);
       bar.style.transform="scaleX("+Math.max(0,(end-now)/(secs*1000))+")";
       if(film&&!over){const left=(end-now)/1000,x=1-left/secs;heart.at(x);ST.level(heart.tense?.2+.8*FE.level(feel,x):left<6?.7:.25)}
       if(!strip&&!all&&end-now<5200&&end-now>0&&now-beat>900){beat=now;if(!heart||!heart.tense)setTimeout(()=>{if(!over)ST.play("tick")},1000*ST.toBeat(1,.02));box.classList.add("last")}
@@ -371,7 +390,12 @@ function ask(o){
 }
 /* What a decision does to the night. tr: "h+" */
 function count(q,a,tr,r,big){const g=G();if(!g||!r)return;const k=(tr||"")[0];if(g.tr[k]!=null)g.tr[k]+=big?2:1;if(tr&&tr[1]==="+")g.trust++;if(tr&&tr[1]==="-")g.trust--;
-  if(big)g.picks.push({q,a,tr:k,by:r.by||"",no:r.losers.map(p=>p.name)});A.saveHost()}
+  if(big){g.picks.push({q,a,tr:k,by:r.by||"",no:r.losers.map(p=>p.name)});if(!(g.lead&&g.lead.own))g.lead={a,tr:k,by:byOf(r)}}A.saveHost()}
+/* who did it, for "Because ... picked" */
+const byOf=r=>r.by==="static"?"the Static":r.way==="secret"?"somebody":r.boss||"we";
+/* one of the night's own three decisions: saga-leads.js knows where its answers lead. i: which one, b: the third one of a chapter's other way */
+function leadsTo(i,r,a,b){const g=G(),x=r.pick<2&&LD&&LD.of((g.n-1)%EP.L.length+1,road(),i,r.pick,b);if(g)g.lead={a:a[0],tr:(a[2]||"h")[0],by:byOf(r),own:1,g:x?x.g:null,why:x?x.why:""}}
+const howTo=(i,book)=>LD?LD.how((G().n-1)%EP.L.length+1,i,G().fork||0,book):"vote";
 /* The room hears what it did, somebody has an opinion, and now and then the people who lost the vote get a word in. */
 let rowN=0;
 function after(text,tr,r,said){
@@ -391,8 +415,8 @@ function answers(q){
   if(chan().id==="paper"){const p=one("paper",MO.PAPER);l.push(["Something else",p[0],p[1],"Nobody knows what it is"])}return l;
 }
 async function decide(q,o,again){
-  const l=answers(q),r=await ask(Object.assign({q:q[0],opts:l.map(x=>({label:x[0],sub:x[3]||""})),secs:24,size:"big",say:true},o));if(!r)return null;
-  const a=l[r.pick];count(q[0],a[0],a[2],r,true);if(G())G().picks[G().picks.length-1].t=a[1];await scene(after(a[1],a[2],r,a[0]),o);
+  const own=again?-1:ep().q.indexOf(q),l=answers(q),r=await ask(Object.assign({q:q[0],way:own<0?"":howTo(own),opts:l.map(x=>({label:x[0],sub:x[3]||""})),secs:24,size:"big",say:true},o));if(!r)return null;
+  const a=l[r.pick];count(q[0],a[0],a[2],r,true);if(G()){G().picks[G().picks.length-1].t=a[1];if(own>=0)leadsTo(own,r,a)}await scene(after(a[1],a[2],r,a[0]),o);
   /* the Rerun: once a night, that didn't happen */
   if(chan().id==="rerun"&&!again&&G()&&!G().did.rr){const b=await ask({id:o.id+"rr",q:"Run that back?",eyebrow:"The Rerun, once a night",fair:true,opts:[{label:"Run it back",sub:"It never happened"},{label:"Leave it",sub:"It's fine the way it was"}],secs:12,size:"big"});
     if(b&&b.pick===0&&G()){G().did.rr=1;G().picks.pop();await scene([{k:"title",eyebrow:"Same Tuesday",title:"Again",ms:2200,cue:"rewind",fx:"tunnel"}],o);return decide(q,Object.assign({},o,{id:o.id+"x"}),true)}}
@@ -408,39 +432,59 @@ async function wrongTurn(o){
 }
 
 /* ---------- which game comes next ----------
-   The last thing the family chose opens the doors: two worlds that follow from it, and one other way out. On the night a new game first shows up, it's one of them.
-   Then they pick one of three ways in. Each is a level of that game, and each sends the story down its own branch when they come back (saga-ways.js). */
+   There is no vote on it. The decision that was just made picks the game: saga-leads.js has the games and the reason for every answer of the night's own
+   decisions; anything else that was decided goes by what it took (FITS). On the night a new game first shows up, it is the one, at the last stop at the latest.
+   Then the page says why: because of what they picked, where that takes us, what we play there, and what it's for tonight. At the first and the last stop, and the
+   third of a long trip, the way in is locked (saga-locks.js): open it and there's a spare chance behind the door, or it jams and we go in somewhere else. */
 const FITS={h:["pot","taboo","says","capcity","wave","spades","copycat","dnd","sort","rush","chairs","lawn"],n:["lawn","runback","brawl","racer","buckets","floor","mafia","dnd","rush","heist"],b:["think","page","glitch","rules","ladder","chess","escape","sort","chairs","court","rent"],k:["aintme","pot","capcity","agenda","front","flaugin","spades","uno","mafia","racer","court","heist","rent"]};
-/* what the family chose last decides which doors there are */
-const cause=()=>{const l=G().picks.filter(p=>p.tr&&FITS[p.tr]);return l[l.length-1]||null};
-const LONG=["dnd","escape","spades","mafia"],SIDE={h:"the ones with heart",n:"the ones with nerve",b:"the thinkers",k:"the hustlers"};
+const LONG=["dnd","escape","spades","mafia"];
 let gl;const has3d=()=>{if(gl==null)try{gl=!!document.createElement("canvas").getContext("webgl2")}catch(e){gl=false}return gl};
+/* the game the last decision leads to, and the one it comes down to when the lock holds */
 function doors(i){
-  const t=T(),n=Math.max(2,A.phones().length),used=t.plan.slice(0,i);
+  const t=T(),n=Math.max(2,A.phones().length),used=t.plan.slice(0,i),l=G().lead||{},k=l.tr||lead(),ours=l.g||[];
   const ok=x=>opened(x)&&TK.PLACE[x]&&A.GAMES[x].min<=n&&!used.includes(x)&&!(["buckets","runback","brawl","page","racer"].includes(x)&&!has3d())&&!(LONG.includes(x)&&used.some(u=>LONG.includes(u))&&t.n<7)&&!(i===0&&LONG.includes(x));
-  const all=A.shuffle(Object.keys(A.GAMES).filter(ok)),was=A.store.get("tour:seen",[]).slice(-8),fresh=x=>(was.includes(x)&&x!==t.plan[i]?1:0);
-  const by=(a,b)=>fresh(a)-fresh(b),k=(cause()||{tr:lead()}).tr;
-  const nw=NEW(G().n,"game").map(x=>x[2]).find(x=>A.GAMES[x]&&TK.PLACE[x]&&A.GAMES[x].min<=n&&!used.includes(x));if(nw)find(nw);
-  const mine=all.filter(x=>x!==nw&&FITS[k].includes(x)).sort(by),rest=all.filter(x=>x!==nw&&!FITS[k].includes(x)).sort(by);
-  return A.shuffle([nw,...mine.slice(0,2),rest[0],...mine.slice(2),...rest.slice(1)].filter(Boolean).slice(0,3));
+  const nw=NEW(G().n,"game").map(x=>x[2]).find(x=>A.GAMES[x]&&TK.PLACE[x]&&A.GAMES[x].min<=n&&!used.includes(x)),now=nw&&(i>=t.n-1||(ours.length?ours:FITS[k]).includes(nw));if(now)find(nw);
+  const all=Object.keys(A.GAMES).filter(x=>x!==nw&&ok(x)),was=A.store.get("tour:seen",[]).slice(-8),by=(a,b)=>was.includes(a)-was.includes(b);
+  const own=ours.filter(x=>all.includes(x)).sort(by),fit=A.shuffle(FITS[k].filter(x=>all.includes(x)&&!own.includes(x))).sort(by),rest=A.shuffle(all.filter(x=>!own.includes(x)&&!fit.includes(x))).sort(by);
+  return [now&&nw,...own,...fit,...rest].filter(Boolean).slice(0,2);
 }
+const goLine=x=>LD&&LD.GO[x]||BK&&BK.GO[x]||"Next stop: "+TK.PLACE[x][0].replace(/^The /,"the ")+".";
+const locked=(i,n)=>!!LK()&&crew().length>0&&(i===0||i===n-1||n>4&&i===2);
 async function chooseWorld(i){
-  const t=T(),g=G(),d=doors(i);if(d.length<2)return;const why=cause(),news=NEW(g.n,"game").find(x=>d.includes(x[2]));
-  const drive=(who,text,by,cost)=>{g.did.grab=1;g.go=g.go||{};g.go[i]=d[0];if(cost)change(s=>{s.favors-=2});const p=TK.PLACE[d[0]],t=[{k:"title",eyebrow:by,title:p[0],sub:A.GAMES[d[0]].name+". "+p[2],cue:"danger"}];
-    return cost?scene(text.map(x=>({k:"say",who,text:x})),{room:"chair"}).then(()=>scene(t,{game:d[0]})):scene([{k:"say",who,text}].concat(t),{game:d[0]})};
+  const t=T(),g=G();
+  /* every game comes out of a decision, also on a long trip, where not every break has one of its own */
+  if(!g.lead){await decide(one("ship",EP.SHIP),{id:"way"+i,eyebrow:"On the way"});if(!G())return}
+  const d=doors(i);if(!d.length)return;let game=d[0];
+  const go=x=>{g.go=g.go||{};g.go[i]=x;g.lead=null;g.picks.push({q:i?"Stop "+(i+1):"First stop",a:TK.PLACE[x][0],tr:"",by:"",no:[],go:1});save()};
+  const drive=(who,text,by,cost)=>{g.did.grab=1;go(game);if(cost)change(s=>{s.favors-=2});const p=TK.PLACE[game],t=[{k:"title",eyebrow:by,title:p[0],sub:A.GAMES[game].name+". "+p[2],cue:"danger"}];
+    return cost?scene(text.map(x=>({k:"say",who,text:x})),{room:"chair"}).then(()=>scene(t,{game})):scene([{k:"say",who,text}].concat(t),{game})};
   /* a favor is a favor: whoever takes two of the Chair's offers gets a night where the Chair picks the way */
   if(season().favors>=2&&!g.did.grab&&i>0)return drive("chair",["Good evening. You owe me two favors. I'll take them both now.","I'm choosing where you go. It's all right. It's what I do."],"The Chair picked this one",true);
   /* Blip has its own ideas when nobody has been kind to it */
   if(fav()<=-4&&!g.did.grab&&i>0)return drive("blip","YOU TURNED ME AWAY. SO I AM DRIVING.","Blip took the wheel");
-  const b=chapter()&&!news&&NV.is()?chapter():null;
-  if(!calm()||news)await scene(news?[{k:"title",eyebrow:"Something new",title:news[3],sub:news[5],cue:"reveal"},!calm()&&{k:"say",who:news[4][0],text:news[4][1]}]:talk("pick"));
-  const r=await ask({id:"go"+i,q:i?"Where do we go next?":"Where do we land first?",novel:b?1:0,eyebrow:b?"":calm()?tonight():why?"“"+why.a+"” leads here":"Tonight we're "+SIDE[lead()],secs:20,size:"big",opts:d.map(x=>({game:x,label:TK.PLACE[x][0],sub:(news&&news[2]===x?"New! ":"")+A.GAMES[x].name+". "+TK.PLACE[x][1]+(calm()?"":" "+TK.PLACE[x][2])}))});
-  if(!r||!T())return;g.go=g.go||{};g.go[i]=d[r.pick];const p=TK.PLACE[d[r.pick]];
-  g.picks.push({q:i?"Stop "+(i+1):"First stop",a:p[0],tr:"",by:r.by,no:r.losers.map(x=>x.name),go:1});
-  save();
-  if(b){await novel([[[{t:BK.GO[d[r.pick]]||"Next stop: "+p[0].replace(/^The /,"the ")+".",eyebrow:"We're going to play "+A.GAMES[d[r.pick]].name,bg:"game:"+d[r.pick],tone:"wonder",cue:"transition"}]]]);return shut()}
-  await scene([{k:"title",eyebrow:"Setting course",title:p[0],sub:calm()?"We're going to play "+A.GAMES[d[r.pick]].name+". "+plain(g.n)[1]:A.GAMES[d[r.pick]].name+". "+p[2],ms:3200,cue:"transition"}],{game:d[r.pick]});if(calm())return;
-  await wayIn(i,d[r.pick]);
+  const news=NEW(g.n,"game").find(x=>x[2]===game),book=()=>!!chapter()&&NV.is(),l=g.lead||{tr:lead()},mine=!!(l.g&&l.g.includes(game)),pick=x=>String(x).replace(/[.]$/,"");
+  const because=l.a?"Because "+(l.by||"we")+" picked “"+pick(l.a)+"”":"Because of tonight",why=mine?l.why:LD?one("why:"+l.tr,LD.WHY[l.tr]):TK.PLACE[game][1],shut1=locked(i,t.n)&&LK().pick({i,n:t.n,tr:l.tr});
+  /* first why, and then, when there is one, what's in the way: both where tonight happens */
+  const spot=window.GN_SAGA_INTRO&&GN_SAGA_INTRO.PIC[g.n]||"worlds/rooms/deck.jpg";
+  if(book())await novel([[[{t:why,eyebrow:because,bg:spot,who:[star().id,"sure"],tone:"wonder",cue:"turn"}].concat(shut1?{t:shut1.say,bg:spot,pic:{src:"worlds/story/door.svg",x:.5,y:.64,w:.42},tone:"cold",cue:"lock"}:[])]]);
+  else await scene([{k:"cap",eyebrow:because,text:why,mood:"sure",cue:"course"},!calm()&&!news&&talk("pick")[0],shut1&&{k:"cap",eyebrow:"Locked",text:shut1.say,mood:"think",cue:"lock"}]);if(!G())return;
+  let end=null;if(shut1){end=await LK().open(shut1);if(!G())return}
+  const jam=end===false&&d[1]&&!news;if(jam)game=d[1];
+  const crewed=window.GN_TOUR&&GN_TOUR.crewGame(game)&&!GN_TOUR.ownLives(game);if(end){g.spare={i,game};if(!crewed&&window.GN_TOUR)crew().forEach(p=>GN_TOUR.give(p.pid,2))}
+  const p=TK.PLACE[game],name=A.GAMES[game].name,what=end?"It's open! "+(crewed?"And there was a spare chance behind the door.":"And there were 2 trip points behind it for everybody."):jam?"It won't open. So we go around, and come out somewhere else.":"";go(game);
+  if(news)await scene([{k:"title",eyebrow:"Something new",title:news[3],sub:news[5],cue:"reveal"},!calm()&&{k:"say",who:news[4][0],text:news[4][1]}]);if(!G())return;
+  const aim=plain(g.n);
+  if(book()){
+    await novel([(what?[[{t:what,bg:spot,crew:end?"laugh":"gasp",tone:end?"gold":"cold",cue:end?"reward":"lose"},{t:goLine(game),bg:"game:"+game,tone:"wonder",cue:"transition",u:1.5}]]:[[{t:goLine(game),bg:"game:"+game,tone:"wonder",cue:"transition",u:1.6},{t:aim[1],eyebrow:tonight(),bg:"space",pic:{src:"worlds/story/cast/ship-long.webp",x:.5,y:.6,w:.8},tone:"gold"}]])]);return shut()}
+  await scene([what&&{k:"cap",eyebrow:end?"Unlocked":"Jammed",text:what,act:end?"k":null,mood:end?null:"worry",cue:end?"reward":"lose"},{k:"title",eyebrow:"We're going to play "+name,title:p[0],sub:p[1]+(calm()?"":" "+p[2]),ms:4200,cue:"transition"},calm()&&{k:"cap",eyebrow:tonight(),text:aim[1]}],{game});if(calm())return;
+  await wayIn(i,game);
+}
+/* tourney.js asks this when it deals the first level of a stop: was there a spare chance behind the door? */
+function spare(i,game){const g=on()&&G(),x=g&&g.spare;if(!x||x.i!==i||x.game!==game)return false;g.spare=null;return true}
+/* before the credits: who it was. The ballots stay secret for good */
+function unmask(){
+  const l=G()&&G().hush||[];if(!l.length)return Promise.resolve();
+  return scene(l.map(x=>({k:"title",eyebrow:"Somebody decided in secret tonight",title:"It was "+x.who+"!",sub:x.who+" picked “"+String(x.a).replace(/[.]$/,"")+"”. "+(x.right.length?list(x.right)+" guessed it.":x.of?"Nobody guessed it.":"And never said a word."),cue:"reveal",ms:5600})));
 }
 /* the level each new game opens with on its own night */
 const FIRST={court:"morpheus",rush:"sunrise",chairs:"other"};
@@ -524,6 +568,21 @@ function titles(){
     tune("story",0);const cut=S.titles(fin);if(!cut)return fin();
     stage={end:cut};if(window.GN_GO)off=GN_GO.add({opts:[{label:"Skip the opening",run:cut}]})});
 }
+/* The beginning of the chapter, every night: the big story so far, and then what tonight is about, read by the narrator (saga-intro.js) */
+function intro(){
+  const IN=window.GN_SAGA_INTRO,X=window.GN_SAGA_INTRO_TEXT,g=G(),e=ep(),h=A.H,n=(g.n-1)%EP.L.length+1;if(REC())REC().keep();shut();
+  const arc=n===1?X.FIRST.map((k,i)=>[i===1?"worm":k,BK.FIRST.flat(2).map(p=>p.say||p.t)[i]]):X.arc(n).slice(1),now=X.of(n,road()),goal=plain(n)[0];
+  arc.map(a=>a[1]).concat(now).forEach((t,i)=>{const u=spoken(lineId("read",t));if(u&&A.FX.isOn())fetch(u).catch(()=>{});KP("scene",g,[{k:"cap",eyebrow:i<arc.length?"The story so far":"Tonight",text:t}],{bg:"space"})});
+  return new Promise(done=>{
+    let over=false,off=null;song="story";
+    const x=IN.play({n,where:where(g.n),season:seasonName(g.n),title:e.t,at:e.at,goal,arc,tonight:now,crew:crew().map(p=>({av:p.av,name:p.name})),AV:A.AV,ST,FX:A.FX,on:()=>A.FX.isOn(),voice:t=>spoken(lineId("read",t)),ms:t=>readMs(t)+300,still:reduce||FE.still,
+      feel:i=>{const k=["night","wonder","gold","cold"][Math.min(3,i)];ST.under(k);ST.level(.14+.08*i);setHush(.3,k)}});
+    const fin=()=>{if(over)return;over=true;clearInterval(w);document.removeEventListener("keydown",key,true);if(off)off();stage=null;ST.under(null);setHush(1);if(REC())REC().keep(1);done()},end=()=>{x.end();fin()},next=()=>x.next();
+    const key=e=>{if(e.key==="Enter"||e.key===" "||e.key==="ArrowRight"){e.preventDefault();e.stopPropagation();next()}else if(e.key==="Escape"){e.preventDefault();e.stopPropagation();if(!e.repeat)leave(end)}};document.addEventListener("keydown",key,true);
+    const w=setInterval(()=>{if(A.H!==h||!T())end()},500);stage={end,next};if(window.GN_GO)off=GN_GO.add({opts:[{label:"Next",run:next},{label:"Skip ahead",run:end}]});
+    x.done.then(fin);
+  });
+}
 async function two(x,id,o){for(const [k,q] of [["a",x.a],["b",x.b]]){if(!G())return;await decide(q,Object.assign({id:id+k,eyebrow:x.t},o))}}
 async function timeTrip(i){
   const x=one("time",MO.TIME),o={place:{t:x.t,at:x.at},amb:"time"};
@@ -578,14 +637,15 @@ async function begin(){
   await once("prev",()=>scene(was,{recap:1,c:"recap",song:"loud"}));
   await once("titles",titles);
   await once("chan",()=>scene(chanIn()));
+  const told0=!!(window.GN_SAGA_INTRO&&window.GN_SAGA_INTRO_TEXT);if(told0)await once("intro",intro);if(!G())return {next:null};
   if(calm()){
     /* who we are, on the first night. Then the goal of the night, what happened, why it matters, and only then a decision */
     const b=chapter();
-    if(b){if(g.n===1)await once("first",()=>novel(BK.FIRST));await once("open",()=>novel(b.open));if(!NV.is())await novel(b.open.slice(-1));
+    if(b){if(g.n===1&&!told0)await once("first",()=>novel(BK.FIRST));await once("open",()=>novel(b.open));if(!NV.is())await novel(b.open.slice(-1));
       await once("q0",async()=>{const r=await turning(0,"q0");if(r&&G())G().q0=r.pick});await once("cost",()=>novel(b.trail));await once("go0",()=>chooseWorld(0));shut();return {next:G()&&G().go&&G().go[0]}}
-    if(g.n===1)await once("first",()=>scene(PL.FIRST.map(x=>x.row?Object.assign({},x,{row:0,who2:["ennis","coral","essence","eden","sahab"].map(id=>({av:id,name:WHO[id]}))}):x)));
+    if(g.n===1&&!told0)await once("first",()=>scene(PL.FIRST.map(x=>x.row?Object.assign({},x,{row:0,who2:["ennis","coral","essence","eden","sahab"].map(id=>({av:id,name:WHO[id]}))}):x)));
     const [what,how]=plain(g.n);
-    await once("open",()=>scene([{k:"title",eyebrow:where(g.n)+": "+e.t,title:what,sub:how,cue:"win"},
+    await once("open",()=>scene([!told0&&{k:"title",eyebrow:where(g.n)+": "+e.t,title:what,sub:how,cue:"win"},
       {k:"cap",eyebrow:e.at,text:e.open[0],cue:"intro",at:e.at==="The boardroom"?{room:"council"}:null},{k:"cap",clear:false,text:e.open[1]},...(g.n>1?say(s.talk||[]):[]),s.cost&&{k:"cap",eyebrow:"Why it matters",text:s.cost,mood:"worry"}]));
     await once("q0",async()=>{const r=await decide(e.q[0],{id:"q0",eyebrow:tonight()});if(r&&G())G().q0=r.pick});
     await once("cost",()=>{});await once("go0",()=>chooseWorld(0));return {next:G()&&G().go&&G().go[0]};
@@ -660,7 +720,7 @@ async function finale(o){
   if(b)await once("endtalk",()=>novel([[[wentPage(z,n-1,n,"",null)[0][0][0]].concat(b.call[good?0:1][0][0])]]));
   else await once("endtalk",()=>scene([{k:"title",eyebrow:calm()?"We won "+w+" of "+n+" stops":w+" of "+n+" stops"+(g.gold?", with a little help":"")+" · "+(w===1?"1 "+e.piece:"Pieces of "+e.t),title:"Last call",sub:calm()?tonight()+". There's one decision left, and it says how the night ends.":"Everything we did tonight comes down to this one.",cue:"danger"},...(calm()?[]:talk(aboard()?"friend":"ship"))]));
   if(g.n===EP.L.length)return lastNight(o,w,good);
-  await once("fin",async()=>{const f=e.fin,r=await ask({id:"fin",feel:"stress",weighs:1,novel:b?1:0,q:b?b.last:f[0],opts:[{label:f[1]},{label:f[3]}],secs:28,size:"big",say:true,eyebrow:b?"":"The last decision"});if(!r)return;g.fin=r.pick;count(f[0],f[r.pick?3:1],f[r.pick?4:2],r,true);if(!b)await scene(clips(r.key))});
+  await once("fin",async()=>{const f=e.fin,r=await ask({id:"fin",feel:"stress",weighs:1,novel:b?1:0,q:b?b.last:f[0],way:howTo(3,!!b),opts:[{label:f[1]},{label:f[3]}],secs:28,size:"big",say:true,eyebrow:b?"":"The last decision"});if(!r)return;g.fin=r.pick;count(f[0],f[r.pick?3:1],f[r.pick?4:2],r,true);if(!b)await scene(clips(r.key))});
   if(!T())return;const a=g.fin||0,first=g.picks.find(p=>!p.go&&p.q===e.q[0][0]),old=e.m&&s.log[e.m[0]],mem=old&&(c.id==="other"?1-(old.fin||0):old.fin||0);
   if(b)await once("told",()=>novel(b.ends[a*2+(good?0:1)].concat([[[drawn(b.late[g.q0===1?1:0],{bg:"worlds/rooms/quarters-back.webp",who:["blip","smile"],tone:"wonder",u:1.5}),drawn(b.fork[g.fork||0].echo,{bg:"worlds/rooms/quarters-side.webp",tone:"night"})]]])));
   await once("ending",()=>scene([
@@ -700,7 +760,7 @@ const TUNE={off:"heart",offx:"heart",pull:"heart",pullx:"heart",hush:"heart",all
 async function wrap(o,e,w,bye){
   const g=G();if(!g)return;const s0=e.sting||BR.STING[g.n-1]||BR.STING[0];
   if(!g.did.next){change(x=>{x.n=g.n+1;if(x.n>EP.L.length){x.n=1;x.year++;x.log={};x.ch="home";delete x.road}});g.did.next=1;KP("done",g,{won:w,of:o.stops.length,next:bye?"":epOf(season().n).t});A.saveHost()}
-  shut();await once("credits",()=>credits(o,e,w));
+  shut();await once("unmask",unmask);if(!G())return;await once("credits",()=>credits(o,e,w));
   if(bye){await once("sting",()=>scene([{k:"cap",eyebrow:"Somewhere else",text:"A dark table, and one lamp.",cue:"chair",ms:3600},...bye.map(text=>({k:"cap",text}))],{room:"chair"}));
     const n=DB().get("endings",[]).length;await once("nextup",()=>scene([{k:"title",eyebrow:"Endings found: "+n+" of "+Object.keys(RD.END).length,title:n<12?"There are other ways this goes":"You found them all",sub:"Next time, it starts again. You get to choose differently.",ms:5600,cue:"win"}]));if(REC())REC().stop(e);KP("ready",g);return}
   if(!calm())await once("tag",()=>scene(talk("tag")));
@@ -788,15 +848,16 @@ async function mid(x){
 function secrets(){const g=G();if(!g||!g.did.cost||calm())return {};const out={};crew().forEach(p=>{if(g.sec[p.name]==null)g.sec[p.name]=turn("secret",TK.SECRET);if(g.ans[p.name]==null)out[p.pid]=g.sec[p.name]});return out}
 function pub(){
   const g=G(),s=sheet,rest=["lobby","result"].includes(A.H.phase)&&!s&&!mini(),mic=REC()&&REC().micPub?REC().micPub(rest):null;if(!g)return mic?{mic}:null;
-  return {e:where(g.n),t:ep().t,ask:s?{id:s.id,q:s.o.q,o:s.o.opts.map(x=>[x.label,x.sub||""]),secs:s.secs,strip:s.strip,p:s.pic,say:!!s.o.say&&(!calm()||!!s.o.weighs),done:s.closed,v:s.votes,r:s.rule||undefined,b:s.boss,f:s.feel,w:s.who,m:s.who?s.mood:undefined}:null,
+  return {e:where(g.n),t:ep().t,ask:s?{id:s.id,q:s.o.q,o:s.o.opts.map(x=>[x.label,x.sub||""]),secs:s.secs,strip:s.strip,p:s.pic,say:!s.hid&&!!s.o.say&&(!calm()||!!s.o.weighs),done:s.closed,v:s.hid?undefined:s.votes,h:s.hid||undefined,me:s.mark,n:s.all,r:s.rule||undefined,b:s.boss,f:s.feel,w:s.who,m:s.who?s.mood:undefined}:null,
     sec:rest?secrets():null,mic:mic||undefined};
 }
 function act(p){
   if(p.k==="rtc"){if(window.GN_MICS)GN_MICS.signal(p.pid,p.s);return}
   const g=G();if(!g)return;
   if(p.k==="v"&&sheet&&p.id===sheet.id)return sheet.vote(p.pid,Number(p.i));
+  if(p.k==="g"&&sheet&&p.id===sheet.id)return sheet.guess(p.pid,p.who);
   if(p.k==="calm"){FE.calm();if(sheet){delete sheet.feel;save()}return}
-  if(p.k==="talk"&&sheet&&p.id===sheet.id){sheet.talking[p.pid]=Date.now();return sheet.paint()}
+  if(p.k==="talk"&&sheet&&!sheet.hid&&p.id===sheet.id){sheet.talking[p.pid]=Date.now();return sheet.paint()}
   if(p.k==="sec"&&(p.i===0||p.i===1)){const w=crew().find(x=>x.pid===p.pid);if(w&&g.sec[w.name]!=null){g.ans[w.name]=p.i;save()}return}
   if(p.k==="clip"&&REC()){const w=crew().find(x=>x.pid===p.pid);if(w&&REC().take(p,w)&&sheet){delete sheet.talking[p.pid];sheet.paint()}}
 }
@@ -815,11 +876,17 @@ function phone(s,send,pid){
     const own=a.w&&pid!=null&&SH.act&&SH.has(a.w[pid])?a.w[pid]:null;
     if(own){const f=mk("div","saga-pp me");me=SH.act(own,a.m||"calm",{still:FE.still,loop:true});f.append(me);pb.append(f);pb.classList.add("film")}
     else if(a.p&&/^worlds\/story\/cast\/[\w-]+\.webp$/.test(a.p)){const f=mk("div","saga-pp"),im=mk("img");im.alt="";im.src=a.p;f.append(im);pb.append(f);pb.classList.add("film")}
-    pb.append(mk("p","eyebrow",a.strip?"Quick one":s.t),mk("h2","",a.q));if(a.b)pb.append(mk("p","saga-rule",a.b[0]===pid?"This one is yours, "+a.b[1]+". Nobody else gets a vote.":a.b[1]+" decides this one. Tap what you would do."));else if(a.r)pb.append(mk("p","saga-rule",a.r));
+    /* a secret choice: one phone has the question, all the others have a guess to make, and from across the room they look the same */
+    const mark=a.h==="secret",you=mark&&a.me===markOf(a.id,pid),other=mark&&!you;
+    pb.append(mk("p","eyebrow",a.h==="ballot"?"Secret ballot":mark?"Secret choice":a.strip?"Quick one":s.t),mk("h2","",other?"One of you is deciding in secret. Who is it?":a.q));
+    if(a.h)pb.append(mk("p","saga-rule hush",a.h==="ballot"?"Nobody will ever see what you picked.":you?"It's you. Nobody else knows. Keep a straight face.":"It isn't you. Keep a straight face anyway."));else if(a.b)pb.append(mk("p","saga-rule",a.b[0]===pid?"This one is yours, "+a.b[1]+". Nobody else gets a vote.":a.b[1]+" decides this one. Tap what you would do."));else if(a.r)pb.append(mk("p","saga-rule",a.r));
     const bar=mk("div","saga-time"),i=mk("i","saga-bar");bar.append(i);const t0=Date.now();
-    a.o.forEach(([l,sub],k)=>{const b=mk("button","saga-opt o"+k);b.type="button";b.append(mk("b","",l));if(sub)b.append(mk("small","",sub));b.setAttribute("aria-pressed",String(mine[a.id]===k));
-      b.onclick=()=>{mine[a.id]=k;[...row.children].forEach((c,j)=>c.setAttribute("aria-pressed",String(j===k)));send({k:"v",id:a.id,i:k});if(me&&!me.done){me.done=1;me.play(FE.tense(a.m)?"relief":a.m==="sadness"?"sadness":"joy")}if(navigator.vibrate)navigator.vibrate(20);
-        if(a.strip)return setTimeout(clearPhone,500);if(a.say&&REC()&&!pb.querySelector(".saga-mic")){const m=REC().mic(a.id,send);if(m)pb.append(m)}};row.append(b)});
+    const sealed=()=>setTimeout(()=>{if(!pb||!row.isConnected)return;row.textContent="";row.append(mk("p","saga-done",a.h==="ballot"?"Your vote is in.":"Done. Not a word."))},450);
+    if(a.h&&mine[a.id]!=null)sealed();
+    if(other)(a.n||[]).filter(x=>x[0]!==pid).forEach(([who,name],k)=>{const b=mk("button","saga-opt o"+k%2);b.type="button";b.append(mk("b","",name));b.setAttribute("aria-pressed","false");b.onclick=()=>{if(mine[a.id]!=null)return;mine[a.id]=who;b.setAttribute("aria-pressed","true");send({k:"g",id:a.id,who});if(navigator.vibrate)navigator.vibrate(20);sealed()};row.append(b)});
+    else a.o.forEach(([l,sub],k)=>{const b=mk("button","saga-opt o"+k);b.type="button";b.append(mk("b","",l));if(sub)b.append(mk("small","",sub));b.setAttribute("aria-pressed",String(mine[a.id]===k));
+      b.onclick=()=>{if(a.h&&mine[a.id]!=null)return;mine[a.id]=k;[...row.children].forEach((c,j)=>c.setAttribute("aria-pressed",String(j===k)));send({k:"v",id:a.id,i:k});if(me&&!me.done){me.done=1;me.play(FE.tense(a.m)?"relief":a.m==="sadness"?"sadness":"joy")}if(navigator.vibrate)navigator.vibrate(20);
+        if(a.h)return sealed();if(a.strip)return setTimeout(clearPhone,500);if(a.say&&REC()&&!pb.querySelector(".saga-mic")){const m=REC().mic(a.id,send);if(m)pb.append(m)}};row.append(b)});
     pb.append(row,bar);if(a.strip){const x=mk("button","saga-x","Not now");x.type="button";x.onclick=()=>{const k=pkey;clearPhone();pkey=k;pb={isConnected:true,remove(){}}};pb.append(x)}
     /* a hard decision: the edge of the phone breathes with the TV. No buzzing. One tap makes it all softer, here and on the TV. */
     if(a.f&&FE.tense(a.f)&&!FE.eased&&!FE.still){const e=mk("div","feel-phone "+a.f),q=mk("button","feel-calm","Too much? Calm the screen");q.type="button";pb.append(e,q);
@@ -879,6 +946,6 @@ const openAll=()=>{DB().set("found",Object.assign(DB().get("found",{}),{"*":1}))
 /* something the family decided outside the story (beats.js): it goes in the credits too */
 function note(kind,x){const g=on()&&G();if(g&&x&&x.q&&g.picks.length<24){g.picks.push({q:String(x.q),a:String(x.a),tr:"",by:"",no:[]});A.saveHost()}}
 function lobby(){const t=T();return t&&t.season&&!t.done&&!t.opened?{eyebrow:where(season().n),title:epOf(season().n).t,say:calm()?"Tonight: "+goal(season().n)+".":epOf(season().n).open[0]}:null}
-return {init(a){A=a;if(A.store&&"music" in ST)ST.music=()=>A.store.get("music",true)!==false;clearInterval(ticker);ticker=setInterval(tick,250);if(REC())REC().init(a)},calm,begin:staged(begin),between:staged(between),finale:staged(finale),phase,pub,act,phone,card,lobby,lineId,reset,hush,chan,previously,note,found,now(){const t=A&&A.H&&A.H.tour,n=t&&t.season&&!t.done&&t.saga?t.saga.n:season().n;return Object.assign({},epOf(n),{n})},opened,openAll,out,mode,
-  _:{get A(){return A},season,epOf,ask,scene,doors,G,busy,deal,split,later,quest,timeTrip,emerge,caught,thread,wayIn,lastVote,fork,lastNight,road,change,skip:()=>stage&&stage.end()}};
+return {init(a){A=a;if(A.store&&"music" in ST)ST.music=()=>A.store.get("music",true)!==false;clearInterval(ticker);ticker=setInterval(tick,250);if(REC())REC().init(a)},calm,begin:staged(begin),between:staged(between),finale:staged(finale),phase,pub,act,phone,card,lobby,lineId,reset,hush,chan,previously,note,found,now(){const t=A&&A.H&&A.H.tour,n=t&&t.season&&!t.done&&t.saga?t.saga.n:season().n;return Object.assign({},epOf(n),{n})},opened,openAll,out,mode,spare,
+  _:{get A(){return A},season,epOf,ask,scene,doors,chooseWorld,G,busy,deal,split,later,quest,timeTrip,emerge,caught,thread,wayIn,lastVote,fork,lastNight,road,change,skip:()=>stage&&stage.end()}};
 })();

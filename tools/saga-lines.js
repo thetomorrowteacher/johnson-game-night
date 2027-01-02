@@ -16,6 +16,9 @@ const R=GN_SAGA_ROAD,Y=GN_SAGA_WAYS;E.L.concat(R.PATH.seat,R.PATH.table).forEach
 require("./recap-voice.js").forEach(([,x])=>add("recap",x));
 /* the chapters, read by the narrator (saga-book.js) */
 require(path.join(root,"saga-book.js"));require(path.join(root,"saga-book-2.js"));require(path.join(root,"saga-book-3.js"));require(path.join(root,"saga-book-4.js"));[0].concat(Object.keys(GN_SAGA_BOOK.L)).forEach(n=>GN_SAGA_BOOK.lines(+n).forEach(x=>add("read",x)));Object.values(GN_SAGA_BOOK.GO).forEach(x=>add("read",x));
+/* the beginning of every chapter, the arrival at every game, and the locks in the way (saga-intro-text.js, saga-leads.js, saga-locks.js) */
+["saga-intro-text","saga-leads","saga-locks"].forEach(f=>require(path.join(root,f+".js")));const I=GN_SAGA_INTRO_TEXT;I.ARC.forEach(a=>a.slice(1).forEach(l=>add("read",l[1])));
+[I.T,I.ROAD.seat,I.ROAD.table].forEach(t=>Object.values(t).forEach(l=>l.forEach(x=>add("read",x))));Object.values(GN_SAGA_LEADS.GO).concat(Object.values(GN_SAGA_LOCKS.SAY)).forEach(x=>add("read",x));
 const long=x=>typeof x==="string"?add("narrator",x):Array.isArray(x)&&/^[a-z]+$/.test(x[0])&&x.length===2?add(x[0],x[1]):null;
 Object.values(R.THREAD).forEach(x=>(x.of?[x.a,x.b]:x.by?[x.pull,x.seat,x.table]:[x]).forEach(l=>l.forEach(long)));Object.values(R.CROSS).concat(Object.values(R.AFTER),Object.values(R.END).map(e=>e[1].concat(e[2]))).flat().forEach(x=>add("narrator",x));
 R.FORK.opts.forEach(o=>add("narrator",o[3]));R.NEW.forEach(x=>{add(x[4][0],x[4][1]);[x[5],x[7],x[8]].forEach(y=>add("narrator",y))});

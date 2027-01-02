@@ -35,7 +35,7 @@ const CATS={
  math:{name:"Quick Math",kind:"math"},
  letter:{name:"Missing Letter",kind:"letter",words:"BANANA|PIZZA|SCHOOL|MONKEY|PENCIL|ROCKET|TURTLE|WINDOW|GARDEN|PLANET|DOCTOR|BASKET|COOKIE|DRAGON|TIGER|ZEBRA|PIRATE|CASTLE|SPIDER|JUNGLE|BUTTER|SUMMER|WINTER|ORANGE|PURPLE|YELLOW|SILVER|FAMILY|FRIEND|BREAKFAST|HOLIDAY|BIRTHDAY|MEMPHIS|BAHAMAS|THAILAND|SNACK|CHURCH|COUSIN|GRANDMA|TEACHER"}
 };
-if(window.GN_TRIVIA){Object.assign(CATS,GN_TRIVIA.CATS);GN_TRIVIA.ALL=CATS} /* games/lawn-seat.js asks from the same list */
+if(window.GN_TRIVIA){Object.assign(CATS,GN_TRIVIA.CATS);if(GN_TRIVIA.grow)GN_TRIVIA.grow(CATS);GN_TRIVIA.ALL=CATS} /* games/lawn-seat.js asks from the same list */
 const CAT_IDS=Object.keys(CATS);
 /* the categories of the level being played, or all of them */
 const catsNow=()=>{const l=K.H.level,c=l&&l.cats?l.cats.filter(k=>CATS[k]):[];return c.length?c:CAT_IDS};
@@ -43,25 +43,24 @@ let K=null;
 const X=()=>K.H&&K.H.ext;
 const shuf=a=>K.shuffle(a);
 
+/* the next question of a category, one that hasn't been asked for the longest time (floor-trivia2.js) */
+const fresh=(cat,list)=>window.GN_TRIVIA&&GN_TRIVIA.pick?GN_TRIVIA.pick(cat,list):K.rnd(list.length);
 /* Build one clue: {p: prompt, emoji: bool, opts: [4], ans: index} */
-function makeClue(catId,used){
+function makeClue(catId){
   const C=CATS[catId];
   const pick4=(answer,pool)=>{const d=shuf(pool.filter(x=>x!==answer)).slice(0,3);const opts=shuf([answer,...d]);return {opts,ans:opts.indexOf(answer)}};
   if(C.kind==="emoji"||C.kind==="emojiText"){
     const items=C.kind==="emoji"?C.items:C.pairs.split("|").map(s=>{const i=s.indexOf(":");return [s.slice(0,i),s.slice(i+1)]});
-    let pool=items.map((_,i)=>i).filter(i=>!used.has(catId+":"+i));if(!pool.length){[...used].forEach(k=>{if(k.startsWith(catId+":"))used.delete(k)});pool=items.map((_,i)=>i)}
-    const i=pool[K.rnd(pool.length)];used.add(catId+":"+i);
+    const i=fresh(catId,items.map(x=>x[0]));
     const [e,name]=items[i];return Object.assign({p:e,emoji:true},pick4(name,items.map(x=>x[1])));
   }
   if(C.kind==="text"){
     const pairs=C.pairs.split("|").map(s=>s.split(":"));
-    let pool=pairs.map((_,i)=>i).filter(i=>!used.has(catId+":"+i));if(!pool.length){[...used].forEach(k=>{if(k.startsWith(catId+":"))used.delete(k)});pool=pairs.map((_,i)=>i)}
-    const i=pool[K.rnd(pool.length)];used.add(catId+":"+i);
+    const i=fresh(catId,pairs.map(x=>x[0]));
     const [q,a]=pairs[i];return Object.assign({p:C.ask(q),emoji:false},pick4(a,[...new Set(pairs.map(x=>x[1]))]));
   }
   if(C.kind==="quiz"){
-    let pool=C.qs.map((_,i)=>i).filter(i=>!used.has(catId+":"+i));if(!pool.length){[...used].forEach(k=>{if(k.startsWith(catId+":"))used.delete(k)});pool=C.qs.map((_,i)=>i)}
-    const i=pool[K.rnd(pool.length)];used.add(catId+":"+i);
+    const i=fresh(catId,C.qs.map(x=>x[0]));
     const [q,a,wrong]=C.qs[i];const opts=shuf([a,...wrong]);return {p:q,emoji:false,opts,ans:opts.indexOf(a)};
   }
   if(C.kind==="math"){
@@ -72,7 +71,7 @@ function makeClue(catId,used){
     const opts=shuf([...near].map(String));return {p:a+" "+op+" "+b,emoji:false,opts,ans:opts.indexOf(String(r))};
   }
   if(C.kind==="letter"){
-    const words=C.words.split("|");const w=words[K.rnd(words.length)];const i=K.rnd(w.length);const L=w[i];
+    const words=C.words.split("|");const w=words[fresh(catId,words)];const i=K.rnd(w.length);const L=w[i];
     const others=shuf("ABCDEFGHIJKLMNOPRSTUWY".split("").filter(c=>c!==L)).slice(0,3);const opts=shuf([L,...others]);
     return {p:w.slice(0,i)+"_"+w.slice(i+1),emoji:false,opts,ans:opts.indexOf(L)};
   }
@@ -111,7 +110,7 @@ async function deal(ids){
   K.H.ext={grid:layout(order.length),cells:order.slice(),from:order.map(()=>null),cat, /* from: who each square was taken from, null while its first owner still has it */
     wins:{},duels:0,maxDuels:c.duels||0,clockMs:(c.clock||30)*1000,freeze:c.freeze==null?1500:c.freeze,
     ch:GN_LIVES.make(order.map(p=>({id:p,name:K.nameOf(p)})),heartsOf(c)),
-    used:new Set(),challenger:null,lastChallengers:[],duel:null,last:null,spin:0};
+    challenger:null,lastChallengers:[],duel:null,last:null,spin:0};
   pickChallenger();
 }
 function pickChallenger(){
@@ -126,7 +125,7 @@ function startDuel(def){
   x.duel={a:ch,b:def,cat,clk:{[ch]:x.clockMs,[def]:x.clockMs},active:ch,clue:null,wrong:[],lockUntil:0,passUntil:0,startAt:Date.now()+3500,at:Date.now(),over:null,n:0};
   K.setPhase("duel");K.FX.play("whoosh");
 }
-function nextClue(){const d=X().duel;d.clue=Object.assign(makeClue(d.cat,X().used),{id:++d.n});d.wrong=[];d.passUntil=0;d.lockUntil=0}
+function nextClue(){const d=X().duel;d.clue=Object.assign(makeClue(d.cat),{id:++d.n});d.wrong=[];d.passUntil=0;d.lockUntil=0}
 function onAct(p){
   const x=X();if(!x)return;const ph=K.H.phase;
   if(p.type==="pick"&&ph==="floor"&&p.pid===x.challenger)return startDuel(String(p.target));
